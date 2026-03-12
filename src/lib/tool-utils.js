@@ -1,0 +1,895 @@
+const BASE32_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+
+export function copyText(value) {
+  return navigator.clipboard.writeText(value);
+}
+
+export function downloadTextFile(filename, content, mime = "text/plain;charset=utf-8") {
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
+export function downloadDataUrl(filename, dataUrl) {
+  const link = document.createElement("a");
+  link.href = dataUrl;
+  link.download = filename;
+  link.click();
+}
+
+export function readFileAsDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+export function readFileAsText(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = reject;
+    reader.readAsText(file);
+  });
+}
+
+export function safeJsonParse(input) {
+  return JSON.parse(input);
+}
+
+export function sortJsonValue(value) {
+  if (Array.isArray(value)) {
+    return value.map(sortJsonValue);
+  }
+  if (value && typeof value === "object") {
+    return Object.keys(value)
+      .sort((a, b) => a.localeCompare(b))
+      .reduce((result, key) => {
+        result[key] = sortJsonValue(value[key]);
+        return result;
+      }, {});
+  }
+  return value;
+}
+
+export function formatJson(input, spacing = 2) {
+  return JSON.stringify(safeJsonParse(input), null, spacing);
+}
+
+export function minifyJson(input) {
+  return JSON.stringify(safeJsonParse(input));
+}
+
+export function escapeJsonString(input) {
+  return JSON.stringify(input);
+}
+
+export function unescapeJsonString(input) {
+  return JSON.parse(input);
+}
+
+function xmlEscape(value) {
+  return String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
+export function jsonToXml(value, rootName = "root") {
+  function convert(node, name) {
+    if (Array.isArray(node)) {
+      return node.map((item) => convert(item, name)).join("");
+    }
+    if (node && typeof node === "object") {
+      const children = Object.entries(node)
+        .map(([key, child]) => convert(child, key))
+        .join("");
+      return `<${name}>${children}</${name}>`;
+    }
+    return `<${name}>${xmlEscape(node ?? "")}</${name}>`;
+  }
+
+  return `<?xml version="1.0" encoding="UTF-8"?>\n${convert(value, rootName)}`;
+}
+
+export function jsonToCsv(value) {
+  const rows = Array.isArray(value) ? value : [value];
+  const normalized = rows.filter(
+    (item) => item && typeof item === "object" && !Array.isArray(item),
+  );
+  if (!normalized.length) {
+    throw new Error("CSV conversion expects an object or array of objects.");
+  }
+  const headers = Array.from(
+    new Set(normalized.flatMap((row) => Object.keys(row))),
+  );
+  const csvRows = [
+    headers.join(","),
+    ...normalized.map((row) =>
+      headers
+        .map((header) => {
+          const valueAtKey = row[header];
+          const cell =
+            valueAtKey === undefined || valueAtKey === null
+              ? ""
+              : typeof valueAtKey === "object"
+                ? JSON.stringify(valueAtKey)
+                : String(valueAtKey);
+          return `"${cell.replaceAll('"', '""')}"`;
+        })
+        .join(","),
+    ),
+  ];
+  return csvRows.join("\n");
+}
+
+export function jsonToYaml(value, indent = 0) {
+  const pad = " ".repeat(indent);
+  if (Array.isArray(value)) {
+    return value
+      .map((item) => {
+        if (item && typeof item === "object") {
+          return `${pad}-\n${jsonToYaml(item, indent + 2)}`;
+        }
+        return `${pad}- ${serializeYamlScalar(item)}`;
+      })
+      .join("\n");
+  }
+  if (value && typeof value === "object") {
+    return Object.entries(value)
+      .map(([key, child]) => {
+        if (child && typeof child === "object") {
+          return `${pad}${key}:\n${jsonToYaml(child, indent + 2)}`;
+        }
+        return `${pad}${key}: ${serializeYamlScalar(child)}`;
+      })
+      .join("\n");
+  }
+  return `${pad}${serializeYamlScalar(value)}`;
+}
+
+function serializeYamlScalar(value) {
+  if (value === null || value === undefined) {
+    return "null";
+  }
+  if (typeof value === "string") {
+    if (!value || /[:#\-\n]/.test(value)) {
+      return JSON.stringify(value);
+    }
+    return value;
+  }
+  if (typeof value === "boolean") {
+    return value ? "true" : "false";
+  }
+  return String(value);
+}
+
+function inferType(value) {
+  if (Array.isArray(value)) {
+    return value.length ? `${inferType(value[0])}[]` : "Object[]";
+  }
+  if (value === null || value === undefined) {
+    return "string";
+  }
+  if (typeof value === "string") {
+    return "string";
+  }
+  if (typeof value === "number") {
+    return Number.isInteger(value) ? "int" : "double";
+  }
+  if (typeof value === "boolean") {
+    return "boolean";
+  }
+  return "Object";
+}
+
+function inferTypeScriptType(value) {
+  if (Array.isArray(value)) {
+    return value.length ? `${inferTypeScriptType(value[0])}[]` : "unknown[]";
+  }
+  if (value === null || value === undefined) {
+    return "unknown";
+  }
+  if (typeof value === "object") {
+    return "{\n" +
+      Object.entries(value)
+        .map(([key, child]) => `  ${key}: ${inferTypeScriptType(child)};`)
+        .join("\n") +
+      "\n}";
+  }
+  return typeof value;
+}
+
+export function jsonToJava(name, value) {
+  const className = sanitizeTypeName(name || "RootData");
+  const body = Object.entries(value)
+    .map(([key, child]) => `  private ${inferType(child)} ${key};`)
+    .join("\n");
+  return `public class ${className} {\n${body}\n}`;
+}
+
+export function jsonToTypeScript(name, value) {
+  const typeName = sanitizeTypeName(name || "RootData");
+  return `export interface ${typeName} ${inferTypeScriptType(value)}`;
+}
+
+export function jsonToPython(name, value) {
+  const className = sanitizeTypeName(name || "RootData");
+  const body = Object.entries(value)
+    .map(([key, child]) => `    ${key}: ${inferPythonType(child)}`)
+    .join("\n");
+  return `from dataclasses import dataclass\n\n@dataclass\nclass ${className}:\n${body || "    pass"}`;
+}
+
+function inferPythonType(value) {
+  if (Array.isArray(value)) {
+    return value.length ? `list[${inferPythonType(value[0])}]` : "list";
+  }
+  if (value === null || value === undefined) {
+    return "str | None";
+  }
+  if (typeof value === "object") {
+    return "dict";
+  }
+  if (typeof value === "number") {
+    return Number.isInteger(value) ? "int" : "float";
+  }
+  if (typeof value === "boolean") {
+    return "bool";
+  }
+  return "str";
+}
+
+export function jsonToGo(name, value) {
+  const structName = sanitizeTypeName(name || "RootData");
+  const body = Object.entries(value)
+    .map(([key, child]) => {
+      const fieldName = sanitizeTypeName(key);
+      return `  ${fieldName} ${inferGoType(child)} \`json:"${key}"\``;
+    })
+    .join("\n");
+  return `type ${structName} struct {\n${body}\n}`;
+}
+
+function inferGoType(value) {
+  if (Array.isArray(value)) {
+    return value.length ? `[]${inferGoType(value[0])}` : "[]interface{}";
+  }
+  if (value === null || value === undefined) {
+    return "interface{}";
+  }
+  if (typeof value === "object") {
+    return "map[string]interface{}";
+  }
+  if (typeof value === "number") {
+    return Number.isInteger(value) ? "int" : "float64";
+  }
+  if (typeof value === "boolean") {
+    return "bool";
+  }
+  return "string";
+}
+
+function sanitizeTypeName(value) {
+  return String(value)
+    .replace(/[^a-zA-Z0-9]+/g, " ")
+    .trim()
+    .split(/\s+/)
+    .map((part) => part[0]?.toUpperCase() + part.slice(1))
+    .join("") || "GeneratedType";
+}
+
+export function encodeBase32(input) {
+  const bytes = new TextEncoder().encode(input);
+  let bits = 0;
+  let value = 0;
+  let output = "";
+  for (const byte of bytes) {
+    value = (value << 8) | byte;
+    bits += 8;
+    while (bits >= 5) {
+      output += BASE32_ALPHABET[(value >>> (bits - 5)) & 31];
+      bits -= 5;
+    }
+  }
+  if (bits > 0) {
+    output += BASE32_ALPHABET[(value << (5 - bits)) & 31];
+  }
+  while (output.length % 8 !== 0) {
+    output += "=";
+  }
+  return output;
+}
+
+export function decodeBase32(input) {
+  const clean = input.toUpperCase().replaceAll("=", "");
+  let bits = 0;
+  let value = 0;
+  const bytes = [];
+  for (const char of clean) {
+    const index = BASE32_ALPHABET.indexOf(char);
+    if (index < 0) {
+      throw new Error("Invalid Base32 string.");
+    }
+    value = (value << 5) | index;
+    bits += 5;
+    if (bits >= 8) {
+      bytes.push((value >>> (bits - 8)) & 255);
+      bits -= 8;
+    }
+  }
+  return new TextDecoder().decode(new Uint8Array(bytes));
+}
+
+export function textToUnicode(input) {
+  return Array.from(input)
+    .map((char) => `\\u${char.charCodeAt(0).toString(16).padStart(4, "0")}`)
+    .join("");
+}
+
+export function unicodeToText(input) {
+  return input.replace(/\\u([0-9a-fA-F]{4})/g, (_, code) =>
+    String.fromCharCode(parseInt(code, 16)),
+  );
+}
+
+export function encodeHtmlEntities(input) {
+  const textarea = document.createElement("textarea");
+  textarea.textContent = input;
+  return textarea.innerHTML;
+}
+
+export function decodeHtmlEntities(input) {
+  const textarea = document.createElement("textarea");
+  textarea.innerHTML = input;
+  return textarea.value;
+}
+
+export function diffTexts(left, right) {
+  const leftLines = left.split("\n");
+  const rightLines = right.split("\n");
+  const max = Math.max(leftLines.length, rightLines.length);
+  const rows = [];
+  for (let index = 0; index < max; index += 1) {
+    const leftLine = leftLines[index] ?? "";
+    const rightLine = rightLines[index] ?? "";
+    rows.push({
+      index: index + 1,
+      left: leftLine,
+      right: rightLine,
+      changed: leftLine !== rightLine,
+    });
+  }
+  const changes = rows.filter((row) => row.changed).length;
+  return { rows, changes };
+}
+
+export function shuffleText(input) {
+  return Array.from(input)
+    .sort(() => Math.random() - 0.5)
+    .join("");
+}
+
+export function processTextLines(input, mode) {
+  const lines = input.split(/\r?\n/);
+  if (mode === "trim-empty") {
+    return lines.filter((line) => line.trim()).join("\n");
+  }
+  if (mode === "dedupe") {
+    return Array.from(new Set(lines)).join("\n");
+  }
+  if (mode === "number") {
+    return lines.map((line, index) => `${index + 1}. ${line}`).join("\n");
+  }
+  if (mode === "trim") {
+    return lines.map((line) => line.trim()).join("\n");
+  }
+  return input;
+}
+
+export function sortTextLines(input, descending = false) {
+  const sorted = input.split(/\r?\n/).sort((a, b) => a.localeCompare(b));
+  return (descending ? sorted.reverse() : sorted).join("\n");
+}
+
+export function textStats(input) {
+  const trimmed = input.trim();
+  const words = trimmed ? trimmed.split(/\s+/).length : 0;
+  const lines = input ? input.split(/\r?\n/).length : 0;
+  const paragraphs = trimmed ? trimmed.split(/\n\s*\n/).length : 0;
+  return {
+    chars: input.length,
+    charsNoSpaces: input.replace(/\s/g, "").length,
+    words,
+    lines,
+    paragraphs,
+  };
+}
+
+function splitWords(input) {
+  return input
+    .replace(/([a-z])([A-Z])/g, "$1 $2")
+    .replace(/[_-]+/g, " ")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+}
+
+export function convertCase(input, mode) {
+  const words = splitWords(input);
+  if (!words.length) {
+    return input;
+  }
+  const lower = words.map((word) => word.toLowerCase());
+  if (mode === "upper") {
+    return input.toUpperCase();
+  }
+  if (mode === "lower") {
+    return input.toLowerCase();
+  }
+  if (mode === "camel") {
+    return lower[0] + lower.slice(1).map(capitalize).join("");
+  }
+  if (mode === "pascal") {
+    return lower.map(capitalize).join("");
+  }
+  if (mode === "snake") {
+    return lower.join("_");
+  }
+  if (mode === "kebab") {
+    return lower.join("-");
+  }
+  if (mode === "title") {
+    return lower.map(capitalize).join(" ");
+  }
+  return input;
+}
+
+function capitalize(value) {
+  return value.charAt(0).toUpperCase() + value.slice(1);
+}
+
+export function visualizeInvisibleChars(input) {
+  return input
+    .replaceAll(" ", "·")
+    .replaceAll("\t", "→\t")
+    .replaceAll("\n", "↵\n")
+    .replaceAll("\r", "␍");
+}
+
+export function textToAscii(input) {
+  return Array.from(input)
+    .map((char) => char.charCodeAt(0))
+    .join(" ");
+}
+
+export function asciiToText(input) {
+  return input
+    .trim()
+    .split(/[\s,]+/)
+    .filter(Boolean)
+    .map((value) => String.fromCharCode(Number(value)))
+    .join("");
+}
+
+export function parseMarkdown(markdown) {
+  const lines = markdown.split("\n");
+  const html = [];
+  let inList = false;
+  let listType = "ul";
+  let inCode = false;
+
+  const flushList = () => {
+    if (inList) {
+      html.push(`</${listType}>`);
+      inList = false;
+    }
+  };
+
+  for (const line of lines) {
+    if (line.startsWith("```")) {
+      flushList();
+      html.push(inCode ? "</code></pre>" : "<pre><code>");
+      inCode = !inCode;
+      continue;
+    }
+    if (inCode) {
+      html.push(escapeHtml(line));
+      continue;
+    }
+    if (/^###\s+/.test(line)) {
+      flushList();
+      html.push(`<h3>${inlineMarkdown(line.replace(/^###\s+/, ""))}</h3>`);
+      continue;
+    }
+    if (/^##\s+/.test(line)) {
+      flushList();
+      html.push(`<h2>${inlineMarkdown(line.replace(/^##\s+/, ""))}</h2>`);
+      continue;
+    }
+    if (/^#\s+/.test(line)) {
+      flushList();
+      html.push(`<h1>${inlineMarkdown(line.replace(/^#\s+/, ""))}</h1>`);
+      continue;
+    }
+    if (/^[-*]\s+/.test(line)) {
+      if (!inList || listType !== "ul") {
+        flushList();
+        html.push("<ul>");
+        inList = true;
+        listType = "ul";
+      }
+      html.push(`<li>${inlineMarkdown(line.replace(/^[-*]\s+/, ""))}</li>`);
+      continue;
+    }
+    if (/^\d+\.\s+/.test(line)) {
+      if (!inList || listType !== "ol") {
+        flushList();
+        html.push("<ol>");
+        inList = true;
+        listType = "ol";
+      }
+      html.push(`<li>${inlineMarkdown(line.replace(/^\d+\.\s+/, ""))}</li>`);
+      continue;
+    }
+    if (/^>\s+/.test(line)) {
+      flushList();
+      html.push(`<blockquote>${inlineMarkdown(line.replace(/^>\s+/, ""))}</blockquote>`);
+      continue;
+    }
+    if (!line.trim()) {
+      flushList();
+      html.push("<br />");
+      continue;
+    }
+    flushList();
+    html.push(`<p>${inlineMarkdown(line)}</p>`);
+  }
+
+  flushList();
+  return html.join("");
+}
+
+function inlineMarkdown(line) {
+  return escapeHtml(line)
+    .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+    .replace(/\*(.*?)\*/g, "<em>$1</em>")
+    .replace(/`([^`]+)`/g, '<span class="inline-code">$1</span>')
+    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noreferrer">$1</a>');
+}
+
+function escapeHtml(input) {
+  return input
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;");
+}
+
+export function toTimestamp(input) {
+  const date = new Date(input);
+  if (Number.isNaN(date.getTime())) {
+    throw new Error("Invalid date.");
+  }
+  return date.getTime();
+}
+
+export function fromTimestamp(input, unit = "ms") {
+  const value = Number(input);
+  if (Number.isNaN(value)) {
+    throw new Error("Invalid timestamp.");
+  }
+  const date = new Date(unit === "s" ? value * 1000 : value);
+  return date.toLocaleString();
+}
+
+export function convertBase(value, fromBase, toBase) {
+  const parsed = parseInt(value, Number(fromBase));
+  if (Number.isNaN(parsed)) {
+    throw new Error("Invalid number for selected base.");
+  }
+  return parsed.toString(Number(toBase)).toUpperCase();
+}
+
+export function storageConversions(value, unit) {
+  const units = ["B", "KB", "MB", "GB", "TB"];
+  const index = units.indexOf(unit);
+  const bytes = Number(value) * 1024 ** index;
+  return units.map((current, currentIndex) => ({
+    unit: current,
+    value: formatNumber(bytes / 1024 ** currentIndex),
+  }));
+}
+
+export function formatNumber(value) {
+  if (!Number.isFinite(Number(value))) {
+    return "0";
+  }
+  return Number(value).toLocaleString(undefined, {
+    maximumFractionDigits: 6,
+  });
+}
+
+const PASSWORD_CHARACTER_GROUPS = {
+  uppercase: "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+  lowercase: "abcdefghijklmnopqrstuvwxyz",
+  numbers: "0123456789",
+  symbols: "!@#$%^&*()_+-=[]{}|;:,.<>?",
+};
+
+function secureRandomInt(max) {
+  if (!Number.isInteger(max) || max <= 0) {
+    throw new Error("Random range must be a positive integer.");
+  }
+
+  const cryptoApi = globalThis.crypto;
+  if (cryptoApi?.getRandomValues) {
+    const buffer = new Uint32Array(1);
+    const limit = Math.floor(0x100000000 / max) * max;
+    let value = 0;
+    do {
+      cryptoApi.getRandomValues(buffer);
+      value = buffer[0];
+    } while (value >= limit);
+    return value % max;
+  }
+
+  return Math.floor(Math.random() * max);
+}
+
+function shuffleCharacters(value) {
+  const characters = Array.from(value);
+  for (let index = characters.length - 1; index > 0; index -= 1) {
+    const nextIndex = secureRandomInt(index + 1);
+    [characters[index], characters[nextIndex]] = [characters[nextIndex], characters[index]];
+  }
+  return characters.join("");
+}
+
+export function getPasswordCharacterPools(options = {}) {
+  return Object.entries(PASSWORD_CHARACTER_GROUPS)
+    .filter(([key]) => options[key])
+    .map(([key, chars]) => ({ key, chars }));
+}
+
+export function getPasswordCharsetSize(options = {}) {
+  return getPasswordCharacterPools(options).reduce((total, pool) => total + pool.chars.length, 0);
+}
+
+export function estimatePasswordEntropy(length, options = {}) {
+  const safeLength = Math.max(0, Math.floor(Number(length) || 0));
+  const charsetSize = getPasswordCharsetSize(options);
+  if (!safeLength || !charsetSize) {
+    return 0;
+  }
+  return safeLength * Math.log2(charsetSize);
+}
+
+export function generatePassword({
+  length = 16,
+  uppercase = true,
+  lowercase = true,
+  numbers = true,
+  symbols = true,
+}) {
+  const pools = getPasswordCharacterPools({
+    uppercase,
+    lowercase,
+    numbers,
+    symbols,
+  });
+
+  if (!pools.length) {
+    throw new Error("Select at least one character group.");
+  }
+
+  const safeLength = Math.floor(Number(length) || 0);
+  if (safeLength < pools.length) {
+    throw new Error(`Length must be at least ${pools.length}.`);
+  }
+
+  const mergedChars = pools.map((pool) => pool.chars).join("");
+  const passwordCharacters = pools.map((pool) => pool.chars[secureRandomInt(pool.chars.length)]);
+
+  while (passwordCharacters.length < safeLength) {
+    passwordCharacters.push(mergedChars[secureRandomInt(mergedChars.length)]);
+  }
+
+  return shuffleCharacters(passwordCharacters.join(""));
+}
+
+export function randomIPv4() {
+  return Array.from({ length: 4 }, () => Math.floor(Math.random() * 256)).join(".");
+}
+
+export function randomIPv6() {
+  return Array.from({ length: 8 }, () =>
+    Math.floor(Math.random() * 65536).toString(16).padStart(4, "0"),
+  ).join(":");
+}
+
+export function randomMacAddress() {
+  return Array.from({ length: 6 }, () =>
+    Math.floor(Math.random() * 256).toString(16).padStart(2, "0"),
+  ).join(":");
+}
+
+export function parseUrlDetails(input) {
+  const url = new URL(input);
+  const queryEntries = Array.from(url.searchParams.entries());
+  return {
+    href: url.href,
+    protocol: url.protocol,
+    host: url.host,
+    hostname: url.hostname,
+    port: url.port || "(default)",
+    pathname: url.pathname,
+    hash: url.hash || "(none)",
+    query: queryEntries.length
+      ? queryEntries.map(([key, value]) => `${key} = ${value}`).join("\n")
+      : "(none)",
+  };
+}
+
+export function gcd(a, b) {
+  let x = Math.abs(Number(a));
+  let y = Math.abs(Number(b));
+  while (y) {
+    [x, y] = [y, x % y];
+  }
+  return x;
+}
+
+export function lcm(a, b) {
+  const x = Math.abs(Number(a));
+  const y = Math.abs(Number(b));
+  return x && y ? (x * y) / gcd(x, y) : 0;
+}
+
+export function grayFromBinary(binary) {
+  const value = parseInt(binary, 2);
+  if (Number.isNaN(value)) {
+    throw new Error("Invalid binary input.");
+  }
+  return (value ^ (value >> 1)).toString(2);
+}
+
+export function binaryFromGray(gray) {
+  let value = parseInt(gray, 2);
+  if (Number.isNaN(value)) {
+    throw new Error("Invalid Gray code.");
+  }
+  let mask = value >> 1;
+  while (mask !== 0) {
+    value ^= mask;
+    mask >>= 1;
+  }
+  return value.toString(2);
+}
+
+export function calculateComplement(value, bits = 8) {
+  const parsed = Number(value);
+  const binary = (parsed >>> 0).toString(2).slice(-bits).padStart(bits, "0");
+  const ones = binary
+    .split("")
+    .map((bit) => (bit === "0" ? "1" : "0"))
+    .join("");
+  const twos = (parseInt(ones, 2) + 1).toString(2).slice(-bits).padStart(bits, "0");
+  return { binary, ones, twos };
+}
+
+export function scientificNotation(input) {
+  const value = Number(input);
+  if (Number.isNaN(value)) {
+    throw new Error("Invalid number.");
+  }
+  return value.toExponential(6);
+}
+
+export function parseScientific(input) {
+  const value = Number(input);
+  if (Number.isNaN(value)) {
+    throw new Error("Invalid scientific notation.");
+  }
+  return formatNumber(value);
+}
+
+export function evaluateExpression(expr) {
+  if (!/^[0-9a-fA-FxobOB+\-*/%().\s<>&|^~]+$/.test(expr)) {
+    throw new Error("Expression contains unsupported characters.");
+  }
+  return Function(`"use strict"; return (${expr});`)();
+}
+
+export function generatePrimes(limit) {
+  const max = Number(limit);
+  if (!Number.isInteger(max) || max < 2) {
+    return [];
+  }
+  const sieve = Array(max + 1).fill(true);
+  sieve[0] = false;
+  sieve[1] = false;
+  for (let i = 2; i * i <= max; i += 1) {
+    if (sieve[i]) {
+      for (let j = i * i; j <= max; j += i) {
+        sieve[j] = false;
+      }
+    }
+  }
+  return sieve.flatMap((isPrime, value) => (isPrime ? [value] : []));
+}
+
+export function fibonacciSequence(count) {
+  const total = Number(count);
+  if (!Number.isInteger(total) || total <= 0) {
+    return [];
+  }
+  const result = [];
+  let a = 0;
+  let b = 1;
+  for (let i = 0; i < total; i += 1) {
+    result.push(a);
+    [a, b] = [b, a + b];
+  }
+  return result;
+}
+
+export function variance(numbers) {
+  const list = numbers.map(Number).filter((value) => !Number.isNaN(value));
+  if (!list.length) {
+    throw new Error("Enter at least one number.");
+  }
+  const mean = list.reduce((sum, value) => sum + value, 0) / list.length;
+  const value = list.reduce((sum, item) => sum + (item - mean) ** 2, 0) / list.length;
+  return {
+    mean,
+    variance: value,
+    stdDev: Math.sqrt(value),
+  };
+}
+
+export function randomNumbers({ count, min, max, unique }) {
+  const total = Number(count);
+  const start = Number(min);
+  const end = Number(max);
+  if (!Number.isInteger(total) || total <= 0) {
+    throw new Error("Count must be a positive integer.");
+  }
+  if (end < start) {
+    throw new Error("Max must be greater than or equal to min.");
+  }
+  const result = [];
+  const set = new Set();
+  while (result.length < total) {
+    const value = Math.floor(Math.random() * (end - start + 1)) + start;
+    if (unique) {
+      if (set.has(value)) {
+        if (set.size >= end - start + 1) {
+          break;
+        }
+        continue;
+      }
+      set.add(value);
+    }
+    result.push(value);
+  }
+  return result;
+}
+
+export function browserInfo() {
+  return {
+    userAgent: navigator.userAgent,
+    language: navigator.language,
+    platform: navigator.platform,
+    online: navigator.onLine ? "Online" : "Offline",
+    timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    screen: `${window.screen.width} × ${window.screen.height}`,
+    viewport: `${window.innerWidth} × ${window.innerHeight}`,
+  };
+}
