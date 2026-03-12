@@ -3,9 +3,7 @@ export const CATEGORIES = [
     id: "json",
     name: { zh: "JSON工具", en: "JSON Tools" },
     tools: [
-      ["json", "json-formatter", "JSON格式化", "JSON Formatter"],
-      ["json-viewer", "json-viewer", "JSON视图", "JSON Viewer"],
-      ["json-escape", "json-escape", "JSON压缩转义", "JSON Escape"],
+      ["json", "json", "JSON格式化", "JSON Formatter"],
       ["json-sort", "json-sort", "JSON排序", "JSON Sort"],
       ["json-xml", "json-to-xml", "JSON转XML", "JSON to XML"],
       ["json-csv", "json-to-csv", "JSON转CSV", "JSON to CSV"],
@@ -202,6 +200,12 @@ export const TOOL_BY_ID = Object.fromEntries(
 export const TOOL_BY_SLUG = Object.fromEntries(
   ALL_TOOLS.map((tool) => [tool.slug, tool]),
 );
+
+export const TOOL_SLUG_ALIASES = {
+  "json-formatter": "json",
+  "json-viewer": "json",
+  "json-escape": "json",
+};
 
 export function getToolDescription(tool, language) {
   if (!tool) {

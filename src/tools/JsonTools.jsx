@@ -37,22 +37,29 @@ const SAMPLE_JSON = `{
   "features": ["json", "text", "image"]
 }`;
 
+const CODEGEN_TOOL_IDS = ["json-java", "json-ts", "json-python", "json-go"];
+
 export function JsonTools({ tool, language }) {
   const toast = useToast();
   const [input, setInput] = useState(SAMPLE_JSON);
   const [output, setOutput] = useState("");
   const [typeName, setTypeName] = useState("ToolData");
+  const [lastOutputKind, setLastOutputKind] = useState("json");
 
   const t = (zh, en) => (language === "en" ? en : zh);
 
   const jsonStats = useMemo(() => {
+    const baseStats = [
+      { label: t("字符", "Chars"), value: input.length },
+      { label: t("行数", "Lines"), value: input ? input.split(/\r?\n/).length : 0 },
+    ];
+
     try {
       const parsed = safeJsonParse(input);
-      const pretty = JSON.stringify(parsed, null, 2);
       return {
         valid: true,
         stats: [
-          { label: t("字符", "Chars"), value: pretty.length },
+          ...baseStats,
           {
             label: t("顶层键", "Top-level keys"),
             value:
@@ -71,15 +78,28 @@ export function JsonTools({ tool, language }) {
     } catch (error) {
       return {
         valid: false,
-        stats: [{ label: t("状态", "Status"), value: t("无效 JSON", "Invalid JSON") }],
+        stats: [
+          ...baseStats,
+          {
+            label: t("状态", "Status"),
+            value: input ? t("文本 / 无效 JSON", "Text / Invalid JSON") : t("空输入", "Empty"),
+          },
+        ],
       };
     }
   }, [input, language]);
 
-  function run(action) {
+  function run(action, outputKind = "text") {
     try {
       const value = action();
+      const nextOutputKind =
+        outputKind === "detect"
+          ? typeof value === "string"
+            ? "text"
+            : "json"
+          : outputKind;
       setOutput(typeof value === "string" ? value : JSON.stringify(value, null, 2));
+      setLastOutputKind(nextOutputKind);
       toast(t("处理成功", "Completed"), "success");
     } catch (error) {
       toast(error.message || t("处理失败", "Action failed"), "error");
@@ -95,7 +115,8 @@ export function JsonTools({ tool, language }) {
   function handleClear() {
     setInput("");
     setOutput("");
-    if (tool.id === "json-java" || tool.id === "json-ts" || tool.id === "json-python" || tool.id === "json-go") {
+    setLastOutputKind("json");
+    if (CODEGEN_TOOL_IDS.includes(tool.id)) {
       setTypeName("ToolData");
     }
   }
@@ -107,8 +128,6 @@ export function JsonTools({ tool, language }) {
 
     const extensionMap = {
       json: "json",
-      "json-viewer": "json",
-      "json-escape": "txt",
       "json-sort": "json",
       "json-xml": "xml",
       "json-csv": "csv",
@@ -119,38 +138,37 @@ export function JsonTools({ tool, language }) {
       "json-go": "go",
       jwt: "json",
     };
-    const extension = extensionMap[tool.id] || "txt";
+    const extension = tool.id === "json" ? (lastOutputKind === "json" ? "json" : "txt") : (extensionMap[tool.id] || "txt");
     downloadTextFile(`${tool.id}.${extension}`, output, "text/plain;charset=utf-8");
     toast(t("文件已下载", "File downloaded"), "success");
   }
 
   const actions = {
     json: [
-      [t("格式化", "Format"), () => formatJson(input, 2)],
-      [t("压缩", "Minify"), () => minifyJson(input)],
-      [t("校验", "Validate"), () => formatJson(input, 2)],
-    ],
-    "json-viewer": [[t("解析 JSON", "Parse JSON"), () => formatJson(input, 2)]],
-    "json-escape": [
-      [t("转义", "Escape"), () => escapeJsonString(input)],
-      [t("反转义", "Unescape"), () => unescapeJsonString(input)],
+      [t("格式化", "Format"), () => formatJson(input, 2), "json"],
+      [t("视图", "View"), () => formatJson(input, 2), "json"],
+      [t("压缩", "Minify"), () => minifyJson(input), "json"],
+      [t("校验", "Validate"), () => formatJson(input, 2), "json"],
+      [t("转义", "Escape"), () => escapeJsonString(input), "text"],
+      [t("反转义", "Unescape"), () => unescapeJsonString(input), "detect"],
     ],
     "json-sort": [
       [
         t("按键排序", "Sort Keys"),
         () => JSON.stringify(sortJsonValue(safeJsonParse(input)), null, 2),
+        "json",
       ],
     ],
-    "json-xml": [[t("转换为 XML", "Convert to XML"), () => jsonToXml(safeJsonParse(input))]],
-    "json-csv": [[t("转换为 CSV", "Convert to CSV"), () => jsonToCsv(safeJsonParse(input))]],
-    "json-yaml": [[t("转换为 YAML", "Convert to YAML"), () => jsonToYaml(safeJsonParse(input))]],
-    "json-java": [[t("生成 Java", "Generate Java"), () => jsonToJava(typeName, safeJsonParse(input))]],
+    "json-xml": [[t("转换为 XML", "Convert to XML"), () => jsonToXml(safeJsonParse(input)), "text"]],
+    "json-csv": [[t("转换为 CSV", "Convert to CSV"), () => jsonToCsv(safeJsonParse(input)), "text"]],
+    "json-yaml": [[t("转换为 YAML", "Convert to YAML"), () => jsonToYaml(safeJsonParse(input)), "text"]],
+    "json-java": [[t("生成 Java", "Generate Java"), () => jsonToJava(typeName, safeJsonParse(input)), "text"]],
     "json-ts": [
-      [t("生成 TypeScript", "Generate TypeScript"), () => jsonToTypeScript(typeName, safeJsonParse(input))],
+      [t("生成 TypeScript", "Generate TypeScript"), () => jsonToTypeScript(typeName, safeJsonParse(input)), "text"],
     ],
-    "json-python": [[t("生成 Python", "Generate Python"), () => jsonToPython(typeName, safeJsonParse(input))]],
-    "json-go": [[t("生成 Go", "Generate Go"), () => jsonToGo(typeName, safeJsonParse(input))]],
-    jwt: [[t("解析 JWT", "Decode JWT"), () => decodeJwt(input, language)]],
+    "json-python": [[t("生成 Python", "Generate Python"), () => jsonToPython(typeName, safeJsonParse(input)), "text"]],
+    "json-go": [[t("生成 Go", "Generate Go"), () => jsonToGo(typeName, safeJsonParse(input)), "text"]],
+    jwt: [[t("解析 JWT", "Decode JWT"), () => decodeJwt(input, language), "json"]],
   };
 
   return (
@@ -158,17 +176,19 @@ export function JsonTools({ tool, language }) {
       <CardHeader>
         <CardTitle>{tool.name[language]}</CardTitle>
         <CardDescription>
-          {t(
-            "针对 JSON 数据提供格式化、校验、结构化转换与代码生成能力。",
-            "Format, validate and transform JSON into readable structures or starter code.",
-          )}
+          {tool.id === "json"
+            ? t(
+                "在一个工作台中完成 JSON 格式化、视图、压缩、转义与反转义。",
+                "Format, inspect, minify, escape and unescape JSON in one workspace.",
+              )
+            : t(
+                "针对 JSON 数据提供格式化、校验、结构化转换与代码生成能力。",
+                "Format, validate and transform JSON into readable structures or starter code.",
+              )}
         </CardDescription>
       </CardHeader>
       <CardContent className="tool-seo">
-        {(tool.id === "json-java" ||
-          tool.id === "json-ts" ||
-          tool.id === "json-python" ||
-          tool.id === "json-go") && (
+        {CODEGEN_TOOL_IDS.includes(tool.id) && (
           <Field
             label={t("类型名称", "Type name")}
             hint={t("用于生成类名或接口名。", "Used as the generated type or class name.")}
@@ -178,15 +198,19 @@ export function JsonTools({ tool, language }) {
         )}
 
         <Field
-          label={t("输入 JSON", "Input JSON")}
-          hint={t("可粘贴对象或对象数组。", "Paste an object or an array of objects.")}
+          label={tool.id === "json" ? t("输入内容", "Input") : t("输入 JSON", "Input JSON")}
+          hint={
+            tool.id === "json"
+              ? t("支持 JSON 对象、数组，或需要转义的普通文本。", "Supports JSON objects, arrays, or plain text that needs escaping.")
+              : t("可粘贴对象或对象数组。", "Paste an object or an array of objects.")
+          }
         >
           <Textarea mono size="lg" value={input} onChange={(event) => setInput(event.target.value)} />
         </Field>
 
         <div className="button-row">
-          {(actions[tool.id] || []).map(([label, action]) => (
-            <Button key={label} onClick={() => run(action)}>
+          {(actions[tool.id] || []).map(([label, action, outputKind]) => (
+            <Button key={label} onClick={() => run(action, outputKind)}>
               {label}
             </Button>
           ))}

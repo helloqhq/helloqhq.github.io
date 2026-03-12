@@ -23,7 +23,7 @@ const USER_AGENTS = [
 export function NetworkTools({ tool, language }) {
   const toast = useToast();
   const t = (zh, en) => (language === "en" ? en : zh);
-  const [input, setInput] = useState("https://utool.top/tools/json-formatter?mode=pretty#result");
+  const [input, setInput] = useState("https://utool.top/tools/json/?mode=pretty#result");
   const [output, setOutput] = useState("");
   const browser = useMemo(() => browserInfo(), []);
 

@@ -3,6 +3,7 @@ import {
   PAGES,
   TOOL_BY_SLUG,
   TOOL_BY_ID,
+  TOOL_SLUG_ALIASES,
   getToolDescription,
 } from "./catalog.js";
 import {
@@ -28,7 +29,7 @@ export function resolveRoute(pathname) {
 
   if (clean.startsWith("/tools/")) {
     const slug = clean.replace("/tools/", "");
-    const tool = TOOL_BY_SLUG[slug];
+    const tool = TOOL_BY_SLUG[slug] || TOOL_BY_ID[TOOL_SLUG_ALIASES[slug]];
     if (tool) {
       return { type: "tool", tool, pathname: clean };
     }
@@ -192,8 +193,11 @@ export function applyMeta(route, language = DEFAULT_LANGUAGE) {
   return meta;
 }
 
-export function listAllPaths() {
+export function listAllPaths({ includeAliases = false } = {}) {
   const toolPaths = ALL_TOOLS.map((tool) => buildPathForTool(tool.id));
+  const aliasPaths = includeAliases
+    ? Object.keys(TOOL_SLUG_ALIASES).map((slug) => `/tools/${slug}/`)
+    : [];
   const pagePaths = Object.values(PAGES).map((page) => buildPathForPage(page.id));
-  return Array.from(new Set([...pagePaths, ...toolPaths]));
+  return Array.from(new Set([...pagePaths, ...toolPaths, ...aliasPaths]));
 }

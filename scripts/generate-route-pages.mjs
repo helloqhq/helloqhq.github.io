@@ -5,7 +5,8 @@ import { DEFAULT_SITE_URL } from "../src/lib/site.js";
 
 const cwd = process.cwd();
 const siteUrl = process.env.SITE_URL || DEFAULT_SITE_URL;
-const paths = listAllPaths();
+const renderPaths = listAllPaths({ includeAliases: true });
+const sitemapPaths = listAllPaths();
 
 function ensureDir(target) {
   mkdirSync(target, { recursive: true });
@@ -62,7 +63,7 @@ function escapeHtml(value) {
     .replaceAll('"', "&quot;");
 }
 
-for (const path of paths) {
+for (const path of renderPaths) {
   const route = resolveRoute(path);
   const meta = buildMeta(route, "zh");
   const html = createTemplate({
@@ -91,7 +92,7 @@ writeFileSync(
 
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${paths
+${sitemapPaths
   .map((path) => {
     const absolute = new URL(path, siteUrl).toString();
     return `  <url><loc>${absolute}</loc></url>`;

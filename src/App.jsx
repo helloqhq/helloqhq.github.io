@@ -9,7 +9,6 @@ import {
   ChevronDown,
   ChevronRight,
   FileJson,
-  Eye,
   Code2,
   ArrowUpDown,
   FileCode,
@@ -100,8 +99,6 @@ const PAGE_ICONS = {
 
 const TOOL_ICONS = {
   json: FileJson,
-  "json-viewer": Eye,
-  "json-escape": Code2,
   "json-sort": ArrowUpDown,
   "json-xml": FileCode,
   "json-csv": FileText,
