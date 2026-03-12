@@ -7,6 +7,19 @@ const cwd = process.cwd();
 const siteUrl = process.env.SITE_URL || DEFAULT_SITE_URL;
 const renderPaths = listAllPaths({ includeAliases: true });
 const sitemapPaths = listAllPaths();
+const GOOGLE_TAG_ID = "G-Q6WD33L36W";
+
+function createGoogleTag() {
+  return `    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=${GOOGLE_TAG_ID}"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+
+      gtag('config', '${GOOGLE_TAG_ID}');
+    </script>`;
+}
 
 function ensureDir(target) {
   mkdirSync(target, { recursive: true });
@@ -25,6 +38,7 @@ function createTemplate({
   return `<!doctype html>
 <html lang="zh-CN">
   <head>
+${createGoogleTag()}
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>${escapeHtml(title)}</title>
