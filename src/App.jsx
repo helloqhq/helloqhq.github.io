@@ -447,6 +447,7 @@ function AppInner() {
     : route.type === "page"
       ? route.page.title[language]
       : "404";
+  const currentLanguageCode = language === "en" ? "EN" : "中";
   const CurrentIcon = activeWorkspaceTool
     ? getToolIcon(activeWorkspaceTool)
     : route.type === "page"
@@ -490,12 +491,13 @@ function AppInner() {
               </Button>
               <Button
                 variant="ghost"
-                size="icon"
-                className="header-icon-button"
+                size="sm"
+                className="header-language-toggle"
                 onClick={() => setLanguage((value) => (value === "zh" ? "en" : "zh"))}
                 title={language === "en" ? "切换为简体中文" : "Switch to English"}
+                aria-label={language === "en" ? "Current language: English. Switch to Simplified Chinese." : "当前语言：简体中文。点击切换为英文。"}
               >
-                <Globe size={18} />
+                {currentLanguageCode}
               </Button>
               <Button
                 variant="ghost"

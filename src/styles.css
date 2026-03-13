@@ -137,6 +137,24 @@ img {
   justify-content: flex-end;
 }
 
+.header-language-toggle.button {
+  min-width: 42px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  color: var(--text-soft);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.header-language-toggle.button:hover,
+.header-language-toggle.button:focus-visible {
+  border-color: var(--border);
+  background: var(--surface-muted);
+  color: var(--text);
+}
+
 .search-trigger {
   width: 100%;
   justify-content: flex-start;
