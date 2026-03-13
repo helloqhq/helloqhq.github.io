@@ -1280,6 +1280,52 @@ img {
   text-align: center;
 }
 
+.text-diff__table-shell {
+  min-height: 260px;
+  height: 360px;
+}
+
+.text-diff__table th:nth-child(2),
+.text-diff__table td:nth-child(2),
+.text-diff__table th:nth-child(3),
+.text-diff__table td:nth-child(3) {
+  width: 88px;
+}
+
+.text-diff__line-cell {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  vertical-align: top;
+  white-space: nowrap;
+}
+
+.text-diff__value-cell {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  vertical-align: top;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.text-diff__value-cell--left {
+  color: #e7000b;
+}
+
+.text-diff__value-cell--right {
+  color: #00a63e;
+}
+
+.text-diff__value-cell--missing {
+  color: var(--text-faint);
+}
+
+.json-diff__row--same .text-diff__value-cell--left,
+.json-diff__row--same .text-diff__value-cell--right {
+  color: var(--text);
+}
+
 .tool-seo ul,
 .tool-seo ol {
   margin: 0;

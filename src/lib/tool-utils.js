@@ -510,23 +510,209 @@ export function formatJsonDiffValue(value) {
   return JSON.stringify(value);
 }
 
-export function diffTexts(left, right) {
-  const leftLines = left.split("\n");
-  const rightLines = right.split("\n");
+function normalizeTextDiffLines(input) {
+  return input ? input.split(/\r?\n/) : [];
+}
+
+function prepareTextDiffLines(input, sortLines) {
+  const lines = normalizeTextDiffLines(input).map((value, index) => ({
+    value,
+    lineNumber: index + 1,
+  }));
+
+  if (!sortLines) {
+    return lines;
+  }
+
+  return [...lines].sort(
+    (a, b) =>
+      a.value.localeCompare(b.value, undefined, {
+        numeric: true,
+        sensitivity: "base",
+      }) || a.lineNumber - b.lineNumber,
+  );
+}
+
+function buildIndexedTextDiffRows(leftLines, rightLines) {
   const max = Math.max(leftLines.length, rightLines.length);
   const rows = [];
+
   for (let index = 0; index < max; index += 1) {
-    const leftLine = leftLines[index] ?? "";
-    const rightLine = rightLines[index] ?? "";
+    const leftEntry = leftLines[index];
+    const rightEntry = rightLines[index];
+
+    if (leftEntry && rightEntry) {
+      rows.push({
+        status: leftEntry.value === rightEntry.value ? "same" : "modified",
+        left: leftEntry,
+        right: rightEntry,
+      });
+      continue;
+    }
+
+    if (leftEntry) {
+      rows.push({ status: "deleted", left: leftEntry, right: null });
+      continue;
+    }
+
+    rows.push({ status: "added", left: null, right: rightEntry });
+  }
+
+  return rows;
+}
+
+function buildTextDiffOperations(leftLines, rightLines) {
+  const complexity = leftLines.length * rightLines.length;
+
+  if (complexity > 300000) {
+    return buildIndexedTextDiffRows(leftLines, rightLines);
+  }
+
+  const matrix = Array.from({ length: leftLines.length + 1 }, () =>
+    Array(rightLines.length + 1).fill(0),
+  );
+
+  for (let leftIndex = leftLines.length - 1; leftIndex >= 0; leftIndex -= 1) {
+    for (let rightIndex = rightLines.length - 1; rightIndex >= 0; rightIndex -= 1) {
+      matrix[leftIndex][rightIndex] =
+        leftLines[leftIndex].value === rightLines[rightIndex].value
+          ? matrix[leftIndex + 1][rightIndex + 1] + 1
+          : Math.max(matrix[leftIndex + 1][rightIndex], matrix[leftIndex][rightIndex + 1]);
+    }
+  }
+
+  const rows = [];
+  let leftIndex = 0;
+  let rightIndex = 0;
+
+  while (leftIndex < leftLines.length && rightIndex < rightLines.length) {
+    if (leftLines[leftIndex].value === rightLines[rightIndex].value) {
+      rows.push({
+        status: "same",
+        left: leftLines[leftIndex],
+        right: rightLines[rightIndex],
+      });
+      leftIndex += 1;
+      rightIndex += 1;
+      continue;
+    }
+
+    if (matrix[leftIndex + 1][rightIndex] >= matrix[leftIndex][rightIndex + 1]) {
+      rows.push({
+        status: "deleted",
+        left: leftLines[leftIndex],
+        right: null,
+      });
+      leftIndex += 1;
+      continue;
+    }
+
     rows.push({
-      index: index + 1,
-      left: leftLine,
-      right: rightLine,
-      changed: leftLine !== rightLine,
+      status: "added",
+      left: null,
+      right: rightLines[rightIndex],
+    });
+    rightIndex += 1;
+  }
+
+  while (leftIndex < leftLines.length) {
+    rows.push({
+      status: "deleted",
+      left: leftLines[leftIndex],
+      right: null,
+    });
+    leftIndex += 1;
+  }
+
+  while (rightIndex < rightLines.length) {
+    rows.push({
+      status: "added",
+      left: null,
+      right: rightLines[rightIndex],
+    });
+    rightIndex += 1;
+  }
+
+  return rows;
+}
+
+export function diffTexts(left, right, { sortLines = false } = {}) {
+  const leftLines = prepareTextDiffLines(left, sortLines);
+  const rightLines = prepareTextDiffLines(right, sortLines);
+  const operations = buildTextDiffOperations(leftLines, rightLines);
+  const rows = [];
+  const counts = {
+    added: 0,
+    deleted: 0,
+    modified: 0,
+    same: 0,
+    total: 0,
+  };
+  const deletedBuffer = [];
+  const addedBuffer = [];
+
+  function pushRow(status, leftEntry, rightEntry) {
+    counts[status] += 1;
+    counts.total += 1;
+
+    rows.push({
+      id: `${status}-${counts.total}-${leftEntry?.lineNumber ?? "x"}-${rightEntry?.lineNumber ?? "x"}`,
+      index: counts.total,
+      status,
+      changed: status !== "same",
+      leftLine: leftEntry?.lineNumber ?? null,
+      rightLine: rightEntry?.lineNumber ?? null,
+      left: leftEntry?.value ?? null,
+      right: rightEntry?.value ?? null,
     });
   }
-  const changes = rows.filter((row) => row.changed).length;
-  return { rows, changes };
+
+  function flushBuffers() {
+    const paired = Math.min(deletedBuffer.length, addedBuffer.length);
+
+    for (let index = 0; index < paired; index += 1) {
+      pushRow("modified", deletedBuffer[index], addedBuffer[index]);
+    }
+
+    for (let index = paired; index < deletedBuffer.length; index += 1) {
+      pushRow("deleted", deletedBuffer[index], null);
+    }
+
+    for (let index = paired; index < addedBuffer.length; index += 1) {
+      pushRow("added", null, addedBuffer[index]);
+    }
+
+    deletedBuffer.length = 0;
+    addedBuffer.length = 0;
+  }
+
+  for (const operation of operations) {
+    if (operation.status === "same") {
+      flushBuffers();
+      pushRow("same", operation.left, operation.right);
+      continue;
+    }
+
+    if (operation.status === "deleted") {
+      deletedBuffer.push(operation.left);
+      continue;
+    }
+
+    if (operation.status === "added") {
+      addedBuffer.push(operation.right);
+      continue;
+    }
+
+    pushRow(operation.status, operation.left, operation.right);
+  }
+
+  flushBuffers();
+
+  return {
+    rows,
+    counts,
+    changes: counts.added + counts.deleted + counts.modified,
+  };
 }
 
 export function shuffleText(input) {
