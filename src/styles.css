@@ -1151,14 +1151,21 @@ img {
 }
 
 .json-diff__table-shell {
+  display: flex;
+  flex-direction: column;
   border: 1px solid rgba(0, 0, 0, 0.1);
   border-radius: var(--radius);
   background: var(--surface);
-  overflow: hidden;
+  min-height: 220px;
+  height: 312px;
+  resize: vertical;
+  overflow: auto;
 }
 
 .json-diff__table-scroll {
-  max-height: 312px;
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
   overflow: auto;
 }
 
@@ -1263,9 +1270,10 @@ img {
 
 .json-diff__empty {
   display: flex;
+  flex: 1 1 auto;
   align-items: center;
   justify-content: center;
-  min-height: 180px;
+  min-height: 100%;
   padding: 24px;
   color: var(--text-muted);
   font-size: 0.9375rem;
