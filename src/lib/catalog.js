@@ -55,6 +55,14 @@ const TOOL_DEFINITIONS = [
     tags: ["json", "sort", "排序"],
   },
   {
+    id: "json-diff",
+    slug: "json-diff",
+    name: { zh: "JSON对比", en: "JSON Diff" },
+    categoryId: "data-json",
+    rendererId: "json",
+    tags: ["json", "diff", "compare", "对比", "比较"],
+  },
+  {
     id: "json-xml",
     slug: "json-to-xml",
     name: { zh: "JSON转XML", en: "JSON to XML" },

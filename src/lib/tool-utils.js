@@ -66,6 +66,8 @@ export function minifyJson(input) {
   return JSON.stringify(safeJsonParse(input));
 }
 
+const JSON_DIFF_MISSING = Symbol("json-diff-missing");
+
 export function escapeJsonString(input) {
   return JSON.stringify(input);
 }
@@ -350,6 +352,162 @@ export function decodeHtmlEntities(input) {
   const textarea = document.createElement("textarea");
   textarea.innerHTML = input;
   return textarea.value;
+}
+
+function isJsonPrimitive(value) {
+  return value === null || typeof value !== "object";
+}
+
+function hasOwn(object, key) {
+  return Object.prototype.hasOwnProperty.call(object, key);
+}
+
+function appendJsonPath(base, segment) {
+  if (typeof segment === "number") {
+    return `${base}[${segment}]`;
+  }
+  return base ? `${base}.${segment}` : segment;
+}
+
+function createJsonDiffRow(status, path, leftValue, rightValue) {
+  return {
+    id: `${path || "$"}:${status}`,
+    status,
+    path: path || "$",
+    leftValue,
+    rightValue,
+  };
+}
+
+function hasSameKeys(leftKeys, rightKeys) {
+  if (leftKeys.length !== rightKeys.length) {
+    return false;
+  }
+  const rightKeySet = new Set(rightKeys);
+  return leftKeys.every((key) => rightKeySet.has(key));
+}
+
+function collectJsonDiffRows(leftValue, rightValue, path, rows, { orderSensitiveObjects }) {
+  if (leftValue === JSON_DIFF_MISSING) {
+    rows.push(createJsonDiffRow("added", path, JSON_DIFF_MISSING, rightValue));
+    return;
+  }
+
+  if (rightValue === JSON_DIFF_MISSING) {
+    rows.push(createJsonDiffRow("deleted", path, leftValue, JSON_DIFF_MISSING));
+    return;
+  }
+
+  const leftIsArray = Array.isArray(leftValue);
+  const rightIsArray = Array.isArray(rightValue);
+
+  if (leftIsArray !== rightIsArray) {
+    rows.push(createJsonDiffRow("modified", path, leftValue, rightValue));
+    return;
+  }
+
+  if (isJsonPrimitive(leftValue) || isJsonPrimitive(rightValue)) {
+    rows.push(
+      createJsonDiffRow(
+        Object.is(leftValue, rightValue) ? "same" : "modified",
+        path,
+        leftValue,
+        rightValue,
+      ),
+    );
+    return;
+  }
+
+  if (leftIsArray && rightIsArray) {
+    if (!leftValue.length && !rightValue.length) {
+      rows.push(createJsonDiffRow("same", path, leftValue, rightValue));
+      return;
+    }
+
+    const maxLength = Math.max(leftValue.length, rightValue.length);
+    for (let index = 0; index < maxLength; index += 1) {
+      collectJsonDiffRows(
+        index < leftValue.length ? leftValue[index] : JSON_DIFF_MISSING,
+        index < rightValue.length ? rightValue[index] : JSON_DIFF_MISSING,
+        appendJsonPath(path, index),
+        rows,
+        { orderSensitiveObjects },
+      );
+    }
+    return;
+  }
+
+  const leftKeys = Object.keys(leftValue);
+  const rightKeys = Object.keys(rightValue);
+  const hasSameKeyOrder = leftKeys.every((key, index) => key === rightKeys[index]);
+
+  if (
+    orderSensitiveObjects &&
+    hasSameKeys(leftKeys, rightKeys) &&
+    !hasSameKeyOrder &&
+    JSON.stringify(sortJsonValue(leftValue)) === JSON.stringify(sortJsonValue(rightValue))
+  ) {
+    rows.push(createJsonDiffRow("modified", path, leftValue, rightValue));
+    return;
+  }
+
+  const nextKeys = leftKeys.concat(rightKeys.filter((key) => !hasOwn(leftValue, key)));
+
+  if (!nextKeys.length) {
+    rows.push(createJsonDiffRow("same", path, leftValue, rightValue));
+    return;
+  }
+
+  nextKeys.forEach((key) => {
+    collectJsonDiffRows(
+      hasOwn(leftValue, key) ? leftValue[key] : JSON_DIFF_MISSING,
+      hasOwn(rightValue, key) ? rightValue[key] : JSON_DIFF_MISSING,
+      appendJsonPath(path, key),
+      rows,
+      { orderSensitiveObjects },
+    );
+  });
+}
+
+export function diffJsonValues(leftValue, rightValue, { sortKeys = false } = {}) {
+  const normalizedLeft = sortKeys ? sortJsonValue(leftValue) : leftValue;
+  const normalizedRight = sortKeys ? sortJsonValue(rightValue) : rightValue;
+  const rows = [];
+
+  collectJsonDiffRows(normalizedLeft, normalizedRight, "", rows, {
+    orderSensitiveObjects: !sortKeys,
+  });
+
+  const counts = rows.reduce(
+    (summary, row) => {
+      summary[row.status] += 1;
+      return summary;
+    },
+    {
+      added: 0,
+      deleted: 0,
+      modified: 0,
+      same: 0,
+    },
+  );
+
+  return {
+    rows,
+    counts: {
+      ...counts,
+      total: rows.length,
+    },
+  };
+}
+
+export function formatJsonDiffValue(value) {
+  if (value === JSON_DIFF_MISSING || value === undefined) {
+    return "-";
+  }
+  if (typeof value === "string") {
+    return value;
+  }
+  return JSON.stringify(value);
 }
 
 export function diffTexts(left, right) {
