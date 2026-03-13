@@ -14,24 +14,63 @@ import {
   SITE_NAME_EN,
 } from "./site.js";
 
+const ENGLISH_PATH_PREFIX = "/en";
+
 function normalizePath(pathname) {
   if (!pathname || pathname === "/") {
     return "/";
   }
-  return pathname.endsWith("/") ? pathname.slice(0, -1) : pathname;
+  const withLeadingSlash = pathname.startsWith("/") ? pathname : `/${pathname}`;
+  const trimmed = withLeadingSlash.endsWith("/")
+    ? withLeadingSlash.slice(0, -1)
+    : withLeadingSlash;
+  return trimmed || "/";
+}
+
+function localizeBasePath(pathname, language = DEFAULT_LANGUAGE) {
+  const clean = normalizePath(pathname);
+  if (clean === "/") {
+    return language === "en" ? `${ENGLISH_PATH_PREFIX}/` : "/";
+  }
+  return language === "en" ? `${ENGLISH_PATH_PREFIX}${clean}/` : `${clean}/`;
+}
+
+function splitLocalizedPath(pathname) {
+  const clean = normalizePath(pathname);
+  if (clean === ENGLISH_PATH_PREFIX) {
+    return { language: "en", pathname: "/" };
+  }
+  if (clean.startsWith(`${ENGLISH_PATH_PREFIX}/`)) {
+    return {
+      language: "en",
+      pathname: clean.slice(ENGLISH_PATH_PREFIX.length) || "/",
+    };
+  }
+  return { language: DEFAULT_LANGUAGE, pathname: clean };
+}
+
+export function localizePath(pathname, language = DEFAULT_LANGUAGE) {
+  const { pathname: basePath } = splitLocalizedPath(pathname);
+  return localizeBasePath(basePath, language);
+}
+
+export function getLanguageFromPath(pathname) {
+  return splitLocalizedPath(pathname).language;
 }
 
 export function resolveRoute(pathname) {
-  const clean = normalizePath(pathname);
+  const { language, pathname: clean } = splitLocalizedPath(pathname);
+  const localizedPath = localizeBasePath(clean, language);
+
   if (clean === "/") {
-    return { type: "home", page: PAGES.home, pathname: "/" };
+    return { type: "home", page: PAGES.home, language, pathname: localizedPath };
   }
 
   if (clean.startsWith("/tools/")) {
     const slug = clean.replace("/tools/", "");
     const tool = TOOL_BY_SLUG[slug] || TOOL_BY_ID[TOOL_SLUG_ALIASES[slug]];
     if (tool) {
-      return { type: "tool", tool, pathname: clean };
+      return { type: "tool", tool, language, pathname: localizedPath };
     }
   }
 
@@ -39,26 +78,44 @@ export function resolveRoute(pathname) {
     (entry) => entry.slug && clean === `/${entry.slug}`,
   );
   if (page) {
-    return { type: "page", page, pathname: clean };
+    return { type: "page", page, language, pathname: localizedPath };
   }
 
-  return { type: "missing", pathname: clean };
+  return { type: "missing", language, pathname: localizedPath };
 }
 
-export function buildPathForTool(toolId) {
+export function buildPathForTool(toolId, language = DEFAULT_LANGUAGE) {
   const tool = TOOL_BY_ID[toolId];
-  return tool ? `/tools/${tool.slug}/` : "/";
+  return tool ? localizeBasePath(`/tools/${tool.slug}`, language) : localizeBasePath("/", language);
 }
 
-export function buildPathForPage(pageId) {
+export function buildPathForPage(pageId, language = DEFAULT_LANGUAGE) {
   const page = PAGES[pageId];
   if (!page) {
-    return "/";
+    return localizeBasePath("/", language);
   }
-  return page.slug ? `/${page.slug}/` : "/";
+  return page.slug
+    ? localizeBasePath(`/${page.slug}`, language)
+    : localizeBasePath("/", language);
 }
 
-export function buildMeta(route, language = DEFAULT_LANGUAGE) {
+export function buildPathForRoute(route, language = route?.language || DEFAULT_LANGUAGE) {
+  if (!route) {
+    return buildPathForPage("home", language);
+  }
+  if (route.type === "tool") {
+    return buildPathForTool(route.tool.id, language);
+  }
+  if (route.type === "page") {
+    return buildPathForPage(route.page.id, language);
+  }
+  if (route.type === "home") {
+    return buildPathForPage("home", language);
+  }
+  return localizePath(route.pathname || "/", language);
+}
+
+export function buildMeta(route, language = route?.language || DEFAULT_LANGUAGE) {
   const siteName = language === "en" ? SITE_NAME_EN : SITE_NAME;
 
   if (route.type === "tool") {
@@ -67,7 +124,7 @@ export function buildMeta(route, language = DEFAULT_LANGUAGE) {
     return {
       title,
       description,
-      canonicalPath: buildPathForTool(route.tool.id),
+      canonicalPath: buildPathForTool(route.tool.id, language),
       heading: route.tool.name[language],
       jsonLd: {
         "@context": "https://schema.org",
@@ -90,7 +147,7 @@ export function buildMeta(route, language = DEFAULT_LANGUAGE) {
     return {
       title,
       description: route.page.description[language],
-      canonicalPath: buildPathForPage(route.page.id),
+      canonicalPath: buildPathForPage(route.page.id, language),
       heading: route.page.title[language],
       jsonLd: {
         "@context": "https://schema.org",
@@ -117,7 +174,7 @@ export function buildMeta(route, language = DEFAULT_LANGUAGE) {
   return {
     title: siteName,
     description: SITE_DESCRIPTION[language],
-    canonicalPath: "/",
+    canonicalPath: buildPathForPage("home", language),
     heading: siteName,
     jsonLd: {
       "@context": "https://schema.org",
@@ -127,7 +184,10 @@ export function buildMeta(route, language = DEFAULT_LANGUAGE) {
       description: SITE_DESCRIPTION[language],
       potentialAction: {
         "@type": "SearchAction",
-        target: `${DEFAULT_SITE_URL}/tools/{search_term_string}/`,
+        target: new URL(
+          localizeBasePath("/tools/{search_term_string}", language),
+          DEFAULT_SITE_URL,
+        ).toString(),
         "query-input": "required name=search_term_string",
       },
     },
@@ -193,11 +253,19 @@ export function applyMeta(route, language = DEFAULT_LANGUAGE) {
   return meta;
 }
 
-export function listAllPaths({ includeAliases = false } = {}) {
-  const toolPaths = ALL_TOOLS.map((tool) => buildPathForTool(tool.id));
+export function listAllPaths({ includeAliases = false, languages = ["zh", "en"] } = {}) {
+  const toolPaths = languages.flatMap((language) =>
+    ALL_TOOLS.map((tool) => buildPathForTool(tool.id, language)),
+  );
   const aliasPaths = includeAliases
-    ? Object.keys(TOOL_SLUG_ALIASES).map((slug) => `/tools/${slug}/`)
+    ? languages.flatMap((language) =>
+        Object.keys(TOOL_SLUG_ALIASES).map((slug) =>
+          localizeBasePath(`/tools/${slug}`, language),
+        ),
+      )
     : [];
-  const pagePaths = Object.values(PAGES).map((page) => buildPathForPage(page.id));
+  const pagePaths = languages.flatMap((language) =>
+    Object.values(PAGES).map((page) => buildPathForPage(page.id, language)),
+  );
   return Array.from(new Set([...pagePaths, ...toolPaths, ...aliasPaths]));
 }

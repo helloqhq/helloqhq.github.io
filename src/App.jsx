@@ -61,8 +61,14 @@ import {
 import { ToastProvider } from "./components/toast";
 import { CATEGORIES, CATEGORY_BY_ID, ALL_TOOLS } from "./lib/catalog";
 import { CONTACT_CONTENT, DISCLAIMER_CONTENT, PRIVACY_CONTENT } from "./lib/legal";
-import { applyMeta, buildPathForPage, buildPathForTool, resolveRoute } from "./lib/seo";
-import { DEFAULT_LANGUAGE, SITE_NAME, SITE_NAME_EN, STORAGE_KEYS } from "./lib/site";
+import {
+  applyMeta,
+  buildPathForPage,
+  buildPathForRoute,
+  buildPathForTool,
+  resolveRoute,
+} from "./lib/seo";
+import { SITE_NAME, SITE_NAME_EN, STORAGE_KEYS } from "./lib/site";
 import { JsonTools } from "./tools/JsonTools";
 import { EncodingTools } from "./tools/EncodingTools";
 import { TextTools } from "./tools/TextTools";
@@ -339,7 +345,9 @@ function MainContent({ route, language, onNavigate, immersiveMode }) {
         <CardDescription>{t("页面不存在，请返回首页或搜索工具。", "The page could not be found. Return home or search for a tool.")}</CardDescription>
       </CardHeader>
       <CardContent>
-        <Button onClick={() => onNavigate("/")}>{t("返回首页", "Back to home")}</Button>
+        <Button onClick={() => onNavigate(buildPathForPage("home", language))}>
+          {t("返回首页", "Back to home")}
+        </Button>
       </CardContent>
     </Card>
   );
@@ -347,8 +355,9 @@ function MainContent({ route, language, onNavigate, immersiveMode }) {
 
 function AppInner() {
   const defaultHomeTool = ALL_TOOLS.find((tool) => tool.id === HOME_TOOL_ID) || ALL_TOOLS[0];
-  const [route, setRoute] = useState(() => resolveRoute(window.location.pathname));
-  const [language, setLanguage] = useState(() => getStoredValue(STORAGE_KEYS.language, DEFAULT_LANGUAGE));
+  const initialRoute = resolveRoute(window.location.pathname);
+  const [route, setRoute] = useState(initialRoute);
+  const [language, setLanguage] = useState(initialRoute.language);
   const [sidebarOpen, setSidebarOpen] = useState(() => !isCompactViewport());
   const [search, setSearch] = useState("");
   const [mobileSearch, setMobileSearch] = useState(false);
@@ -356,8 +365,14 @@ function AppInner() {
   const [openCategory, setOpenCategory] = useState(route.type === "tool" ? route.tool.categoryId : defaultHomeTool.categoryId);
 
   useEffect(() => {
+    function syncRoute(pathname) {
+      const nextRoute = resolveRoute(pathname);
+      setRoute(nextRoute);
+      setLanguage(nextRoute.language);
+    }
+
     function handlePopState() {
-      setRoute(resolveRoute(window.location.pathname));
+      syncRoute(window.location.pathname);
     }
     window.addEventListener("popstate", handlePopState);
     return () => window.removeEventListener("popstate", handlePopState);
@@ -429,17 +444,25 @@ function AppInner() {
 
   function navigate(path) {
     const target = path.endsWith("/") || path === "/" ? path : `${path}/`;
-    if (window.location.pathname === target) {
+    const nextRoute = resolveRoute(target);
+    const currentPath = resolveRoute(window.location.pathname).pathname;
+    if (currentPath === nextRoute.pathname) {
       return;
     }
     window.history.pushState({}, "", target);
-    setRoute(resolveRoute(target));
+    setRoute(nextRoute);
+    setLanguage(nextRoute.language);
     window.scrollTo({ top: 0, behavior: "smooth" });
     setSearch("");
     setMobileSearch(false);
     if (isCompactViewport()) {
       setSidebarOpen(false);
     }
+  }
+
+  function toggleLanguage() {
+    const nextLanguage = language === "en" ? "zh" : "en";
+    navigate(buildPathForRoute(route, nextLanguage));
   }
 
   const currentTitle = activeWorkspaceTool
@@ -493,7 +516,7 @@ function AppInner() {
                 variant="ghost"
                 size="sm"
                 className="header-language-toggle"
-                onClick={() => setLanguage((value) => (value === "zh" ? "en" : "zh"))}
+                onClick={toggleLanguage}
                 title={language === "en" ? "切换为简体中文" : "Switch to English"}
                 aria-label={language === "en" ? "Current language: English. Switch to Simplified Chinese." : "当前语言：简体中文。点击切换为英文。"}
               >
@@ -546,7 +569,7 @@ function AppInner() {
                                 ? "tool-link--active"
                                 : ""
                             }`}
-                            onClick={() => navigate(buildPathForTool(tool.id))}
+                            onClick={() => navigate(buildPathForTool(tool.id, language))}
                           >
                             <span className="tool-link__label">
                               <ToolIcon size={15} />
@@ -596,15 +619,15 @@ function AppInner() {
         <footer className="site-footer">
           <div className="site-footer__inner">
             <div className="site-footer__links">
-              <button type="button" onClick={() => navigate(buildPathForPage("privacy"))}>
+              <button type="button" onClick={() => navigate(buildPathForPage("privacy", language))}>
                 {language === "en" ? "Privacy Policy" : "隐私协议"}
               </button>
               <span className="site-footer__separator">|</span>
-              <button type="button" onClick={() => navigate(buildPathForPage("disclaimer"))}>
+              <button type="button" onClick={() => navigate(buildPathForPage("disclaimer", language))}>
                 {language === "en" ? "Disclaimer" : "免责声明"}
               </button>
               <span className="site-footer__separator">|</span>
-              <button type="button" onClick={() => navigate(buildPathForPage("contact"))}>
+              <button type="button" onClick={() => navigate(buildPathForPage("contact", language))}>
                 {language === "en" ? "Contact Us" : "联系我们"}
               </button>
             </div>
@@ -625,7 +648,7 @@ function AppInner() {
                     type="button"
                     key={tool.id}
                     className="search-result"
-                    onClick={() => navigate(buildPathForTool(tool.id))}
+                    onClick={() => navigate(buildPathForTool(tool.id, language))}
                   >
                     <span className="search-result__title">
                       <ToolIcon size={15} />

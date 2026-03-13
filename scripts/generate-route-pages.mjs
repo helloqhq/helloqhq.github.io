@@ -33,10 +33,11 @@ function createTemplate({
   ogType,
   robots,
   jsonLd,
+  language,
 }) {
   const canonical = new URL(canonicalPath, siteUrl).toString();
   return `<!doctype html>
-<html lang="zh-CN">
+<html lang="${language === "en" ? "en" : "zh-CN"}">
   <head>
 ${createGoogleTag()}
     <meta charset="UTF-8" />
@@ -79,7 +80,7 @@ function escapeHtml(value) {
 
 for (const path of renderPaths) {
   const route = resolveRoute(path);
-  const meta = buildMeta(route, "zh");
+  const meta = buildMeta(route, route.language);
   const html = createTemplate({
     title: meta.title,
     description: meta.description,
@@ -88,6 +89,7 @@ for (const path of renderPaths) {
     ogType: route.type === "tool" ? "article" : "website",
     robots: meta.robots,
     jsonLd: meta.jsonLd,
+    language: route.language,
   });
 
   const target = path === "/" ? resolve(cwd, "index.html") : resolve(cwd, `.${path}`, "index.html");
