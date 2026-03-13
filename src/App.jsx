@@ -59,7 +59,7 @@ import {
   Input,
 } from "./components/ui";
 import { ToastProvider } from "./components/toast";
-import { CATEGORIES, ALL_TOOLS } from "./lib/catalog";
+import { CATEGORIES, CATEGORY_BY_ID, ALL_TOOLS } from "./lib/catalog";
 import { CONTACT_CONTENT, DISCLAIMER_CONTENT, PRIVACY_CONTENT } from "./lib/legal";
 import { applyMeta, buildPathForPage, buildPathForTool, resolveRoute } from "./lib/seo";
 import { DEFAULT_LANGUAGE, SITE_NAME, SITE_NAME_EN, STORAGE_KEYS } from "./lib/site";
@@ -78,17 +78,15 @@ import { ColorTools } from "./tools/ColorTools";
 const HOME_TOOL_ID = "json";
 
 const CATEGORY_ICONS = {
-  json: FileText,
+  "data-json": FileJson,
   encoding: Binary,
-  text: Type,
-  crypto: Shield,
-  generators: Sparkles,
-  converters: ArrowLeftRight,
-  calculation: Calculator,
-  image: ImageIcon,
-  math: Sigma,
-  network: Globe,
-  colors: Palette,
+  security: Shield,
+  "text-docs": Type,
+  numeric: ArrowLeftRight,
+  "math-random": Sigma,
+  "image-canvas": ImageIcon,
+  "network-debug": Globe,
+  "color-design": Palette,
 };
 
 const PAGE_ICONS = {
@@ -198,37 +196,38 @@ function getToolIcon(tool) {
 
 function ToolRenderer({ tool, language }) {
   const props = { tool, language };
-  if (tool.categoryId === "json") {
+  const rendererId = tool.rendererId || tool.categoryId;
+  if (rendererId === "json") {
     return <JsonTools {...props} />;
   }
-  if (tool.categoryId === "encoding") {
+  if (rendererId === "encoding") {
     return <EncodingTools {...props} />;
   }
-  if (tool.categoryId === "text") {
+  if (rendererId === "text") {
     return <TextTools {...props} />;
   }
-  if (tool.categoryId === "crypto") {
+  if (rendererId === "crypto") {
     return <CryptoTools {...props} />;
   }
-  if (tool.categoryId === "generators") {
+  if (rendererId === "generators") {
     return <GeneratorTools {...props} />;
   }
-  if (tool.categoryId === "converters") {
+  if (rendererId === "converters") {
     return <ConverterTools {...props} />;
   }
-  if (tool.categoryId === "calculation") {
+  if (rendererId === "calculation") {
     return <CalculationTools {...props} />;
   }
-  if (tool.categoryId === "image") {
+  if (rendererId === "image") {
     return <ImageTools {...props} />;
   }
-  if (tool.categoryId === "math") {
+  if (rendererId === "math") {
     return <MathTools {...props} />;
   }
-  if (tool.categoryId === "network") {
+  if (rendererId === "network") {
     return <NetworkTools {...props} />;
   }
-  if (tool.categoryId === "colors") {
+  if (rendererId === "colors") {
     return <ColorTools {...props} />;
   }
   return null;
@@ -354,7 +353,7 @@ function AppInner() {
   const [search, setSearch] = useState("");
   const [mobileSearch, setMobileSearch] = useState(false);
   const [immersiveMode, setImmersiveMode] = useState(() => getStoredValue(STORAGE_KEYS.immersive, "false") === "true");
-  const [openCategory, setOpenCategory] = useState(route.type === "tool" ? route.tool.categoryId : "json");
+  const [openCategory, setOpenCategory] = useState(route.type === "tool" ? route.tool.categoryId : defaultHomeTool.categoryId);
 
   useEffect(() => {
     function handlePopState() {
@@ -414,12 +413,14 @@ function AppInner() {
     }
     const keyword = search.trim().toLowerCase();
     return ALL_TOOLS.filter((tool) => {
-      const category = CATEGORIES.find((item) => item.id === tool.categoryId);
+      const category = CATEGORY_BY_ID[tool.categoryId];
       return (
         tool.name.zh.toLowerCase().includes(keyword) ||
         tool.name.en.toLowerCase().includes(keyword) ||
+        tool.slug.toLowerCase().includes(keyword) ||
         category?.name.zh.toLowerCase().includes(keyword) ||
-        category?.name.en.toLowerCase().includes(keyword)
+        category?.name.en.toLowerCase().includes(keyword) ||
+        tool.tags?.some((tag) => tag.toLowerCase().includes(keyword))
       );
     }).slice(0, 18);
   }, [search]);
@@ -629,7 +630,7 @@ function AppInner() {
                       <strong>{tool.name[language]}</strong>
                     </span>
                     <span className="search-result__meta">
-                      {CATEGORIES.find((item) => item.id === tool.categoryId)?.name[language]}
+                      {CATEGORY_BY_ID[tool.categoryId]?.name[language]}
                     </span>
                   </button>
                 );
