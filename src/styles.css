@@ -482,10 +482,24 @@ img {
   box-shadow: none;
 }
 
+.card--markdown-tool {
+  gap: 16px;
+}
+
 .card__header {
   display: grid;
   gap: 6px;
   padding: 24px 24px 0;
+}
+
+.card--markdown-tool .card__header {
+  gap: 4px;
+  padding-top: 20px;
+}
+
+.card--markdown-tool .card__description {
+  max-width: 60ch;
+  font-size: 0.9375rem;
 }
 
 .card__title {
@@ -980,6 +994,28 @@ img {
 .tool-seo {
   display: grid;
   gap: 20px;
+}
+
+.markdown-tool {
+  gap: 14px;
+}
+
+.markdown-tool__grid {
+  gap: 12px 16px;
+  align-items: start;
+}
+
+.markdown-tool__panel {
+  gap: 6px;
+}
+
+.markdown-tool__textarea,
+.markdown-tool__preview {
+  min-height: 208px;
+}
+
+.markdown-tool__preview {
+  padding-top: 12px;
 }
 
 .tool-seo h2,

@@ -619,7 +619,7 @@ export function TextTools({ tool, language }) {
 
   if (tool.id === "markdown" || tool.id === "markdown-to-pdf" || tool.id === "markdown-to-word") {
     return (
-      <Card>
+      <Card className="card--markdown-tool">
         <CardHeader>
           <CardTitle>{tool.name[language]}</CardTitle>
           <CardDescription>
@@ -629,14 +629,23 @@ export function TextTools({ tool, language }) {
             )}
           </CardDescription>
         </CardHeader>
-        <CardContent className="tool-seo">
-          <div className="two-column">
-            <Field label="Markdown">
-              <Textarea mono size="lg" value={markdown} onChange={(event) => setMarkdown(event.target.value)} />
+        <CardContent className="tool-seo markdown-tool">
+          <div className="two-column markdown-tool__grid">
+            <Field label="Markdown" className="markdown-tool__panel">
+              <Textarea
+                className="markdown-tool__textarea"
+                mono
+                size="lg"
+                value={markdown}
+                onChange={(event) => setMarkdown(event.target.value)}
+              />
             </Field>
-            <div>
+            <div className="field markdown-tool__panel">
               <span className="field__label">{t("预览", "Preview")}</span>
-              <div className="result-block markdown-preview" dangerouslySetInnerHTML={{ __html: previewHtml }} />
+              <div
+                className="result-block markdown-preview markdown-tool__preview"
+                dangerouslySetInnerHTML={{ __html: previewHtml }}
+              />
             </div>
           </div>
           <div className="button-row">
