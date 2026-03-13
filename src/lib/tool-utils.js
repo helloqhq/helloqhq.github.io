@@ -947,89 +947,200 @@ export function asciiToText(input) {
 }
 
 export function parseMarkdown(markdown) {
-  const lines = markdown.split("\n");
+  const lines = markdown.replace(/\r\n?/g, "\n").split("\n");
   const html = [];
-  let inList = false;
-  let listType = "ul";
+  let listType = null;
   let inCode = false;
+  let codeLanguage = "";
+  let codeLines = [];
+  let tableRows = [];
 
   const flushList = () => {
-    if (inList) {
+    if (listType) {
       html.push(`</${listType}>`);
-      inList = false;
+      listType = null;
     }
   };
 
-  for (const line of lines) {
-    if (line.startsWith("```")) {
-      flushList();
-      html.push(inCode ? "</code></pre>" : "<pre><code>");
-      inCode = !inCode;
-      continue;
-    }
+  const flushCode = () => {
     if (inCode) {
-      html.push(escapeHtml(line));
-      continue;
+      const className = codeLanguage
+        ? ` class="language-${escapeAttribute(slugifyLanguage(codeLanguage))}"`
+        : "";
+      html.push(`<pre><code${className}>${escapeHtml(codeLines.join("\n"))}</code></pre>`);
+      inCode = false;
+      codeLanguage = "";
+      codeLines = [];
     }
-    if (/^###\s+/.test(line)) {
-      flushList();
-      html.push(`<h3>${inlineMarkdown(line.replace(/^###\s+/, ""))}</h3>`);
-      continue;
+  };
+
+  const flushTable = () => {
+    if (!tableRows.length) {
+      return;
     }
-    if (/^##\s+/.test(line)) {
-      flushList();
-      html.push(`<h2>${inlineMarkdown(line.replace(/^##\s+/, ""))}</h2>`);
-      continue;
-    }
-    if (/^#\s+/.test(line)) {
-      flushList();
-      html.push(`<h1>${inlineMarkdown(line.replace(/^#\s+/, ""))}</h1>`);
-      continue;
-    }
-    if (/^[-*]\s+/.test(line)) {
-      if (!inList || listType !== "ul") {
-        flushList();
-        html.push("<ul>");
-        inList = true;
-        listType = "ul";
-      }
-      html.push(`<li>${inlineMarkdown(line.replace(/^[-*]\s+/, ""))}</li>`);
-      continue;
-    }
-    if (/^\d+\.\s+/.test(line)) {
-      if (!inList || listType !== "ol") {
-        flushList();
-        html.push("<ol>");
-        inList = true;
-        listType = "ol";
-      }
-      html.push(`<li>${inlineMarkdown(line.replace(/^\d+\.\s+/, ""))}</li>`);
-      continue;
-    }
-    if (/^>\s+/.test(line)) {
-      flushList();
-      html.push(`<blockquote>${inlineMarkdown(line.replace(/^>\s+/, ""))}</blockquote>`);
-      continue;
-    }
-    if (!line.trim()) {
-      flushList();
-      html.push("<br />");
-      continue;
-    }
+
+    const [headerRow, ...bodyRows] = tableRows;
+    const headerHtml = headerRow.map((cell) => `<th>${inlineMarkdown(cell)}</th>`).join("");
+    const bodyHtml = bodyRows.length
+      ? `<tbody>${bodyRows
+          .map(
+            (row) =>
+              `<tr>${row.map((cell) => `<td>${inlineMarkdown(cell)}</td>`).join("")}</tr>`,
+          )
+          .join("")}</tbody>`
+      : "";
+
+    html.push(`<table><thead><tr>${headerHtml}</tr></thead>${bodyHtml}</table>`);
+    tableRows = [];
+  };
+
+  const flushStructuredBlocks = () => {
     flushList();
-    html.push(`<p>${inlineMarkdown(line)}</p>`);
+    flushTable();
+  };
+
+  for (let index = 0; index < lines.length; index += 1) {
+    const line = lines[index];
+    const nextLine = lines[index + 1] ?? "";
+
+    if (/^\s*```/.test(line)) {
+      flushStructuredBlocks();
+      if (inCode) {
+        flushCode();
+      } else {
+        inCode = true;
+        codeLanguage = line.replace(/^\s*```/, "").trim();
+        codeLines = [];
+      }
+      continue;
+    }
+
+    if (inCode) {
+      codeLines.push(line);
+      continue;
+    }
+
+    if (tableRows.length && isTableRow(line)) {
+      tableRows.push(parseTableCells(line));
+      continue;
+    }
+
+    if (tableRows.length) {
+      flushTable();
+    }
+
+    if (!line.trim()) {
+      flushStructuredBlocks();
+      continue;
+    }
+
+    if (isTableHeader(line, nextLine)) {
+      flushList();
+      tableRows.push(parseTableCells(line));
+      index += 1;
+      continue;
+    }
+
+    if (/^\s*#{1,6}\s+/.test(line)) {
+      flushStructuredBlocks();
+      const headingMatch = line.match(/^\s*(#{1,6})\s+(.*)$/);
+      const level = Math.min(headingMatch[1].length, 6);
+      html.push(`<h${level}>${inlineMarkdown(headingMatch[2])}</h${level}>`);
+      continue;
+    }
+
+    if (/^\s*([-*_])(?:\s*\1){2,}\s*$/.test(line)) {
+      flushStructuredBlocks();
+      html.push("<hr />");
+      continue;
+    }
+
+    if (/^\s*>\s+/.test(line)) {
+      flushStructuredBlocks();
+      html.push(`<blockquote><p>${inlineMarkdown(line.replace(/^\s*>\s+/, ""))}</p></blockquote>`);
+      continue;
+    }
+
+    if (/^\s*[-*+]\s+/.test(line) || /^\s*\d+\.\s+/.test(line)) {
+      const isOrdered = /^\s*\d+\.\s+/.test(line);
+      const nextListType = isOrdered ? "ol" : "ul";
+      const listContent = line.replace(/^\s*(?:[-*+]|\d+\.)\s+/, "");
+      const taskMatch = listContent.match(/^\[( |x|X)\]\s+(.*)$/);
+
+      if (listType !== nextListType) {
+        flushList();
+        html.push(`<${nextListType}>`);
+        listType = nextListType;
+      }
+
+      if (taskMatch) {
+        const checked = taskMatch[1].toLowerCase() === "x";
+        html.push(
+          `<li class="task-list-item"><span class="task-list-item__check${
+            checked ? " task-list-item__check--checked" : ""
+          }" aria-hidden="true">${checked ? "✓" : ""}</span><span>${inlineMarkdown(
+            taskMatch[2],
+          )}</span></li>`,
+        );
+      } else {
+        html.push(`<li>${inlineMarkdown(listContent)}</li>`);
+      }
+      continue;
+    }
+
+    flushStructuredBlocks();
+    html.push(`<p>${inlineMarkdown(line.trim())}</p>`);
   }
 
-  flushList();
+  flushCode();
+  flushStructuredBlocks();
   return html.join("");
 }
 
 function inlineMarkdown(line) {
-  return escapeHtml(line)
-    .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
-    .replace(/\*(.*?)\*/g, "<em>$1</em>")
-    .replace(/`([^`]+)`/g, '<span class="inline-code">$1</span>')
-    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noreferrer">$1</a>');
+  const richTokens = [];
+
+  const tokenize = (markup) => {
+    const token = `@@TOKEN_${richTokens.length}@@`;
+    richTokens.push(markup);
+    return token;
+  };
+
+  let html = line
+    .replace(/`([^`]+)`/g, (_, code) =>
+      tokenize(`<code class="inline-code">${escapeHtml(code)}</code>`),
+    )
+    .replace(/!\[([^\]]*)\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g, (_, alt, url) => {
+      const safeUrl = sanitizeUrl(url);
+      if (!safeUrl) {
+        return escapeHtml(alt);
+      }
+      return tokenize(
+        `<img src="${safeUrl}" alt="${escapeAttribute(alt)}" loading="lazy" />`,
+      );
+    })
+    .replace(/\[([^\]]+)\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g, (_, label, url) => {
+      const safeUrl = sanitizeUrl(url);
+      const external = /^https?:/i.test(url.trim());
+      return tokenize(
+        `<a href="${safeUrl || "#"}"${external ? ' target="_blank" rel="noreferrer"' : ""}>${escapeHtml(
+          label,
+        )}</a>`,
+      );
+    });
+
+  html = escapeHtml(html)
+    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+    .replace(/__(.+?)__/g, "<strong>$1</strong>")
+    .replace(/~~(.+?)~~/g, "<del>$1</del>")
+    .replace(/\*([^*]+)\*/g, "<em>$1</em>")
+    .replace(/_([^_]+)_/g, "<em>$1</em>");
+
+  richTokens.forEach((token, index) => {
+    html = html.replace(`@@TOKEN_${index}@@`, token);
+  });
+
+  return html;
 }
 
 function escapeHtml(input) {
@@ -1037,6 +1148,54 @@ function escapeHtml(input) {
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;");
+}
+
+function escapeAttribute(input) {
+  return escapeHtml(input).replaceAll('"', "&quot;");
+}
+
+function sanitizeUrl(url) {
+  const normalized = url.trim();
+
+  if (!normalized) {
+    return "";
+  }
+
+  if (/^data:image\//i.test(normalized)) {
+    return escapeAttribute(normalized);
+  }
+
+  if (/^(https?:|mailto:|tel:|\/|#|\.\/|\.\.\/)/i.test(normalized)) {
+    return escapeAttribute(normalized);
+  }
+
+  return "";
+}
+
+function slugifyLanguage(language) {
+  return language.toLowerCase().replace(/[^a-z0-9_-]+/g, "-");
+}
+
+function isTableHeader(line, nextLine) {
+  return isTableRow(line) && isTableDivider(nextLine);
+}
+
+function isTableRow(line) {
+  const trimmed = line.trim();
+  return trimmed.includes("|") && !/^\s*```/.test(trimmed);
+}
+
+function isTableDivider(line) {
+  return /^\s*\|?(?:\s*:?-+:?\s*\|)+\s*:?-+:?\s*\|?\s*$/.test(line);
+}
+
+function parseTableCells(line) {
+  return line
+    .trim()
+    .replace(/^\|/, "")
+    .replace(/\|$/, "")
+    .split("|")
+    .map((cell) => cell.trim());
 }
 
 export function toTimestamp(input) {

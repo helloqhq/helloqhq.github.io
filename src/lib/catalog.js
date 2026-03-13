@@ -297,10 +297,10 @@ const TOOL_DEFINITIONS = [
   {
     id: "markdown",
     slug: "markdown-preview",
-    name: { zh: "Markdown预览", en: "Markdown Preview" },
+    name: { zh: "Markdown编辑", en: "Markdown Editor" },
     categoryId: "text-docs",
     rendererId: "text",
-    tags: ["markdown", "preview", "md"],
+    tags: ["markdown", "editor", "preview", "md"],
   },
   {
     id: "markdown-to-pdf",

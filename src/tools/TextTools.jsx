@@ -2,10 +2,25 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeftRight,
   ArrowUpDown,
+  Bold,
   Copy,
   Eye,
   EyeOff,
   GitCompare,
+  Heading1,
+  Heading2,
+  Heading3,
+  Image,
+  Italic,
+  Link2,
+  List,
+  ListOrdered,
+  Minus,
+  Quote,
+  SquareCheck,
+  SquareCode,
+  Strikethrough,
+  Table,
   Trash2,
 } from "lucide-react";
 import {
@@ -41,14 +56,56 @@ import {
   textToAscii,
 } from "../lib/tool-utils";
 
-const SAMPLE_MARKDOWN = `# 在线工具箱
+const MARKDOWN_SAMPLES = {
+  zh: `# Markdown Editor
 
-## 说明
+## 功能亮点
 
-- 浏览器内运行
-- 支持 JSON、文本、图片与颜色工具
+一个简洁的 Markdown 预览工具，支持：
 
-> 适合开发与内容处理的日常场景。`;
+- **粗体** 和 *斜体* 文本
+- 无序列表与有序列表
+- 代码块
+- 引用
+
+### Code Example
+
+\`\`\`js
+function hello() {
+  console.log("Hello World!");
+}
+\`\`\`
+
+> 这是一段引用
+
+---
+
+[链接示例](https://utool.top/)`,
+  en: `# Markdown Editor
+
+## Features
+
+A simple Markdown preview tool that supports:
+
+- **Bold** and *italic* text
+- Lists and numbered lists
+- Code blocks
+- Blockquotes
+
+### Code Example
+
+\`\`\`js
+function hello() {
+  console.log("Hello World!");
+}
+\`\`\`
+
+> This is a blockquote
+
+---
+
+[Link example](https://utool.top/)`,
+};
 
 const TEXT_DIFF_LEFT_SAMPLE = `README.md
 src/App.jsx
@@ -736,14 +793,281 @@ function InvisibleCharsWorkspace({ language }) {
 export function TextTools({ tool, language }) {
   const toast = useToast();
   const t = (zh, en) => (language === "en" ? en : zh);
+  const initialMarkdown = MARKDOWN_SAMPLES[language] ?? MARKDOWN_SAMPLES.zh;
   const [input, setInput] = useState("online toolbox");
   const [output, setOutput] = useState("");
   const [regexPattern, setRegexPattern] = useState("\\btool\\w*");
   const [regexFlags, setRegexFlags] = useState("gi");
-  const [markdown, setMarkdown] = useState(SAMPLE_MARKDOWN);
+  const [markdown, setMarkdown] = useState(initialMarkdown);
+  const [markdownMode, setMarkdownMode] = useState("split");
+  const markdownSeedRef = useRef(initialMarkdown);
+  const markdownEditorRef = useRef(null);
+
+  useEffect(() => {
+    const nextSample = MARKDOWN_SAMPLES[language] ?? MARKDOWN_SAMPLES.zh;
+    setMarkdown((current) => (current === markdownSeedRef.current ? nextSample : current));
+    markdownSeedRef.current = nextSample;
+  }, [language]);
 
   const stats = useMemo(() => textStats(input), [input]);
   const previewHtml = useMemo(() => parseMarkdown(markdown), [markdown]);
+
+  const markdownModes = [
+    { id: "edit", label: t("编辑", "Edit") },
+    { id: "split", label: t("分栏", "Split") },
+    { id: "preview", label: t("预览", "Preview") },
+  ];
+
+  const markdownCardCopy = {
+    markdown: {
+      description: t(
+        "实时编辑并预览 Markdown 文档，并通过语法工具栏快速组织内容。",
+        "Edit and preview Markdown documents in real time, and compose faster with the syntax toolbar.",
+      ),
+    },
+    "markdown-to-pdf": {
+      description: t(
+        "编辑并预览 Markdown 内容，确认排版后可直接打开打印窗口导出 PDF。",
+        "Compose and preview Markdown, then open the print flow to export a PDF.",
+      ),
+    },
+    "markdown-to-word": {
+      description: t(
+        "编辑并预览 Markdown 内容，确认后可导出为 Word 兼容文档。",
+        "Compose and preview Markdown, then export it as a Word-compatible document.",
+      ),
+    },
+  };
+
+  const markdownCardDescription =
+    markdownCardCopy[tool.id]?.description ?? markdownCardCopy.markdown.description;
+
+  const focusMarkdownEditor = (selectionStart, selectionEnd) => {
+    window.requestAnimationFrame(() => {
+      const textarea = markdownEditorRef.current;
+      if (!textarea) {
+        return;
+      }
+
+      textarea.focus();
+      textarea.setSelectionRange(selectionStart, selectionEnd);
+    });
+  };
+
+  const updateMarkdownSelection = (transformer) => {
+    const textarea = markdownEditorRef.current;
+    if (!textarea) {
+      return;
+    }
+
+    const start = textarea.selectionStart ?? markdown.length;
+    const end = textarea.selectionEnd ?? markdown.length;
+    const result = transformer(markdown, start, end);
+
+    if (!result) {
+      return;
+    }
+
+    setMarkdown(result.value);
+    focusMarkdownEditor(result.selectionStart, result.selectionEnd);
+  };
+
+  const wrapMarkdownSelection = (before, after, placeholder) => {
+    updateMarkdownSelection((value, start, end) => {
+      const selected = value.slice(start, end);
+      const content = selected || placeholder;
+      const nextValue =
+        value.slice(0, start) + before + content + after + value.slice(end);
+      const selectionStart = start + before.length;
+      const selectionEnd = selectionStart + content.length;
+
+      return {
+        value: nextValue,
+        selectionStart,
+        selectionEnd,
+      };
+    });
+  };
+
+  const prefixMarkdownLines = (prefixBuilder, placeholder) => {
+    updateMarkdownSelection((value, start, end) => {
+      const blockStart = value.lastIndexOf("\n", Math.max(0, start - 1)) + 1;
+      let blockEnd = value.indexOf("\n", end);
+      if (blockEnd === -1) {
+        blockEnd = value.length;
+      }
+
+      const selectedBlock = value.slice(blockStart, blockEnd);
+      const lines = selectedBlock ? selectedBlock.split("\n") : [""];
+      const populatedLines = lines.map((line, index) => line || (index === 0 ? placeholder : ""));
+      const transformed = populatedLines
+        .map((line, index) => `${prefixBuilder(index)}${line}`)
+        .join("\n");
+
+      return {
+        value: value.slice(0, blockStart) + transformed + value.slice(blockEnd),
+        selectionStart: blockStart,
+        selectionEnd: blockStart + transformed.length,
+      };
+    });
+  };
+
+  const insertMarkdownSnippet = (snippet, selectionOffsetStart = 0, selectionOffsetEnd = 0) => {
+    updateMarkdownSelection((value, start, end) => {
+      const nextValue = value.slice(0, start) + snippet + value.slice(end);
+      const moveToEnd = selectionOffsetStart === 0 && selectionOffsetEnd === 0;
+      const selectionStart = moveToEnd ? start + snippet.length : start + selectionOffsetStart;
+      const selectionEnd =
+        moveToEnd
+          ? selectionStart
+          : selectionOffsetEnd > selectionOffsetStart
+            ? start + selectionOffsetEnd
+          : selectionStart;
+
+      return {
+        value: nextValue,
+        selectionStart,
+        selectionEnd,
+      };
+    });
+  };
+
+  const markdownToolbar = [
+    {
+      id: "h1",
+      icon: Heading1,
+      label: t("一级标题", "Heading 1"),
+      onClick: () => prefixMarkdownLines(() => "# ", t("输入标题", "Heading")),
+    },
+    {
+      id: "h2",
+      icon: Heading2,
+      label: t("二级标题", "Heading 2"),
+      onClick: () => prefixMarkdownLines(() => "## ", t("输入子标题", "Subheading")),
+    },
+    {
+      id: "h3",
+      icon: Heading3,
+      label: t("三级标题", "Heading 3"),
+      onClick: () => prefixMarkdownLines(() => "### ", t("输入小标题", "Section title")),
+    },
+    { id: "divider-1", type: "divider" },
+    {
+      id: "bold",
+      icon: Bold,
+      label: t("粗体", "Bold"),
+      onClick: () => wrapMarkdownSelection("**", "**", t("粗体文本", "Bold text")),
+    },
+    {
+      id: "italic",
+      icon: Italic,
+      label: t("斜体", "Italic"),
+      onClick: () => wrapMarkdownSelection("*", "*", t("斜体文本", "Italic text")),
+    },
+    {
+      id: "strike",
+      icon: Strikethrough,
+      label: t("删除线", "Strikethrough"),
+      onClick: () => wrapMarkdownSelection("~~", "~~", t("删除线文本", "Struck text")),
+    },
+    {
+      id: "inline-code",
+      label: "</>",
+      textOnly: true,
+      onClick: () => wrapMarkdownSelection("`", "`", t("代码", "code")),
+    },
+    { id: "divider-2", type: "divider" },
+    {
+      id: "link",
+      icon: Link2,
+      label: t("链接", "Link"),
+      onClick: () =>
+        updateMarkdownSelection((value, start, end) => {
+          const selected = value.slice(start, end) || t("链接文本", "Link text");
+          const snippet = `[${selected}](https://example.com)`;
+          const nextValue = value.slice(0, start) + snippet + value.slice(end);
+          const urlStart = start + snippet.indexOf("https://example.com");
+
+          return {
+            value: nextValue,
+            selectionStart: urlStart,
+            selectionEnd: urlStart + "https://example.com".length,
+          };
+        }),
+    },
+    {
+      id: "image",
+      icon: Image,
+      label: t("图片", "Image"),
+      onClick: () =>
+        insertMarkdownSnippet(
+          "![alt text](https://images.unsplash.com/photo-1557683316-973673baf926)",
+          2,
+          10,
+        ),
+    },
+    { id: "divider-3", type: "divider" },
+    {
+      id: "unordered-list",
+      icon: List,
+      label: t("无序列表", "Bulleted list"),
+      onClick: () => prefixMarkdownLines(() => "- ", t("列表项", "List item")),
+    },
+    {
+      id: "ordered-list",
+      icon: ListOrdered,
+      label: t("有序列表", "Numbered list"),
+      onClick: () => prefixMarkdownLines((index) => `${index + 1}. `, t("列表项", "List item")),
+    },
+    {
+      id: "quote",
+      icon: Quote,
+      label: t("引用", "Quote"),
+      onClick: () => prefixMarkdownLines(() => "> ", t("引用内容", "Quoted text")),
+    },
+    {
+      id: "code-block",
+      icon: SquareCode,
+      label: t("代码块", "Code block"),
+      onClick: () =>
+        updateMarkdownSelection((value, start, end) => {
+          const selected = value.slice(start, end) || 'console.log("Hello World!");';
+          const snippet = `\`\`\`js\n${selected}\n\`\`\``;
+          const nextValue = value.slice(0, start) + snippet + value.slice(end);
+          const codeStart = start + 6;
+
+          return {
+            value: nextValue,
+            selectionStart: codeStart,
+            selectionEnd: codeStart + selected.length,
+          };
+        }),
+    },
+    { id: "divider-4", type: "divider" },
+    {
+      id: "table",
+      icon: Table,
+      label: t("表格", "Table"),
+      onClick: () =>
+        insertMarkdownSnippet(
+          "| Column A | Column B |\n| --- | --- |\n| Value 1 | Value 2 |",
+          2,
+          10,
+        ),
+    },
+    {
+      id: "rule",
+      icon: Minus,
+      label: t("分隔线", "Horizontal rule"),
+      onClick: () => insertMarkdownSnippet("\n---\n"),
+    },
+    {
+      id: "task",
+      icon: SquareCheck,
+      label: t("任务列表", "Task list"),
+      onClick: () => prefixMarkdownLines(() => "- [ ] ", t("待办事项", "Todo item")),
+    },
+  ];
 
   function handleCopy(value = output) {
     copyText(value)
@@ -812,12 +1136,25 @@ export function TextTools({ tool, language }) {
       return;
     }
     win.document.write(
-      `<!doctype html><html><head><title>Markdown PDF</title><style>body{font-family:Arial,sans-serif;line-height:1.7;padding:32px;max-width:860px;margin:0 auto;}pre{background:#0f172a;color:#fff;padding:16px;border-radius:12px;overflow:auto;}code{background:#e2e8f0;padding:2px 6px;border-radius:6px;}blockquote{padding-left:16px;border-left:4px solid #94a3b8;color:#475569;}a{color:#2563eb;}</style></head><body>${previewHtml}</body></html>`,
+      `<!doctype html><html><head><title>Markdown PDF</title><style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif;line-height:1.8;padding:40px;max-width:860px;margin:0 auto;color:#111827;}h1,h2,h3,h4{color:#0f172a;margin:0 0 16px;}p,ul,ol,blockquote,table,pre{margin:0 0 20px;}code{background:#eff2f7;padding:2px 6px;border-radius:6px;font-family:"SFMono-Regular",Consolas,monospace;font-size:.92em;}pre{background:#f3f4f6;color:#111827;padding:16px;border-radius:12px;overflow:auto;border:1px solid #e5e7eb;}pre code{background:transparent;padding:0;}blockquote{padding:0 0 0 16px;border-left:4px solid #d1d5db;color:#4b5563;}table{border-collapse:collapse;width:100%;font-size:14px;}th,td{border:1px solid #e5e7eb;padding:10px 12px;text-align:left;}th{background:#f9fafb;}img{max-width:100%;border-radius:12px;}hr{border:none;border-top:1px solid #d1d5db;margin:24px 0;}a{color:#2563eb;text-decoration:none;}li + li{margin-top:8px;}</style></head><body>${previewHtml}</body></html>`,
     );
     win.document.close();
     win.focus();
     win.print();
     toast(t("已打开打印窗口，可另存为 PDF", "Print window opened for PDF export"), "success");
+  }
+
+  function restoreMarkdownSample() {
+    const sample = MARKDOWN_SAMPLES[language] ?? MARKDOWN_SAMPLES.zh;
+    markdownSeedRef.current = sample;
+    setMarkdown(sample);
+    toast(t("已恢复示例内容", "Example restored"), "success");
+  }
+
+  function clearMarkdownEditor() {
+    setMarkdown("");
+    toast(t("已清空 Markdown", "Markdown cleared"), "success");
+    focusMarkdownEditor(0, 0);
   }
 
   if (tool.id === "text-diff") {
@@ -912,42 +1249,109 @@ export function TextTools({ tool, language }) {
       <Card className="card--markdown-tool">
         <CardHeader>
           <CardTitle>{tool.name[language]}</CardTitle>
-          <CardDescription>
-            {t(
-              "输入 Markdown 后即可预览结构，并可导出到打印或 Word 文件。",
-              "Preview Markdown structure instantly and export to print or a Word file when needed.",
-            )}
-          </CardDescription>
+          <CardDescription>{markdownCardDescription}</CardDescription>
         </CardHeader>
         <CardContent className="tool-seo markdown-tool">
-          <div className="two-column markdown-tool__grid">
-            <Field label="Markdown" className="markdown-tool__panel">
-              <Textarea
-                className="markdown-tool__textarea"
-                mono
-                size="lg"
-                value={markdown}
-                onChange={(event) => setMarkdown(event.target.value)}
-              />
-            </Field>
-            <div className="field markdown-tool__panel">
-              <span className="field__label">{t("预览", "Preview")}</span>
-              <div
-                className="result-block markdown-preview markdown-tool__preview"
-                dangerouslySetInnerHTML={{ __html: previewHtml }}
-              />
-            </div>
+          <div className="markdown-tool__mode-switch" role="tablist" aria-label={t("编辑模式", "Editor mode")}>
+            {markdownModes.map((mode) => (
+              <button
+                key={mode.id}
+                type="button"
+                role="tab"
+                aria-selected={markdownMode === mode.id}
+                className={`markdown-tool__mode-button ${
+                  markdownMode === mode.id ? "markdown-tool__mode-button--active" : ""
+                }`.trim()}
+                onClick={() => setMarkdownMode(mode.id)}
+              >
+                {mode.label}
+              </button>
+            ))}
           </div>
-          <div className="button-row">
+          <div className={`markdown-tool__workspace markdown-tool__workspace--${markdownMode}`.trim()}>
+            {markdownMode !== "preview" ? (
+              <div className="field markdown-tool__panel markdown-tool__panel--editor">
+                <div className="markdown-tool__panel-head">
+                  <span className="field__label">Markdown</span>
+                </div>
+                <div
+                  className="markdown-tool__toolbar"
+                  role="toolbar"
+                  aria-label={t("Markdown 语法工具栏", "Markdown syntax toolbar")}
+                >
+                  {markdownToolbar.map((item) => {
+                    if (item.type === "divider") {
+                      return <span key={item.id} className="markdown-tool__toolbar-divider" aria-hidden="true" />;
+                    }
+
+                    const Icon = item.icon;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        className={`markdown-tool__tool-button ${
+                          item.textOnly ? "markdown-tool__tool-button--text" : ""
+                        }`.trim()}
+                        title={item.label}
+                        aria-label={item.label}
+                        onClick={item.onClick}
+                      >
+                        {Icon ? <Icon size={14} /> : item.textOnly ? <span>{item.label}</span> : null}
+                      </button>
+                    );
+                  })}
+                </div>
+                <Textarea
+                  ref={markdownEditorRef}
+                  className="markdown-tool__textarea"
+                  mono
+                  size="lg"
+                  value={markdown}
+                  placeholder={t("输入 Markdown 文本...", "Enter Markdown text...")}
+                  onChange={(event) => setMarkdown(event.target.value)}
+                />
+              </div>
+            ) : null}
+            {markdownMode !== "edit" ? (
+              <div className="field markdown-tool__panel markdown-tool__panel--preview">
+                <div className="markdown-tool__panel-head">
+                  <span className="field__label">{t("预览", "Preview")}</span>
+                </div>
+                <div className="result-block markdown-preview markdown-tool__preview">
+                  {markdown.trim() ? (
+                    <div dangerouslySetInnerHTML={{ __html: previewHtml }} />
+                  ) : (
+                    <div className="markdown-tool__preview-empty">
+                      <EyeOff size={18} />
+                      <span>
+                        {t(
+                          "输入 Markdown 后，这里会实时显示预览结果。",
+                          "The rendered preview will appear here as you type.",
+                        )}
+                      </span>
+                    </div>
+                  )}
+                </div>
+              </div>
+            ) : null}
+          </div>
+          <div className="button-row markdown-tool__actions">
+            <Button variant="outline" onClick={restoreMarkdownSample}>
+              {t("恢复示例", "Restore example")}
+            </Button>
+            <Button variant="outline" onClick={clearMarkdownEditor}>
+              {t("清空", "Clear")}
+            </Button>
+            <Button variant="outline" onClick={() => handleCopy(markdown)}>
+              <Copy size={14} />
+              {t("复制 Markdown", "Copy Markdown")}
+            </Button>
             {tool.id === "markdown-to-pdf" ? (
               <Button onClick={() => exportMarkdown("pdf")}>{t("生成 PDF", "Export PDF")}</Button>
             ) : null}
             {tool.id === "markdown-to-word" ? (
               <Button onClick={() => exportMarkdown("word")}>{t("导出 Word", "Export Word")}</Button>
             ) : null}
-            <Button variant="outline" onClick={() => handleCopy(markdown)}>
-              {t("复制 Markdown", "Copy Markdown")}
-            </Button>
           </div>
         </CardContent>
       </Card>
