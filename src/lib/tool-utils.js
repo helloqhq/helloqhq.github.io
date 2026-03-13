@@ -800,12 +800,135 @@ function capitalize(value) {
   return value.charAt(0).toUpperCase() + value.slice(1);
 }
 
-export function visualizeInvisibleChars(input) {
+export const INVISIBLE_CHAR_GROUPS = [
+  {
+    id: "space",
+    chars: [" "],
+    symbol: "␣",
+    plainSymbol: "␣",
+    code: "U+0020",
+  },
+  {
+    id: "tab",
+    chars: ["\t"],
+    symbol: "→",
+    plainSymbol: "→",
+    code: "U+0009",
+  },
+  {
+    id: "newline",
+    chars: ["\n"],
+    symbol: "↵",
+    plainSymbol: "↵",
+    code: "U+000A",
+    preserveLineBreak: true,
+  },
+  {
+    id: "carriage-return",
+    chars: ["\r"],
+    symbol: "⏎",
+    plainSymbol: "⏎",
+    code: "U+000D",
+  },
+  {
+    id: "nbsp",
+    chars: ["\u00A0"],
+    symbol: "⍽",
+    plainSymbol: "⍽",
+    code: "U+00A0",
+  },
+  {
+    id: "fullwidth-space",
+    chars: ["\u3000"],
+    symbol: "　",
+    plainSymbol: "□",
+    code: "U+3000",
+  },
+  {
+    id: "zero-width-space",
+    chars: ["\u200B"],
+    symbol: "Z",
+    plainSymbol: "Z",
+    code: "U+200B",
+  },
+  {
+    id: "zero-width-non-joiner",
+    chars: ["\u200C"],
+    symbol: "N",
+    plainSymbol: "N",
+    code: "U+200C",
+  },
+  {
+    id: "zero-width-joiner",
+    chars: ["\u200D"],
+    symbol: "J",
+    plainSymbol: "J",
+    code: "U+200D",
+  },
+  {
+    id: "bom",
+    chars: ["\uFEFF"],
+    symbol: "B",
+    plainSymbol: "B",
+    code: "U+FEFF",
+  },
+];
+
+const INVISIBLE_CHAR_LOOKUP = new Map(
+  INVISIBLE_CHAR_GROUPS.flatMap((group) =>
+    group.chars.map((char) => [char, group]),
+  ),
+);
+
+export function analyzeInvisibleChars(input) {
+  const counts = Object.fromEntries(INVISIBLE_CHAR_GROUPS.map(({ id }) => [id, 0]));
+  let total = 0;
+
+  for (const char of Array.from(input)) {
+    const group = INVISIBLE_CHAR_LOOKUP.get(char);
+    if (!group) {
+      continue;
+    }
+
+    counts[group.id] += 1;
+    total += 1;
+  }
+
+  return {
+    counts,
+    total,
+    distinct: Object.values(counts).filter(Boolean).length,
+  };
+}
+
+export function cleanInvisibleChars(input) {
   return input
-    .replaceAll(" ", "·")
-    .replaceAll("\t", "→\t")
-    .replaceAll("\n", "↵\n")
-    .replaceAll("\r", "␍");
+    .replace(/[\u200B\u200C\u200D\uFEFF]/g, "")
+    .replace(/[\u00A0\u3000]/g, " ");
+}
+
+export function normalizeInvisibleWhitespace(input) {
+  return input
+    .replace(/\r\n/g, "\n")
+    .replace(/\r/g, "\n")
+    .replace(/[\u200B\u200C\u200D\uFEFF]/g, "")
+    .replace(/[\u00A0\u3000]/g, " ")
+    .replace(/\t/g, "    ");
+}
+
+export function visualizeInvisibleChars(input) {
+  return Array.from(input)
+    .map((char) => {
+      const group = INVISIBLE_CHAR_LOOKUP.get(char);
+      if (!group) {
+        return char;
+      }
+      if (group.preserveLineBreak) {
+        return `${group.plainSymbol}\n`;
+      }
+      return group.plainSymbol;
+    })
+    .join("");
 }
 
 export function textToAscii(input) {

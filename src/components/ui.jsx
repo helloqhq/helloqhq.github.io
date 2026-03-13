@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { forwardRef, useEffect, useRef } from "react";
 
 export function Card({ className = "", children }) {
   return <section className={`card ${className}`.trim()}>{children}</section>;
@@ -43,14 +43,18 @@ export function Input({ className = "", mono = false, ...props }) {
   return <input className={`input ${mono ? "input--mono" : ""} ${className}`.trim()} {...props} />;
 }
 
-export function Textarea({ className = "", mono = false, size = "md", ...props }) {
+export const Textarea = forwardRef(function Textarea(
+  { className = "", mono = false, size = "md", ...props },
+  ref,
+) {
   return (
     <textarea
+      ref={ref}
       className={`textarea ${mono ? "textarea--mono" : ""} ${size === "lg" ? "textarea--lg" : ""} ${className}`.trim()}
       {...props}
     />
   );
-}
+});
 
 export function Select({ className = "", mono = false, children, ...props }) {
   return (

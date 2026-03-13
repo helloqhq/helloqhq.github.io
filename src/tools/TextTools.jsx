@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeftRight,
   ArrowUpDown,
@@ -24,18 +24,21 @@ import {
 } from "../components/ui";
 import { useToast } from "../components/toast";
 import {
+  analyzeInvisibleChars,
   asciiToText,
+  cleanInvisibleChars,
   convertCase,
   copyText,
   diffTexts,
   downloadTextFile,
+  INVISIBLE_CHAR_GROUPS,
+  normalizeInvisibleWhitespace,
   parseMarkdown,
   processTextLines,
   shuffleText,
   sortTextLines,
   textStats,
   textToAscii,
-  visualizeInvisibleChars,
 } from "../lib/tool-utils";
 
 const SAMPLE_MARKDOWN = `# 在线工具箱
@@ -444,6 +447,292 @@ function TextDiffWorkspace({ language, title }) {
   );
 }
 
+const INVISIBLE_CHAR_LABELS = {
+  space: { zh: "空格", en: "Space" },
+  tab: { zh: "制表符", en: "Tab" },
+  newline: { zh: "换行", en: "Line feed" },
+  "carriage-return": { zh: "回车", en: "Carriage return" },
+  nbsp: { zh: "不间断空格", en: "Non-breaking space" },
+  "fullwidth-space": { zh: "全角空格", en: "Full-width space" },
+  "zero-width-space": { zh: "零宽空格", en: "Zero-width space" },
+  "zero-width-non-joiner": { zh: "零宽不连字", en: "Zero-width non-joiner" },
+  "zero-width-joiner": { zh: "零宽连字", en: "Zero-width joiner" },
+  bom: { zh: "BOM", en: "BOM" },
+};
+
+const INVISIBLE_CHAR_PREVIEW_LOOKUP = new Map(
+  INVISIBLE_CHAR_GROUPS.flatMap((group) =>
+    group.chars.map((char) => [char, group]),
+  ),
+);
+
+function buildInvisiblePreview(input, language) {
+  const nodes = [];
+  let buffer = "";
+
+  function flushBuffer() {
+    if (!buffer) {
+      return;
+    }
+    nodes.push(buffer);
+    buffer = "";
+  }
+
+  Array.from(input).forEach((char, index) => {
+    const group = INVISIBLE_CHAR_PREVIEW_LOOKUP.get(char);
+    if (!group) {
+      buffer += char;
+      return;
+    }
+
+    flushBuffer();
+
+    const label = INVISIBLE_CHAR_LABELS[group.id]?.[language] || group.id;
+    nodes.push(
+      <span
+        className={`invisible-chars__token invisible-chars__token--${group.id}`}
+        key={`${group.id}-${index}`}
+        title={`${label} · ${group.code}`}
+      >
+        {group.symbol}
+      </span>,
+    );
+
+    if (group.preserveLineBreak) {
+      nodes.push("\n");
+    }
+  });
+
+  flushBuffer();
+  return nodes;
+}
+
+function InvisibleCharsWorkspace({ language }) {
+  const toast = useToast();
+  const t = (zh, en) => (language === "en" ? en : zh);
+  const [input, setInput] = useState("");
+  const [showHighlight, setShowHighlight] = useState(false);
+  const [analysisRequested, setAnalysisRequested] = useState(false);
+  const textareaRef = useRef(null);
+  const previewRef = useRef(null);
+
+  const analysis = useMemo(() => analyzeInvisibleChars(input), [input]);
+  const hasInput = input.length > 0;
+  const previewContent = useMemo(() => buildInvisiblePreview(input, language), [input, language]);
+  const legendItems = useMemo(
+    () =>
+      INVISIBLE_CHAR_GROUPS.map((group) => ({
+        ...group,
+        label: INVISIBLE_CHAR_LABELS[group.id]?.[language] || group.id,
+        count: analysis.counts[group.id] || 0,
+      })),
+    [analysis.counts, language],
+  );
+  const summaryItems = useMemo(
+    () => legendItems.filter((item) => item.count > 0),
+    [legendItems],
+  );
+
+  function syncPreviewScroll(target) {
+    if (!previewRef.current) {
+      return;
+    }
+
+    previewRef.current.scrollTop = target.scrollTop;
+    previewRef.current.scrollLeft = target.scrollLeft;
+  }
+
+  useEffect(() => {
+    if (showHighlight && textareaRef.current) {
+      syncPreviewScroll(textareaRef.current);
+    }
+  }, [showHighlight, input]);
+
+  function handleAnalyze() {
+    setAnalysisRequested(true);
+
+    if (!analysis.total) {
+      toast(t("未检测到不可见字符", "No invisible characters detected"), "success");
+      return;
+    }
+
+    toast(
+      t(
+        `分析完成，共发现 ${analysis.total} 个不可见字符`,
+        `Analysis complete. Found ${analysis.total} invisible characters.`,
+      ),
+      "success",
+    );
+  }
+
+  function handleCopyInput() {
+    copyText(input)
+      .then(() => toast(t("文本已复制", "Text copied"), "success"))
+      .catch(() => toast(t("复制失败", "Copy failed"), "error"));
+  }
+
+  function handleClean() {
+    setInput(cleanInvisibleChars(input));
+    toast(t("已清除特殊字符", "Special characters cleaned"), "success");
+  }
+
+  function handleNormalize() {
+    setInput(normalizeInvisibleWhitespace(input));
+    toast(t("已标准化空白字符", "Whitespace normalized"), "success");
+  }
+
+  return (
+    <Card className="invisible-chars-card">
+      <CardHeader>
+        <CardTitle className="invisible-chars-card__title">
+          <Eye size={16} />
+          {t("高亮显示不可见字符", "Highlight Invisible Characters")}
+        </CardTitle>
+        <CardDescription>
+          {t(
+            "检测和高亮显示文本中的不可见字符（空格、制表符、换行符、零宽字符等）。",
+            "Inspect and highlight invisible characters such as spaces, tabs, line breaks, and zero-width glyphs.",
+          )}
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="tool-seo invisible-chars-card__content">
+        <section className="invisible-chars__editor">
+          <div className="invisible-chars__editor-bar">
+            <span className="field__label">{t("输入文本", "Input text")}</span>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setShowHighlight((current) => !current)}
+            >
+              {showHighlight ? <EyeOff size={15} /> : <Eye size={15} />}
+              {showHighlight ? t("关闭高亮", "Hide highlight") : t("显示高亮", "Show highlight")}
+            </Button>
+          </div>
+
+          <div className="invisible-chars__editor-shell">
+            {showHighlight ? (
+              <div aria-hidden="true" className="invisible-chars__preview" ref={previewRef}>
+                {hasInput ? (
+                  <div className="invisible-chars__preview-content">{previewContent}</div>
+                ) : (
+                  <span className="invisible-chars__placeholder">
+                    {t(
+                      "粘贴或输入包含不可见字符的文本...",
+                      "Paste or enter text containing invisible characters...",
+                    )}
+                  </span>
+                )}
+              </div>
+            ) : null}
+
+            <Textarea
+              mono
+              size="lg"
+              ref={textareaRef}
+              className={`invisible-chars__textarea ${
+                showHighlight ? "invisible-chars__textarea--highlight" : ""
+              }`.trim()}
+              value={input}
+              onChange={(event) => setInput(event.target.value)}
+              onScroll={(event) => syncPreviewScroll(event.currentTarget)}
+              placeholder={t(
+                "粘贴或输入包含不可见字符的文本...",
+                "Paste or enter text containing invisible characters...",
+              )}
+              spellCheck={false}
+            />
+          </div>
+        </section>
+
+        <div className="invisible-chars__actions">
+          <Button disabled={!hasInput} onClick={handleAnalyze}>
+            <Eye size={16} />
+            {t("分析文本", "Analyze text")}
+          </Button>
+          <Button disabled={!hasInput} variant="outline" onClick={handleCopyInput}>
+            <Copy size={16} />
+            {t("复制文本", "Copy text")}
+          </Button>
+          <Button disabled={!hasInput} variant="outline" onClick={handleClean}>
+            <Trash2 size={16} />
+            {t("清除特殊字符", "Clean special characters")}
+          </Button>
+          <Button disabled={!hasInput} variant="outline" onClick={handleNormalize}>
+            {t("标准化空白", "Normalize whitespace")}
+          </Button>
+        </div>
+
+        {analysisRequested ? (
+          <section className="invisible-chars__summary">
+            <h3>{t("特殊字符数：", "Special character counts:")}</h3>
+            {summaryItems.length ? (
+              <div className="invisible-chars__summary-grid">
+                {summaryItems.map((item) => (
+                  <div className="invisible-chars__summary-item" key={item.id}>
+                    <span className={`invisible-chars__token invisible-chars__token--${item.id}`}>
+                      {item.symbol}
+                    </span>
+                    <span className="invisible-chars__summary-label">{item.label}</span>
+                    <span className="invisible-chars__summary-count">{item.count}</span>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="invisible-chars__summary-empty">
+                {t("未检测到特殊字符。", "No special characters detected.")}
+              </p>
+            )}
+          </section>
+        ) : null}
+
+        <section className="invisible-chars__legend">
+          <h3>{t("特殊字符示例：", "Special character examples:")}</h3>
+          <div className="invisible-chars__legend-grid">
+            {legendItems.map((item) => (
+              <div className="invisible-chars__legend-item" key={item.id}>
+                <span className={`invisible-chars__token invisible-chars__token--${item.id}`}>
+                  {item.symbol}
+                </span>
+                <span className="invisible-chars__legend-label">{item.label}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="invisible-chars__notes">
+          <h3>{t("功能说明：", "How it works:")}</h3>
+          <ul>
+            <li>
+              {t(
+                "点击“显示高亮”可以看到所有不可见字符的可视化表示。",
+                'Use "Show highlight" to visualize every invisible character inline.',
+              )}
+            </li>
+            <li>
+              {t(
+                "“分析文本”会统计各类不可见字符的数量。",
+                '"Analyze text" counts each invisible-character type in the current text.',
+              )}
+            </li>
+            <li>
+              {t(
+                "“清除特殊字符”会移除零宽字符，并把特殊空格替换成普通空格。",
+                '"Clean special characters" removes zero-width glyphs and converts special spaces to normal spaces.',
+              )}
+            </li>
+            <li>
+              {t(
+                "“标准化空白”会将回车、制表符和特殊空白统一为常用格式。",
+                '"Normalize whitespace" converts carriage returns, tabs, and uncommon whitespace into standard forms.',
+              )}
+            </li>
+          </ul>
+        </section>
+      </CardContent>
+    </Card>
+  );
+}
+
 export function TextTools({ tool, language }) {
   const toast = useToast();
   const t = (zh, en) => (language === "en" ? en : zh);
@@ -483,9 +772,6 @@ export function TextTools({ tool, language }) {
       }
       if (tool.id === "case-convert") {
         setOutput(convertCase(input, kind));
-      }
-      if (tool.id === "invisible-chars") {
-        setOutput(visualizeInvisibleChars(input));
       }
       if (tool.id === "ascii-converter") {
         setOutput(kind === "encode" ? textToAscii(input) : asciiToText(input));
@@ -536,6 +822,10 @@ export function TextTools({ tool, language }) {
 
   if (tool.id === "text-diff") {
     return <TextDiffWorkspace language={language} title={tool.name[language]} />;
+  }
+
+  if (tool.id === "invisible-chars") {
+    return <InvisibleCharsWorkspace language={language} />;
   }
 
   if (tool.id === "regex") {
@@ -719,7 +1009,6 @@ export function TextTools({ tool, language }) {
       ["kebab-case", "kebab"],
       [t("标题格式", "Title Case"), "title"],
     ],
-    "invisible-chars": [[t("显示不可见字符", "Visualize characters"), "show"]],
     "ascii-converter": [
       ["ASCII", "encode"],
       [t("转文本", "To text"), "decode"],
