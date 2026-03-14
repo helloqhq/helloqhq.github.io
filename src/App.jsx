@@ -161,6 +161,7 @@ const TOOL_ICONS = {
   "gray-code": Binary,
   "basic-calculator": Calculator,
   "image-convert": ArrowLeftRight,
+  "pdf-to-image": ImageIcon,
   "image-crop": Crop,
   "nine-grid": Grid3x3,
   "text-to-image": Type,
