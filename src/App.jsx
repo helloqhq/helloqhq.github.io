@@ -176,6 +176,7 @@ const TOOL_ICONS = {
   "mac-generator": Network,
   "url-parser": Link,
   "cookie-formatter": Cookie,
+  "header-formatter": FileText,
   "ip-info": Globe,
   "hex-hsv": Palette,
   "rgb-hsv": Palette,

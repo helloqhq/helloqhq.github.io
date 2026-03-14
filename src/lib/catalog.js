@@ -599,6 +599,14 @@ const TOOL_DEFINITIONS = [
     tags: ["cookie", "set-cookie", "header", "格式化", "解析"],
   },
   {
+    id: "header-formatter",
+    slug: "header-formatter",
+    name: { zh: "Header格式化", en: "Header Formatter" },
+    categoryId: "network-debug",
+    rendererId: "network",
+    tags: ["header", "http", "request", "response", "格式化", "解析"],
+  },
+  {
     id: "ip-info",
     slug: "ip-info",
     name: { zh: "IP与浏览器信息", en: "IP and Browser Info" },

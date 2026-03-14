@@ -1451,6 +1451,43 @@ const SET_COOKIE_ATTRIBUTE_NAMES = {
   priority: "Priority",
 };
 
+const HEADER_NAME_OVERRIDES = {
+  "accept-ch": "Accept-CH",
+  "accept-encoding": "Accept-Encoding",
+  "accept-language": "Accept-Language",
+  "cache-control": "Cache-Control",
+  "content-disposition": "Content-Disposition",
+  "content-encoding": "Content-Encoding",
+  "content-language": "Content-Language",
+  "content-length": "Content-Length",
+  "content-md5": "Content-MD5",
+  "content-range": "Content-Range",
+  "content-security-policy": "Content-Security-Policy",
+  "content-type": "Content-Type",
+  dnt: "DNT",
+  etag: "ETag",
+  "last-modified": "Last-Modified",
+  "sec-ch-ua": "Sec-CH-UA",
+  "sec-ch-ua-mobile": "Sec-CH-UA-Mobile",
+  "sec-ch-ua-platform": "Sec-CH-UA-Platform",
+  "sec-fetch-dest": "Sec-Fetch-Dest",
+  "sec-fetch-mode": "Sec-Fetch-Mode",
+  "sec-fetch-site": "Sec-Fetch-Site",
+  "sec-fetch-user": "Sec-Fetch-User",
+  te: "TE",
+  "user-agent": "User-Agent",
+  "www-authenticate": "WWW-Authenticate",
+  "x-content-type-options": "X-Content-Type-Options",
+  "x-forwarded-for": "X-Forwarded-For",
+  "x-forwarded-host": "X-Forwarded-Host",
+  "x-forwarded-proto": "X-Forwarded-Proto",
+  "x-frame-options": "X-Frame-Options",
+  "x-real-ip": "X-Real-IP",
+  "x-request-id": "X-Request-ID",
+  "x-trace-id": "X-Trace-ID",
+  "x-xss-protection": "X-XSS-Protection",
+};
+
 function stripHeaderPrefix(input, headerName) {
   return String(input).replace(new RegExp(`^\\s*${headerName}\\s*:\\s*`, "i"), "");
 }
@@ -1489,6 +1526,27 @@ function splitCookieSegments(input) {
 
 function normalizeSetCookieAttributeName(name) {
   return SET_COOKIE_ATTRIBUTE_NAMES[name.toLowerCase()] || name;
+}
+
+function normalizeHeaderName(name) {
+  const trimmed = String(name).trim();
+  if (!trimmed) {
+    return trimmed;
+  }
+
+  if (trimmed.startsWith(":")) {
+    return trimmed.toLowerCase();
+  }
+
+  const lower = trimmed.toLowerCase();
+  if (HEADER_NAME_OVERRIDES[lower]) {
+    return HEADER_NAME_OVERRIDES[lower];
+  }
+
+  return lower
+    .split("-")
+    .map((part) => (part ? part[0].toUpperCase() + part.slice(1) : part))
+    .join("-");
 }
 
 function buildCookieEntry(name, value) {
@@ -1571,6 +1629,49 @@ function parseSetCookieLine(line) {
   };
 }
 
+function looksLikeHttpStartLine(line) {
+  const value = String(line).trim();
+  return /^HTTP\/\d(?:\.\d)?\s+\d{3}\b/i.test(value) || /^[A-Z]+ \S+ HTTP\/\d(?:\.\d)?$/i.test(value);
+}
+
+function splitHeaderLine(line) {
+  const source = String(line).trimEnd();
+  const separator = source.startsWith(":") ? source.indexOf(":", 1) : source.indexOf(":");
+  if (separator < 0) {
+    return null;
+  }
+
+  const name = source.slice(0, separator).trim();
+  if (!name) {
+    return null;
+  }
+
+  return {
+    name,
+    value: source.slice(separator + 1).trim(),
+  };
+}
+
+function buildHeaderEntry(name, value) {
+  const entry = {
+    name: normalizeHeaderName(name),
+    value: String(value).trim(),
+  };
+
+  if (/%[0-9a-f]{2}/i.test(entry.value)) {
+    try {
+      const decodedValue = decodeURIComponent(entry.value);
+      if (decodedValue !== entry.value) {
+        entry.decodedValue = decodedValue;
+      }
+    } catch {
+      // Keep the raw header value when it cannot be safely decoded.
+    }
+  }
+
+  return entry;
+}
+
 export function formatCookieInput(input) {
   const lines = String(input)
     .split(/\r?\n/)
@@ -1647,6 +1748,96 @@ export function formatCookieInput(input) {
       2,
     ),
     compact: `Cookie: ${cookies.map((item) => `${item.name}=${item.value}`).join("; ")}`,
+  };
+}
+
+export function formatHeaderInput(input) {
+  const rawLines = String(input).split(/\r?\n/);
+  let startLine = "";
+  let startLineType = "none";
+  let lineCount = 0;
+  const parsedHeaders = [];
+  let currentHeader = null;
+
+  for (const rawLine of rawLines) {
+    if (!rawLine.trim()) {
+      continue;
+    }
+
+    lineCount += 1;
+
+    if (!startLine && !parsedHeaders.length && looksLikeHttpStartLine(rawLine)) {
+      startLine = rawLine.trim();
+      startLineType = /^HTTP\//i.test(startLine) ? "response" : "request";
+      continue;
+    }
+
+    if (/^[ \t]+/.test(rawLine) && currentHeader) {
+      currentHeader.value = `${currentHeader.value} ${rawLine.trim()}`.trim();
+      continue;
+    }
+
+    const header = splitHeaderLine(rawLine);
+    if (!header) {
+      throw new Error("Each header line must contain a ':' separator.");
+    }
+
+    currentHeader = {
+      name: header.name,
+      value: header.value,
+    };
+    parsedHeaders.push(currentHeader);
+  }
+
+  if (!parsedHeaders.length) {
+    throw new Error("Enter one or more HTTP header lines.");
+  }
+
+  const headers = parsedHeaders.map((item) => buildHeaderEntry(item.name, item.value));
+  const uniqueNames = new Set(headers.map((item) => item.name));
+  const duplicateCount = headers.length - uniqueNames.size;
+  const grouped = headers.reduce((result, item) => {
+    const existing = result[item.name];
+    if (existing === undefined) {
+      result[item.name] = item.value;
+      return result;
+    }
+
+    if (Array.isArray(existing)) {
+      existing.push(item.value);
+      return result;
+    }
+
+    result[item.name] = [existing, item.value];
+    return result;
+  }, {});
+
+  return {
+    type: "http-headers",
+    count: headers.length,
+    uniqueCount: uniqueNames.size,
+    duplicateCount,
+    decodedCount: headers.filter((item) => item.decodedValue).length,
+    lineCount,
+    startLine,
+    startLineType,
+    headers,
+    grouped,
+    pretty: JSON.stringify(
+      {
+        type: "http-headers",
+        startLine: startLine || undefined,
+        count: headers.length,
+        uniqueCount: uniqueNames.size,
+        headers,
+        grouped,
+      },
+      null,
+      2,
+    ),
+    compact: [startLine, ...headers.map((item) => `${item.name}: ${item.value}`)]
+      .filter(Boolean)
+      .join("\n"),
   };
 }
 
