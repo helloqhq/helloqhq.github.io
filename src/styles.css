@@ -1894,6 +1894,37 @@ img {
   padding: 10px 0;
 }
 
+.cookie-format__table-shell {
+  overflow: auto;
+  padding: 0 16px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: linear-gradient(180deg, #ffffff 0%, #fafbfd 100%);
+}
+
+.cookie-format__table {
+  min-width: 720px;
+}
+
+.cookie-format__table th,
+.cookie-format__table td {
+  vertical-align: top;
+}
+
+.cookie-format__mono {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  word-break: break-all;
+}
+
+.cookie-format__attrs {
+  min-width: 220px;
+  color: var(--text-soft);
+  font-size: 0.875rem;
+  line-height: 1.55;
+  word-break: break-word;
+}
+
 .tool-swatch {
   height: 52px;
   border-radius: 14px;

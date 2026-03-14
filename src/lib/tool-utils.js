@@ -1599,6 +1599,7 @@ export function formatCookieInput(input) {
       lineCount: lines.length,
       attributeCount,
       decodedCount: cookies.filter((item) => item.decodedValue).length,
+      cookies,
       pretty: JSON.stringify(
         {
           type: mode,
@@ -1635,6 +1636,7 @@ export function formatCookieInput(input) {
     lineCount: lines.length,
     attributeCount: 0,
     decodedCount: cookies.filter((item) => item.decodedValue).length,
+    cookies,
     pretty: JSON.stringify(
       {
         type: mode,

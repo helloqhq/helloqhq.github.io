@@ -39,21 +39,24 @@ export function NetworkTools({ tool, language }) {
   const [input, setInput] = useState(isCookieTool ? COOKIE_SAMPLE : DEFAULT_URL_INPUT);
   const [output, setOutput] = useState("");
   const [cookieSummary, setCookieSummary] = useState(null);
+  const [cookieOutputMode, setCookieOutputMode] = useState("pretty");
   const browser = useMemo(() => browserInfo(), []);
 
   function clearAll() {
     setInput("");
     setOutput("");
     setCookieSummary(null);
+    setCookieOutputMode("pretty");
   }
 
   function loadExample() {
     setInput(COOKIE_SAMPLE);
     setOutput("");
     setCookieSummary(null);
+    setCookieOutputMode("pretty");
   }
 
-  function run(mode = "default") {
+  function run(mode = "pretty") {
     try {
       if (tool.id === "ip-generator") {
         setCookieSummary(null);
@@ -74,6 +77,7 @@ export function NetworkTools({ tool, language }) {
       if (tool.id === "cookie-formatter") {
         const result = formatCookieInput(input);
         setCookieSummary(result);
+        setCookieOutputMode(mode === "compact" ? "compact" : "pretty");
         setOutput(mode === "compact" ? result.compact : result.pretty);
       }
       if (tool.id === "ip-info") {
@@ -160,6 +164,19 @@ export function NetworkTools({ tool, language }) {
             ]}
           />
         ) : null}
+        {tool.id === "cookie-formatter" && cookieSummary ? (
+          <div className="subtle-note">
+            {cookieOutputMode === "compact"
+              ? t(
+                  "当前结果以表格展示，复制按钮输出紧凑 Header 文本。",
+                  "Results are shown as a table. The copy button currently exports the compact header text.",
+                )
+              : t(
+                  "当前结果以表格展示，复制按钮输出结构化 JSON。",
+                  "Results are shown as a table. The copy button currently exports structured JSON.",
+                )}
+          </div>
+        ) : null}
         <div className="button-row">
           <Button onClick={() => run()}>
             {tool.id === "ua-generator" || tool.id === "ip-generator" || tool.id === "mac-generator"
@@ -210,9 +227,55 @@ export function NetworkTools({ tool, language }) {
             )}
           </div>
         ) : null}
-        <Field label={t("结果", "Result")}>
-          <Textarea mono size="lg" value={output} readOnly placeholder={t("等待处理结果", "Waiting for output")} />
-        </Field>
+        {tool.id === "cookie-formatter" ? (
+          <Field label={t("结果", "Result")}>
+            {cookieSummary ? (
+              <div className="cookie-format__table-shell">
+                <table className="table-like cookie-format__table">
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>{t("名称", "Name")}</th>
+                      <th>{t("原始值", "Raw value")}</th>
+                      <th>{t("解码值", "Decoded value")}</th>
+                      <th>{t("属性", "Attributes")}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {cookieSummary.cookies.map((cookie, index) => (
+                      <tr key={`${cookie.name}-${index}`}>
+                        <td>{index + 1}</td>
+                        <td className="cookie-format__mono">{cookie.name}</td>
+                        <td className="cookie-format__mono">{cookie.value || "-"}</td>
+                        <td className="cookie-format__mono">{cookie.decodedValue || "-"}</td>
+                        <td className="cookie-format__attrs">
+                          {cookie.attributeList?.length
+                            ? cookie.attributeList.map((attribute) =>
+                                attribute.value === true
+                                  ? attribute.name
+                                  : `${attribute.name}=${attribute.value}`,
+                              ).join("; ")
+                            : "-"}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <div className="subtle-note">
+                {t(
+                  "格式化后会在这里按表格展示 Cookie 名称、值、解码值和属性。",
+                  "Formatted cookies will appear here as a table with names, values, decoded values, and attributes.",
+                )}
+              </div>
+            )}
+          </Field>
+        ) : (
+          <Field label={t("结果", "Result")}>
+            <Textarea mono size="lg" value={output} readOnly placeholder={t("等待处理结果", "Waiting for output")} />
+          </Field>
+        )}
       </CardContent>
     </Card>
   );
