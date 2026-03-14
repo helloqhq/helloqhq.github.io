@@ -156,6 +156,7 @@ const TOOL_ICONS = {
   "scientific-notation": Calculator,
   "gray-code": Binary,
   "basic-calculator": Calculator,
+  "image-convert": ArrowLeftRight,
   "image-crop": Crop,
   "nine-grid": Grid3x3,
   "text-to-image": Type,

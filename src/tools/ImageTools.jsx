@@ -9,10 +9,44 @@ import {
   Field,
   Input,
   Select,
+  StatGrid,
   Textarea,
 } from "../components/ui";
 import { useToast } from "../components/toast";
 import { downloadDataUrl, readFileAsDataUrl } from "../lib/tool-utils";
+
+const EXPORT_FORMATS = [
+  {
+    mime: "image/png",
+    extension: "png",
+    label: { zh: "PNG（无损）", en: "PNG (Lossless)" },
+    supportsAlpha: true,
+    supportsQuality: false,
+  },
+  {
+    mime: "image/jpeg",
+    extension: "jpg",
+    label: { zh: "JPEG（体积更小）", en: "JPEG (Smaller size)" },
+    supportsAlpha: false,
+    supportsQuality: true,
+  },
+  {
+    mime: "image/webp",
+    extension: "webp",
+    label: { zh: "WebP（网页友好）", en: "WebP (Web friendly)" },
+    supportsAlpha: true,
+    supportsQuality: true,
+  },
+  {
+    mime: "image/avif",
+    extension: "avif",
+    label: { zh: "AVIF（高压缩）", en: "AVIF (High compression)" },
+    supportsAlpha: true,
+    supportsQuality: true,
+  },
+];
+
+const FALLBACK_EXPORT_MIME = "image/png";
 
 function loadImage(src) {
   return new Promise((resolve, reject) => {
@@ -23,13 +57,118 @@ function loadImage(src) {
   });
 }
 
-async function createCanvasResult(width, height, draw) {
+async function createCanvasResult(width, height, draw, options = {}) {
   const canvas = document.createElement("canvas");
   canvas.width = width;
   canvas.height = height;
   const ctx = canvas.getContext("2d");
   draw(ctx, canvas);
-  return canvas.toDataURL("image/png");
+
+  if (options.mimeType && options.supportsQuality) {
+    return canvas.toDataURL(options.mimeType, options.quality);
+  }
+
+  return canvas.toDataURL(options.mimeType || FALLBACK_EXPORT_MIME);
+}
+
+function getAvailableExportFormats() {
+  if (typeof document === "undefined") {
+    return EXPORT_FORMATS.filter((format) => format.mime === FALLBACK_EXPORT_MIME);
+  }
+
+  const canvas = document.createElement("canvas");
+  canvas.width = 1;
+  canvas.height = 1;
+
+  const available = EXPORT_FORMATS.filter((format) => {
+    try {
+      const dataUrl = format.supportsQuality
+        ? canvas.toDataURL(format.mime, 0.92)
+        : canvas.toDataURL(format.mime);
+      return dataUrl.startsWith(`data:${format.mime}`);
+    } catch {
+      return false;
+    }
+  });
+
+  return available.length
+    ? available
+    : EXPORT_FORMATS.filter((format) => format.mime === FALLBACK_EXPORT_MIME);
+}
+
+function getExportFormat(mimeType) {
+  return EXPORT_FORMATS.find((format) => format.mime === mimeType) || EXPORT_FORMATS[0];
+}
+
+function getMimeTypeFromDataUrl(dataUrl) {
+  const match = /^data:([^;,]+)[;,]/.exec(dataUrl || "");
+  return match?.[1] || "";
+}
+
+function getExtensionFromMimeType(mimeType) {
+  if (mimeType === "image/jpeg") {
+    return "jpg";
+  }
+  if (mimeType === "image/svg+xml") {
+    return "svg";
+  }
+  if (mimeType === "image/webp") {
+    return "webp";
+  }
+  if (mimeType === "image/avif") {
+    return "avif";
+  }
+  return "png";
+}
+
+function getBaseFileName(filename) {
+  return String(filename || "image-result").replace(/\.[^.]+$/, "") || "image-result";
+}
+
+function buildDownloadName(baseName, extension) {
+  const safeBaseName = getBaseFileName(baseName).trim() || "image-result";
+  return `${safeBaseName}.${extension}`;
+}
+
+function clampQuality(value) {
+  if (!Number.isFinite(value)) {
+    return 92;
+  }
+  return Math.min(100, Math.max(1, Math.round(value)));
+}
+
+function formatBytes(bytes) {
+  if (!Number.isFinite(bytes) || bytes <= 0) {
+    return "-";
+  }
+
+  const units = ["B", "KB", "MB", "GB"];
+  let size = bytes;
+  let unitIndex = 0;
+
+  while (size >= 1024 && unitIndex < units.length - 1) {
+    size /= 1024;
+    unitIndex += 1;
+  }
+
+  const formatted = size >= 100 || unitIndex === 0 ? Math.round(size) : size.toFixed(1);
+  return `${formatted} ${units[unitIndex]}`;
+}
+
+function getResultDownloadName(tool, resultData, sourceName, explicitName) {
+  if (explicitName) {
+    return explicitName;
+  }
+
+  const extension = getExtensionFromMimeType(getMimeTypeFromDataUrl(resultData));
+  if (tool.id === "image-convert" && sourceName) {
+    return buildDownloadName(sourceName, extension);
+  }
+
+  const baseName = sourceName
+    ? `${getBaseFileName(sourceName)}-${tool.slug || tool.id}`
+    : tool.slug || tool.id || "image-result";
+  return buildDownloadName(baseName, extension);
 }
 
 export function ImageTools({ tool, language }) {
@@ -45,9 +184,24 @@ export function ImageTools({ tool, language }) {
   const [colors, setColors] = useState({ bg: "#2563EB", fg: "#FFFFFF" });
   const [samples, setSamples] = useState([]);
   const [picked, setPicked] = useState("#2563EB");
-  const canvasRef = useRef(null);
   const [drawing, setDrawing] = useState(false);
   const [brush, setBrush] = useState("#0f172a");
+  const [fileInfo, setFileInfo] = useState(null);
+  const [exportFormats] = useState(() => getAvailableExportFormats());
+  const [convertMime, setConvertMime] = useState(FALLBACK_EXPORT_MIME);
+  const [convertQuality, setConvertQuality] = useState(92);
+  const [convertBackground, setConvertBackground] = useState("#FFFFFF");
+  const [resultFilename, setResultFilename] = useState("");
+  const canvasRef = useRef(null);
+
+  const selectedExportFormat =
+    exportFormats.find((format) => format.mime === convertMime) || exportFormats[0] || EXPORT_FORMATS[0];
+
+  useEffect(() => {
+    if (!exportFormats.some((format) => format.mime === convertMime) && exportFormats.length) {
+      setConvertMime(exportFormats[0].mime);
+    }
+  }, [convertMime, exportFormats]);
 
   useEffect(() => {
     if (tool.id !== "drawing-board" || !canvasRef.current) {
@@ -67,11 +221,25 @@ export function ImageTools({ tool, language }) {
     if (!file) {
       return;
     }
-    const url = await readFileAsDataUrl(file);
-    setImageData(url);
-    setResultData("");
-    setSamples([]);
-    toast(t("图片已加载", "Image loaded"), "success");
+
+    try {
+      const url = await readFileAsDataUrl(file);
+      const image = await loadImage(url);
+      setImageData(url);
+      setResultData("");
+      setSamples([]);
+      setResultFilename("");
+      setFileInfo({
+        name: file.name,
+        type: file.type || getMimeTypeFromDataUrl(url),
+        size: file.size,
+        width: image.width,
+        height: image.height,
+      });
+      toast(t("图片已加载", "Image loaded"), "success");
+    } catch (error) {
+      toast(error.message || t("图片读取失败", "Could not read this image"), "error");
+    }
   }
 
   async function runImageAction() {
@@ -80,25 +248,47 @@ export function ImageTools({ tool, language }) {
         throw new Error(t("请先上传图片", "Upload an image first"));
       }
 
-      if (tool.id === "image-crop") {
+      if (tool.id === "image-convert") {
+        const image = await loadImage(imageData);
+        const format = selectedExportFormat || getExportFormat(FALLBACK_EXPORT_MIME);
+        const quality = clampQuality(convertQuality) / 100;
+        const nextFileName = buildDownloadName(fileInfo?.name || "image-result", format.extension);
+        setResultData(
+          await createCanvasResult(
+            image.width,
+            image.height,
+            (ctx, canvas) => {
+              if (!format.supportsAlpha) {
+                ctx.fillStyle = convertBackground;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+              }
+              ctx.drawImage(image, 0, 0);
+            },
+            {
+              mimeType: format.mime,
+              quality,
+              supportsQuality: format.supportsQuality,
+            },
+          ),
+        );
+        setResultFilename(nextFileName);
+      } else if (tool.id === "image-crop") {
         const image = await loadImage(imageData);
         setResultData(
           await createCanvasResult(crop.width, crop.height, (ctx) => {
             ctx.drawImage(image, crop.x, crop.y, crop.width, crop.height, 0, 0, crop.width, crop.height);
           }),
         );
-      }
-
-      if (tool.id === "image-resize") {
+        setResultFilename("");
+      } else if (tool.id === "image-resize") {
         const image = await loadImage(imageData);
         setResultData(
           await createCanvasResult(size.width, size.height, (ctx) => {
             ctx.drawImage(image, 0, 0, size.width, size.height);
           }),
         );
-      }
-
-      if (tool.id === "image-rotate") {
+        setResultFilename("");
+      } else if (tool.id === "image-rotate") {
         const image = await loadImage(imageData);
         const radians = (rotate * Math.PI) / 180;
         const sin = Math.abs(Math.sin(radians));
@@ -112,9 +302,8 @@ export function ImageTools({ tool, language }) {
             ctx.drawImage(image, -image.width / 2, -image.height / 2);
           }),
         );
-      }
-
-      if (tool.id === "image-flip") {
+        setResultFilename("");
+      } else if (tool.id === "image-flip") {
         const image = await loadImage(imageData);
         setResultData(
           await createCanvasResult(image.width, image.height, (ctx) => {
@@ -128,9 +317,8 @@ export function ImageTools({ tool, language }) {
             ctx.drawImage(image, 0, 0);
           }),
         );
-      }
-
-      if (tool.id === "text-to-image") {
+        setResultFilename("");
+      } else if (tool.id === "text-to-image") {
         setResultData(
           await createCanvasResult(size.width, size.height, (ctx, canvas) => {
             ctx.fillStyle = colors.bg;
@@ -142,14 +330,12 @@ export function ImageTools({ tool, language }) {
             wrapCanvasText(ctx, text, canvas.width / 2, canvas.height / 2, canvas.width * 0.78, canvas.width / 10);
           }),
         );
-      }
-
-      if (tool.id === "placeholder-image") {
+        setResultFilename("");
+      } else if (tool.id === "placeholder-image") {
         const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${size.width}" height="${size.height}" viewBox="0 0 ${size.width} ${size.height}"><rect width="100%" height="100%" fill="${colors.bg}"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="${colors.fg}" font-family="Arial, sans-serif" font-size="${Math.max(24, size.width / 10)}">${text || `${size.width}×${size.height}`}</text></svg>`;
         setResultData(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`);
-      }
-
-      if (tool.id === "nine-grid") {
+        setResultFilename("");
+      } else if (tool.id === "nine-grid") {
         const image = await loadImage(imageData);
         const width = Math.floor(image.width / 3);
         const height = Math.floor(image.height / 3);
@@ -174,6 +360,8 @@ export function ImageTools({ tool, language }) {
           }
         }
         setSamples(next);
+        setResultData("");
+        setResultFilename("");
       }
 
       toast(t("处理成功", "Completed"), "success");
@@ -214,7 +402,7 @@ export function ImageTools({ tool, language }) {
 
   function pointer(event) {
     if (tool.id !== "drawing-board" || !canvasRef.current) {
-      return;
+      return null;
     }
     const canvas = canvasRef.current;
     const rect = canvas.getBoundingClientRect();
@@ -230,6 +418,9 @@ export function ImageTools({ tool, language }) {
     }
     const ctx = canvasRef.current.getContext("2d");
     const point = pointer(event);
+    if (!point) {
+      return;
+    }
     ctx.strokeStyle = brush;
     ctx.lineWidth = 4;
     ctx.beginPath();
@@ -243,6 +434,9 @@ export function ImageTools({ tool, language }) {
     }
     const ctx = canvasRef.current.getContext("2d");
     const point = pointer(event);
+    if (!point) {
+      return;
+    }
     ctx.lineTo(point.x, point.y);
     ctx.stroke();
   }
@@ -264,17 +458,32 @@ export function ImageTools({ tool, language }) {
   function clearGenerated() {
     setResultData("");
     setSamples([]);
+    setResultFilename("");
   }
+
+  const resultDownloadName = resultData
+    ? getResultDownloadName(
+        tool,
+        resultData,
+        fileInfo?.name,
+        tool.id === "image-convert" ? resultFilename : "",
+      )
+    : "";
 
   return (
     <Card>
       <CardHeader>
         <CardTitle>{tool.name[language]}</CardTitle>
         <CardDescription>
-          {t(
-            "所有图片操作都在浏览器本地完成，适合快速裁切、改尺寸、出图和取色。",
-            "All image operations stay in the browser, making them suitable for quick crops, resizing, exports and color picking.",
-          )}
+          {tool.id === "image-convert"
+            ? t(
+                "上传图片后可在浏览器本地转换为 PNG、JPEG、WebP 或当前浏览器支持的其他导出格式，无需经过服务器。",
+                "Convert images locally in the browser to PNG, JPEG, WebP, or any other export formats your browser supports without sending files to a server.",
+              )
+            : t(
+                "所有图片操作都在浏览器本地完成，适合快速裁切、改尺寸、出图和取色。",
+                "All image operations stay in the browser, making them suitable for quick crops, resizing, exports and color picking.",
+              )}
         </CardDescription>
       </CardHeader>
       <CardContent className="tool-seo">
@@ -284,7 +493,68 @@ export function ImageTools({ tool, language }) {
           </Field>
         ) : null}
 
-        {(tool.id === "image-crop") && (
+        {tool.id === "image-convert" ? (
+          <>
+            {fileInfo ? (
+              <StatGrid
+                items={[
+                  { label: t("文件名", "File"), value: fileInfo.name },
+                  { label: t("原始格式", "Source format"), value: fileInfo.type || "-" },
+                  { label: t("尺寸", "Dimensions"), value: `${fileInfo.width} × ${fileInfo.height}` },
+                  { label: t("文件大小", "File size"), value: formatBytes(fileInfo.size) },
+                ]}
+              />
+            ) : null}
+
+            <div className="two-column">
+              <Field
+                label={t("输出格式", "Output format")}
+                hint={t("只显示当前浏览器可导出的格式", "Only formats your browser can export are shown")}
+              >
+                <Select value={selectedExportFormat.mime} onChange={(event) => setConvertMime(event.target.value)}>
+                  {exportFormats.map((format) => (
+                    <option key={format.mime} value={format.mime}>
+                      {format.label[language]}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+
+              {selectedExportFormat.supportsQuality ? (
+                <Field
+                  label={t("压缩质量", "Compression quality")}
+                  hint={t("1 到 100，越高越清晰，体积也通常更大", "1 to 100. Higher values are usually clearer and larger.")}
+                >
+                  <Input
+                    type="number"
+                    min="1"
+                    max="100"
+                    value={convertQuality}
+                    onChange={(event) => setConvertQuality(clampQuality(Number(event.target.value)))}
+                  />
+                </Field>
+              ) : null}
+            </div>
+
+            {!selectedExportFormat.supportsAlpha ? (
+              <Field
+                label={t("透明底填充色", "Background fill")}
+                hint={t("JPEG 不支持透明通道，透明区域会用该颜色填充", "JPEG does not support transparency. Transparent areas will use this color.")}
+              >
+                <Input type="color" value={convertBackground} onChange={(event) => setConvertBackground(event.target.value)} />
+              </Field>
+            ) : null}
+
+            <p className="helper-text">
+              {t(
+                `当前浏览器支持导出：${exportFormats.map((format) => format.label.zh).join(" / ")}。GIF、SVG 和动图会按当前渲染结果导出，动画仅保留首帧。`,
+                `Browser export support: ${exportFormats.map((format) => format.label.en).join(" / ")}. GIF, SVG and animated images are exported from the rendered frame, so animation keeps only the first frame.`,
+              )}
+            </p>
+          </>
+        ) : null}
+
+        {tool.id === "image-crop" ? (
           <div className="quad-grid">
             {["x", "y", "width", "height"].map((key) => (
               <Field key={key} label={key}>
@@ -296,9 +566,9 @@ export function ImageTools({ tool, language }) {
               </Field>
             ))}
           </div>
-        )}
+        ) : null}
 
-        {(tool.id === "image-resize" || tool.id === "text-to-image" || tool.id === "placeholder-image") && (
+        {tool.id === "image-resize" || tool.id === "text-to-image" || tool.id === "placeholder-image" ? (
           <div className="two-column">
             <Field label={t("宽度", "Width")}>
               <Input
@@ -315,7 +585,7 @@ export function ImageTools({ tool, language }) {
               />
             </Field>
           </div>
-        )}
+        ) : null}
 
         {tool.id === "image-rotate" ? (
           <Field label={t("旋转角度", "Rotate angle")}>
@@ -332,7 +602,7 @@ export function ImageTools({ tool, language }) {
           </Field>
         ) : null}
 
-        {(tool.id === "text-to-image" || tool.id === "placeholder-image") && (
+        {tool.id === "text-to-image" || tool.id === "placeholder-image" ? (
           <>
             <Field label={t("文字内容", "Text")}>
               <Textarea size="lg" value={text} onChange={(event) => setText(event.target.value)} />
@@ -346,7 +616,7 @@ export function ImageTools({ tool, language }) {
               </Field>
             </div>
           </>
-        )}
+        ) : null}
 
         {tool.id === "drawing-board" ? (
           <>
@@ -411,14 +681,16 @@ export function ImageTools({ tool, language }) {
             <Button onClick={runImageAction}>
               {tool.id === "nine-grid"
                 ? t("切分九宫格", "Create 9-grid")
-                : t("生成结果", "Generate result")}
+                : tool.id === "image-convert"
+                  ? t("开始转换", "Convert image")
+                  : t("生成结果", "Generate result")}
             </Button>
             <Button variant="outline" onClick={clearGenerated}>
               {t("清空结果", "Clear result")}
             </Button>
             {resultData ? (
-              <Button variant="outline" onClick={() => downloadDataUrl(`${tool.slug || tool.id}.png`, resultData)}>
-                {t("下载结果", "Download result")}
+              <Button variant="outline" onClick={() => downloadDataUrl(resultDownloadName, resultData)}>
+                {tool.id === "image-convert" ? t("下载转换结果", "Download converted file") : t("下载结果", "Download result")}
               </Button>
             ) : null}
           </div>

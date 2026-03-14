@@ -487,6 +487,14 @@ const TOOL_DEFINITIONS = [
     tags: ["variance", "statistics", "方差", "统计"],
   },
   {
+    id: "image-convert",
+    slug: "image-format-converter",
+    name: { zh: "图片格式转换", en: "Image Format Converter" },
+    categoryId: "image-canvas",
+    rendererId: "image",
+    tags: ["image", "format", "convert", "jpg", "jpeg", "png", "webp", "avif", "图片", "格式", "转换"],
+  },
+  {
     id: "image-crop",
     slug: "image-crop",
     name: { zh: "图片裁剪", en: "Image Crop" },
