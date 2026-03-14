@@ -35,6 +35,8 @@ import {
   Grid3x3,
   RotateCw,
   FlipHorizontal,
+  AudioLines,
+  Clapperboard,
   Pen,
   Pipette,
   Image as ImageIcon,
@@ -83,6 +85,7 @@ import { MathTools } from "./tools/MathTools";
 import { NetworkTools } from "./tools/NetworkTools";
 import { ColorTools } from "./tools/ColorTools";
 import { FibonacciTool } from "./tools/FibonacciTool";
+import { MediaTools } from "./tools/MediaTools";
 
 const HOME_TOOL_ID = "json";
 
@@ -94,6 +97,7 @@ const CATEGORY_ICONS = {
   numeric: ArrowLeftRight,
   "math-random": Sigma,
   "image-canvas": ImageIcon,
+  "media-audio": Clapperboard,
   "network-debug": Globe,
   "color-design": Palette,
 };
@@ -163,6 +167,7 @@ const TOOL_ICONS = {
   "image-resize": Maximize2,
   "image-rotate": RotateCw,
   "image-flip": FlipHorizontal,
+  "video-mp3": AudioLines,
   "placeholder-image": ImageIcon,
   "drawing-board": Pen,
   "color-picker": Pipette,
@@ -237,6 +242,9 @@ function ToolRenderer({ tool, language }) {
   }
   if (rendererId === "image") {
     return <ImageTools {...props} />;
+  }
+  if (rendererId === "media") {
+    return <MediaTools {...props} />;
   }
   if (rendererId === "math") {
     return <MathTools {...props} />;

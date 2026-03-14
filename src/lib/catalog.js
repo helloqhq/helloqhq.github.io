@@ -28,6 +28,10 @@ const DISPLAY_GROUPS = [
     name: { zh: "图片与画布", en: "Image & Canvas" },
   },
   {
+    id: "media-audio",
+    name: { zh: "媒体与音频", en: "Media & Audio" },
+  },
+  {
     id: "network-debug",
     name: { zh: "网络与调试", en: "Network & Debug" },
   },
@@ -551,6 +555,23 @@ const TOOL_DEFINITIONS = [
     tags: ["placeholder", "占位图", "image"],
   },
   {
+    id: "video-mp3",
+    slug: "video-to-mp3",
+    name: { zh: "视频转MP3", en: "Video to MP3" },
+    categoryId: "media-audio",
+    rendererId: "media",
+    tags: [
+      "video",
+      "mp3",
+      "audio",
+      "extract audio",
+      "视频",
+      "音频",
+      "提取",
+      "转换",
+    ],
+  },
+  {
     id: "drawing-board",
     slug: "drawing-board",
     name: { zh: "涂鸦绘画板", en: "Drawing Board" },
@@ -727,8 +748,8 @@ export const PAGES = {
     slug: "",
     title: { zh: "在线工具箱", en: "Online Toolbox" },
     description: {
-      zh: "为开发者和内容团队提供 JSON、编码、文本、图片、数学、网络与颜色处理工具。",
-      en: "A browser-based toolbox for developers covering JSON, encoding, text, image, math, network and color workflows.",
+      zh: "为开发者和内容团队提供 JSON、编码、文本、图片、音视频、数学、网络与颜色处理工具。",
+      en: "A browser-based toolbox for developers covering JSON, encoding, text, image, media, math, network and color workflows.",
     },
   },
   privacy: {
