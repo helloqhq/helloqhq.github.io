@@ -583,6 +583,14 @@ const TOOL_DEFINITIONS = [
     tags: ["url", "parser", "query", "解析"],
   },
   {
+    id: "cookie-formatter",
+    slug: "cookie-formatter",
+    name: { zh: "Cookie格式化", en: "Cookie Formatter" },
+    categoryId: "network-debug",
+    rendererId: "network",
+    tags: ["cookie", "set-cookie", "header", "格式化", "解析"],
+  },
+  {
     id: "ip-info",
     slug: "ip-info",
     name: { zh: "IP与浏览器信息", en: "IP and Browser Info" },

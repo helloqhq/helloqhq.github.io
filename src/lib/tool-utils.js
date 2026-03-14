@@ -1363,6 +1363,227 @@ export function parseUrlDetails(input) {
   };
 }
 
+const SET_COOKIE_ATTRIBUTES = new Set([
+  "expires",
+  "max-age",
+  "domain",
+  "path",
+  "secure",
+  "httponly",
+  "samesite",
+  "partitioned",
+  "priority",
+]);
+
+const SET_COOKIE_ATTRIBUTE_NAMES = {
+  expires: "Expires",
+  "max-age": "Max-Age",
+  domain: "Domain",
+  path: "Path",
+  secure: "Secure",
+  httponly: "HttpOnly",
+  samesite: "SameSite",
+  partitioned: "Partitioned",
+  priority: "Priority",
+};
+
+function stripHeaderPrefix(input, headerName) {
+  return String(input).replace(new RegExp(`^\\s*${headerName}\\s*:\\s*`, "i"), "");
+}
+
+function splitCookieSegments(input) {
+  const segments = [];
+  let current = "";
+  let quote = "";
+
+  for (let index = 0; index < input.length; index += 1) {
+    const char = input[index];
+
+    if ((char === '"' || char === "'") && input[index - 1] !== "\\") {
+      quote = quote === char ? "" : !quote ? char : quote;
+      current += char;
+      continue;
+    }
+
+    if (char === ";" && !quote) {
+      if (current.trim()) {
+        segments.push(current.trim());
+      }
+      current = "";
+      continue;
+    }
+
+    current += char;
+  }
+
+  if (current.trim()) {
+    segments.push(current.trim());
+  }
+
+  return segments;
+}
+
+function normalizeSetCookieAttributeName(name) {
+  return SET_COOKIE_ATTRIBUTE_NAMES[name.toLowerCase()] || name;
+}
+
+function buildCookieEntry(name, value) {
+  const entry = {
+    name,
+    value,
+  };
+
+  try {
+    const decodedValue = decodeURIComponent(value);
+    if (decodedValue !== value) {
+      entry.decodedValue = decodedValue;
+    }
+  } catch {
+    // Keep the raw value when it is not valid percent-encoded content.
+  }
+
+  return entry;
+}
+
+function parseCookiePair(segment) {
+  const separator = segment.indexOf("=");
+  const name = (separator >= 0 ? segment.slice(0, separator) : segment).trim();
+  const value = separator >= 0 ? segment.slice(separator + 1).trim() : "";
+
+  if (!name) {
+    return null;
+  }
+
+  return buildCookieEntry(name, value);
+}
+
+function looksLikeSetCookieLine(line) {
+  if (/^\s*set-cookie\s*:/i.test(line)) {
+    return true;
+  }
+
+  const content = stripHeaderPrefix(line, "set-cookie");
+  const segments = splitCookieSegments(content);
+  if (segments.length < 2) {
+    return false;
+  }
+
+  return segments
+    .slice(1)
+    .some((segment) => SET_COOKIE_ATTRIBUTES.has(segment.split("=")[0].trim().toLowerCase()));
+}
+
+function parseSetCookieLine(line) {
+  const content = stripHeaderPrefix(line, "set-cookie");
+  const segments = splitCookieSegments(content);
+  const cookie = parseCookiePair(segments[0] || "");
+
+  if (!cookie) {
+    throw new Error("Invalid Set-Cookie header.");
+  }
+
+  const attributeList = segments.slice(1).reduce((result, segment) => {
+    if (!segment) {
+      return result;
+    }
+
+    const separator = segment.indexOf("=");
+    const rawName = (separator >= 0 ? segment.slice(0, separator) : segment).trim();
+    if (!rawName) {
+      return result;
+    }
+
+    result.push({
+      name: normalizeSetCookieAttributeName(rawName),
+      value: separator >= 0 ? segment.slice(separator + 1).trim() : true,
+    });
+    return result;
+  }, []);
+
+  return {
+    ...cookie,
+    attributes: Object.fromEntries(attributeList.map((item) => [item.name, item.value])),
+    attributeList,
+  };
+}
+
+export function formatCookieInput(input) {
+  const lines = String(input)
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+
+  if (!lines.length) {
+    throw new Error("Enter a Cookie or Set-Cookie header.");
+  }
+
+  const hasCookieHeader = lines.some((line) => /^\s*cookie\s*:/i.test(line));
+  const hasSetCookieHeader = lines.some((line) => /^\s*set-cookie\s*:/i.test(line));
+
+  if (hasCookieHeader && hasSetCookieHeader) {
+    throw new Error("Format Cookie and Set-Cookie inputs separately.");
+  }
+
+  const mode = lines.some((line) => looksLikeSetCookieLine(line)) ? "set-cookie" : "cookie-header";
+
+  if (mode === "set-cookie") {
+    const cookies = lines.map(parseSetCookieLine);
+    const attributeCount = cookies.reduce((sum, item) => sum + item.attributeList.length, 0);
+    return {
+      mode,
+      count: cookies.length,
+      lineCount: lines.length,
+      attributeCount,
+      decodedCount: cookies.filter((item) => item.decodedValue).length,
+      pretty: JSON.stringify(
+        {
+          type: mode,
+          count: cookies.length,
+          cookies: cookies.map(({ attributeList, ...item }) => item),
+        },
+        null,
+        2,
+      ),
+      compact: cookies
+        .map((item) =>
+          [
+            `Set-Cookie: ${item.name}=${item.value}`,
+            ...item.attributeList.map((attribute) =>
+              attribute.value === true ? attribute.name : `${attribute.name}=${attribute.value}`,
+            ),
+          ].join("; "),
+        )
+        .join("\n"),
+    };
+  }
+
+  const cookies = splitCookieSegments(lines.map((line) => stripHeaderPrefix(line, "cookie")).join("; "))
+    .map(parseCookiePair)
+    .filter(Boolean);
+
+  if (!cookies.length) {
+    throw new Error("No valid Cookie pairs were found.");
+  }
+
+  return {
+    mode,
+    count: cookies.length,
+    lineCount: lines.length,
+    attributeCount: 0,
+    decodedCount: cookies.filter((item) => item.decodedValue).length,
+    pretty: JSON.stringify(
+      {
+        type: mode,
+        count: cookies.length,
+        cookies,
+      },
+      null,
+      2,
+    ),
+    compact: `Cookie: ${cookies.map((item) => `${item.name}=${item.value}`).join("; ")}`,
+  };
+}
+
 export function gcd(a, b) {
   let x = Math.abs(Number(a));
   let y = Math.abs(Number(b));

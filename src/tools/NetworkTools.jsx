@@ -12,7 +12,15 @@ import {
   Textarea,
 } from "../components/ui";
 import { useToast } from "../components/toast";
-import { browserInfo, copyText, parseUrlDetails, randomIPv4, randomIPv6, randomMacAddress } from "../lib/tool-utils";
+import {
+  browserInfo,
+  copyText,
+  formatCookieInput,
+  parseUrlDetails,
+  randomIPv4,
+  randomIPv6,
+  randomMacAddress,
+} from "../lib/tool-utils";
 
 const USER_AGENTS = [
   "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_3) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/132.0.0.0 Safari/537.36",
@@ -20,33 +28,56 @@ const USER_AGENTS = [
   "Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.2 Mobile/15E148 Safari/604.1",
 ];
 
+const DEFAULT_URL_INPUT = "https://utool.top/tools/json/?mode=pretty#result";
+const COOKIE_SAMPLE = `Set-Cookie: session_id=abc123; Path=/; HttpOnly; Secure; SameSite=Lax
+Set-Cookie: redirect=https%3A%2F%2Futool.top%2Ftools%2Fjson%2F; Max-Age=1200; Path=/`;
+
 export function NetworkTools({ tool, language }) {
   const toast = useToast();
   const t = (zh, en) => (language === "en" ? en : zh);
-  const [input, setInput] = useState("https://utool.top/tools/json/?mode=pretty#result");
+  const isCookieTool = tool.id === "cookie-formatter";
+  const [input, setInput] = useState(isCookieTool ? COOKIE_SAMPLE : DEFAULT_URL_INPUT);
   const [output, setOutput] = useState("");
+  const [cookieSummary, setCookieSummary] = useState(null);
   const browser = useMemo(() => browserInfo(), []);
 
   function clearAll() {
     setInput("");
     setOutput("");
+    setCookieSummary(null);
   }
 
-  function run() {
+  function loadExample() {
+    setInput(COOKIE_SAMPLE);
+    setOutput("");
+    setCookieSummary(null);
+  }
+
+  function run(mode = "default") {
     try {
       if (tool.id === "ip-generator") {
+        setCookieSummary(null);
         setOutput(JSON.stringify({ ipv4: randomIPv4(), ipv6: randomIPv6() }, null, 2));
       }
       if (tool.id === "ua-generator") {
+        setCookieSummary(null);
         setOutput(USER_AGENTS[Math.floor(Math.random() * USER_AGENTS.length)]);
       }
       if (tool.id === "mac-generator") {
+        setCookieSummary(null);
         setOutput(randomMacAddress());
       }
       if (tool.id === "url-parser") {
+        setCookieSummary(null);
         setOutput(JSON.stringify(parseUrlDetails(input), null, 2));
       }
+      if (tool.id === "cookie-formatter") {
+        const result = formatCookieInput(input);
+        setCookieSummary(result);
+        setOutput(mode === "compact" ? result.compact : result.pretty);
+      }
       if (tool.id === "ip-info") {
+        setCookieSummary(null);
         setOutput(JSON.stringify(browser, null, 2));
       }
       toast(t("处理成功", "Completed"), "success");
@@ -60,16 +91,38 @@ export function NetworkTools({ tool, language }) {
       <CardHeader>
         <CardTitle>{tool.name[language]}</CardTitle>
         <CardDescription>
-          {t(
-            "网络工具涵盖地址生成、URL 解析与当前浏览器环境识别。",
-            "Network pages cover address generation, URL parsing and current browser environment inspection.",
-          )}
+          {isCookieTool
+            ? t(
+                "支持格式化 Cookie 请求头、document.cookie 与 Set-Cookie 响应头，便于排查登录态、属性和编码值。",
+                "Format Cookie headers, document.cookie strings, and Set-Cookie responses to inspect sessions, attributes, and encoded values.",
+              )
+            : t(
+                "网络工具涵盖地址生成、URL 解析与当前浏览器环境识别。",
+                "Network pages cover address generation, URL parsing and current browser environment inspection.",
+              )}
         </CardDescription>
       </CardHeader>
       <CardContent className="tool-seo">
         {tool.id === "url-parser" ? (
           <Field label="URL">
             <Input mono value={input} onChange={(event) => setInput(event.target.value)} />
+          </Field>
+        ) : null}
+        {tool.id === "cookie-formatter" ? (
+          <Field
+            label={t("Cookie 输入", "Cookie input")}
+            hint={t(
+              "支持原始 Cookie 请求头、document.cookie 字符串，以及多行 Set-Cookie 响应头。",
+              "Supports raw Cookie headers, document.cookie strings, and multi-line Set-Cookie response headers.",
+            )}
+          >
+            <Textarea
+              mono
+              size="lg"
+              value={input}
+              onChange={(event) => setInput(event.target.value)}
+              placeholder={t("请输入 Cookie 或 Set-Cookie 内容", "Paste Cookie or Set-Cookie content")}
+            />
           </Field>
         ) : null}
         {tool.id === "ip-info" ? (
@@ -81,12 +134,50 @@ export function NetworkTools({ tool, language }) {
             ]}
           />
         ) : null}
+        {cookieSummary ? (
+          <StatGrid
+            items={[
+              {
+                label: t("识别模式", "Detected mode"),
+                value:
+                  cookieSummary.mode === "set-cookie"
+                    ? t("Set-Cookie 响应头", "Set-Cookie response")
+                    : t("Cookie 请求头", "Cookie request"),
+              },
+              { label: t("Cookie 数量", "Cookie count"), value: String(cookieSummary.count) },
+              {
+                label:
+                  cookieSummary.mode === "set-cookie"
+                    ? t("属性数量", "Attribute count")
+                    : t("可解码值", "Decoded values"),
+                value: String(
+                  cookieSummary.mode === "set-cookie"
+                    ? cookieSummary.attributeCount
+                    : cookieSummary.decodedCount,
+                ),
+              },
+              { label: t("输入行数", "Input lines"), value: String(cookieSummary.lineCount) },
+            ]}
+          />
+        ) : null}
         <div className="button-row">
-          <Button onClick={run}>
+          <Button onClick={() => run()}>
             {tool.id === "ua-generator" || tool.id === "ip-generator" || tool.id === "mac-generator"
               ? t("生成", "Generate")
+              : tool.id === "cookie-formatter"
+                ? t("格式化", "Format")
               : t("解析 / 查看", "Analyze")}
           </Button>
+          {tool.id === "cookie-formatter" ? (
+            <Button variant="outline" onClick={() => run("compact")}>
+              {t("压缩输出", "Compact")}
+            </Button>
+          ) : null}
+          {tool.id === "cookie-formatter" ? (
+            <Button variant="outline" onClick={loadExample}>
+              {t("示例", "Example")}
+            </Button>
+          ) : null}
           <Button variant="outline" onClick={clearAll}>
             {t("清空", "Clear")}
           </Button>
@@ -108,6 +199,14 @@ export function NetworkTools({ tool, language }) {
             {t(
               "浏览器环境信息来自当前设备与窗口上下文，不会查询外部 IP 数据库。",
               "Browser environment info comes from the current device and window context without querying an external IP database.",
+            )}
+          </div>
+        ) : null}
+        {tool.id === "cookie-formatter" ? (
+          <div className="subtle-note">
+            {t(
+              "格式化结果会尽量保留原始键值，并在检测到百分号编码时补充 decodedValue 字段，方便排查跳转地址和会话值。",
+              "Formatted output preserves raw pairs and adds decodedValue when percent-encoded content is detected, which helps inspect redirects and session values.",
             )}
           </div>
         ) : null}

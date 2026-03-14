@@ -45,6 +45,7 @@ import {
   Mail,
   FileWarning,
   Lock,
+  Cookie,
 } from "lucide-react";
 import { Logo } from "./components/Logo";
 import {
@@ -172,6 +173,7 @@ const TOOL_ICONS = {
   "ua-generator": Globe,
   "mac-generator": Network,
   "url-parser": Link,
+  "cookie-formatter": Cookie,
   "ip-info": Globe,
   "hex-hsv": Palette,
   "rgb-hsv": Palette,
