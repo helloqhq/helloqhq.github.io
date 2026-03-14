@@ -1640,6 +1640,198 @@ img {
   color: var(--text);
 }
 
+.text-dedup {
+  display: grid;
+  gap: 16px;
+}
+
+.text-dedup__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.text-dedup__input.textarea {
+  min-height: 232px;
+  background: #f3f3f5;
+}
+
+.text-dedup__options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.text-dedup__option {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: linear-gradient(180deg, #ffffff 0%, #f9fafb 100%);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.18s ease,
+    background 0.18s ease,
+    box-shadow 0.18s ease,
+    transform 0.18s ease;
+}
+
+.text-dedup__option:hover,
+.text-dedup__option:focus-visible {
+  outline: none;
+  border-color: rgba(37, 99, 235, 0.22);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.08);
+  transform: translateY(-1px);
+}
+
+.text-dedup__option--active {
+  border-color: #bedbff;
+  background: linear-gradient(180deg, #eff6ff 0%, #ffffff 100%);
+}
+
+.text-dedup__option-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: #193cb8;
+}
+
+.text-dedup__option-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--text);
+}
+
+.text-dedup__option--active .text-dedup__option-title {
+  color: #193cb8;
+}
+
+.text-dedup__option-note {
+  color: var(--text-soft);
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+
+.text-dedup__results {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.text-dedup__panel {
+  display: grid;
+  gap: 12px;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: linear-gradient(180deg, #ffffff 0%, #fafbfd 100%);
+}
+
+.text-dedup__panel--secondary {
+  background: linear-gradient(180deg, #fcfdff 0%, #f7f9fc 100%);
+}
+
+.text-dedup__panel-head,
+.text-dedup__groups-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.text-dedup__panel-title,
+.text-dedup__groups-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.text-dedup__textarea.textarea {
+  min-height: 214px;
+  background: #f3f3f5;
+}
+
+.text-dedup__textarea--secondary.textarea {
+  min-height: 148px;
+}
+
+.text-dedup__groups {
+  display: grid;
+  gap: 10px;
+}
+
+.text-dedup__group-list {
+  display: grid;
+  gap: 8px;
+  max-height: 220px;
+  overflow: auto;
+}
+
+.text-dedup__group-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.75);
+}
+
+.text-dedup__group-main {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.text-dedup__group-value {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--text);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.text-dedup__group-meta {
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+.text-dedup__group-pill {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 42px;
+  min-height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: #eff6ff;
+  color: #193cb8;
+  border: 1px solid #bedbff;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.text-dedup__empty {
+  padding: 18px;
+  border-radius: 12px;
+  border: 1px dashed var(--border-strong);
+  background: var(--surface-muted);
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  text-align: center;
+}
+
 .tool-seo ul,
 .tool-seo ol {
   margin: 0;
@@ -2249,6 +2441,11 @@ img {
     grid-template-columns: 1fr;
   }
 
+  .text-dedup__options,
+  .text-dedup__results {
+    grid-template-columns: 1fr;
+  }
+
   .json-diff__toolbar,
   .json-diff__summary {
     flex-direction: column;
@@ -2314,7 +2511,10 @@ img {
 
   .password-panel__header,
   .password-suggestions__header,
-  .password-suggestion {
+  .password-suggestion,
+  .text-dedup__panel-head,
+  .text-dedup__groups-head,
+  .text-dedup__group-item {
     flex-direction: column;
     align-items: stretch;
   }
@@ -2334,6 +2534,10 @@ img {
 
   .json-diff__toolbar-secondary .button,
   .json-diff__summary-actions .button {
+    flex: 1 1 calc(50% - 4px);
+  }
+
+  .text-dedup__header .button {
     flex: 1 1 calc(50% - 4px);
   }
 

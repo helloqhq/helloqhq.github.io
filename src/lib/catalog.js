@@ -263,6 +263,14 @@ const TOOL_DEFINITIONS = [
     tags: ["text", "line", "行处理"],
   },
   {
+    id: "text-dedup",
+    slug: "text-dedup",
+    name: { zh: "文本去重", en: "Text Deduplication" },
+    categoryId: "text-docs",
+    rendererId: "text",
+    tags: ["text", "dedupe", "duplicate", "unique", "去重", "重复"],
+  },
+  {
     id: "text-sort",
     slug: "text-sort",
     name: { zh: "文本列表排序", en: "Text Sort" },

@@ -721,13 +721,77 @@ export function shuffleText(input) {
     .join("");
 }
 
+function normalizeDedupeLine(line, { trimLines, ignoreCase }) {
+  const preparedLine = trimLines ? line.trim() : line;
+  return ignoreCase ? preparedLine.toLocaleLowerCase() : preparedLine;
+}
+
+export function deduplicateTextLines(
+  input,
+  { trimLines = false, ignoreCase = false, removeEmpty = false } = {},
+) {
+  const lines = input ? input.split(/\r?\n/) : [];
+  const seen = new Map();
+  const outputLines = [];
+  const duplicateLines = [];
+  let removedEmptyLines = 0;
+
+  for (const [index, line] of lines.entries()) {
+    const outputLine = trimLines ? line.trim() : line;
+    const dedupeKey = normalizeDedupeLine(line, { trimLines, ignoreCase });
+
+    if (removeEmpty && !outputLine.trim()) {
+      removedEmptyLines += 1;
+      continue;
+    }
+
+    const existing = seen.get(dedupeKey);
+    if (!existing) {
+      seen.set(dedupeKey, {
+        count: 1,
+        firstLineNumber: index + 1,
+        value: outputLine,
+      });
+      outputLines.push(outputLine);
+      continue;
+    }
+
+    existing.count += 1;
+    duplicateLines.push(outputLine);
+  }
+
+  const duplicateGroups = Array.from(seen.values())
+    .filter((entry) => entry.count > 1)
+    .sort((left, right) => right.count - left.count || left.firstLineNumber - right.firstLineNumber)
+    .map((entry) => ({
+      count: entry.count,
+      firstLineNumber: entry.firstLineNumber,
+      removed: entry.count - 1,
+      value: entry.value,
+    }));
+
+  return {
+    output: outputLines.join("\n"),
+    duplicateGroups,
+    duplicateText: duplicateLines.join("\n"),
+    stats: {
+      duplicateGroups: duplicateGroups.length,
+      duplicateLines: duplicateLines.length,
+      inputLines: lines.length,
+      outputLines: outputLines.length,
+      removedEmptyLines,
+      removedLines: duplicateLines.length + removedEmptyLines,
+    },
+  };
+}
+
 export function processTextLines(input, mode) {
   const lines = input.split(/\r?\n/);
   if (mode === "trim-empty") {
     return lines.filter((line) => line.trim()).join("\n");
   }
   if (mode === "dedupe") {
-    return Array.from(new Set(lines)).join("\n");
+    return deduplicateTextLines(input).output;
   }
   if (mode === "number") {
     return lines.map((line, index) => `${index + 1}. ${line}`).join("\n");

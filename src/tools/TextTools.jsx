@@ -44,6 +44,7 @@ import {
   cleanInvisibleChars,
   convertCase,
   copyText,
+  deduplicateTextLines,
   diffTexts,
   downloadTextFile,
   INVISIBLE_CHAR_GROUPS,
@@ -120,6 +121,15 @@ src/styles-new.css
 src/utils.js
 vite.config.js`;
 
+const TEXT_DEDUP_SAMPLE = `alice@example.com
+bob@example.com
+ALICE@example.com
+alice@example.com
+bob@example.com 
+charlie@example.com
+
+charlie@example.com`;
+
 const EMPTY_TEXT_DIFF_RESULT = () => ({
   rows: [],
   counts: {
@@ -136,6 +146,14 @@ function buildTextDiffResult(leftInput, rightInput, mode) {
   return diffTexts(leftInput, rightInput, {
     sortLines: mode === "sort",
   });
+}
+
+function createTextDedupDefaultOptions() {
+  return {
+    ignoreCase: false,
+    removeEmpty: false,
+    trimLines: false,
+  };
 }
 
 function TextDiffWorkspace({ language, title }) {
@@ -498,6 +516,270 @@ function TextDiffWorkspace({ language, title }) {
               )}
             </div>
           )}
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+function TextDedupWorkspace({ language, title }) {
+  const toast = useToast();
+  const t = (zh, en) => (language === "en" ? en : zh);
+  const [input, setInput] = useState(TEXT_DEDUP_SAMPLE);
+  const [options, setOptions] = useState(() => createTextDedupDefaultOptions());
+
+  const result = useMemo(() => deduplicateTextLines(input, options), [input, options]);
+  const hasCustomOptions = useMemo(() => Object.values(options).some(Boolean), [options]);
+
+  const optionMeta = [
+    {
+      id: "trimLines",
+      label: t("比较前裁切空格", "Trim before compare"),
+      note: t(
+        "把行首和行尾空格去掉后再比较，同时输出裁切后的结果。",
+        "Trim leading and trailing spaces before comparing and keep the trimmed output.",
+      ),
+    },
+    {
+      id: "ignoreCase",
+      label: t("忽略大小写", "Case-insensitive"),
+      note: t(
+        "把 Apple 和 apple 视为同一条内容，保留第一次出现的版本。",
+        "Treat Apple and apple as the same line and keep the first occurrence.",
+      ),
+    },
+    {
+      id: "removeEmpty",
+      label: t("移除空行", "Remove empty lines"),
+      note: t(
+        "清除空白行，不再在输出结果里保留单独的空行。",
+        "Drop empty lines instead of keeping a single blank line in the output.",
+      ),
+    },
+  ];
+
+  function formatPreviewLine(value) {
+    return value || t("(空行)", "(blank line)");
+  }
+
+  function handleCopy(value, successMessage) {
+    copyText(value)
+      .then(() => toast(successMessage, "success"))
+      .catch(() => toast(t("复制失败", "Copy failed"), "error"));
+  }
+
+  function toggleOption(key) {
+    setOptions((current) => ({
+      ...current,
+      [key]: !current[key],
+    }));
+  }
+
+  function handleExample() {
+    setInput(TEXT_DEDUP_SAMPLE);
+    setOptions(createTextDedupDefaultOptions());
+    toast(t("已填充示例文本", "Example text loaded"), "success");
+  }
+
+  function handleClear() {
+    setInput("");
+    setOptions(createTextDedupDefaultOptions());
+    toast(t("已清空文本与规则", "Text and rules cleared"), "success");
+  }
+
+  function handleResetOptions() {
+    setOptions(createTextDedupDefaultOptions());
+    toast(t("已恢复默认规则", "Rules reset"), "success");
+  }
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>{title}</CardTitle>
+        <CardDescription>
+          {t(
+            "按行去重文本，适合整理名单、邮箱、URL、关键词和日志片段，结果会实时更新。",
+            "Remove duplicate lines from lists, emails, URLs, keywords, and log snippets with a live preview.",
+          )}
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="tool-seo text-dedup">
+        <div className="text-dedup__header">
+          <Badge tone={result.stats.removedLines ? "success" : "default"}>
+            {result.stats.removedLines
+              ? t(`已移除 ${result.stats.removedLines} 行`, `${result.stats.removedLines} lines removed`)
+              : t("当前没有检测到重复项", "No duplicates detected")}
+          </Badge>
+          <div className="button-row button-row--tight">
+            <Button variant="outline" onClick={handleExample}>
+              {t("示例", "Example")}
+            </Button>
+            <Button variant="outline" onClick={handleResetOptions} disabled={!hasCustomOptions}>
+              {t("重置规则", "Reset rules")}
+            </Button>
+            <Button variant="outline" onClick={handleClear}>
+              <Trash2 size={14} />
+              {t("清空", "Clear")}
+            </Button>
+          </div>
+        </div>
+
+        <Field
+          label={t("输入文本", "Input text")}
+          hint={t(
+            "每行一个条目，例如邮箱、关键词、URL、用户 ID 或文件路径。",
+            "Put one item on each line, such as an email, keyword, URL, user ID, or file path.",
+          )}
+        >
+          <Textarea
+            mono
+            size="lg"
+            className="text-dedup__input"
+            value={input}
+            placeholder={t("每行输入一个条目...", "Enter one item per line...")}
+            onChange={(event) => setInput(event.target.value)}
+          />
+        </Field>
+
+        <section className="text-dedup__options">
+          {optionMeta.map((option) => {
+            const active = options[option.id];
+
+            return (
+              <button
+                key={option.id}
+                type="button"
+                aria-pressed={active}
+                className={`text-dedup__option ${active ? "text-dedup__option--active" : ""}`.trim()}
+                onClick={() => toggleOption(option.id)}
+              >
+                <span className="text-dedup__option-top">
+                  <span className="text-dedup__option-title">{option.label}</span>
+                  {active ? <SquareCheck size={16} /> : null}
+                </span>
+                <span className="text-dedup__option-note">{option.note}</span>
+              </button>
+            );
+          })}
+        </section>
+
+        <div className="subtle-note">
+          {t(
+            "默认只移除完全相同的重复行；开启上面的规则后，可以把大小写变化、首尾空格差异和空白行也一起纳入处理。",
+            "By default only exact duplicate lines are removed. Turn on the rules above when case changes, trailing spaces, or empty lines should be merged too.",
+          )}
+        </div>
+
+        <StatGrid
+          items={[
+            { label: t("输入行数", "Input lines"), value: result.stats.inputLines },
+            { label: t("保留行数", "Kept lines"), value: result.stats.outputLines },
+            { label: t("移除重复", "Removed duplicates"), value: result.stats.duplicateLines },
+            { label: t("重复项数", "Duplicate groups"), value: result.stats.duplicateGroups },
+            { label: t("移除空行", "Empty lines removed"), value: result.stats.removedEmptyLines },
+          ]}
+        />
+
+        <div className="text-dedup__results">
+          <section className="text-dedup__panel">
+            <div className="text-dedup__panel-head">
+              <div>
+                <div className="text-dedup__panel-title">{t("去重结果", "Deduplicated output")}</div>
+                <div className="helper-text">
+                  {t(`${result.stats.outputLines} 行保留`, `${result.stats.outputLines} lines kept`)}
+                </div>
+              </div>
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => handleCopy(result.output, t("已复制去重结果", "Deduplicated output copied"))}
+                disabled={!result.output}
+              >
+                <Copy size={14} />
+                {t("复制结果", "Copy result")}
+              </Button>
+            </div>
+            <Textarea
+              mono
+              className="text-dedup__textarea"
+              value={result.output}
+              readOnly
+              placeholder={t("去重结果会显示在这里", "Deduplicated output will appear here")}
+            />
+          </section>
+
+          <section className="text-dedup__panel text-dedup__panel--secondary">
+            <div className="text-dedup__panel-head">
+              <div>
+                <div className="text-dedup__panel-title">{t("被移除的重复行", "Removed duplicates")}</div>
+                <div className="helper-text">
+                  {t(
+                    `${result.stats.duplicateLines} 行被移除`,
+                    `${result.stats.duplicateLines} lines removed`,
+                  )}
+                </div>
+              </div>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() =>
+                  handleCopy(result.duplicateText, t("已复制重复行", "Duplicate lines copied"))
+                }
+                disabled={!result.duplicateText}
+              >
+                <Copy size={14} />
+                {t("复制重复行", "Copy duplicates")}
+              </Button>
+            </div>
+            <Textarea
+              mono
+              className="text-dedup__textarea text-dedup__textarea--secondary"
+              value={result.duplicateText}
+              readOnly
+              placeholder={t("没有重复行被移除", "No duplicate lines were removed")}
+            />
+
+            <div className="text-dedup__groups">
+              <div className="text-dedup__groups-head">
+                <span className="text-dedup__groups-title">{t("重复项概览", "Duplicate summary")}</span>
+                <span className="helper-text">
+                  {t(
+                    `${result.stats.duplicateGroups} 个重复项`,
+                    `${result.stats.duplicateGroups} duplicate groups`,
+                  )}
+                </span>
+              </div>
+              {result.duplicateGroups.length ? (
+                <div className="text-dedup__group-list">
+                  {result.duplicateGroups.map((group) => (
+                    <div
+                      className="text-dedup__group-item"
+                      key={`${group.firstLineNumber}-${group.value}-${group.count}`}
+                    >
+                      <div className="text-dedup__group-main">
+                        <span className="text-dedup__group-value" title={formatPreviewLine(group.value)}>
+                          {formatPreviewLine(group.value)}
+                        </span>
+                        <span className="text-dedup__group-meta">
+                          {t(
+                            `首次出现在第 ${group.firstLineNumber} 行`,
+                            `First appeared on line ${group.firstLineNumber}`,
+                          )}
+                        </span>
+                      </div>
+                      <span className="text-dedup__group-pill">{`${group.count}x`}</span>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="text-dedup__empty">
+                  {input
+                    ? t("当前输入里没有重复项。", "There are no duplicate groups in the current input.")
+                    : t("输入内容后，这里会显示重复项概览。", "Duplicate groups will appear here after you enter text.")}
+                </div>
+              )}
+            </div>
+          </section>
         </div>
       </CardContent>
     </Card>
@@ -1159,6 +1441,10 @@ export function TextTools({ tool, language }) {
 
   if (tool.id === "text-diff") {
     return <TextDiffWorkspace language={language} title={tool.name[language]} />;
+  }
+
+  if (tool.id === "text-dedup") {
+    return <TextDedupWorkspace language={language} title={tool.name[language]} />;
   }
 
   if (tool.id === "invisible-chars") {
