@@ -1279,12 +1279,83 @@ export function fromTimestamp(input, unit = "ms") {
   return date.toLocaleString();
 }
 
-export function convertBase(value, fromBase, toBase) {
-  const parsed = parseInt(value, Number(fromBase));
-  if (Number.isNaN(parsed)) {
-    throw new Error("Invalid number for selected base.");
+const BASE_DIGITS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+const BASE_PREFIXES = {
+  2: /^0b/i,
+  8: /^0o/i,
+  16: /^0x/i,
+};
+
+function normalizeBase(base) {
+  const parsed = Number(base);
+  if (!Number.isInteger(parsed) || parsed < 2 || parsed > 36) {
+    throw new Error("Base must be between 2 and 36.");
   }
-  return parsed.toString(Number(toBase)).toUpperCase();
+  return parsed;
+}
+
+function normalizeBaseDigits(input, base) {
+  const trimmed = String(input ?? "").trim();
+  if (!trimmed) {
+    throw new Error("Enter a number.");
+  }
+
+  const negative = trimmed.startsWith("-");
+  let digits = trimmed.replace(/^[+-]/, "");
+
+  if (BASE_PREFIXES[base]) {
+    digits = digits.replace(BASE_PREFIXES[base], "");
+  }
+
+  digits = digits.replaceAll("_", "").replace(/\s+/g, "");
+  if (!digits) {
+    throw new Error("Enter a number.");
+  }
+
+  return {
+    negative,
+    digits: digits.toUpperCase(),
+  };
+}
+
+export function parseBaseInteger(input, base) {
+  const normalizedBase = normalizeBase(base);
+  const { negative, digits } = normalizeBaseDigits(input, normalizedBase);
+  const baseValue = BigInt(normalizedBase);
+  let parsed = 0n;
+
+  for (const char of digits) {
+    const digit = BASE_DIGITS.indexOf(char);
+    if (digit < 0 || digit >= normalizedBase) {
+      throw new Error("Invalid number for selected base.");
+    }
+    parsed = (parsed * baseValue) + BigInt(digit);
+  }
+
+  return negative ? -parsed : parsed;
+}
+
+export function formatBaseInteger(value, base) {
+  const normalizedBase = normalizeBase(base);
+  const negative = value < 0n;
+  const baseValue = BigInt(normalizedBase);
+  let current = negative ? -value : value;
+
+  if (current === 0n) {
+    return "0";
+  }
+
+  let output = "";
+  while (current > 0n) {
+    output = `${BASE_DIGITS[Number(current % baseValue)]}${output}`;
+    current /= baseValue;
+  }
+
+  return negative ? `-${output}` : output;
+}
+
+export function convertBase(value, fromBase, toBase) {
+  return formatBaseInteger(parseBaseInteger(value, fromBase), toBase);
 }
 
 export function storageConversions(value, unit) {

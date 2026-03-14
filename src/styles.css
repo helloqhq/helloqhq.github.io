@@ -1144,6 +1144,79 @@ img {
   gap: 20px;
 }
 
+.base-converter-card {
+  border-radius: 14px;
+  border-color: rgba(0, 0, 0, 0.1);
+}
+
+.base-converter-card .card__header {
+  gap: 6px;
+}
+
+.base-converter-card .card__description {
+  font-size: 0.9375rem;
+}
+
+.base-converter-panel {
+  display: grid;
+  gap: 16px;
+}
+
+.base-converter-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.base-converter__field {
+  gap: 8px;
+}
+
+.base-converter__field .field__label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.base-converter__input.input {
+  min-height: 36px;
+  border-color: transparent;
+  background: #f3f3f5;
+  color: #111827;
+  box-shadow: none;
+}
+
+.base-converter__input.input::placeholder {
+  color: #717182;
+}
+
+.base-converter__input.input:focus {
+  border-color: rgba(37, 99, 235, 0.22);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.base-converter-tip {
+  border-radius: 10px;
+  background: #eff6ff;
+  color: #364153;
+  padding: 16px;
+}
+
+.base-converter-tip p {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.base-converter-tip strong {
+  font-weight: 700;
+}
+
+.base-converter-tip--error {
+  background: #fef2f2;
+  color: #991b1b;
+}
+
 .markdown-tool {
   gap: 18px;
 }
@@ -2608,6 +2681,7 @@ img {
 
   .two-column,
   .three-column,
+  .base-converter-grid,
   .quad-grid {
     grid-template-columns: 1fr;
   }
