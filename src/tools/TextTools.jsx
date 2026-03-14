@@ -130,6 +130,98 @@ charlie@example.com
 
 charlie@example.com`;
 
+const WORD_PDF_ACCEPT = ".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+const WORD_PDF_MIME = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+
+const WORD_PDF_PRINT_CSS = `
+  @page { margin: 14mm; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 24px;
+    background: #f8fafc;
+    color: #0f172a;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif;
+    line-height: 1.75;
+  }
+  .word-pdf-print__sheet {
+    width: min(210mm, 100%);
+    margin: 0 auto;
+    padding: 18mm 16mm;
+    background: #ffffff;
+    box-shadow: 0 18px 44px rgba(15, 23, 42, 0.12);
+  }
+  h1, h2, h3, h4, h5, h6 { color: #0f172a; margin: 0 0 16px; line-height: 1.25; }
+  p, ul, ol, table, blockquote, pre { margin: 0 0 16px; }
+  ul, ol { padding-left: 20px; }
+  li + li { margin-top: 6px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { border: 1px solid #dbe1ea; padding: 10px 12px; vertical-align: top; text-align: left; }
+  th { background: #f8fafc; }
+  blockquote {
+    margin-left: 0;
+    padding-left: 16px;
+    border-left: 4px solid #cbd5e1;
+    color: #475569;
+  }
+  pre {
+    overflow: auto;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+    padding: 16px;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  code {
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+    font-size: 0.92em;
+    background: #eff3f8;
+    border-radius: 6px;
+    padding: 2px 6px;
+  }
+  pre code {
+    background: transparent;
+    border-radius: 0;
+    padding: 0;
+  }
+  img { max-width: 100%; height: auto; }
+  a { color: #1d4ed8; }
+  @media print {
+    body {
+      padding: 0;
+      background: #ffffff;
+    }
+    .word-pdf-print__sheet {
+      width: auto;
+      padding: 0;
+      box-shadow: none;
+    }
+  }
+`;
+
+function escapeHtml(value) {
+  return String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
+function buildWordPdfPrintDocument(title, html) {
+  return `<!doctype html><html><head><meta charset="utf-8" /><title>${escapeHtml(
+    title,
+  )}</title><style>${WORD_PDF_PRINT_CSS}</style></head><body><main class="word-pdf-print__sheet">${html}</main></body></html>`;
+}
+
+function isUserCancelledPicker(error) {
+  return (
+    error instanceof Error &&
+    (error.name === "AbortError" || /aborted|cancelled|canceled/i.test(error.message))
+  );
+}
+
 const EMPTY_TEXT_DIFF_RESULT = () => ({
   rows: [],
   counts: {
@@ -1082,8 +1174,17 @@ export function TextTools({ tool, language }) {
   const [regexFlags, setRegexFlags] = useState("gi");
   const [markdown, setMarkdown] = useState(initialMarkdown);
   const [markdownMode, setMarkdownMode] = useState("split");
+  const [wordPdfFileName, setWordPdfFileName] = useState("");
+  const [wordPdfHtml, setWordPdfHtml] = useState("");
+  const [wordPdfText, setWordPdfText] = useState("");
+  const [wordPdfMessages, setWordPdfMessages] = useState([]);
+  const [wordPdfError, setWordPdfError] = useState("");
+  const [wordPdfLoading, setWordPdfLoading] = useState(false);
+  const [wordPdfLoaded, setWordPdfLoaded] = useState(false);
+  const [wordPdfDragging, setWordPdfDragging] = useState(false);
   const markdownSeedRef = useRef(initialMarkdown);
   const markdownEditorRef = useRef(null);
+  const wordPdfInputRef = useRef(null);
 
   useEffect(() => {
     const nextSample = MARKDOWN_SAMPLES[language] ?? MARKDOWN_SAMPLES.zh;
@@ -1093,6 +1194,7 @@ export function TextTools({ tool, language }) {
 
   const stats = useMemo(() => textStats(input), [input]);
   const previewHtml = useMemo(() => parseMarkdown(markdown), [markdown]);
+  const wordPdfStats = useMemo(() => textStats(wordPdfText), [wordPdfText]);
 
   const markdownModes = [
     { id: "edit", label: t("编辑", "Edit") },
@@ -1439,6 +1541,256 @@ export function TextTools({ tool, language }) {
     focusMarkdownEditor(0, 0);
   }
 
+  function resetWordPdfState() {
+    setWordPdfFileName("");
+    setWordPdfHtml("");
+    setWordPdfText("");
+    setWordPdfMessages([]);
+    setWordPdfError("");
+    setWordPdfLoading(false);
+    setWordPdfLoaded(false);
+    setWordPdfDragging(false);
+    if (wordPdfInputRef.current) {
+      wordPdfInputRef.current.value = "";
+    }
+  }
+
+  async function convertWordToPdfReadyHtml(file) {
+    if (!file) {
+      return;
+    }
+
+    const lowerName = file.name.toLowerCase();
+
+    if (lowerName.endsWith(".doc")) {
+      resetWordPdfState();
+      const message = t(
+        "暂不支持旧版 .doc 文件，请先在 Office 或 WPS 中另存为 .docx 后再转换。",
+        "Legacy .doc files are not supported. Please resave the document as .docx first.",
+      );
+      setWordPdfError(message);
+      toast(message, "error");
+      return;
+    }
+
+    if (!lowerName.endsWith(".docx")) {
+      resetWordPdfState();
+      const message = t(
+        "仅支持 .docx Word 文档。",
+        "Only .docx Word documents are supported.",
+      );
+      setWordPdfError(message);
+      toast(message, "error");
+      return;
+    }
+
+    setWordPdfFileName(file.name);
+    setWordPdfHtml("");
+    setWordPdfText("");
+    setWordPdfMessages([]);
+    setWordPdfError("");
+    setWordPdfLoading(true);
+    setWordPdfLoaded(false);
+
+    try {
+      const mammothModule = await import("mammoth/mammoth.browser.js");
+      const mammoth = mammothModule.default ?? mammothModule;
+      const arrayBuffer = await file.arrayBuffer();
+      const options = {
+        convertImage: mammoth.images.imgElement((image) =>
+          image.read("base64").then((imageBuffer) => ({
+            src: `data:${image.contentType};base64,${imageBuffer}`,
+          })),
+        ),
+      };
+      const [htmlResult, rawTextResult] = await Promise.all([
+        mammoth.convertToHtml({ arrayBuffer }, options),
+        mammoth.extractRawText({ arrayBuffer }),
+      ]);
+
+      setWordPdfHtml((htmlResult.value ?? "").trim());
+      setWordPdfText(rawTextResult.value ?? "");
+      setWordPdfMessages(Array.isArray(htmlResult.messages) ? htmlResult.messages : []);
+      setWordPdfLoaded(true);
+      toast(t("文档已解析，可导出 PDF", "Document parsed and ready for PDF export"), "success");
+    } catch (error) {
+      const message =
+        error instanceof Error && error.message
+          ? error.message
+          : t("Word 文档解析失败", "Failed to parse the Word document");
+      setWordPdfError(message);
+      toast(message, "error");
+    } finally {
+      setWordPdfLoading(false);
+    }
+  }
+
+  function handleWordPdfFileChange(event) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) {
+      return;
+    }
+    void convertWordToPdfReadyHtml(file);
+  }
+
+  function openWordPdfPicker() {
+    if (wordPdfLoading) {
+      return;
+    }
+
+    setWordPdfError("");
+
+    const input = wordPdfInputRef.current;
+
+    // 优先使用隐藏的 <input type="file"> 触发文件对话框。
+    // 这比 showOpenFilePicker API 更可靠：input.click() 在用户手势的
+    // 同步调用栈内执行，不存在 transient activation 过期问题。
+    if (input) {
+      try {
+        input.click();
+        return;
+      } catch (_ignored) {
+        // 极少数情况下 click 可能失败，继续走 fallback。
+      }
+    }
+
+    // Fallback: 尝试 File System Access API（仅当 input 不可用时）
+    if (typeof window.showOpenFilePicker === "function") {
+      window
+        .showOpenFilePicker({
+          multiple: false,
+          excludeAcceptAllOption: false,
+          types: [
+            {
+              description: "Word Document",
+              accept: {
+                [WORD_PDF_MIME]: [".docx"],
+              },
+            },
+          ],
+        })
+        .then(async ([handle]) => {
+          if (handle) {
+            const file = await handle.getFile();
+            await convertWordToPdfReadyHtml(file);
+          }
+        })
+        .catch((error) => {
+          if (isUserCancelledPicker(error)) {
+            return;
+          }
+          const pickerMessage = t(
+            "当前环境阻止了文件选择器。请改用下方系统文件控件，或直接把 .docx 文件拖到上传区。",
+            "This environment blocked the file picker. Use the native file input below or drag a .docx file into the upload area.",
+          );
+          setWordPdfError(pickerMessage);
+          toast(pickerMessage, "error");
+        });
+      return;
+    }
+
+    // 所有方式都不可用
+    const pickerMessage = t(
+      "当前环境阻止了文件选择器。请直接把 .docx 文件拖到上传区。",
+      "This environment blocked the file picker. Drag a .docx file into the upload area.",
+    );
+    setWordPdfError(pickerMessage);
+    toast(pickerMessage, "error");
+  }
+
+  function preventWordPdfDragDefaults(event) {
+    event.preventDefault();
+    event.stopPropagation();
+  }
+
+  function handleWordPdfDragEnter(event) {
+    preventWordPdfDragDefaults(event);
+    if (!wordPdfLoading) {
+      setWordPdfDragging(true);
+    }
+  }
+
+  function handleWordPdfDragOver(event) {
+    preventWordPdfDragDefaults(event);
+    if (event.dataTransfer) {
+      event.dataTransfer.dropEffect = "copy";
+    }
+    if (!wordPdfLoading) {
+      setWordPdfDragging(true);
+    }
+  }
+
+  function handleWordPdfDragLeave(event) {
+    preventWordPdfDragDefaults(event);
+    if (!event.currentTarget.contains(event.relatedTarget)) {
+      setWordPdfDragging(false);
+    }
+  }
+
+  function handleWordPdfDrop(event) {
+    preventWordPdfDragDefaults(event);
+    setWordPdfDragging(false);
+    if (wordPdfLoading) {
+      return;
+    }
+    const file = event.dataTransfer?.files?.[0];
+    if (!file) {
+      return;
+    }
+    void convertWordToPdfReadyHtml(file);
+  }
+
+  function exportWordAsPdf() {
+    if (!wordPdfLoaded || !wordPdfHtml) {
+      toast(
+        t("请先上传并解析 .docx 文件", "Upload and parse a .docx file first"),
+        "error",
+      );
+      return;
+    }
+
+    const win = window.open("", "_blank");
+    if (!win) {
+      toast(t("无法打开打印窗口", "Unable to open print window"), "error");
+      return;
+    }
+
+    const exportTitle = wordPdfFileName
+      ? `${wordPdfFileName.replace(/\.[^.]+$/, "")}.pdf`
+      : "word-export.pdf";
+
+    win.document.write(buildWordPdfPrintDocument(exportTitle, wordPdfHtml));
+    win.document.close();
+    win.onafterprint = () => win.close();
+
+    const triggerPrint = () => {
+      win.focus();
+      win.print();
+    };
+
+    const images = Array.from(win.document.images ?? []);
+    if (!images.length) {
+      window.setTimeout(triggerPrint, 120);
+    } else {
+      Promise.all(
+        images.map(
+          (image) =>
+            new Promise((resolve) => {
+              if (image.complete) {
+                resolve();
+                return;
+              }
+              image.addEventListener("load", resolve, { once: true });
+              image.addEventListener("error", resolve, { once: true });
+            }),
+        ),
+      ).finally(() => window.setTimeout(triggerPrint, 80));
+    }
+
+    toast(t("已打开打印窗口，可另存为 PDF", "Print window opened for PDF export"), "success");
+  }
+
   if (tool.id === "text-diff") {
     return <TextDiffWorkspace language={language} title={tool.name[language]} />;
   }
@@ -1645,32 +1997,206 @@ export function TextTools({ tool, language }) {
   }
 
   if (tool.id === "word-to-pdf") {
+    const hasRenderableWordDocument = wordPdfLoaded && Boolean(wordPdfHtml);
+
     return (
-      <Card>
+      <Card className="card--word-pdf-tool">
         <CardHeader>
           <CardTitle>{tool.name[language]}</CardTitle>
           <CardDescription>
             {t(
-              "浏览器无法直接把 Word 文档精准转成 PDF，本页给出最稳妥的操作方案。",
-              "Browsers cannot reliably convert Word files to PDF directly, so this page explains the safest workflow.",
+              "上传 .docx 后在浏览器内解析预览，并打开打印窗口导出 PDF。",
+              "Upload a .docx file, preview it in the browser, then open the print flow to export PDF.",
             )}
           </CardDescription>
         </CardHeader>
-        <CardContent className="tool-seo">
-          <EmptyState
-            title={t("推荐使用系统或 Office 导出", "Use the system or Office export flow")}
-            description={t(
-              "在 Word 中打开文件后，使用“打印为 PDF”或“另存为 PDF”能保留排版并降低兼容性问题。",
-              "Open the document in Word and use Print to PDF or Save as PDF for the best fidelity.",
-            )}
-          />
-          <div className="tool-seo">
-            <h3>{t("推荐步骤", "Recommended steps")}</h3>
-            <ol>
-              <li>{t("在 Word 或兼容办公软件中打开文档。", "Open the document in Word or a compatible office suite.")}</li>
-              <li>{t("选择打印或另存为 PDF。", "Choose Print to PDF or Save as PDF.")}</li>
-              <li>{t("确认页面尺寸、页边距和字体后导出。", "Check page size, margins and fonts before exporting.")}</li>
-            </ol>
+        <CardContent className="tool-seo word-pdf-tool">
+          <div className="word-pdf-tool__badges">
+            <Badge tone="success">{t("本地处理", "Local processing")}</Badge>
+            <Badge tone="warning">{t("仅支持 .docx", "DOCX only")}</Badge>
+          </div>
+
+          <div className="word-pdf-tool__layout">
+            <section className="word-pdf-tool__panel">
+              <div className="field word-pdf-tool__upload-field">
+                <span className="field__meta">
+                  <span className="field__label">{t("上传 Word 文档", "Upload Word document")}</span>
+                  <span className="field__hint">
+                    {t(
+                      "选择一个 .docx 文件，内容会在当前浏览器内解析，不会上传到服务器。",
+                      "Choose a .docx file. It is parsed locally in your browser and not uploaded anywhere.",
+                    )}
+                  </span>
+                </span>
+                <div
+                  className={`word-pdf-tool__upload ${
+                    wordPdfDragging ? "word-pdf-tool__upload--dragging" : ""
+                  }`.trim()}
+                  onDragEnter={handleWordPdfDragEnter}
+                  onDragOver={handleWordPdfDragOver}
+                  onDragLeave={handleWordPdfDragLeave}
+                  onDrop={handleWordPdfDrop}
+                >
+                  <Button type="button" className="word-pdf-tool__file-trigger" onClick={openWordPdfPicker}>
+                    {wordPdfLoading ? t("解析中...", "Parsing...") : t("选择 .docx 文件", "Choose .docx file")}
+                  </Button>
+                  <span className="word-pdf-tool__upload-note">
+                    {t("或将 .docx 文件拖到这里", "Or drag a .docx file here")}
+                  </span>
+                  <div className="word-pdf-tool__native-input-wrap">
+                    <span className="word-pdf-tool__native-input-label">
+                      {t("系统文件控件", "Native file control")}
+                    </span>
+                    <input
+                      ref={wordPdfInputRef}
+                      className="word-pdf-tool__native-input"
+                      type="file"
+                      accept={WORD_PDF_ACCEPT}
+                      disabled={wordPdfLoading}
+                      onChange={handleWordPdfFileChange}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="button-row word-pdf-tool__actions">
+                <Button disabled={wordPdfLoading || !hasRenderableWordDocument} onClick={exportWordAsPdf}>
+                  {wordPdfLoading ? t("解析中...", "Parsing...") : t("导出 PDF", "Export PDF")}
+                </Button>
+                <Button
+                  variant="outline"
+                  disabled={
+                    wordPdfLoading &&
+                    !wordPdfFileName &&
+                    !wordPdfLoaded &&
+                    !wordPdfHtml &&
+                    !wordPdfError
+                  }
+                  onClick={resetWordPdfState}
+                >
+                  {t("清空", "Clear")}
+                </Button>
+              </div>
+
+              {wordPdfFileName ? (
+                <div className="word-pdf-tool__file-card">
+                  <div className="word-pdf-tool__file-name">{wordPdfFileName}</div>
+                  <div className="word-pdf-tool__file-status">
+                    {wordPdfLoading
+                      ? t("正在解析文档...", "Parsing document...")
+                      : wordPdfError
+                        ? wordPdfError
+                        : hasRenderableWordDocument
+                          ? t("文档已就绪，可打开打印窗口导出 PDF。", "Document ready. Open the print window to export PDF.")
+                          : t("文档内容为空，暂时没有可预览内容。", "The document is empty, so there is nothing to preview yet.")}
+                  </div>
+                </div>
+              ) : (
+                <EmptyState
+                  title={t("选择一个 .docx 文件", "Choose a .docx file")}
+                  description={t(
+                    "适合常见的现代 Word 文档；如果你手里是旧版 .doc，请先另存为 .docx。",
+                    "Best for modern Word documents. If you have a legacy .doc file, resave it as .docx first.",
+                  )}
+                />
+              )}
+
+              {wordPdfLoaded ? (
+                <StatGrid
+                  items={[
+                    { label: t("字符数", "Characters"), value: wordPdfStats.chars },
+                    { label: t("单词数", "Words"), value: wordPdfStats.words },
+                    { label: t("行数", "Lines"), value: wordPdfStats.lines },
+                    { label: t("段落数", "Paragraphs"), value: wordPdfStats.paragraphs },
+                  ]}
+                />
+              ) : null}
+
+              {wordPdfMessages.length ? (
+                <div className="word-pdf-tool__message-list">
+                  {wordPdfMessages.map((message, index) => (
+                    <div className="word-pdf-tool__message" key={`${message.type}-${index}`}>
+                      <Badge tone={message.type === "warning" ? "warning" : "default"}>
+                        {message.type === "warning" ? t("提示", "Warning") : message.type}
+                      </Badge>
+                      <span>{message.message}</span>
+                    </div>
+                  ))}
+                </div>
+              ) : null}
+
+              <div className="subtle-note">
+                {t(
+                  "解析依赖浏览器端的 .docx 转 HTML 能力，复杂版式、批注或宏文档可能与原始排版略有差异。请只处理你信任的文件。",
+                  "This feature relies on browser-side .docx to HTML conversion, so complex layouts, comments, or macro-heavy documents may differ slightly from the original. Only open documents you trust.",
+                )}
+              </div>
+            </section>
+
+            <section className="word-pdf-tool__panel">
+              <div className="word-pdf-tool__panel-head">
+                <span className="field__label">{t("文档预览", "Document preview")}</span>
+                {hasRenderableWordDocument ? (
+                  <span className="field__hint">
+                    {t("确认内容后点击“导出 PDF”", 'Click "Export PDF" after checking the preview')}
+                  </span>
+                ) : null}
+              </div>
+
+              {wordPdfLoading ? (
+                <EmptyState
+                  title={t("正在解析文档", "Parsing document")}
+                  description={t(
+                    "正在提取正文、图片和基础结构，请稍候。",
+                    "Extracting text, images, and basic structure. Please wait.",
+                  )}
+                />
+              ) : wordPdfError ? (
+                <EmptyState
+                  title={t("解析失败", "Parsing failed")}
+                  description={wordPdfError}
+                />
+              ) : hasRenderableWordDocument ? (
+                <div className="result-block word-pdf-tool__preview">
+                  <article
+                    className="word-pdf-rendered"
+                    dangerouslySetInnerHTML={{ __html: wordPdfHtml }}
+                  />
+                </div>
+              ) : (
+                <EmptyState
+                  title={t("这里会显示 Word 预览", "Word preview will appear here")}
+                  description={t(
+                    "上传 .docx 文件后，即可在导出前检查标题、段落、表格和图片是否正常。",
+                    "After you upload a .docx file, you can verify headings, paragraphs, tables, and images before exporting.",
+                  )}
+                />
+              )}
+            </section>
+          </div>
+
+          <div className="word-pdf-tool__notes">
+            <h3>{t("使用说明", "How to use")}</h3>
+            <ul>
+              <li>
+                {t(
+                  "如果想得到最接近原稿的结果，优先处理结构清晰的 .docx 文档。",
+                  "For the closest result, use cleanly structured .docx documents.",
+                )}
+              </li>
+              <li>
+                {t(
+                  "点击“导出 PDF”后会打开浏览器打印窗口，再选择“另存为 PDF”。",
+                  'Click "Export PDF" to open the browser print dialog, then choose "Save as PDF".',
+                )}
+              </li>
+              <li>
+                {t(
+                  "旧版 .doc、启用宏的文档或极复杂排版建议直接在 Office / WPS 中导出。",
+                  "For legacy .doc files, macro-enabled files, or very complex layouts, export directly from Office or WPS.",
+                )}
+              </li>
+            </ul>
           </div>
         </CardContent>
       </Card>

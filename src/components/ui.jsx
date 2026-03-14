@@ -39,9 +39,15 @@ export function Button({
   );
 }
 
-export function Input({ className = "", mono = false, ...props }) {
-  return <input className={`input ${mono ? "input--mono" : ""} ${className}`.trim()} {...props} />;
-}
+export const Input = forwardRef(function Input({ className = "", mono = false, ...props }, ref) {
+  return (
+    <input
+      ref={ref}
+      className={`input ${mono ? "input--mono" : ""} ${className}`.trim()}
+      {...props}
+    />
+  );
+});
 
 export const Textarea = forwardRef(function Textarea(
   { className = "", mono = false, size = "md", ...props },
