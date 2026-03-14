@@ -499,6 +499,14 @@ const TOOL_DEFINITIONS = [
     tags: ["image", "format", "convert", "jpg", "jpeg", "png", "webp", "avif", "图片", "格式", "转换"],
   },
   {
+    id: "image-to-pdf",
+    slug: "image-to-pdf",
+    name: { zh: "图片转PDF", en: "Image to PDF" },
+    categoryId: "image-canvas",
+    rendererId: "image",
+    tags: ["image", "pdf", "jpg", "jpeg", "png", "webp", "图片", "文档", "转换", "合并"],
+  },
+  {
     id: "pdf-to-image",
     slug: "pdf-to-image",
     name: { zh: "PDF转图片", en: "PDF to Image" },

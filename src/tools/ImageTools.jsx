@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Badge,
   Button,
@@ -48,6 +48,22 @@ const EXPORT_FORMATS = [
 ];
 
 const FALLBACK_EXPORT_MIME = "image/png";
+const DEFAULT_IMAGE_PDF_FILENAME = "images-to-pdf.pdf";
+const MAX_PDF_IMAGE_LONG_EDGE = 2480;
+const PDF_PAGE_PRESETS = [
+  {
+    id: "a4",
+    width: 595.28,
+    height: 841.89,
+    label: { zh: "A4", en: "A4" },
+  },
+  {
+    id: "letter",
+    width: 612,
+    height: 792,
+    label: { zh: "Letter", en: "Letter" },
+  },
+];
 let pdfRuntimePromise;
 
 function loadImage(src) {
@@ -156,6 +172,14 @@ function clampScale(value) {
   return Math.min(3, Math.max(0.5, Math.round(value * 100) / 100));
 }
 
+function clampMarginMm(value) {
+  if (!Number.isFinite(value)) {
+    return 12;
+  }
+
+  return Math.min(40, Math.max(0, Math.round(value * 10) / 10));
+}
+
 async function loadPdfRuntime() {
   if (!pdfRuntimePromise) {
     pdfRuntimePromise = Promise.all([
@@ -189,6 +213,218 @@ function formatBytes(bytes) {
 
   const formatted = size >= 100 || unitIndex === 0 ? Math.round(size) : size.toFixed(1);
   return `${formatted} ${units[unitIndex]}`;
+}
+
+function downloadBlob(filename, blob) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  link.click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function buildPdfName(baseName) {
+  return `${getBaseFileName(baseName || "images-to-pdf")}.pdf`;
+}
+
+function mmToPoints(value) {
+  return (value / 25.4) * 72;
+}
+
+function getPdfPagePreset(pageSizeId) {
+  return PDF_PAGE_PRESETS.find((preset) => preset.id === pageSizeId) || PDF_PAGE_PRESETS[0];
+}
+
+function getPdfPageDimensions(pageSizeId, orientation, imageWidth, imageHeight) {
+  const preset = getPdfPagePreset(pageSizeId);
+  let width = preset.width;
+  let height = preset.height;
+  const resolvedOrientation =
+    orientation === "auto"
+      ? imageWidth > imageHeight
+        ? "landscape"
+        : "portrait"
+      : orientation;
+
+  if (resolvedOrientation === "landscape" && height > width) {
+    [width, height] = [height, width];
+  }
+
+  if (resolvedOrientation === "portrait" && width > height) {
+    [width, height] = [height, width];
+  }
+
+  return { width, height, orientation: resolvedOrientation };
+}
+
+function formatPdfNumber(value) {
+  const rounded = Math.round(value * 1000) / 1000;
+  if (Number.isInteger(rounded)) {
+    return String(rounded);
+  }
+  return String(rounded).replace(/(?:\.0+|(\.\d+?)0+)$/, "$1");
+}
+
+function canvasToBlob(canvas, mimeType, quality) {
+  return new Promise((resolve, reject) => {
+    canvas.toBlob(
+      (blob) => {
+        if (blob) {
+          resolve(blob);
+          return;
+        }
+        reject(new Error("Canvas export returned an empty result."));
+      },
+      mimeType,
+      quality,
+    );
+  });
+}
+
+async function prepareImagePdfPage(item, options) {
+  const image = await loadImage(item.dataUrl);
+  const page = getPdfPageDimensions(options.pageSize, options.orientation, image.width, image.height);
+  const margin = Math.min(
+    mmToPoints(clampMarginMm(options.marginMm)),
+    Math.max(0, Math.min(page.width, page.height) / 2 - 18),
+  );
+  const safeWidth = Math.max(24, page.width - margin * 2);
+  const safeHeight = Math.max(24, page.height - margin * 2);
+  const fitScale = Math.min(safeWidth / image.width, safeHeight / image.height);
+  const drawWidth = Math.max(1, image.width * fitScale);
+  const drawHeight = Math.max(1, image.height * fitScale);
+  const exportScale = Math.min(1, MAX_PDF_IMAGE_LONG_EDGE / Math.max(image.width, image.height));
+  const rasterWidth = Math.max(1, Math.round(image.width * exportScale));
+  const rasterHeight = Math.max(1, Math.round(image.height * exportScale));
+  const canvas = document.createElement("canvas");
+  canvas.width = rasterWidth;
+  canvas.height = rasterHeight;
+  const context = canvas.getContext("2d");
+
+  if (!context) {
+    throw new Error("This browser does not support canvas rendering.");
+  }
+
+  context.fillStyle = options.background;
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.drawImage(image, 0, 0, canvas.width, canvas.height);
+
+  const jpegBlob = await canvasToBlob(canvas, "image/jpeg", clampQuality(options.quality) / 100);
+  const jpegBytes = new Uint8Array(await jpegBlob.arrayBuffer());
+
+  return {
+    pageWidth: page.width,
+    pageHeight: page.height,
+    x: (page.width - drawWidth) / 2,
+    y: (page.height - drawHeight) / 2,
+    drawWidth,
+    drawHeight,
+    imageWidth: rasterWidth,
+    imageHeight: rasterHeight,
+    imageBytes: jpegBytes,
+  };
+}
+
+async function buildPdfBlobFromImages(items, options, onProgress) {
+  const encoder = new TextEncoder();
+  const pages = [];
+
+  for (let index = 0; index < items.length; index += 1) {
+    if (onProgress) {
+      onProgress(index + 1, items.length);
+    }
+
+    pages.push(await prepareImagePdfPage(items[index], options));
+    await new Promise((resolve) => window.setTimeout(resolve, 0));
+  }
+
+  const objects = [];
+  const pageObjectIds = [];
+  let nextObjectId = 3;
+
+  for (let index = 0; index < pages.length; index += 1) {
+    const page = pages[index];
+    const imageObjectId = nextObjectId;
+    const contentObjectId = nextObjectId + 1;
+    const pageObjectId = nextObjectId + 2;
+    nextObjectId += 3;
+
+    const contentStream = [
+      "q",
+      `${formatPdfNumber(page.drawWidth)} 0 0 ${formatPdfNumber(page.drawHeight)} ${formatPdfNumber(page.x)} ${formatPdfNumber(page.y)} cm`,
+      `/Im${index + 1} Do`,
+      "Q",
+    ].join("\n");
+    const contentBytes = encoder.encode(contentStream);
+
+    objects.push({
+      id: imageObjectId,
+      body:
+        `<< /Type /XObject /Subtype /Image /Width ${page.imageWidth} /Height ${page.imageHeight} ` +
+        `/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${page.imageBytes.length} >>`,
+      stream: page.imageBytes,
+    });
+    objects.push({
+      id: contentObjectId,
+      body: `<< /Length ${contentBytes.length} >>`,
+      stream: contentBytes,
+    });
+    objects.push({
+      id: pageObjectId,
+      body:
+        `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${formatPdfNumber(page.pageWidth)} ${formatPdfNumber(page.pageHeight)}] ` +
+        `/Resources << /ProcSet [/PDF /ImageC] /XObject << /Im${index + 1} ${imageObjectId} 0 R >> >> ` +
+        `/Contents ${contentObjectId} 0 R >>`,
+    });
+    pageObjectIds.push(pageObjectId);
+  }
+
+  objects.unshift({
+    id: 2,
+    body: `<< /Type /Pages /Count ${pageObjectIds.length} /Kids [${pageObjectIds.map((id) => `${id} 0 R`).join(" ")}] >>`,
+  });
+  objects.unshift({
+    id: 1,
+    body: "<< /Type /Catalog /Pages 2 0 R >>",
+  });
+
+  const sortedObjects = objects.sort((left, right) => left.id - right.id);
+  const maxObjectId = sortedObjects[sortedObjects.length - 1]?.id || 0;
+  const chunks = [
+    new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d, 0x31, 0x2e, 0x34, 0x0a, 0x25, 0xe2, 0xe3, 0xcf, 0xd3, 0x0a]),
+  ];
+  const offsets = new Array(maxObjectId + 1).fill(0);
+  let offset = chunks[0].length;
+
+  function pushChunk(value) {
+    const bytes = typeof value === "string" ? encoder.encode(value) : value;
+    chunks.push(bytes);
+    offset += bytes.length;
+  }
+
+  sortedObjects.forEach((object) => {
+    offsets[object.id] = offset;
+    pushChunk(`${object.id} 0 obj\n${object.body}\n`);
+    if (object.stream) {
+      pushChunk("stream\n");
+      pushChunk(object.stream);
+      pushChunk("\nendstream\n");
+    }
+    pushChunk("endobj\n");
+  });
+
+  const xrefOffset = offset;
+  pushChunk(`xref\n0 ${maxObjectId + 1}\n`);
+  pushChunk("0000000000 65535 f \n");
+
+  for (let objectId = 1; objectId <= maxObjectId; objectId += 1) {
+    pushChunk(`${String(offsets[objectId]).padStart(10, "0")} 00000 n \n`);
+  }
+
+  pushChunk(`trailer\n<< /Size ${maxObjectId + 1} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`);
+
+  return new Blob(chunks, { type: "application/pdf" });
 }
 
 function getResultDownloadName(tool, resultData, sourceName, explicitName) {
@@ -239,17 +475,55 @@ export function ImageTools({ tool, language }) {
   const [pdfRendering, setPdfRendering] = useState(false);
   const [pdfProgress, setPdfProgress] = useState({ current: 0, total: 0 });
   const [pdfError, setPdfError] = useState("");
+  const [imagePdfItems, setImagePdfItems] = useState([]);
+  const [imagePdfFilename, setImagePdfFilename] = useState(DEFAULT_IMAGE_PDF_FILENAME);
+  const [imagePdfPageSize, setImagePdfPageSize] = useState(PDF_PAGE_PRESETS[0].id);
+  const [imagePdfOrientation, setImagePdfOrientation] = useState("auto");
+  const [imagePdfMarginMm, setImagePdfMarginMm] = useState(12);
+  const [imagePdfQuality, setImagePdfQuality] = useState(88);
+  const [imagePdfBackground, setImagePdfBackground] = useState("#FFFFFF");
+  const [imagePdfLoading, setImagePdfLoading] = useState(false);
+  const [imagePdfExporting, setImagePdfExporting] = useState(false);
+  const [imagePdfProgress, setImagePdfProgress] = useState({ current: 0, total: 0 });
+  const [imagePdfError, setImagePdfError] = useState("");
   const canvasRef = useRef(null);
   const pdfDocumentRef = useRef(null);
 
   const selectedExportFormat =
     exportFormats.find((format) => format.mime === convertMime) || exportFormats[0] || EXPORT_FORMATS[0];
+  const imagePdfStats = useMemo(() => {
+    if (!imagePdfItems.length) {
+      return [];
+    }
+
+    const totalSize = imagePdfItems.reduce((sum, item) => sum + item.size, 0);
+    const preset = getPdfPagePreset(imagePdfPageSize);
+    const orientationLabel =
+      imagePdfOrientation === "auto"
+        ? t("自动", "Auto")
+        : imagePdfOrientation === "landscape"
+          ? t("横向", "Landscape")
+          : t("纵向", "Portrait");
+
+    return [
+      { label: t("图片数量", "Images"), value: String(imagePdfItems.length) },
+      { label: t("页数", "Pages"), value: String(imagePdfItems.length) },
+      { label: t("总大小", "Total size"), value: formatBytes(totalSize) },
+      { label: t("纸张", "Paper"), value: `${preset.label[language]} · ${orientationLabel}` },
+    ];
+  }, [imagePdfItems, imagePdfOrientation, imagePdfPageSize, language]);
 
   useEffect(() => {
     if (!exportFormats.some((format) => format.mime === convertMime) && exportFormats.length) {
       setConvertMime(exportFormats[0].mime);
     }
   }, [convertMime, exportFormats]);
+
+  useEffect(() => {
+    if (!imagePdfItems.length) {
+      setImagePdfFilename(DEFAULT_IMAGE_PDF_FILENAME);
+    }
+  }, [imagePdfItems.length]);
 
   useEffect(() => {
     if (tool.id !== "drawing-board" || !canvasRef.current) {
@@ -510,6 +784,117 @@ export function ImageTools({ tool, language }) {
     );
   }
 
+  function clearImagePdfQueue() {
+    setImagePdfItems([]);
+    setImagePdfFilename(DEFAULT_IMAGE_PDF_FILENAME);
+    setImagePdfError("");
+    setImagePdfProgress({ current: 0, total: 0 });
+  }
+
+  async function handleImagePdfFiles(event) {
+    const files = Array.from(event.target.files || []);
+    if (!files.length) {
+      return;
+    }
+
+    setImagePdfLoading(true);
+    setImagePdfError("");
+
+    try {
+      const nextItems = await Promise.all(
+        files.map(async (file, index) => {
+          const dataUrl = await readFileAsDataUrl(file);
+          const image = await loadImage(dataUrl);
+
+          return {
+            id: `${Date.now()}-${index}-${Math.random().toString(16).slice(2)}`,
+            name: file.name,
+            type: file.type || getMimeTypeFromDataUrl(dataUrl),
+            size: file.size,
+            width: image.width,
+            height: image.height,
+            dataUrl,
+          };
+        }),
+      );
+
+      setImagePdfItems((current) => [...current, ...nextItems]);
+      setImagePdfFilename((current) => {
+        if (current && current !== DEFAULT_IMAGE_PDF_FILENAME) {
+          return current;
+        }
+        return files.length === 1 ? buildPdfName(files[0].name) : DEFAULT_IMAGE_PDF_FILENAME;
+      });
+      toast(
+        t(`已加入 ${nextItems.length} 张图片。`, `${nextItems.length} image${nextItems.length > 1 ? "s" : ""} added.`),
+        "success",
+      );
+    } catch (error) {
+      setImagePdfError(error.message || t("图片读取失败。", "Failed to load the selected images."));
+      toast(error.message || t("图片读取失败。", "Failed to load the selected images."), "error");
+    } finally {
+      event.target.value = "";
+      setImagePdfLoading(false);
+    }
+  }
+
+  function moveImagePdfItem(itemId, direction) {
+    setImagePdfItems((current) => {
+      const index = current.findIndex((item) => item.id === itemId);
+      const nextIndex = index + direction;
+
+      if (index === -1 || nextIndex < 0 || nextIndex >= current.length) {
+        return current;
+      }
+
+      const nextItems = [...current];
+      const [item] = nextItems.splice(index, 1);
+      nextItems.splice(nextIndex, 0, item);
+      return nextItems;
+    });
+  }
+
+  function removeImagePdfItem(itemId) {
+    setImagePdfItems((current) => current.filter((item) => item.id !== itemId));
+  }
+
+  async function exportImagesToPdf() {
+    if (!imagePdfItems.length) {
+      toast(t("请先上传至少一张图片。", "Upload at least one image first."), "error");
+      return;
+    }
+
+    setImagePdfExporting(true);
+    setImagePdfError("");
+    setImagePdfProgress({ current: 0, total: imagePdfItems.length });
+
+    try {
+      const blob = await buildPdfBlobFromImages(
+        imagePdfItems,
+        {
+          pageSize: imagePdfPageSize,
+          orientation: imagePdfOrientation,
+          marginMm: imagePdfMarginMm,
+          quality: imagePdfQuality,
+          background: imagePdfBackground,
+        },
+        (current, total) => setImagePdfProgress({ current, total }),
+      );
+
+      downloadBlob(buildPdfName(imagePdfFilename), blob);
+      setImagePdfProgress({ current: imagePdfItems.length, total: imagePdfItems.length });
+      toast(
+        t(`已导出 ${imagePdfItems.length} 页 PDF。`, `Exported a ${imagePdfItems.length}-page PDF.`),
+        "success",
+      );
+    } catch (error) {
+      setImagePdfError(error.message || t("PDF 导出失败。", "Failed to export the PDF."));
+      toast(error.message || t("PDF 导出失败。", "Failed to export the PDF."), "error");
+    } finally {
+      setImagePdfExporting(false);
+    }
+  }
+
   async function runImageAction() {
     try {
       if (tool.id === "pdf-to-image") {
@@ -745,11 +1130,24 @@ export function ImageTools({ tool, language }) {
     : "";
 
   return (
-    <Card className={tool.id === "pdf-to-image" ? "card--pdf-image-tool" : ""}>
+    <Card
+      className={
+        tool.id === "image-to-pdf"
+          ? "card--image-pdf-tool"
+          : tool.id === "pdf-to-image"
+            ? "card--pdf-image-tool"
+            : ""
+      }
+    >
       <CardHeader>
         <CardTitle>{tool.name[language]}</CardTitle>
         <CardDescription>
-          {tool.id === "pdf-to-image"
+          {tool.id === "image-to-pdf"
+            ? t(
+                "按顺序上传多张图片，在浏览器本地合并为单个 PDF，可设置纸张尺寸、方向、边距和压缩质量。",
+                "Upload multiple images in order and merge them into a single PDF locally in the browser, with paper size, orientation, margin, and compression controls.",
+              )
+            : tool.id === "pdf-to-image"
             ? t(
                 "在浏览器本地把 PDF 页面渲染成 PNG、JPEG、WebP 或其他当前浏览器支持的图片格式，可选择页码范围与清晰度。",
                 "Render PDF pages locally in the browser into PNG, JPEG, WebP, or any other image formats supported by your browser, with page range and quality controls.",
@@ -766,7 +1164,201 @@ export function ImageTools({ tool, language }) {
         </CardDescription>
       </CardHeader>
       <CardContent className="tool-seo">
-        {tool.id === "pdf-to-image" ? (
+        {tool.id === "image-to-pdf" ? (
+          <div className="image-pdf-tool">
+            <div className="image-pdf-tool__badges">
+              <Badge tone="success">{t("浏览器本地处理", "Local in-browser processing")}</Badge>
+              <Badge>{t("多图合并单个 PDF", "Merge multiple images into one PDF")}</Badge>
+              <Badge>{t("支持调整顺序", "Reorder before export")}</Badge>
+            </div>
+
+            <div className="image-pdf-tool__layout">
+              <section className="image-pdf-tool__panel">
+                <Field
+                  label={t("上传图片", "Upload images")}
+                  hint={t("可一次选择多张图片，也可以分批继续添加；文件只在本地浏览器中处理。", "Select multiple images at once or add more in batches. Files stay in this browser only.")}
+                >
+                  <Input
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    onChange={handleImagePdfFiles}
+                    disabled={imagePdfLoading || imagePdfExporting}
+                  />
+                </Field>
+
+                {imagePdfStats.length ? <StatGrid items={imagePdfStats} /> : null}
+
+                <Field
+                  label={t("PDF 文件名", "PDF filename")}
+                  hint={t("自动补全 .pdf 后缀", "The .pdf extension is added automatically")}
+                >
+                  <Input
+                    mono
+                    value={imagePdfFilename}
+                    onChange={(event) => setImagePdfFilename(event.target.value)}
+                    disabled={imagePdfExporting}
+                    placeholder={DEFAULT_IMAGE_PDF_FILENAME}
+                  />
+                </Field>
+
+                <div className="two-column">
+                  <Field label={t("纸张尺寸", "Paper size")}>
+                    <Select
+                      value={imagePdfPageSize}
+                      onChange={(event) => setImagePdfPageSize(event.target.value)}
+                      disabled={imagePdfExporting}
+                    >
+                      {PDF_PAGE_PRESETS.map((preset) => (
+                        <option key={preset.id} value={preset.id}>
+                          {preset.label[language]}
+                        </option>
+                      ))}
+                    </Select>
+                  </Field>
+
+                  <Field label={t("页面方向", "Page orientation")}>
+                    <Select
+                      value={imagePdfOrientation}
+                      onChange={(event) => setImagePdfOrientation(event.target.value)}
+                      disabled={imagePdfExporting}
+                    >
+                      <option value="auto">{t("自动", "Auto")}</option>
+                      <option value="portrait">{t("纵向", "Portrait")}</option>
+                      <option value="landscape">{t("横向", "Landscape")}</option>
+                    </Select>
+                  </Field>
+                </div>
+
+                <div className="two-column">
+                  <Field
+                    label={t("页面边距 (mm)", "Page margin (mm)")}
+                    hint={t("0 到 40 mm", "From 0 to 40 mm")}
+                  >
+                    <Input
+                      type="number"
+                      min="0"
+                      max="40"
+                      step="0.5"
+                      value={imagePdfMarginMm}
+                      onChange={(event) => setImagePdfMarginMm(clampMarginMm(Number(event.target.value)))}
+                      disabled={imagePdfExporting}
+                    />
+                  </Field>
+
+                  <Field
+                    label={t("JPEG 压缩质量", "JPEG quality")}
+                    hint={t("1 到 100，越高越清晰，PDF 也更大", "1 to 100. Higher values are clearer and usually larger")}
+                  >
+                    <Input
+                      type="number"
+                      min="1"
+                      max="100"
+                      value={imagePdfQuality}
+                      onChange={(event) => setImagePdfQuality(clampQuality(Number(event.target.value)))}
+                      disabled={imagePdfExporting}
+                    />
+                  </Field>
+                </div>
+
+                <Field
+                  label={t("透明区域底色", "Transparent background")}
+                  hint={t("透明像素会先铺底色，再作为 JPEG 嵌入 PDF。", "Transparent pixels are flattened onto this color before the JPEG is embedded into the PDF.")}
+                >
+                  <Input
+                    type="color"
+                    value={imagePdfBackground}
+                    onChange={(event) => setImagePdfBackground(event.target.value)}
+                    disabled={imagePdfExporting}
+                  />
+                </Field>
+
+                <div className="button-row image-pdf-tool__actions">
+                  <Button onClick={exportImagesToPdf} disabled={!imagePdfItems.length || imagePdfLoading || imagePdfExporting}>
+                    {imagePdfLoading
+                      ? t("读取中...", "Loading...")
+                      : imagePdfExporting
+                        ? t("导出中...", "Exporting...")
+                        : t("导出 PDF", "Export PDF")}
+                  </Button>
+                  <Button variant="outline" onClick={clearImagePdfQueue} disabled={imagePdfExporting}>
+                    {t("清空队列", "Clear queue")}
+                  </Button>
+                </div>
+
+                {imagePdfExporting ? (
+                  <p className="helper-text">
+                    {t(
+                      `正在处理第 ${imagePdfProgress.current} / ${imagePdfProgress.total} 张图片，请稍候。`,
+                      `Processing image ${imagePdfProgress.current} / ${imagePdfProgress.total}. Please wait.`,
+                    )}
+                  </p>
+                ) : null}
+
+                {imagePdfError ? <p className="helper-text image-pdf-tool__error">{imagePdfError}</p> : null}
+              </section>
+
+              {imagePdfItems.length ? (
+                <section className="image-pdf-tool__queue">
+                  {imagePdfItems.map((item, index) => (
+                    <article className="image-pdf-tool__item" key={item.id}>
+                      <div className="image-pdf-tool__item-meta">
+                        <div className="image-pdf-tool__item-text">
+                          <div className="image-pdf-tool__item-order">{t(`第 ${index + 1} 页`, `Page ${index + 1}`)}</div>
+                          <div className="image-pdf-tool__item-name">{item.name}</div>
+                          <div className="image-pdf-tool__item-subtitle">
+                            {`${item.width} × ${item.height} · ${formatBytes(item.size)}`}
+                          </div>
+                        </div>
+                        <Badge tone="success">
+                          {String(item.type || "image").replace("image/", "").toUpperCase()}
+                        </Badge>
+                      </div>
+
+                      <div className="canvas-wrap">
+                        <img src={item.dataUrl} alt={item.name} />
+                      </div>
+
+                      <div className="button-row image-pdf-tool__item-actions">
+                        <Button
+                          variant="outline"
+                          onClick={() => moveImagePdfItem(item.id, -1)}
+                          disabled={index === 0 || imagePdfLoading || imagePdfExporting}
+                        >
+                          {t("上移", "Move up")}
+                        </Button>
+                        <Button
+                          variant="outline"
+                          onClick={() => moveImagePdfItem(item.id, 1)}
+                          disabled={index === imagePdfItems.length - 1 || imagePdfLoading || imagePdfExporting}
+                        >
+                          {t("下移", "Move down")}
+                        </Button>
+                        <Button
+                          variant="outline"
+                          onClick={() => removeImagePdfItem(item.id)}
+                          disabled={imagePdfLoading || imagePdfExporting}
+                        >
+                          {t("移除", "Remove")}
+                        </Button>
+                      </div>
+                    </article>
+                  ))}
+                </section>
+              ) : (
+                <div className="result-block image-pdf-tool__empty">
+                  <strong>{t("上传图片后会在这里生成 PDF 队列", "Upload images and the PDF queue will appear here")}</strong>
+                  <p>
+                    {t(
+                      "每张图片会导出为 PDF 中的单独一页。你可以先调整顺序，再统一导出一个文件。",
+                      "Each image becomes its own PDF page. Reorder them first, then export a single file.",
+                    )}
+                  </p>
+                </div>
+              )}
+            </div>
+          </div>
+        ) : tool.id === "pdf-to-image" ? (
           <div className="pdf-image-tool">
             <div className="pdf-image-tool__badges">
               <Badge tone="success">{t("浏览器本地处理", "Local in-browser processing")}</Badge>
@@ -950,7 +1542,10 @@ export function ImageTools({ tool, language }) {
               </div>
             )}
           </div>
-        ) : tool.id !== "placeholder-image" && tool.id !== "text-to-image" && tool.id !== "drawing-board" ? (
+        ) : tool.id !== "placeholder-image" &&
+          tool.id !== "text-to-image" &&
+          tool.id !== "drawing-board" &&
+          tool.id !== "image-to-pdf" ? (
           <Field label={t("上传图片", "Upload image")}>
             <Input type="file" accept="image/*" onChange={handleFile} />
           </Field>
@@ -1139,7 +1734,10 @@ export function ImageTools({ tool, language }) {
           </>
         ) : null}
 
-        {tool.id !== "drawing-board" && tool.id !== "color-picker" && tool.id !== "pdf-to-image" ? (
+        {tool.id !== "drawing-board" &&
+        tool.id !== "color-picker" &&
+        tool.id !== "pdf-to-image" &&
+        tool.id !== "image-to-pdf" ? (
           <div className="button-row">
             <Button onClick={runImageAction}>
               {tool.id === "nine-grid"
@@ -1159,19 +1757,23 @@ export function ImageTools({ tool, language }) {
           </div>
         ) : null}
 
-        {imageData && tool.id !== "color-picker" && tool.id !== "drawing-board" && tool.id !== "pdf-to-image" ? (
+        {imageData &&
+        tool.id !== "color-picker" &&
+        tool.id !== "drawing-board" &&
+        tool.id !== "pdf-to-image" &&
+        tool.id !== "image-to-pdf" ? (
           <div className="canvas-wrap">
             <img src={imageData} alt="source" />
           </div>
         ) : null}
 
-        {resultData && tool.id !== "pdf-to-image" ? (
+        {resultData && tool.id !== "pdf-to-image" && tool.id !== "image-to-pdf" ? (
           <div className="canvas-wrap">
             <img src={resultData} alt="result" />
           </div>
         ) : null}
 
-        {samples.length && tool.id !== "pdf-to-image" ? (
+        {samples.length && tool.id !== "pdf-to-image" && tool.id !== "image-to-pdf" ? (
           <div className="three-column">
             {samples.map((sample, index) => (
               <div key={sample} className="tool-seo">
