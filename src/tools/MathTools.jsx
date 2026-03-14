@@ -14,7 +14,6 @@ import {
 } from "../components/ui";
 import { useToast } from "../components/toast";
 import {
-  fibonacciSequence,
   formatNumber,
   gcd,
   lcm,
@@ -87,9 +86,6 @@ export function MathTools({ tool, language }) {
       if (tool.id === "prime-generator") {
         setOutput(generatePrimes(Number(max)).join(", "));
       }
-      if (tool.id === "fibonacci") {
-        setOutput(fibonacciSequence(Number(count)).join(", "));
-      }
       if (tool.id === "variance" && varianceStats) {
         setOutput(JSON.stringify(varianceStats, null, 2));
       }
@@ -122,7 +118,7 @@ export function MathTools({ tool, language }) {
           </div>
         )}
 
-        {(tool.id === "pi-calculator" || tool.id === "random-generator" || tool.id === "fibonacci") && (
+        {(tool.id === "pi-calculator" || tool.id === "random-generator") && (
           <Field label={t("数量 / 精度", "Count / precision")}>
             <Input type="number" value={count} onChange={(event) => setCount(Number(event.target.value))} />
           </Field>

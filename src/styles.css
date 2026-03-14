@@ -1217,6 +1217,132 @@ img {
   color: #991b1b;
 }
 
+.fibonacci-tool {
+  gap: 22px;
+  border-radius: 14px;
+  border-color: rgba(0, 0, 0, 0.1);
+}
+
+.fibonacci-tool__content {
+  display: grid;
+  gap: 16px;
+}
+
+.fibonacci-tool__formula {
+  display: grid;
+  gap: 4px;
+  padding: 12px;
+  border-radius: 10px;
+  background: #eff6ff;
+  color: #364153;
+}
+
+.fibonacci-tool__formula-title {
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.fibonacci-tool__formula p {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.fibonacci-tool__form {
+  display: grid;
+  gap: 16px;
+}
+
+.fibonacci-tool__field {
+  display: grid;
+  gap: 8px;
+}
+
+.fibonacci-tool__label {
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: -0.02em;
+}
+
+.fibonacci-tool__input.input {
+  min-height: 36px;
+  border-color: transparent;
+  background: #f3f3f5;
+  color: #111827;
+}
+
+.fibonacci-tool__input.input::placeholder {
+  color: #717182;
+}
+
+.fibonacci-tool__input.input:focus {
+  border-color: rgba(37, 99, 235, 0.22);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.fibonacci-tool__hint {
+  margin: 0;
+  color: #6a7282;
+  font-size: 0.75rem;
+  line-height: 1.35;
+}
+
+.fibonacci-tool__submit.button {
+  width: 100%;
+  min-height: 36px;
+  border-radius: 8px;
+}
+
+.fibonacci-tool__result {
+  display: grid;
+  gap: 8px;
+}
+
+.fibonacci-tool__result-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.fibonacci-tool__result-head h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: -0.02em;
+}
+
+.fibonacci-tool__copy.button {
+  color: #364153;
+}
+
+.fibonacci-tool__copy.button:hover {
+  background: #f3f4f6;
+}
+
+.fibonacci-tool__output {
+  min-height: 384px;
+  max-height: 384px;
+  overflow: auto;
+  padding: 17px;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: 10px;
+  background: #f9fafb;
+}
+
+.fibonacci-tool__output pre {
+  margin: 0;
+  color: #0a0a0a;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
 .markdown-tool {
   gap: 18px;
 }
@@ -2605,7 +2731,9 @@ img {
   }
 
   .sidebar--collapsed {
-    width: 0;
+    width: 100%;
+    max-height: 0;
+    overflow: hidden;
     padding-top: 0;
     padding-bottom: 0;
     border-bottom-color: transparent;
@@ -2701,6 +2829,11 @@ img {
 
   .page-banner__title {
     width: 100%;
+  }
+
+  .fibonacci-tool__output {
+    min-height: 300px;
+    max-height: 300px;
   }
 
   .password-panel__header,

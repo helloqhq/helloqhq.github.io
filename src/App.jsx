@@ -82,6 +82,7 @@ import { ImageTools } from "./tools/ImageTools";
 import { MathTools } from "./tools/MathTools";
 import { NetworkTools } from "./tools/NetworkTools";
 import { ColorTools } from "./tools/ColorTools";
+import { FibonacciTool } from "./tools/FibonacciTool";
 
 const HOME_TOOL_ID = "json";
 
@@ -208,6 +209,9 @@ function getToolIcon(tool) {
 
 function ToolRenderer({ tool, language }) {
   const props = { tool, language };
+  if (tool.id === "fibonacci") {
+    return <FibonacciTool {...props} />;
+  }
   const rendererId = tool.rendererId || tool.categoryId;
   if (rendererId === "json") {
     return <JsonTools {...props} />;
