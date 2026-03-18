@@ -110,6 +110,7 @@ const PAGE_ICONS = {
 
 const TOOL_ICONS = {
   json: FileJson,
+  "json-editor": Pen,
   "json-sort": ArrowUpDown,
   "json-diff": GitCompare,
   "json-xml": FileCode,

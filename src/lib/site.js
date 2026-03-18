@@ -21,4 +21,5 @@ export const LANGUAGE_LABELS = {
 export const STORAGE_KEYS = {
   language: "online-toolbox.language",
   immersive: "online-toolbox.immersive",
+  jsonEditorDraft: "online-toolbox.json-editor-draft",
 };

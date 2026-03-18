@@ -66,6 +66,175 @@ export function minifyJson(input) {
   return JSON.stringify(safeJsonParse(input));
 }
 
+function truncateText(value, maxLength = 80) {
+  const text = String(value);
+  return text.length > maxLength ? `${text.slice(0, Math.max(0, maxLength - 3))}...` : text;
+}
+
+function getJsonValueType(value) {
+  if (Array.isArray(value)) {
+    return "array";
+  }
+  if (value === null) {
+    return "null";
+  }
+  return typeof value;
+}
+
+function getJsonPathSegment(key) {
+  return /^[A-Za-z_$][A-Za-z0-9_$]*$/.test(key) ? `.${key}` : `[${JSON.stringify(key)}]`;
+}
+
+function positionToLineColumn(input, position) {
+  const safePosition = Math.max(0, Math.min(Number(position) || 0, input.length));
+  let line = 1;
+  let column = 1;
+
+  for (let index = 0; index < safePosition; index += 1) {
+    if (input[index] === "\n") {
+      line += 1;
+      column = 1;
+    } else {
+      column += 1;
+    }
+  }
+
+  return { line, column };
+}
+
+function extractJsonErrorMeta(input, message) {
+  const positionMatch = /position\s+(\d+)/i.exec(message);
+  const lineColumnMatch = /line\s+(\d+)\s+column\s+(\d+)/i.exec(message);
+
+  let position = positionMatch ? Number(positionMatch[1]) : null;
+  let line = lineColumnMatch ? Number(lineColumnMatch[1]) : null;
+  let column = lineColumnMatch ? Number(lineColumnMatch[2]) : null;
+
+  if (position !== null && (line === null || column === null)) {
+    const next = positionToLineColumn(input, position);
+    line = next.line;
+    column = next.column;
+  }
+
+  return {
+    position,
+    line,
+    column,
+  };
+}
+
+export function analyzeJsonInput(input) {
+  const source = String(input ?? "");
+
+  if (!source.trim()) {
+    return {
+      valid: false,
+      parsed: null,
+      error: null,
+      message: "",
+      position: null,
+      line: null,
+      column: null,
+    };
+  }
+
+  try {
+    return {
+      valid: true,
+      parsed: safeJsonParse(source),
+      error: null,
+      message: "",
+      position: null,
+      line: null,
+      column: null,
+    };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    const meta = extractJsonErrorMeta(source, message);
+
+    return {
+      valid: false,
+      parsed: null,
+      error,
+      message,
+      position: meta.position,
+      line: meta.line,
+      column: meta.column,
+    };
+  }
+}
+
+export function summarizeJsonNode(value, maxLength = 80) {
+  const type = getJsonValueType(value);
+
+  if (type === "object") {
+    const keyCount = Object.keys(value).length;
+    return {
+      type,
+      preview: `{${keyCount} keys}`,
+      valueSnippet: truncateText(JSON.stringify(value), maxLength),
+    };
+  }
+
+  if (type === "array") {
+    return {
+      type,
+      preview: `[${value.length} items]`,
+      valueSnippet: truncateText(JSON.stringify(value), maxLength),
+    };
+  }
+
+  if (type === "string") {
+    const text = JSON.stringify(value);
+    return {
+      type,
+      preview: truncateText(text, maxLength),
+      valueSnippet: truncateText(text, maxLength),
+    };
+  }
+
+  const scalar = String(value);
+  return {
+    type,
+    preview: truncateText(scalar, maxLength),
+    valueSnippet: truncateText(scalar, maxLength),
+  };
+}
+
+export function flattenJsonPaths(value) {
+  const nodes = [];
+
+  function visit(node, path, key, depth) {
+    const summary = summarizeJsonNode(node);
+    nodes.push({
+      id: path,
+      path,
+      key,
+      depth,
+      type: summary.type,
+      preview: summary.preview,
+      valueSnippet: summary.valueSnippet,
+      value: node,
+    });
+
+    if (Array.isArray(node)) {
+      node.forEach((child, index) => {
+        visit(child, `${path}[${index}]`, String(index), depth + 1);
+      });
+      return;
+    }
+
+    if (node && typeof node === "object") {
+      Object.entries(node).forEach(([childKey, child]) => {
+        visit(child, `${path}${getJsonPathSegment(childKey)}`, childKey, depth + 1);
+      });
+    }
+  }
+
+  visit(value, "$", "$", 0);
+  return nodes;
+}
+
 const JSON_DIFF_MISSING = Symbol("json-diff-missing");
 
 export function escapeJsonString(input) {

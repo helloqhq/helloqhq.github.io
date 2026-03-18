@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeftRight,
   ArrowUpDown,
@@ -21,11 +21,14 @@ import {
   Textarea,
 } from "../components/ui";
 import { useToast } from "../components/toast";
+import { STORAGE_KEYS } from "../lib/site";
 import {
+  analyzeJsonInput,
   copyText,
   diffJsonValues,
   downloadTextFile,
   escapeJsonString,
+  flattenJsonPaths,
   formatJson,
   formatJsonDiffValue,
   jsonToCsv,
@@ -36,6 +39,7 @@ import {
   jsonToXml,
   jsonToYaml,
   minifyJson,
+  readFileAsText,
   safeJsonParse,
   sortJsonValue,
   unescapeJsonString,
@@ -46,6 +50,33 @@ const SAMPLE_JSON = `{
   "category": "developer-tools",
   "active": true,
   "features": ["json", "text", "image"]
+}`;
+
+const JSON_EDITOR_SAMPLE = `{
+  "project": {
+    "name": "Online Toolbox",
+    "version": 2,
+    "owner": {
+      "team": "platform",
+      "active": true
+    }
+  },
+  "features": [
+    {
+      "id": "json-editor",
+      "status": "beta",
+      "tags": ["json", "editor", "browser"]
+    },
+    {
+      "id": "json-diff",
+      "status": "stable",
+      "tags": ["compare", "review"]
+    }
+  ],
+  "meta": {
+    "updatedAt": "2026-03-18T09:30:00Z",
+    "locale": "zh-CN"
+  }
 }`;
 
 const JSON_DIFF_LEFT_SAMPLE = `{
@@ -72,6 +103,9 @@ const JSON_DIFF_RIGHT_SAMPLE = `{
 }`;
 
 const CODEGEN_TOOL_IDS = ["json-java", "json-ts", "json-python", "json-go"];
+const MAX_PATH_RESULTS = 200;
+const JSON_INDENT_UNIT = "  ";
+
 const EMPTY_DIFF_RESULT = () => ({
   rows: [],
   counts: {
@@ -87,6 +121,89 @@ function buildJsonDiffResult(leftInput, rightInput, mode) {
   return diffJsonValues(safeJsonParse(leftInput), safeJsonParse(rightInput), {
     sortKeys: mode === "sort",
   });
+}
+
+function getStoredJsonEditorDraft() {
+  if (typeof window === "undefined") {
+    return null;
+  }
+  return window.localStorage.getItem(STORAGE_KEYS.jsonEditorDraft);
+}
+
+function getInitialJsonEditorInput() {
+  return getStoredJsonEditorDraft() ?? JSON_EDITOR_SAMPLE;
+}
+
+function getJsonValueTypeLabel(value) {
+  if (Array.isArray(value)) {
+    return "Array";
+  }
+  if (value === null) {
+    return "null";
+  }
+  if (typeof value === "object") {
+    return "object";
+  }
+  return typeof value;
+}
+
+function getTopLevelSize(value) {
+  if (Array.isArray(value)) {
+    return value.length;
+  }
+  if (value && typeof value === "object") {
+    return Object.keys(value).length;
+  }
+  return 1;
+}
+
+function formatPreviewValue(value) {
+  if (typeof value === "string") {
+    return JSON.stringify(value, null, 2);
+  }
+
+  const formatted = JSON.stringify(value, null, 2);
+  return formatted ?? String(value);
+}
+
+function getLineColumnFromOffset(input, offset) {
+  const safeOffset = Math.max(0, Math.min(Number(offset) || 0, input.length));
+  let line = 1;
+  let column = 1;
+
+  for (let index = 0; index < safeOffset; index += 1) {
+    if (input[index] === "\n") {
+      line += 1;
+      column = 1;
+    } else {
+      column += 1;
+    }
+  }
+
+  return { line, column };
+}
+
+function getLineStartOffset(input, targetLine) {
+  const safeLine = Math.max(1, Number(targetLine) || 1);
+  if (safeLine === 1) {
+    return 0;
+  }
+
+  let line = 1;
+  for (let index = 0; index < input.length; index += 1) {
+    if (input[index] === "\n") {
+      line += 1;
+      if (line === safeLine) {
+        return index + 1;
+      }
+    }
+  }
+
+  return input.length;
+}
+
+function getLeadingIndent(value) {
+  return value.match(/^[\t ]*/)?.[0] ?? "";
 }
 
 function JsonDiffWorkspace({ language }) {
@@ -456,6 +573,875 @@ function JsonDiffWorkspace({ language }) {
   );
 }
 
+function JsonEditorWorkspace({ language }) {
+  const toast = useToast();
+  const t = (zh, en) => (language === "en" ? en : zh);
+  const fileInputRef = useRef(null);
+  const gutterRef = useRef(null);
+  const textareaRef = useRef(null);
+  const pendingEditorStateRef = useRef(null);
+  const initialDraftRef = useRef(getStoredJsonEditorDraft());
+  const [input, setInput] = useState(() => initialDraftRef.current ?? JSON_EDITOR_SAMPLE);
+  const [analysis, setAnalysis] = useState(() =>
+    analyzeJsonInput(initialDraftRef.current ?? JSON_EDITOR_SAMPLE),
+  );
+  const [draftEnabled, setDraftEnabled] = useState(() => initialDraftRef.current !== null);
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [pathQuery, setPathQuery] = useState("");
+  const [selectedPath, setSelectedPath] = useState("$");
+  const [cursorMeta, setCursorMeta] = useState({ start: 0, end: 0, line: 1, column: 1 });
+  const [editorMetrics, setEditorMetrics] = useState({
+    lineHeight: 26,
+    paddingTop: 12,
+    scrollTop: 0,
+  });
+
+  useLayoutEffect(() => {
+    const pending = pendingEditorStateRef.current;
+    const textarea = textareaRef.current;
+
+    if (!textarea) {
+      return;
+    }
+
+    const styles = window.getComputedStyle(textarea);
+    const nextLineHeight = parseFloat(styles.lineHeight) || 26;
+    const nextPaddingTop = parseFloat(styles.paddingTop) || 12;
+
+    setEditorMetrics((current) =>
+      current.lineHeight === nextLineHeight && current.paddingTop === nextPaddingTop
+        ? current
+        : { ...current, lineHeight: nextLineHeight, paddingTop: nextPaddingTop },
+    );
+
+    if (!pending) {
+      return;
+    }
+
+    if (pending.focus) {
+      textarea.focus();
+    }
+
+    textarea.setSelectionRange(pending.start, pending.end);
+
+    if (typeof pending.scrollTop === "number") {
+      textarea.scrollTop = pending.scrollTop;
+    }
+
+    if (typeof pending.scrollLeft === "number") {
+      textarea.scrollLeft = pending.scrollLeft;
+    }
+
+    setCursorMeta({
+      start: pending.start,
+      end: pending.end,
+      ...getLineColumnFromOffset(input, pending.start),
+    });
+
+    syncEditorViewport(textarea.scrollTop);
+
+    pendingEditorStateRef.current = null;
+  }, [input]);
+
+  useEffect(() => {
+    if (!isAnalyzing) {
+      return undefined;
+    }
+
+    const timer = window.setTimeout(() => {
+      setAnalysis(analyzeJsonInput(input));
+      setIsAnalyzing(false);
+    }, 250);
+
+    return () => window.clearTimeout(timer);
+  }, [input, isAnalyzing]);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || !draftEnabled) {
+      return;
+    }
+
+    if (input) {
+      window.localStorage.setItem(STORAGE_KEYS.jsonEditorDraft, input);
+    } else {
+      window.localStorage.removeItem(STORAGE_KEYS.jsonEditorDraft);
+    }
+  }, [draftEnabled, input]);
+
+  const pathNodes = useMemo(
+    () => (!isAnalyzing && analysis.valid ? flattenJsonPaths(analysis.parsed) : []),
+    [analysis, isAnalyzing],
+  );
+
+  const filteredNodes = useMemo(() => {
+    if (!pathNodes.length) {
+      return [];
+    }
+
+    const keyword = pathQuery.trim().toLowerCase();
+    const matches = keyword
+      ? pathNodes.filter((node) => {
+          const haystacks = [
+            node.path,
+            node.key,
+            node.type,
+            node.preview,
+            node.valueSnippet,
+          ]
+            .filter(Boolean)
+            .map((value) => String(value).toLowerCase());
+          return haystacks.some((value) => value.includes(keyword));
+        })
+      : pathNodes;
+
+    return matches.slice(0, MAX_PATH_RESULTS);
+  }, [pathNodes, pathQuery]);
+
+  useEffect(() => {
+    if (!filteredNodes.length) {
+      if (selectedPath !== null) {
+        setSelectedPath(null);
+      }
+      return;
+    }
+
+    if (!filteredNodes.some((node) => node.path === selectedPath)) {
+      setSelectedPath(filteredNodes[0].path);
+    }
+  }, [filteredNodes, selectedPath]);
+
+  const selectedNode = useMemo(() => {
+    if (!selectedPath) {
+      return filteredNodes[0] || null;
+    }
+
+    return (
+      pathNodes.find((node) => node.path === selectedPath) ||
+      filteredNodes.find((node) => node.path === selectedPath) ||
+      filteredNodes[0] ||
+      null
+    );
+  }, [filteredNodes, pathNodes, selectedPath]);
+
+  const lineCount = input ? input.split(/\r?\n/).length : 1;
+  const lineNumbers = useMemo(
+    () => Array.from({ length: Math.max(1, lineCount) }, (_, index) => index + 1),
+    [lineCount],
+  );
+
+  const canTransform = !isAnalyzing && analysis.valid;
+  const validationState = !input.trim()
+    ? "idle"
+    : isAnalyzing
+      ? "pending"
+      : analysis.valid
+        ? "valid"
+        : "invalid";
+
+  const validationLabel =
+    validationState === "idle"
+      ? t("等待输入", "Waiting for input")
+      : validationState === "pending"
+        ? t("正在分析", "Analyzing")
+        : validationState === "valid"
+          ? t("JSON 有效", "JSON valid")
+          : t("JSON 无效", "Invalid JSON");
+
+  const validationMeta =
+    validationState === "valid"
+      ? t("解析成功，可进行格式化、排序和路径检索。", "Parsed successfully. Formatting and path search are ready.")
+      : validationState === "pending"
+        ? t("输入已变更，250ms 后自动重新校验。", "Input changed. Validation refreshes after 250ms.")
+        : validationState === "invalid"
+          ? t("当前文本不是有效 JSON，可继续编辑或手动校验。", "The current text is not valid JSON yet. Keep editing or run validation.")
+          : t("粘贴 JSON 后会自动显示结构统计和路径列表。", "Paste JSON to unlock structure stats and path search.");
+
+  const statsItems = useMemo(
+    () => [
+      { label: t("字符", "Chars"), value: input.length },
+      { label: t("行数", "Lines"), value: input ? input.split(/\r?\n/).length : 0 },
+      {
+        label: t("类型", "Type"),
+        value: canTransform ? getJsonValueTypeLabel(analysis.parsed) : "--",
+      },
+      {
+        label: t("顶层键", "Top-level"),
+        value: canTransform ? getTopLevelSize(analysis.parsed) : "--",
+      },
+      {
+        label: t("路径", "Paths"),
+        value: pathNodes.length,
+      },
+      {
+        label: t("状态", "Status"),
+        value: validationLabel,
+      },
+    ],
+    [analysis.parsed, canTransform, input, pathNodes.length, t, validationLabel],
+  );
+
+  function syncCursorPosition(source, start = 0, end = start) {
+    setCursorMeta({
+      start,
+      end,
+      ...getLineColumnFromOffset(source, start),
+    });
+  }
+
+  function updateEditorText(
+    nextValue,
+    { immediate = false, persist = true, restoreSelection = null } = {},
+  ) {
+    setInput(nextValue);
+    if (persist) {
+      setDraftEnabled(true);
+    }
+
+    if (restoreSelection) {
+      pendingEditorStateRef.current = restoreSelection;
+    }
+
+    if (immediate) {
+      setAnalysis(analyzeJsonInput(nextValue));
+      setIsAnalyzing(false);
+      return;
+    }
+
+    setIsAnalyzing(true);
+  }
+
+  function syncEditorViewport(scrollTop) {
+    if (gutterRef.current) {
+      gutterRef.current.scrollTop = scrollTop;
+    }
+    setEditorMetrics((current) =>
+      current.scrollTop === scrollTop ? current : { ...current, scrollTop },
+    );
+  }
+
+  function handleEditorScroll(event) {
+    syncEditorViewport(event.target.scrollTop);
+  }
+
+  function handleSelectionChange(event) {
+    syncCursorPosition(
+      event.target.value,
+      event.target.selectionStart ?? 0,
+      event.target.selectionEnd ?? event.target.selectionStart ?? 0,
+    );
+  }
+
+  function jumpToOffset(offset) {
+    const textarea = textareaRef.current;
+    if (!textarea) {
+      return;
+    }
+
+    const safeOffset = Math.max(0, Math.min(Number(offset) || 0, input.length));
+    const { line } = getLineColumnFromOffset(input, safeOffset);
+    const lineHeight = parseFloat(window.getComputedStyle(textarea).lineHeight) || 24;
+    const targetScrollTop = Math.max(
+      0,
+      (line - 1) * lineHeight - textarea.clientHeight / 2 + lineHeight * 2,
+    );
+    textarea.focus();
+    textarea.setSelectionRange(safeOffset, safeOffset);
+    textarea.scrollTop = targetScrollTop;
+    textarea.scrollLeft = 0;
+    syncEditorViewport(textarea.scrollTop);
+    syncCursorPosition(input, safeOffset, safeOffset);
+  }
+
+  function jumpToLine(line) {
+    jumpToOffset(getLineStartOffset(input, line));
+  }
+
+  function buildRestoreSelection(start, end = start, focus = true) {
+    const textarea = textareaRef.current;
+
+    return {
+      start,
+      end,
+      scrollTop: textarea?.scrollTop ?? 0,
+      scrollLeft: textarea?.scrollLeft ?? 0,
+      focus,
+    };
+  }
+
+  function handleInputChange(event) {
+    const nextValue = event.target.value;
+    setInput(nextValue);
+    setDraftEnabled(true);
+    setIsAnalyzing(true);
+    syncCursorPosition(
+      nextValue,
+      event.target.selectionStart ?? 0,
+      event.target.selectionEnd ?? event.target.selectionStart ?? 0,
+    );
+  }
+
+  function handleEditorKeyDown(event) {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      handleSmartEnter();
+      return;
+    }
+
+    if (event.key === "Tab") {
+      event.preventDefault();
+      handleIndent(event.shiftKey);
+    }
+  }
+
+  function handleSmartEnter() {
+    const textarea = textareaRef.current;
+    if (!textarea) {
+      return;
+    }
+
+    const start = textarea.selectionStart ?? cursorMeta.start ?? 0;
+    const end = textarea.selectionEnd ?? start;
+    const before = input.slice(0, start);
+    const after = input.slice(end);
+    const currentLine = before.slice(before.lastIndexOf("\n") + 1);
+    const baseIndent = getLeadingIndent(currentLine);
+    const previousToken = before.trimEnd().slice(-1);
+    const nextToken = after.trimStart().charAt(0);
+    const shouldIncreaseIndent = previousToken === "{" || previousToken === "[";
+    const nextIndent = `${baseIndent}${shouldIncreaseIndent ? JSON_INDENT_UNIT : ""}`;
+    const closingIndent = nextToken === "}" || nextToken === "]" ? `\n${baseIndent}` : "";
+    const insertion = `\n${nextIndent}${closingIndent}`;
+    const nextValue = `${before}${insertion}${after}`;
+    const caretOffset = start + 1 + nextIndent.length;
+
+    updateEditorText(nextValue, {
+      restoreSelection: buildRestoreSelection(caretOffset, caretOffset),
+    });
+  }
+
+  function handleIndent(isOutdent) {
+    const textarea = textareaRef.current;
+    if (!textarea) {
+      return;
+    }
+
+    const start = textarea.selectionStart ?? cursorMeta.start ?? 0;
+    const end = textarea.selectionEnd ?? start;
+
+    if (start === end && !isOutdent) {
+      insertSnippet(JSON_INDENT_UNIT);
+      return;
+    }
+
+    if (start === end && isOutdent) {
+      const lineStart = input.lastIndexOf("\n", Math.max(0, start - 1)) + 1;
+      const prefix = input.slice(lineStart, start);
+      const removable = prefix.match(/[ \t]{1,2}$/)?.[0] ?? "";
+
+      if (!removable) {
+        return;
+      }
+
+      const removeStart = start - removable.length;
+      const nextValue = `${input.slice(0, removeStart)}${input.slice(start)}`;
+      updateEditorText(nextValue, {
+        restoreSelection: buildRestoreSelection(removeStart, removeStart),
+      });
+      return;
+    }
+
+    const lineStart = input.lastIndexOf("\n", Math.max(0, start - 1)) + 1;
+    const lineEndIndex = input.indexOf("\n", end);
+    const blockEnd = lineEndIndex === -1 ? input.length : lineEndIndex;
+    const selectedBlock = input.slice(lineStart, blockEnd);
+    const lines = selectedBlock.split("\n");
+
+    const nextLines = isOutdent
+      ? lines.map((line) => {
+          if (line.startsWith(JSON_INDENT_UNIT)) {
+            return line.slice(JSON_INDENT_UNIT.length);
+          }
+          if (line.startsWith(" ") || line.startsWith("\t")) {
+            return line.slice(1);
+          }
+          return line;
+        })
+      : lines.map((line) => `${JSON_INDENT_UNIT}${line}`);
+
+    const removedByLine = lines.map((line, index) => line.length - nextLines[index].length);
+    const nextBlock = nextLines.join("\n");
+    const nextValue = `${input.slice(0, lineStart)}${nextBlock}${input.slice(blockEnd)}`;
+    const startDelta = isOutdent ? removedByLine[0] || 0 : -JSON_INDENT_UNIT.length;
+    const totalRemoved = removedByLine.reduce((sum, value) => sum + value, 0);
+    const nextStart = isOutdent
+      ? Math.max(lineStart, start - startDelta)
+      : start + JSON_INDENT_UNIT.length;
+    const nextEnd = isOutdent
+      ? Math.max(nextStart, end - totalRemoved)
+      : end + JSON_INDENT_UNIT.length * lines.length;
+
+    updateEditorText(nextValue, {
+      restoreSelection: buildRestoreSelection(nextStart, nextEnd),
+    });
+  }
+
+  function handleTransform(action, successMessage) {
+    try {
+      const textarea = textareaRef.current;
+      const nextValue = action();
+      const selectionStart = Math.min(textarea?.selectionStart ?? 0, nextValue.length);
+      const selectionEnd = Math.min(textarea?.selectionEnd ?? selectionStart, nextValue.length);
+      updateEditorText(nextValue, {
+        immediate: true,
+        restoreSelection: buildRestoreSelection(selectionStart, selectionEnd),
+      });
+      toast(successMessage, "success");
+    } catch (error) {
+      toast(error.message || t("处理失败", "Action failed"), "error");
+    }
+  }
+
+  function handleValidate() {
+    const result = analyzeJsonInput(input);
+    setAnalysis(result);
+    setIsAnalyzing(false);
+
+    if (!input.trim()) {
+      toast(t("请输入 JSON 后再校验", "Enter JSON before validating"), "error");
+      return;
+    }
+
+    if (result.valid) {
+      toast(t("JSON 校验通过", "JSON is valid"), "success");
+      return;
+    }
+
+    const detail =
+      result.line && result.column
+        ? t(`第 ${result.line} 行，第 ${result.column} 列`, `Line ${result.line}, column ${result.column}`)
+        : result.message;
+    if (result.position !== null) {
+      jumpToOffset(result.position);
+    }
+    toast(`${t("JSON 校验失败", "JSON validation failed")}: ${detail}`, "error");
+  }
+
+  function handleLoadExample() {
+    updateEditorText(JSON_EDITOR_SAMPLE, { immediate: true });
+    setPathQuery("");
+    setSelectedPath("$");
+    syncCursorPosition(JSON_EDITOR_SAMPLE, 0, 0);
+    toast(t("已加载示例 JSON", "Example JSON loaded"), "success");
+  }
+
+  function handleCopyInput() {
+    copyText(input)
+      .then(() => toast(t("已复制当前内容", "Current content copied"), "success"))
+      .catch(() => toast(t("复制失败", "Copy failed"), "error"));
+  }
+
+  function handleDownloadInput() {
+    downloadTextFile("json-editor.json", input, "text/plain;charset=utf-8");
+    toast(t("当前内容已下载", "Current content downloaded"), "success");
+  }
+
+  function handleClear() {
+    if (typeof window !== "undefined") {
+      window.localStorage.removeItem(STORAGE_KEYS.jsonEditorDraft);
+    }
+    setDraftEnabled(false);
+    setPathQuery("");
+    setSelectedPath("$");
+    updateEditorText("", { immediate: true, persist: false });
+    syncCursorPosition("", 0, 0);
+    toast(t("编辑器已清空", "Editor cleared"), "success");
+  }
+
+  async function handleFileChange(event) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+
+    if (!file) {
+      return;
+    }
+
+    try {
+      const fileText = await readFileAsText(file);
+      updateEditorText(fileText, { immediate: true });
+      setPathQuery("");
+      setSelectedPath("$");
+      syncCursorPosition(fileText, 0, 0);
+      toast(t("JSON 文件已导入", "JSON file imported"), "success");
+    } catch (error) {
+      toast(error.message || t("文件读取失败", "Unable to read file"), "error");
+    }
+  }
+
+  function handleSelectNode(node) {
+    setSelectedPath(node.path);
+    copyText(node.path)
+      .then(() => toast(t("路径已复制", "Path copied"), "success"))
+      .catch(() => toast(t("路径复制失败", "Unable to copy path"), "error"));
+  }
+
+  function preventToolbarFocus(event) {
+    event.preventDefault();
+  }
+
+  function insertSnippet(snippet, { selectionStartOffset, selectionEndOffset = selectionStartOffset } = {}) {
+    const textarea = textareaRef.current;
+    const start = textarea?.selectionStart ?? cursorMeta.start ?? 0;
+    const end = textarea?.selectionEnd ?? start;
+    const nextValue = `${input.slice(0, start)}${snippet}${input.slice(end)}`;
+    const nextSelectionStart =
+      start + (selectionStartOffset === undefined ? snippet.length : selectionStartOffset);
+    const nextSelectionEnd =
+      start + (selectionEndOffset === undefined ? nextSelectionStart : selectionEndOffset);
+
+    updateEditorText(nextValue, {
+      restoreSelection: buildRestoreSelection(nextSelectionStart, nextSelectionEnd),
+    });
+  }
+
+  function handleInsertKeyValue() {
+    const textarea = textareaRef.current;
+    const start = textarea?.selectionStart ?? cursorMeta.start ?? 0;
+    const end = textarea?.selectionEnd ?? start;
+    const selectedText = input.slice(start, end);
+    const snippet = selectedText ? `"key": ${selectedText}` : `"key": ""`;
+    insertSnippet(snippet, { selectionStartOffset: 1, selectionEndOffset: 4 });
+  }
+
+  const cursorLabel = t(
+    `第 ${cursorMeta.line} 行，第 ${cursorMeta.column} 列`,
+    `Line ${cursorMeta.line}, column ${cursorMeta.column}`,
+  );
+
+  const errorLocationLabel =
+    analysis.line && analysis.column
+      ? t(`第 ${analysis.line} 行，第 ${analysis.column} 列`, `Line ${analysis.line}, column ${analysis.column}`)
+      : null;
+  const errorLine = validationState === "invalid" ? analysis.line : null;
+  const errorHighlightStyle =
+    errorLine && editorMetrics.lineHeight
+      ? {
+          top: `${editorMetrics.paddingTop + (errorLine - 1) * editorMetrics.lineHeight - editorMetrics.scrollTop}px`,
+          height: `${editorMetrics.lineHeight}px`,
+        }
+      : null;
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>{t("JSON编辑器", "JSON Editor")}</CardTitle>
+        <CardDescription>
+          {t(
+            "以文本编辑为主，提供自动校验、错误定位、路径检索、导入导出和本地草稿恢复。",
+            "A text-first JSON workspace with validation, error location, path search, import/export and local draft restore.",
+          )}
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="tool-seo json-editor">
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept=".json,application/json,text/plain"
+          className="json-editor__file-input"
+          onChange={handleFileChange}
+        />
+
+        <div className="json-editor__toolbar">
+          <div className="json-editor__toolbar-group">
+            <Button variant="outline" onClick={() => fileInputRef.current?.click()}>
+              {t("导入 JSON", "Import JSON")}
+            </Button>
+            <Button variant="outline" onClick={handleLoadExample}>
+              {t("加载示例", "Load Example")}
+            </Button>
+          </div>
+          <div className="json-editor__toolbar-group">
+            <Button
+              variant="outline"
+              disabled={!canTransform}
+              onClick={() =>
+                handleTransform(() => formatJson(input, 2), t("JSON 已格式化", "JSON formatted"))
+              }
+            >
+              {t("格式化", "Format")}
+            </Button>
+            <Button
+              variant="outline"
+              disabled={!canTransform}
+              onClick={() =>
+                handleTransform(() => minifyJson(input), t("JSON 已压缩", "JSON minified"))
+              }
+            >
+              {t("压缩", "Minify")}
+            </Button>
+            <Button
+              variant="outline"
+              disabled={!canTransform}
+              onClick={() =>
+                handleTransform(
+                  () => JSON.stringify(sortJsonValue(safeJsonParse(input)), null, 2),
+                  t("JSON 已按键排序", "JSON keys sorted"),
+                )
+              }
+            >
+              {t("按键排序", "Sort Keys")}
+            </Button>
+            <Button variant="outline" onClick={handleValidate}>
+              {t("校验", "Validate")}
+            </Button>
+          </div>
+          <div className="json-editor__toolbar-group">
+            <Button variant="outline" onClick={handleCopyInput}>
+              <Copy size={16} />
+              {t("复制全文", "Copy")}
+            </Button>
+            <Button variant="outline" onClick={handleDownloadInput}>
+              {t("下载内容", "Download")}
+            </Button>
+            <Button variant="outline" onClick={handleClear}>
+              <Trash2 size={16} />
+              {t("清空", "Clear")}
+            </Button>
+          </div>
+        </div>
+
+        <div className="json-editor__layout">
+          <section className="json-editor__main">
+            <div className="json-editor__editor-shell">
+              <div className="json-editor__editor-status">
+                <div className="json-editor__status-block">
+                  <span className={`json-editor__status-pill json-editor__status-pill--${validationState}`}>
+                    {validationLabel}
+                  </span>
+                  <span className="json-editor__status-meta">{validationMeta}</span>
+                </div>
+                <span className="json-editor__status-summary">
+                  {t("草稿", "Draft")}:{" "}
+                  {draftEnabled ? t("已开启自动保存", "Auto-save on") : t("未保存示例", "Sample not persisted")}
+                </span>
+              </div>
+
+              <div
+                className={`json-editor__message ${
+                  validationState === "invalid" ? "json-editor__message--error" : ""
+                }`.trim()}
+              >
+                <div className="json-editor__message-copy">
+                  <strong>
+                    {validationState === "invalid"
+                      ? t("错误定位", "Error Location")
+                      : t("编辑位置", "Cursor Position")}
+                  </strong>
+                  <span>
+                    {validationState === "invalid" && analysis.message
+                      ? analysis.message
+                      : t(
+                          "支持点击左侧行号跳转，或用下方快速插入按钮补全 key / value。",
+                          "Click line numbers to jump, or use the quick insert buttons below to add keys and values.",
+                        )}
+                  </span>
+                  <span className="json-editor__message-detail">
+                    {t("光标", "Cursor")}: {cursorLabel}
+                    {errorLocationLabel ? ` · ${t("错误", "Error")}: ${errorLocationLabel}` : ""}
+                  </span>
+                </div>
+                <div className="json-editor__message-actions">
+                  {analysis.position !== null ? (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onMouseDown={preventToolbarFocus}
+                      onClick={() => jumpToOffset(analysis.position)}
+                    >
+                      {t("定位到错误", "Jump to Error")}
+                    </Button>
+                  ) : null}
+                </div>
+              </div>
+
+              <div className="json-editor__insert-bar">
+                <span className="json-editor__insert-label">{t("快速插入", "Quick Insert")}</span>
+                <span className="json-editor__insert-hint">
+                  {t("Enter 自动缩进，Tab / Shift+Tab 调整对齐。", "Enter auto-indents, Tab / Shift+Tab adjusts alignment.")}
+                </span>
+                <div className="json-editor__insert-actions">
+                  <Button variant="ghost" size="sm" onMouseDown={preventToolbarFocus} onClick={handleInsertKeyValue}>
+                    {t("键值对", "Key/Value")}
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onMouseDown={preventToolbarFocus}
+                    onClick={() => insertSnippet('""', { selectionStartOffset: 1 })}
+                  >
+                    {t("字符串", "String")}
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onMouseDown={preventToolbarFocus}
+                    onClick={() => insertSnippet("{}", { selectionStartOffset: 1 })}
+                  >
+                    {t("对象", "Object")}
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onMouseDown={preventToolbarFocus}
+                    onClick={() => insertSnippet("[]", { selectionStartOffset: 1 })}
+                  >
+                    {t("数组", "Array")}
+                  </Button>
+                  <Button variant="ghost" size="sm" onMouseDown={preventToolbarFocus} onClick={() => insertSnippet("0")}>
+                    {t("数字", "Number")}
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onMouseDown={preventToolbarFocus}
+                    onClick={() => insertSnippet("true")}
+                  >
+                    {t("布尔", "Boolean")}
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onMouseDown={preventToolbarFocus}
+                    onClick={() => insertSnippet("null")}
+                  >
+                    null
+                  </Button>
+                </div>
+              </div>
+
+              <div className="json-editor__editor-board">
+                <div className="json-editor__gutter" ref={gutterRef}>
+                  {lineNumbers.map((line) => (
+                    <button
+                      key={line}
+                      type="button"
+                      className={`json-editor__line-number ${
+                        line === cursorMeta.line ? "json-editor__line-number--active" : ""
+                      } ${
+                        line === analysis.line ? "json-editor__line-number--error" : ""
+                      }`.trim()}
+                      onMouseDown={(event) => event.preventDefault()}
+                      onClick={() => jumpToLine(line)}
+                    >
+                      {line}
+                    </button>
+                  ))}
+                </div>
+                <div className="json-editor__editor-stage">
+                  {errorHighlightStyle ? (
+                    <div className="json-editor__error-highlight" style={errorHighlightStyle} aria-hidden="true" />
+                  ) : null}
+                  <Textarea
+                    ref={textareaRef}
+                    mono
+                    size="lg"
+                    className="json-editor__textarea"
+                    value={input}
+                    spellCheck={false}
+                    onChange={handleInputChange}
+                    onSelect={handleSelectionChange}
+                    onClick={handleSelectionChange}
+                    onKeyDown={handleEditorKeyDown}
+                    onKeyUp={handleSelectionChange}
+                    onScroll={handleEditorScroll}
+                    placeholder={t("在这里粘贴或编辑 JSON...", "Paste or edit JSON here...")}
+                  />
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <aside className="json-editor__sidebar">
+            <section className="json-editor__panel">
+              <div className="json-editor__panel-head">
+                <h3>{t("结构概览", "Structure Overview")}</h3>
+                <span>{canTransform ? t("已解析", "Parsed") : t("等待有效 JSON", "Waiting for valid JSON")}</span>
+              </div>
+              <StatGrid items={statsItems} />
+            </section>
+
+            <section className="json-editor__panel">
+              <div className="json-editor__panel-head">
+                <h3>{t("路径搜索", "Path Search")}</h3>
+                <span>
+                  {filteredNodes.length}/{pathNodes.length}
+                </span>
+              </div>
+
+              <Field
+                label={t("筛选路径 / 键 / 值", "Filter path / key / value")}
+                hint={t("支持模糊匹配。点击结果会复制路径并更新右侧预览。", "Fuzzy match is supported. Clicking a result copies the path and updates the preview.")}
+              >
+                <Input
+                  value={pathQuery}
+                  onChange={(event) => setPathQuery(event.target.value)}
+                  placeholder={t("例如 meta.locale 或 status", "For example meta.locale or status")}
+                />
+              </Field>
+
+              {canTransform ? (
+                filteredNodes.length ? (
+                  <div className="json-editor__path-list">
+                    {filteredNodes.map((node) => (
+                      <button
+                        key={node.id}
+                        type="button"
+                        className={`json-editor__path-item ${
+                          selectedPath === node.path ? "json-editor__path-item--active" : ""
+                        }`.trim()}
+                        onClick={() => handleSelectNode(node)}
+                        style={{ paddingInlineStart: `${12 + node.depth * 12}px` }}
+                      >
+                        <span className="json-editor__path-line">
+                          <span className="json-editor__path-path">{node.path}</span>
+                          <span className="json-editor__path-type">{node.type}</span>
+                        </span>
+                        <span className="json-editor__path-preview">{node.preview}</span>
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="json-editor__empty">
+                    {t("没有匹配的路径结果。", "No matching paths found.")}
+                  </div>
+                )
+              ) : (
+                <div className="json-editor__empty">
+                  {t("输入有效 JSON 后即可浏览路径结构。", "Enter valid JSON to browse the path structure.")}
+                </div>
+              )}
+            </section>
+
+            <section className="json-editor__panel">
+              <div className="json-editor__panel-head">
+                <h3>{t("节点预览", "Node Preview")}</h3>
+                <span>{selectedNode?.path || "$"}</span>
+              </div>
+              <Textarea
+                mono
+                readOnly
+                size="lg"
+                className="json-editor__preview"
+                value={selectedNode ? formatPreviewValue(selectedNode.value) : ""}
+                placeholder={t("选择路径后查看节点内容。", "Select a path to preview the node value.")}
+              />
+            </section>
+          </aside>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
 export function JsonTools({ tool, language }) {
   const toast = useToast();
   const [input, setInput] = useState(SAMPLE_JSON);
@@ -563,6 +1549,10 @@ export function JsonTools({ tool, language }) {
 
   if (tool.id === "json-diff") {
     return <JsonDiffWorkspace language={language} />;
+  }
+
+  if (tool.id === "json-editor") {
+    return <JsonEditorWorkspace language={language} />;
   }
 
   const actions = {

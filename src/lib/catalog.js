@@ -51,6 +51,14 @@ const TOOL_DEFINITIONS = [
     tags: ["json", "formatter", "viewer", "格式化", "校验"],
   },
   {
+    id: "json-editor",
+    slug: "json-editor",
+    name: { zh: "JSON编辑器", en: "JSON Editor" },
+    categoryId: "data-json",
+    rendererId: "json",
+    tags: ["json", "editor", "path", "validate", "编辑", "校验"],
+  },
+  {
     id: "json-sort",
     slug: "json-sort",
     name: { zh: "JSON排序", en: "JSON Sort" },
