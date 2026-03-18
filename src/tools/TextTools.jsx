@@ -271,25 +271,24 @@ function TextDiffWorkspace({ language, title }) {
     direct: {
       label: t("直接对比", "Direct Compare"),
       note: t(
-        "按当前行顺序对比，适合排查插入、删除和修改发生的位置。",
-        "Compare using the current line order to inspect where changes happened.",
+        "先按行拆分，再做对齐比对；相同内容自动对齐，只在单侧出现的行会让另一侧留空。",
+        "Split both texts into lines and align matching content; lines that exist on only one side leave the other side blank.",
       ),
       icon: GitCompare,
     },
     sort: {
       label: t("排序后对比", "Sort & Compare"),
       note: t(
-        "对比前先按行内容排序，忽略顺序变化，适合清单和配置项。",
-        "Sort lines before comparing to ignore ordering changes in lists and config blocks.",
+        "先按行内容排序，再做对齐比对，适合清单和配置项这类不关心原始顺序的文本。",
+        "Sort lines before alignment to ignore ordering changes in lists and config blocks.",
       ),
       icon: ArrowUpDown,
     },
   };
 
   const statusMeta = {
-    added: { label: t("新增", "Added"), symbol: "+" },
-    deleted: { label: t("删除", "Deleted"), symbol: "-" },
-    modified: { label: t("修改", "Modified"), symbol: "~" },
+    added: { label: t("仅 B", "B Only"), symbol: "B" },
+    deleted: { label: t("仅 A", "A Only"), symbol: "A" },
     same: { label: t("相同", "Same"), symbol: "=" },
   };
 
@@ -348,12 +347,12 @@ function TextDiffWorkspace({ language, title }) {
   }
 
   function formatLineNumber(value) {
-    return value ?? "-";
+    return value ?? "";
   }
 
   function formatCellValue(value) {
     if (value === null || value === undefined) {
-      return "-";
+      return "";
     }
     if (value === "") {
       return t("(空行)", "(blank line)");
@@ -398,8 +397,8 @@ function TextDiffWorkspace({ language, title }) {
         <CardTitle>{title}</CardTitle>
         <CardDescription>
           {t(
-            "按行比较两段文本，支持直接对比和排序后对比，适合检查清单、配置项和日志片段。",
-            "Compare two texts line by line with direct and sorted modes for lists, config blocks, and log snippets.",
+            "把文本 A 和文本 B 按行拆开后做对齐比对，相同内容会落在同一行，单侧独有内容会让另一侧留空。",
+            "Split text A and text B into lines, align matching content on the same row, and leave the opposite side blank for one-sided lines.",
           )}
         </CardDescription>
       </CardHeader>
@@ -486,7 +485,6 @@ function TextDiffWorkspace({ language, title }) {
             {[
               ["added", diffResult.counts.added],
               ["deleted", diffResult.counts.deleted],
-              ["modified", diffResult.counts.modified],
               ["same", diffResult.counts.same],
               ["total", diffResult.counts.total],
             ].map(([status, value]) => (
@@ -495,23 +493,19 @@ function TextDiffWorkspace({ language, title }) {
                 className={`json-diff__badge json-diff__badge--${status}`}
               >{`${t(
                 status === "added"
-                  ? "新增"
+                  ? "仅 B"
                   : status === "deleted"
-                    ? "删除"
-                    : status === "modified"
-                      ? "修改"
-                      : status === "same"
-                        ? "相同"
-                        : "总计",
+                    ? "仅 A"
+                    : status === "same"
+                      ? "相同"
+                      : "总计",
                 status === "added"
-                  ? "Added"
+                  ? "B Only"
                   : status === "deleted"
-                    ? "Deleted"
-                    : status === "modified"
-                      ? "Modified"
-                      : status === "same"
-                        ? "Same"
-                        : "Total",
+                    ? "A Only"
+                    : status === "same"
+                      ? "Same"
+                      : "Total",
               )}: ${value}`}</span>
             ))}
           </div>

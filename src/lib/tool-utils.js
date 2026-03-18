@@ -533,107 +533,249 @@ function prepareTextDiffLines(input, sortLines) {
   );
 }
 
-function buildIndexedTextDiffRows(leftLines, rightLines) {
-  const max = Math.max(leftLines.length, rightLines.length);
-  const rows = [];
+function pushTextDiffRange(status, entries, start, end, operations) {
+  for (let index = start; index < end; index += 1) {
+    operations.push({
+      status,
+      left: status === "deleted" ? entries[index] : null,
+      right: status === "added" ? entries[index] : null,
+    });
+  }
+}
 
-  for (let index = 0; index < max; index += 1) {
-    const leftEntry = leftLines[index];
-    const rightEntry = rightLines[index];
+function pushTextDiffSuffix(suffix, operations) {
+  for (let index = suffix.length - 1; index >= 0; index -= 1) {
+    operations.push(suffix[index]);
+  }
+}
 
-    if (leftEntry && rightEntry) {
-      rows.push({
-        status: leftEntry.value === rightEntry.value ? "same" : "modified",
-        left: leftEntry,
-        right: rightEntry,
-      });
-      continue;
+function buildTextLcsScores(leftLines, leftStart, leftEnd, rightLines, rightStart, rightEnd) {
+  const rightLength = rightEnd - rightStart;
+  let previous = new Int32Array(rightLength + 1);
+  let current = new Int32Array(rightLength + 1);
+
+  for (let leftIndex = leftStart; leftIndex < leftEnd; leftIndex += 1) {
+    for (let rightOffset = 0; rightOffset < rightLength; rightOffset += 1) {
+      current[rightOffset + 1] =
+        leftLines[leftIndex].value === rightLines[rightStart + rightOffset].value
+          ? previous[rightOffset] + 1
+          : Math.max(previous[rightOffset + 1], current[rightOffset]);
     }
 
-    if (leftEntry) {
-      rows.push({ status: "deleted", left: leftEntry, right: null });
-      continue;
-    }
-
-    rows.push({ status: "added", left: null, right: rightEntry });
+    [previous, current] = [current, previous];
+    current.fill(0);
   }
 
-  return rows;
+  return previous;
+}
+
+function buildReverseTextLcsScores(
+  leftLines,
+  leftStart,
+  leftEnd,
+  rightLines,
+  rightStart,
+  rightEnd,
+) {
+  const rightLength = rightEnd - rightStart;
+  let previous = new Int32Array(rightLength + 1);
+  let current = new Int32Array(rightLength + 1);
+
+  for (let leftIndex = leftEnd - 1; leftIndex >= leftStart; leftIndex -= 1) {
+    for (let rightOffset = rightLength - 1; rightOffset >= 0; rightOffset -= 1) {
+      current[rightOffset] =
+        leftLines[leftIndex].value === rightLines[rightStart + rightOffset].value
+          ? previous[rightOffset + 1] + 1
+          : Math.max(previous[rightOffset], current[rightOffset + 1]);
+    }
+
+    [previous, current] = [current, previous];
+    current.fill(0);
+  }
+
+  return previous;
+}
+
+function alignSingleLeftTextDiff(leftEntry, rightLines, rightStart, rightEnd, operations) {
+  for (let rightIndex = rightStart; rightIndex < rightEnd; rightIndex += 1) {
+    if (leftEntry.value !== rightLines[rightIndex].value) {
+      continue;
+    }
+
+    pushTextDiffRange("added", rightLines, rightStart, rightIndex, operations);
+    operations.push({
+      status: "same",
+      left: leftEntry,
+      right: rightLines[rightIndex],
+    });
+    pushTextDiffRange("added", rightLines, rightIndex + 1, rightEnd, operations);
+    return;
+  }
+
+  operations.push({
+    status: "deleted",
+    left: leftEntry,
+    right: null,
+  });
+  pushTextDiffRange("added", rightLines, rightStart, rightEnd, operations);
+}
+
+function alignSingleRightTextDiff(leftLines, leftStart, leftEnd, rightEntry, operations) {
+  for (let leftIndex = leftStart; leftIndex < leftEnd; leftIndex += 1) {
+    if (leftLines[leftIndex].value !== rightEntry.value) {
+      continue;
+    }
+
+    pushTextDiffRange("deleted", leftLines, leftStart, leftIndex, operations);
+    operations.push({
+      status: "same",
+      left: leftLines[leftIndex],
+      right: rightEntry,
+    });
+    pushTextDiffRange("deleted", leftLines, leftIndex + 1, leftEnd, operations);
+    return;
+  }
+
+  pushTextDiffRange("deleted", leftLines, leftStart, leftEnd, operations);
+  operations.push({
+    status: "added",
+    left: null,
+    right: rightEntry,
+  });
+}
+
+function collectTextDiffOperations(
+  leftLines,
+  leftStart,
+  leftEnd,
+  rightLines,
+  rightStart,
+  rightEnd,
+  operations,
+) {
+  while (
+    leftStart < leftEnd &&
+    rightStart < rightEnd &&
+    leftLines[leftStart].value === rightLines[rightStart].value
+  ) {
+    operations.push({
+      status: "same",
+      left: leftLines[leftStart],
+      right: rightLines[rightStart],
+    });
+    leftStart += 1;
+    rightStart += 1;
+  }
+
+  const suffix = [];
+
+  while (
+    leftStart < leftEnd &&
+    rightStart < rightEnd &&
+    leftLines[leftEnd - 1].value === rightLines[rightEnd - 1].value
+  ) {
+    suffix.push({
+      status: "same",
+      left: leftLines[leftEnd - 1],
+      right: rightLines[rightEnd - 1],
+    });
+    leftEnd -= 1;
+    rightEnd -= 1;
+  }
+
+  if (leftStart === leftEnd) {
+    pushTextDiffRange("added", rightLines, rightStart, rightEnd, operations);
+    pushTextDiffSuffix(suffix, operations);
+    return;
+  }
+
+  if (rightStart === rightEnd) {
+    pushTextDiffRange("deleted", leftLines, leftStart, leftEnd, operations);
+    pushTextDiffSuffix(suffix, operations);
+    return;
+  }
+
+  if (leftEnd - leftStart === 1) {
+    alignSingleLeftTextDiff(leftLines[leftStart], rightLines, rightStart, rightEnd, operations);
+    pushTextDiffSuffix(suffix, operations);
+    return;
+  }
+
+  if (rightEnd - rightStart === 1) {
+    alignSingleRightTextDiff(leftLines, leftStart, leftEnd, rightLines[rightStart], operations);
+    pushTextDiffSuffix(suffix, operations);
+    return;
+  }
+
+  // Hirschberg keeps the exact line alignment while avoiding a full N*M matrix.
+  const leftMiddle = leftStart + Math.floor((leftEnd - leftStart) / 2);
+  const leftScores = buildTextLcsScores(
+    leftLines,
+    leftStart,
+    leftMiddle,
+    rightLines,
+    rightStart,
+    rightEnd,
+  );
+  const rightScores = buildReverseTextLcsScores(
+    leftLines,
+    leftMiddle,
+    leftEnd,
+    rightLines,
+    rightStart,
+    rightEnd,
+  );
+
+  let bestRightOffset = 0;
+  let bestScore = -1;
+  const rightLength = rightEnd - rightStart;
+
+  for (let rightOffset = 0; rightOffset <= rightLength; rightOffset += 1) {
+    const score = leftScores[rightOffset] + rightScores[rightOffset];
+
+    if (score > bestScore) {
+      bestScore = score;
+      bestRightOffset = rightOffset;
+    }
+  }
+
+  const rightMiddle = rightStart + bestRightOffset;
+
+  collectTextDiffOperations(
+    leftLines,
+    leftStart,
+    leftMiddle,
+    rightLines,
+    rightStart,
+    rightMiddle,
+    operations,
+  );
+  collectTextDiffOperations(
+    leftLines,
+    leftMiddle,
+    leftEnd,
+    rightLines,
+    rightMiddle,
+    rightEnd,
+    operations,
+  );
+  pushTextDiffSuffix(suffix, operations);
 }
 
 function buildTextDiffOperations(leftLines, rightLines) {
-  const complexity = leftLines.length * rightLines.length;
+  const operations = [];
 
-  if (complexity > 300000) {
-    return buildIndexedTextDiffRows(leftLines, rightLines);
-  }
-
-  const matrix = Array.from({ length: leftLines.length + 1 }, () =>
-    Array(rightLines.length + 1).fill(0),
+  collectTextDiffOperations(
+    leftLines,
+    0,
+    leftLines.length,
+    rightLines,
+    0,
+    rightLines.length,
+    operations,
   );
 
-  for (let leftIndex = leftLines.length - 1; leftIndex >= 0; leftIndex -= 1) {
-    for (let rightIndex = rightLines.length - 1; rightIndex >= 0; rightIndex -= 1) {
-      matrix[leftIndex][rightIndex] =
-        leftLines[leftIndex].value === rightLines[rightIndex].value
-          ? matrix[leftIndex + 1][rightIndex + 1] + 1
-          : Math.max(matrix[leftIndex + 1][rightIndex], matrix[leftIndex][rightIndex + 1]);
-    }
-  }
-
-  const rows = [];
-  let leftIndex = 0;
-  let rightIndex = 0;
-
-  while (leftIndex < leftLines.length && rightIndex < rightLines.length) {
-    if (leftLines[leftIndex].value === rightLines[rightIndex].value) {
-      rows.push({
-        status: "same",
-        left: leftLines[leftIndex],
-        right: rightLines[rightIndex],
-      });
-      leftIndex += 1;
-      rightIndex += 1;
-      continue;
-    }
-
-    if (matrix[leftIndex + 1][rightIndex] >= matrix[leftIndex][rightIndex + 1]) {
-      rows.push({
-        status: "deleted",
-        left: leftLines[leftIndex],
-        right: null,
-      });
-      leftIndex += 1;
-      continue;
-    }
-
-    rows.push({
-      status: "added",
-      left: null,
-      right: rightLines[rightIndex],
-    });
-    rightIndex += 1;
-  }
-
-  while (leftIndex < leftLines.length) {
-    rows.push({
-      status: "deleted",
-      left: leftLines[leftIndex],
-      right: null,
-    });
-    leftIndex += 1;
-  }
-
-  while (rightIndex < rightLines.length) {
-    rows.push({
-      status: "added",
-      left: null,
-      right: rightLines[rightIndex],
-    });
-    rightIndex += 1;
-  }
-
-  return rows;
+  return operations;
 }
 
 export function diffTexts(left, right, { sortLines = false } = {}) {
@@ -648,8 +790,6 @@ export function diffTexts(left, right, { sortLines = false } = {}) {
     same: 0,
     total: 0,
   };
-  const deletedBuffer = [];
-  const addedBuffer = [];
 
   function pushRow(status, leftEntry, rightEntry) {
     counts[status] += 1;
@@ -667,51 +807,14 @@ export function diffTexts(left, right, { sortLines = false } = {}) {
     });
   }
 
-  function flushBuffers() {
-    const paired = Math.min(deletedBuffer.length, addedBuffer.length);
-
-    for (let index = 0; index < paired; index += 1) {
-      pushRow("modified", deletedBuffer[index], addedBuffer[index]);
-    }
-
-    for (let index = paired; index < deletedBuffer.length; index += 1) {
-      pushRow("deleted", deletedBuffer[index], null);
-    }
-
-    for (let index = paired; index < addedBuffer.length; index += 1) {
-      pushRow("added", null, addedBuffer[index]);
-    }
-
-    deletedBuffer.length = 0;
-    addedBuffer.length = 0;
-  }
-
   for (const operation of operations) {
-    if (operation.status === "same") {
-      flushBuffers();
-      pushRow("same", operation.left, operation.right);
-      continue;
-    }
-
-    if (operation.status === "deleted") {
-      deletedBuffer.push(operation.left);
-      continue;
-    }
-
-    if (operation.status === "added") {
-      addedBuffer.push(operation.right);
-      continue;
-    }
-
     pushRow(operation.status, operation.left, operation.right);
   }
-
-  flushBuffers();
 
   return {
     rows,
     counts,
-    changes: counts.added + counts.deleted + counts.modified,
+    changes: counts.added + counts.deleted,
   };
 }
 
