@@ -327,6 +327,10 @@ img {
   margin: 0 auto;
 }
 
+.tool-workspace > .card > .card__header > .card__title {
+  display: none;
+}
+
 .page-banner {
   display: flex;
   align-items: center;

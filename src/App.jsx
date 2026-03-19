@@ -329,7 +329,11 @@ function MainContent({ route, language, onNavigate, immersiveMode }) {
   const defaultHomeTool = ALL_TOOLS.find((tool) => tool.id === HOME_TOOL_ID) || ALL_TOOLS[0];
 
   if (route.type === "home") {
-    return <ToolRenderer tool={defaultHomeTool} language={language} />;
+    return (
+      <div className="tool-workspace">
+        <ToolRenderer tool={defaultHomeTool} language={language} />
+      </div>
+    );
   }
 
   if (route.type === "page") {
@@ -357,7 +361,11 @@ function MainContent({ route, language, onNavigate, immersiveMode }) {
   }
 
   if (route.type === "tool") {
-    return <ToolRenderer key={route.tool.id} tool={route.tool} language={language} />;
+    return (
+      <div className="tool-workspace">
+        <ToolRenderer key={route.tool.id} tool={route.tool} language={language} />
+      </div>
+    );
   }
 
   return (
