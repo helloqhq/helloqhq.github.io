@@ -1366,7 +1366,9 @@ function JsonEditorWorkspace({ language }) {
                 <h3>{t("结构概览", "Structure Overview")}</h3>
                 <span>{canTransform ? t("已解析", "Parsed") : t("等待有效 JSON", "Waiting for valid JSON")}</span>
               </div>
-              <StatGrid items={statsItems} />
+              <div className="json-editor__stats-grid">
+                <StatGrid items={statsItems} compact />
+              </div>
             </section>
 
             <section className="json-editor__panel">

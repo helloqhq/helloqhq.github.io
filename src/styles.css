@@ -2174,6 +2174,26 @@ img {
   color: #c10007;
 }
 
+.json-editor__stats-grid .stat-grid {
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 8px;
+}
+
+.json-editor__stats-grid .stat {
+  min-height: 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+}
+
+.json-editor__stats-grid .stat__label {
+  font-size: 0.75rem;
+}
+
+.json-editor__stats-grid .stat__value {
+  font-size: 0.9375rem;
+  line-height: 1.2;
+}
+
 .json-editor__message {
   display: flex;
   align-items: flex-start;
