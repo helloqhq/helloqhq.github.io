@@ -327,10 +327,6 @@ img {
   margin: 0 auto;
 }
 
-.tool-workspace > .card > .card__header > .card__title {
-  display: none;
-}
-
 .page-banner {
   display: flex;
   align-items: center;
@@ -366,6 +362,10 @@ img {
 
 .page-banner--immersive {
   margin-bottom: 16px;
+}
+
+.page-banner--tool {
+  justify-content: flex-start;
 }
 
 .page-banner--immersive .page-banner__text h1 {

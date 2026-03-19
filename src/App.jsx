@@ -501,6 +501,7 @@ function AppInner() {
       ? route.page.title[language]
       : "404";
   const currentLanguageCode = language === "en" ? "EN" : "中";
+  const immersiveToggleTitle = language === "en" ? "Exit immersive mode" : "退出沉浸模式";
   const CurrentIcon = activeWorkspaceTool
     ? getToolIcon(activeWorkspaceTool)
     : route.type === "page"
@@ -617,11 +618,16 @@ function AppInner() {
         ) : null}
 
         <main className="main-column">
-          {activeWorkspaceTool || route.type === "page" ? (
+          {route.type === "page" ? (
             immersiveMode ? (
               <div className="page-banner page-banner--immersive">
                 <div className="page-banner__title">
-                  <Button variant="outline" size="icon" onClick={() => setImmersiveMode(false)}>
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    onClick={() => setImmersiveMode(false)}
+                    title={immersiveToggleTitle}
+                  >
                     <Minimize2 size={16} />
                   </Button>
                   <CurrentIcon size={18} />
@@ -640,6 +646,20 @@ function AppInner() {
                 </div>
               </div>
             )
+          ) : immersiveMode && activeWorkspaceTool ? (
+            <div className="page-banner page-banner--immersive page-banner--tool">
+              <div className="page-banner__title">
+                <Button
+                  variant="outline"
+                  size="icon"
+                  onClick={() => setImmersiveMode(false)}
+                  title={immersiveToggleTitle}
+                >
+                  <Minimize2 size={16} />
+                </Button>
+                <CurrentIcon size={18} />
+              </div>
+            </div>
           ) : null}
           <MainContent route={route} language={language} onNavigate={navigate} immersiveMode={immersiveMode} />
         </main>
