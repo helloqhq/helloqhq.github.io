@@ -1644,7 +1644,7 @@ export function JsonTools({ tool, language }) {
           ) : null}
         </div>
 
-        <StatGrid items={jsonStats.stats} />
+        <StatGrid items={jsonStats.stats} compact />
 
         <Field
           label={t("输出结果", "Output")}

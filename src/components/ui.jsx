@@ -82,11 +82,11 @@ export function Field({ label, hint, htmlFor, children, className = "" }) {
   );
 }
 
-export function StatGrid({ items }) {
+export function StatGrid({ items, compact = false }) {
   return (
-    <div className="stat-grid">
+    <div className={`stat-grid ${compact ? "stat-grid--compact" : ""}`.trim()}>
       {items.map((item) => (
-        <div className="stat" key={item.label}>
+        <div className={`stat ${compact ? "stat--compact" : ""}`.trim()} key={item.label}>
           <div className="stat__label">{item.label}</div>
           <div className="stat__value">{item.value}</div>
         </div>
