@@ -21,6 +21,8 @@ import {
   generatePassword,
 } from "../lib/tool-utils";
 
+const PASSWORD_BATCH_SIZE = 2;
+
 function clampPasswordLength(value) {
   const parsed = Number(value);
   if (!Number.isFinite(parsed)) {
@@ -33,6 +35,7 @@ export function GeneratorTools({ tool, language }) {
   const toast = useToast();
   const [text, setText] = useState("https://utool.top");
   const [output, setOutput] = useState("");
+  const [passwordOutputs, setPasswordOutputs] = useState([]);
   const [length, setLength] = useState(16);
   const [passwordOptions, setPasswordOptions] = useState({
     uppercase: true,
@@ -68,6 +71,12 @@ export function GeneratorTools({ tool, language }) {
 
   const passwordSliderProgress = `${((length - 4) / 60) * 100}%`;
 
+  function generatePasswordBatch() {
+    return Array.from({ length: PASSWORD_BATCH_SIZE }, () =>
+      generatePassword({ length, ...passwordOptions }),
+    );
+  }
+
   useEffect(() => {
     if (tool.id !== "qrcode") {
       return undefined;
@@ -91,9 +100,9 @@ export function GeneratorTools({ tool, language }) {
     }
 
     try {
-      setOutput(generatePassword({ length, ...passwordOptions }));
+      setPasswordOutputs(generatePasswordBatch());
     } catch {
-      setOutput("");
+      setPasswordOutputs([]);
     }
 
     return undefined;
@@ -101,8 +110,8 @@ export function GeneratorTools({ tool, language }) {
 
   function createPasswordOutput() {
     try {
-      setOutput(generatePassword({ length, ...passwordOptions }));
-      toast(t("密码已生成", "Password generated"), "success");
+      setPasswordOutputs(generatePasswordBatch());
+      toast(t("已生成 2 组密码", "Generated 2 passwords"), "success");
     } catch (error) {
       toast(error.message || t("密码生成失败", "Password generation failed"), "error");
     }
@@ -114,7 +123,7 @@ export function GeneratorTools({ tool, language }) {
     toast(t("UUID 已生成", "UUIDs generated"), "success");
   }
 
-  function handleCopyPassword(value = output) {
+  function handleCopyPassword(value) {
     if (!value) {
       return;
     }
@@ -142,8 +151,8 @@ export function GeneratorTools({ tool, language }) {
   const generatorDescription =
     tool.id === "password"
       ? t(
-          "生成安全的随机密码",
-          "Generate secure random passwords",
+          "同时生成 2 组安全的随机密码",
+          "Generate 2 secure random passwords at once",
         )
       : tool.id === "uuid"
         ? t(
@@ -205,26 +214,35 @@ export function GeneratorTools({ tool, language }) {
 
             <Button className="password-tool__generate" onClick={() => createPasswordOutput()}>
               <RefreshCw size={16} />
-              {t("生成密码", "Generate password")}
+              {t("生成 2 组密码", "Generate 2 passwords")}
             </Button>
 
             <div className="password-result">
-              <div className="password-tool__label">{t("生成的密码", "Generated password")}</div>
-              <div className="password-result__row">
-                <div className="password-result__value">
-                  {output || t("点击按钮生成密码", "Generate a password")}
-                </div>
-                <Button
-                  variant="outline"
-                  size="icon"
-                  className="password-result__copy"
-                  onClick={() => handleCopyPassword()}
-                  disabled={!output}
-                  title={t("复制密码", "Copy password")}
-                >
-                  <Copy size={16} />
-                </Button>
-              </div>
+              <div className="password-tool__label">{t("生成的密码", "Generated passwords")}</div>
+              {Array.from({ length: PASSWORD_BATCH_SIZE }, (_, index) => {
+                const value = passwordOutputs[index] || "";
+                const label = t(`第 ${index + 1} 组`, `Password ${index + 1}`);
+                return (
+                  <div key={label} className="password-result__group">
+                    <div className="password-result__meta">{label}</div>
+                    <div className="password-result__row">
+                      <div className="password-result__value">
+                        {value || t("点击按钮生成密码", "Generate a password")}
+                      </div>
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        className="password-result__copy"
+                        onClick={() => handleCopyPassword(value)}
+                        disabled={!value}
+                        title={t(`复制第 ${index + 1} 组密码`, `Copy password ${index + 1}`)}
+                      >
+                        <Copy size={16} />
+                      </Button>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </div>
         ) : null}

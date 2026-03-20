@@ -3662,6 +3662,17 @@ img {
   background: #0f1020;
 }
 
+.password-result__group {
+  display: grid;
+  gap: 8px;
+}
+
+.password-result__meta {
+  color: #5b5b66;
+  font-size: 0.875rem;
+  line-height: 1.4286;
+}
+
 .password-result__row {
   display: flex;
   align-items: stretch;
