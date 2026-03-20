@@ -646,18 +646,23 @@ function AppInner() {
                 </div>
               </div>
             )
-          ) : immersiveMode && activeWorkspaceTool ? (
-            <div className="page-banner page-banner--immersive page-banner--tool">
+          ) : activeWorkspaceTool ? (
+            <div className={`page-banner ${immersiveMode ? "page-banner--immersive" : ""} page-banner--tool`.trim()}>
               <div className="page-banner__title">
-                <Button
-                  variant="outline"
-                  size="icon"
-                  onClick={() => setImmersiveMode(false)}
-                  title={immersiveToggleTitle}
-                >
-                  <Minimize2 size={16} />
-                </Button>
+                {immersiveMode ? (
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    onClick={() => setImmersiveMode(false)}
+                    title={immersiveToggleTitle}
+                  >
+                    <Minimize2 size={16} />
+                  </Button>
+                ) : null}
                 <CurrentIcon size={18} />
+                <div className="page-banner__text">
+                  <h1>{currentTitle}</h1>
+                </div>
               </div>
             </div>
           ) : null}

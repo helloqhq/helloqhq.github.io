@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import QRCode from "qrcode";
-import { Copy, RefreshCw, Sparkles } from "lucide-react";
+import { Check, Copy, RefreshCw } from "lucide-react";
 import {
   Badge,
   Button,
@@ -18,13 +18,8 @@ import { useToast } from "../components/toast";
 import {
   copyText,
   downloadDataUrl,
-  estimatePasswordEntropy,
   generatePassword,
-  getPasswordCharacterPools,
-  getPasswordCharsetSize,
 } from "../lib/tool-utils";
-
-const PASSWORD_LENGTH_PRESETS = [12, 16, 24, 32];
 
 function clampPasswordLength(value) {
   const parsed = Number(value);
@@ -32,19 +27,6 @@ function clampPasswordLength(value) {
     return 16;
   }
   return Math.min(64, Math.max(4, Math.round(parsed)));
-}
-
-function createPasswordBatch(settings, amount = 4) {
-  const uniquePasswords = new Set();
-  let attempts = 0;
-
-  while (uniquePasswords.size < amount && attempts < amount * 8) {
-    uniquePasswords.add(generatePassword(settings));
-    attempts += 1;
-  }
-
-  const [primary = "", ...suggestions] = Array.from(uniquePasswords);
-  return { primary, suggestions };
 }
 
 export function GeneratorTools({ tool, language }) {
@@ -58,7 +40,6 @@ export function GeneratorTools({ tool, language }) {
     numbers: true,
     symbols: true,
   });
-  const [passwordSuggestions, setPasswordSuggestions] = useState([]);
   const [count, setCount] = useState(5);
   const [qrUrl, setQrUrl] = useState("");
   const t = (zh, en) => (language === "en" ? en : zh);
@@ -67,64 +48,25 @@ export function GeneratorTools({ tool, language }) {
     () => [
       {
         key: "uppercase",
-        label: t("大写字母", "Uppercase"),
-        description: t("适合后台口令与团队规范。", "Add stronger variation with A-Z."),
-        sample: "A B C",
+        label: t("包含大写字母 (A-Z)", "Include uppercase letters (A-Z)"),
       },
       {
         key: "lowercase",
-        label: t("小写字母", "Lowercase"),
-        description: t("保留自然可读性与输入效率。", "Keep the password easier to read."),
-        sample: "a b c",
+        label: t("包含小写字母 (a-z)", "Include lowercase letters (a-z)"),
       },
       {
         key: "numbers",
-        label: t("数字", "Numbers"),
-        description: t("增加常用口令组合空间。", "Include 0-9 for broader combinations."),
-        sample: "0 1 2",
+        label: t("包含数字 (0-9)", "Include numbers (0-9)"),
       },
       {
         key: "symbols",
-        label: t("符号", "Symbols"),
-        description: t("适合需要更高复杂度的场景。", "Use punctuation for higher complexity."),
-        sample: "! @ #",
+        label: t("包含符号 (!@#$%...)", "Include symbols (!@#$%...)"),
       },
     ],
     [language],
   );
 
-  const selectedPasswordPools = useMemo(
-    () => getPasswordCharacterPools(passwordOptions),
-    [passwordOptions],
-  );
-
-  const passwordStats = useMemo(() => {
-    const groups = selectedPasswordPools.length;
-    const charsetSize = getPasswordCharsetSize(passwordOptions);
-    const entropy = estimatePasswordEntropy(length, passwordOptions);
-    const safeEntropy = Number.isFinite(entropy) ? entropy : 0;
-
-    let tone = "warning";
-    let label = t("较弱", "Weak");
-    if (safeEntropy >= 80 && groups >= 3 && length >= 16) {
-      tone = "success";
-      label = t("很强", "Very strong");
-    } else if (safeEntropy >= 60 && groups >= 2 && length >= 12) {
-      tone = "success";
-      label = t("强", "Strong");
-    } else if (safeEntropy >= 40 && groups >= 2) {
-      tone = "default";
-      label = t("中等", "Moderate");
-    }
-
-    return {
-      tone,
-      label,
-      groups,
-      charsetSize,
-      entropy: safeEntropy,
-    };
-  }, [length, passwordOptions, selectedPasswordPools.length, language]);
+  const passwordSliderProgress = `${((length - 4) / 60) * 100}%`;
 
   useEffect(() => {
     if (tool.id !== "qrcode") {
@@ -145,30 +87,22 @@ export function GeneratorTools({ tool, language }) {
 
   useEffect(() => {
     if (tool.id !== "password") {
-      setPasswordSuggestions([]);
       return undefined;
     }
 
     try {
-      const batch = createPasswordBatch({ length, ...passwordOptions });
-      setOutput(batch.primary);
-      setPasswordSuggestions(batch.suggestions);
+      setOutput(generatePassword({ length, ...passwordOptions }));
     } catch {
       setOutput("");
-      setPasswordSuggestions([]);
     }
 
     return undefined;
   }, [tool.id]);
 
-  function createPasswordOutput({ silent = false } = {}) {
+  function createPasswordOutput() {
     try {
-      const batch = createPasswordBatch({ length, ...passwordOptions });
-      setOutput(batch.primary);
-      setPasswordSuggestions(batch.suggestions);
-      if (!silent) {
-        toast(t("密码已生成", "Password generated"), "success");
-      }
+      setOutput(generatePassword({ length, ...passwordOptions }));
+      toast(t("密码已生成", "Password generated"), "success");
     } catch (error) {
       toast(error.message || t("密码生成失败", "Password generation failed"), "error");
     }
@@ -190,11 +124,26 @@ export function GeneratorTools({ tool, language }) {
       .catch(() => toast(t("复制失败", "Copy failed"), "error"));
   }
 
+  function togglePasswordOption(key) {
+    const enabledCount = Object.values(passwordOptions).filter(Boolean).length;
+    if (passwordOptions[key] && enabledCount === 1) {
+      toast(t("至少保留一种字符类型", "Keep at least one character type"), "warning");
+      return;
+    }
+
+    setPasswordOptions((current) => ({ ...current, [key]: !current[key] }));
+  }
+
+  const generatorCardTitle =
+    tool.id === "password"
+      ? t("密码生成器", "Password Generator")
+      : tool.name[language];
+
   const generatorDescription =
     tool.id === "password"
       ? t(
-          "在浏览器本地生成高强度密码，支持长度控制、字符组切换与候选密码快速挑选。",
-          "Generate strong passwords locally with length control, character group toggles and quick alternatives.",
+          "生成安全的随机密码",
+          "Generate secure random passwords",
         )
       : tool.id === "uuid"
         ? t(
@@ -207,149 +156,76 @@ export function GeneratorTools({ tool, language }) {
           );
 
   return (
-    <Card>
+    <Card className={tool.id === "password" ? "password-card" : ""}>
       <CardHeader>
-        <CardTitle>{tool.name[language]}</CardTitle>
+        <CardTitle>{generatorCardTitle}</CardTitle>
         <CardDescription>{generatorDescription}</CardDescription>
       </CardHeader>
-      <CardContent className="tool-seo">
+      <CardContent className={`tool-seo ${tool.id === "password" ? "password-card__content" : ""}`.trim()}>
         {tool.id === "password" ? (
           <div className="password-tool">
-            <div className="password-panel">
-              <div className="password-panel__header">
-                <div>
-                  <div className="password-panel__label">{t("当前密码", "Current password")}</div>
-                  <div className="password-panel__hint">
-                    {t("仅在浏览器本地生成，不会发送到服务器。", "Generated locally in your browser only.")}
-                  </div>
-                </div>
-                <Badge tone={passwordStats.tone}>{passwordStats.label}</Badge>
+            <div className="password-tool__section">
+              <div className="password-tool__label">
+                {t("密码长度", "Password length")}: {length}
               </div>
-              <div className="password-output">
-                {output || t("请选择字符组选项后生成密码", "Select character groups to generate a password")}
-              </div>
-              <div className="password-panel__actions">
-                <Button onClick={() => createPasswordOutput()} disabled={!selectedPasswordPools.length}>
-                  <RefreshCw size={16} />
-                  {t("重新生成", "Regenerate")}
-                </Button>
-                <Button variant="outline" onClick={() => handleCopyPassword()} disabled={!output}>
-                  <Copy size={16} />
-                  {t("复制密码", "Copy password")}
-                </Button>
-              </div>
+              <input
+                className="password-slider__input"
+                type="range"
+                min="4"
+                max="64"
+                step="1"
+                value={length}
+                style={{ "--password-slider-progress": passwordSliderProgress }}
+                onChange={(event) => setLength(clampPasswordLength(event.target.value))}
+              />
             </div>
 
-            <StatGrid
-              items={[
-                { label: t("长度", "Length"), value: length },
-                { label: t("字符集", "Charset"), value: passwordStats.charsetSize || "-" },
-                { label: t("字符组", "Groups"), value: passwordStats.groups || "-" },
-                { label: t("熵值", "Entropy"), value: passwordStats.charsetSize ? `${Math.round(passwordStats.entropy)} bits` : "-" },
-              ]}
-            />
-
-            <Field
-              label={t("密码长度", "Password length")}
-              hint={t("建议 12 位以上，管理后台或团队账号可使用 16 位及以上。", "Use 12+ characters. Prefer 16+ for admin or team accounts.")}
-            >
-              <div className="password-length">
-                <input
-                  className="password-length__range"
-                  type="range"
-                  min="4"
-                  max="64"
-                  step="1"
-                  value={length}
-                  onChange={(event) => setLength(clampPasswordLength(event.target.value))}
-                />
-                <div className="password-length__meta">
-                  <div className="password-presets">
-                    {PASSWORD_LENGTH_PRESETS.map((preset) => (
-                      <Button
-                        key={preset}
-                        type="button"
-                        size="sm"
-                        variant={length === preset ? "secondary" : "outline"}
-                        onClick={() => setLength(preset)}
-                      >
-                        {preset}
-                      </Button>
-                    ))}
-                  </div>
-                  <Input
-                    className="password-length__input"
-                    type="number"
-                    min="4"
-                    max="64"
-                    value={length}
-                    onChange={(event) => setLength(clampPasswordLength(event.target.value))}
-                  />
-                </div>
-              </div>
-            </Field>
-
-            <div className="password-option-grid">
+            <div className="password-checklist">
               {passwordOptionItems.map((item) => {
                 const enabled = passwordOptions[item.key];
                 return (
-                  <button
+                  <label
                     key={item.key}
-                    type="button"
-                    className={`password-option ${enabled ? "password-option--active" : ""}`}
-                    onClick={() =>
-                      setPasswordOptions((current) => ({ ...current, [item.key]: !current[item.key] }))
-                    }
+                    className={`password-check ${enabled ? "password-check--active" : ""}`}
                   >
-                    <span className="password-option__title-row">
-                      <span className="password-option__title">{item.label}</span>
-                      <span className="password-option__state">{enabled ? t("开启", "On") : t("关闭", "Off")}</span>
+                    <input
+                      className="password-check__input"
+                      type="checkbox"
+                      checked={enabled}
+                      onChange={() => togglePasswordOption(item.key)}
+                    />
+                    <span className="password-check__box" aria-hidden="true">
+                      {enabled ? <Check size={12} strokeWidth={3} /> : null}
                     </span>
-                    <span className="password-option__description">{item.description}</span>
-                    <span className="password-option__sample">{item.sample}</span>
-                  </button>
+                    <span className="password-check__label">{item.label}</span>
+                  </label>
                 );
               })}
             </div>
 
-            {!selectedPasswordPools.length ? (
-              <Badge tone="warning">{t("至少选择一种字符类型", "Select at least one character group")}</Badge>
-            ) : null}
+            <Button className="password-tool__generate" onClick={() => createPasswordOutput()}>
+              <RefreshCw size={16} />
+              {t("生成密码", "Generate password")}
+            </Button>
 
-            {passwordSuggestions.length ? (
-              <div className="password-suggestions">
-                <div className="password-suggestions__header">
-                  <div>
-                    <div className="password-panel__label">{t("备选密码", "Alternative passwords")}</div>
-                    <div className="password-panel__hint">
-                      {t("点击任意候选项即可替换当前密码。", "Click any alternative to replace the current password.")}
-                    </div>
-                  </div>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => createPasswordOutput({ silent: true })}
-                    disabled={!selectedPasswordPools.length}
-                  >
-                    <Sparkles size={16} />
-                    {t("刷新候选", "Refresh")}
-                  </Button>
+            <div className="password-result">
+              <div className="password-tool__label">{t("生成的密码", "Generated password")}</div>
+              <div className="password-result__row">
+                <div className="password-result__value">
+                  {output || t("点击按钮生成密码", "Generate a password")}
                 </div>
-                <div className="password-suggestion-list">
-                  {passwordSuggestions.map((candidate) => (
-                    <button
-                      key={candidate}
-                      type="button"
-                      className="password-suggestion"
-                      onClick={() => setOutput(candidate)}
-                    >
-                      <span className="password-suggestion__value">{candidate}</span>
-                      <span className="password-suggestion__action">{t("使用", "Use")}</span>
-                    </button>
-                  ))}
-                </div>
+                <Button
+                  variant="outline"
+                  size="icon"
+                  className="password-result__copy"
+                  onClick={() => handleCopyPassword()}
+                  disabled={!output}
+                  title={t("复制密码", "Copy password")}
+                >
+                  <Copy size={16} />
+                </Button>
               </div>
-            ) : null}
+            </div>
           </div>
         ) : null}
 
