@@ -1,9 +1,9 @@
 export const PRIVACY_CONTENT = {
   zh: [
     {
-      title: "欢迎使用在线工具箱",
+      title: "欢迎使用 U途工具",
       paragraphs: [
-        "在线工具箱非常重视用户隐私。本页面说明我们如何处理站点访问数据，以及工具在浏览器中的本地运行方式。",
+        "U途工具非常重视用户隐私。本页面说明我们如何处理站点访问数据，以及工具在浏览器中的本地运行方式。",
       ],
     },
     {
@@ -45,9 +45,9 @@ export const PRIVACY_CONTENT = {
   ],
   en: [
     {
-      title: "Welcome to Online Toolbox",
+      title: "Welcome to UTool",
       paragraphs: [
-        "Online Toolbox values user privacy. This page explains what site-level access data may be processed and how tool interactions are designed to stay in the browser whenever possible.",
+        "UTool values user privacy. This page explains what site-level access data may be processed and how tool interactions are designed to stay in the browser whenever possible.",
       ],
     },
     {
@@ -94,7 +94,7 @@ export const DISCLAIMER_CONTENT = {
     {
       title: "使用前说明",
       paragraphs: [
-        "在线工具箱提供的所有工具主要用于开发辅助、格式处理与快速验证，不构成法律、财务、安全或专业咨询意见。",
+        "U途工具提供的所有工具主要用于开发辅助、格式处理与快速验证，不构成法律、财务、安全或专业咨询意见。",
       ],
     },
     {
@@ -133,7 +133,7 @@ export const DISCLAIMER_CONTENT = {
     {
       title: "Before you use the site",
       paragraphs: [
-        "Online Toolbox is intended for developer support, data formatting and quick validation. It does not provide legal, financial, security or professional advice.",
+        "UTool is intended for developer support, data formatting and quick validation. It does not provide legal, financial, security or professional advice.",
       ],
     },
     {
@@ -183,7 +183,7 @@ export const CONTACT_CONTENT = {
       },
       {
         title: "官网",
-        text: "访问站点主页了解在线工具箱的公开版本。",
+        text: "访问站点主页了解 U途工具的公开版本。",
         href: "https://utool.top",
         label: "utool.top",
       },
@@ -206,7 +206,7 @@ export const CONTACT_CONTENT = {
       },
       {
         title: "Website",
-        text: "Visit the public site of Online Toolbox.",
+        text: "Visit the public site of UTool.",
         href: "https://utool.top",
         label: "utool.top",
       },

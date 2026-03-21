@@ -46,7 +46,7 @@ import {
 } from "../lib/tool-utils";
 
 const SAMPLE_JSON = `{
-  "name": "Online Toolbox",
+  "name": "U途工具",
   "category": "developer-tools",
   "active": true,
   "features": ["json", "text", "image"]
@@ -54,7 +54,7 @@ const SAMPLE_JSON = `{
 
 const JSON_EDITOR_SAMPLE = `{
   "project": {
-    "name": "Online Toolbox",
+    "name": "U途工具",
     "version": 2,
     "owner": {
       "team": "platform",

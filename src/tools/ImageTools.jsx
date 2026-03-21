@@ -452,7 +452,7 @@ export function ImageTools({ tool, language }) {
   const [size, setSize] = useState({ width: 600, height: 400 });
   const [rotate, setRotate] = useState(90);
   const [flip, setFlip] = useState("horizontal");
-  const [text, setText] = useState("在线工具箱");
+  const [text, setText] = useState("U途工具");
   const [colors, setColors] = useState({ bg: "#2563EB", fg: "#FFFFFF" });
   const [samples, setSamples] = useState([]);
   const [picked, setPicked] = useState("#2563EB");

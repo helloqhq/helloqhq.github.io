@@ -770,7 +770,7 @@ export const PAGES = {
   home: {
     id: "home",
     slug: "",
-    title: { zh: "在线工具箱", en: "Online Toolbox" },
+    title: { zh: "U途工具", en: "UTool" },
     description: {
       zh: "为开发者和内容团队提供 JSON、编码、文本、图片、音视频、数学、网络与颜色处理工具。",
       en: "A browser-based toolbox for developers covering JSON, encoding, text, image, media, math, network and color workflows.",
@@ -781,8 +781,8 @@ export const PAGES = {
     slug: "privacy-policy",
     title: { zh: "隐私协议", en: "Privacy Policy" },
     description: {
-      zh: "查看在线工具箱的隐私政策与本地处理说明。",
-      en: "Read the privacy policy and local-processing statement for Online Toolbox.",
+      zh: "查看 U途工具的隐私政策与本地处理说明。",
+      en: "Read the privacy policy and local-processing statement for UTool.",
     },
   },
   disclaimer: {
@@ -790,8 +790,8 @@ export const PAGES = {
     slug: "disclaimer",
     title: { zh: "免责声明", en: "Disclaimer" },
     description: {
-      zh: "查看在线工具箱的免责声明、适用范围与责任边界。",
-      en: "Read the disclaimer, usage scope and liability notes for Online Toolbox.",
+      zh: "查看 U途工具的免责声明、适用范围与责任边界。",
+      en: "Read the disclaimer, usage scope and liability notes for UTool.",
     },
   },
   contact: {
@@ -799,8 +799,8 @@ export const PAGES = {
     slug: "contact-us",
     title: { zh: "联系我们", en: "Contact Us" },
     description: {
-      zh: "通过表单或邮箱联系在线工具箱团队，反馈问题或提出工具需求。",
-      en: "Contact the Online Toolbox team for feedback, bug reports or new tool requests.",
+      zh: "通过表单或邮箱联系 U途工具团队，反馈问题或提出工具需求。",
+      en: "Contact the UTool team for feedback, bug reports or new tool requests.",
     },
   },
 };

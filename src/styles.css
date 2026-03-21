@@ -114,6 +114,24 @@ img {
   min-width: 0;
 }
 
+.site-brand__home {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.site-brand__home:hover,
+.site-brand__home:focus-visible {
+  color: var(--accent);
+  outline: none;
+}
+
 .site-brand__text h1 {
   margin: 0;
   font-size: 1.25rem;

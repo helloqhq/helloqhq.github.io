@@ -522,10 +522,17 @@ function AppInner() {
               >
                 {sidebarOpen ? <PanelLeftClose size={18} /> : <PanelLeftOpen size={18} />}
               </Button>
-              <Logo />
-              <div className="site-brand__text">
-                <h1>{language === "en" ? SITE_NAME_EN : SITE_NAME}</h1>
-              </div>
+              <button
+                type="button"
+                className="site-brand__home"
+                onClick={() => navigate(buildPathForPage("home", language))}
+                aria-label={language === "en" ? "Go to home page" : "返回首页"}
+              >
+                <Logo />
+                <div className="site-brand__text">
+                  <h1>{language === "en" ? SITE_NAME_EN : SITE_NAME}</h1>
+                </div>
+              </button>
             </div>
             <div className="header-search">
               <Button className="search-trigger" variant="outline" onClick={() => setMobileSearch(true)}>
@@ -699,7 +706,7 @@ function AppInner() {
                 {language === "en" ? "Contact Us" : "联系我们"}
               </button>
             </div>
-            <div>{language === "en" ? "© 2026 Online Toolbox" : "© 2026 在线工具箱"}</div>
+            <div>{language === "en" ? `© 2026 ${SITE_NAME_EN}` : `© 2026 ${SITE_NAME}`}</div>
           </div>
         </footer>
       ) : null}
