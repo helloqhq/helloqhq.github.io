@@ -500,7 +500,7 @@ function AppInner() {
     : route.type === "page"
       ? route.page.title[language]
       : "404";
-  const currentLanguageCode = language === "en" ? "EN" : "中";
+  const isEnglish = language === "en";
   const immersiveToggleTitle = language === "en" ? "Exit immersive mode" : "退出沉浸模式";
   const CurrentIcon = activeWorkspaceTool
     ? getToolIcon(activeWorkspaceTool)
@@ -545,22 +545,35 @@ function AppInner() {
               </Button>
               <Button
                 variant="ghost"
-                size="sm"
-                className="header-language-toggle"
-                onClick={toggleLanguage}
-                title={language === "en" ? "切换为简体中文" : "Switch to English"}
-                aria-label={language === "en" ? "Current language: English. Switch to Simplified Chinese." : "当前语言：简体中文。点击切换为英文。"}
-              >
-                {currentLanguageCode}
-              </Button>
-              <Button
-                variant="ghost"
                 size="icon"
                 className="header-icon-button"
                 onClick={() => setImmersiveMode(true)}
                 title={language === "en" ? "Immersive mode" : "沉浸模式"}
               >
                 <Maximize2 size={18} />
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="header-language-toggle"
+                onClick={toggleLanguage}
+                title={isEnglish ? "切换为简体中文" : "Switch to English"}
+                aria-label={
+                  isEnglish
+                    ? "Current language: English. Switch to Simplified Chinese."
+                    : "当前语言：简体中文。点击切换为英文。"
+                }
+              >
+                <span
+                  className={`header-language-toggle__option ${!isEnglish ? "header-language-toggle__option--active" : ""}`.trim()}
+                >
+                  中
+                </span>
+                <span
+                  className={`header-language-toggle__option ${isEnglish ? "header-language-toggle__option--active" : ""}`.trim()}
+                >
+                  EN
+                </span>
               </Button>
             </div>
           </div>
