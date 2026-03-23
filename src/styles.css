@@ -50,6 +50,325 @@
   line-height: 1.5;
 }
 
+.tool-workspace {
+  display: grid;
+  gap: 24px;
+}
+
+.home-page {
+  display: grid;
+  gap: 24px;
+}
+
+.home-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(280px, 0.7fr);
+  gap: 24px;
+  padding: 28px;
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  background:
+    radial-gradient(circle at top right, rgba(37, 99, 235, 0.16), transparent 26%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(248, 250, 252, 0.98));
+}
+
+.home-hero__copy {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+}
+
+.home-hero__copy h1,
+.home-hero__copy p,
+.home-section__header h2,
+.home-section__header p,
+.home-category-card h3,
+.home-category-card p,
+.home-tool-card h3,
+.home-tool-card p,
+.home-callout h3,
+.home-callout p,
+.tool-index__panel h2,
+.tool-index__panel p,
+.tool-faq h3,
+.tool-faq p {
+  margin: 0;
+}
+
+.home-hero__copy h1 {
+  font-size: clamp(2rem, 4vw, 3rem);
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+}
+
+.home-hero__copy p {
+  max-width: 64ch;
+  color: var(--text-soft);
+  font-size: 1rem;
+  line-height: 1.72;
+}
+
+.home-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.home-hero__panel {
+  display: grid;
+  gap: 12px;
+}
+
+.home-stat {
+  display: grid;
+  gap: 6px;
+  padding: 18px;
+  border-radius: 18px;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  background: rgba(255, 255, 255, 0.84);
+}
+
+.home-stat strong {
+  font-size: 1.25rem;
+  line-height: 1.1;
+}
+
+.home-stat span {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+.home-section {
+  display: grid;
+  gap: 16px;
+}
+
+.home-section--split {
+  grid-template-columns: minmax(0, 1.2fr) minmax(280px, 0.8fr);
+  align-items: start;
+}
+
+.home-section__header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.home-section__header h2 {
+  font-size: 1.35rem;
+  line-height: 1.2;
+}
+
+.home-section__header p {
+  color: var(--text-muted);
+  max-width: 64ch;
+}
+
+.home-category-grid,
+.home-tool-grid,
+.home-callout-grid {
+  display: grid;
+  gap: 16px;
+}
+
+.home-category-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.home-tool-grid,
+.home-callout-grid {
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+}
+
+.home-category-card,
+.home-tool-card,
+.home-callout,
+.tool-index__panel,
+.tool-faq {
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--surface);
+}
+
+.home-category-card,
+.home-tool-card,
+.home-callout {
+  display: grid;
+  gap: 12px;
+}
+
+.home-category-card__head,
+.home-tool-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.home-category-card__head > span {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+.home-category-card__title,
+.home-tool-card__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.home-category-card p,
+.home-tool-card p,
+.home-callout p,
+.tool-index__panel p,
+.tool-faq p {
+  color: var(--text-soft);
+  line-height: 1.65;
+}
+
+.home-link-list,
+.tool-related-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.home-inline-link,
+.tool-related-link,
+.tool-breadcrumbs__link,
+.home-tool-card__link {
+  transition:
+    color 0.18s ease,
+    background 0.18s ease,
+    border-color 0.18s ease;
+}
+
+.home-inline-link,
+.tool-related-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-muted);
+  color: var(--text);
+  font-size: 0.875rem;
+}
+
+.home-inline-link:hover,
+.tool-related-link:hover,
+.tool-breadcrumbs__link:hover,
+.home-tool-card__link:hover {
+  color: var(--accent);
+  border-color: rgba(37, 99, 235, 0.22);
+}
+
+.home-tool-card__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+.home-tool-card__link,
+.tool-breadcrumbs__link {
+  color: var(--accent-strong);
+  font-weight: 500;
+}
+
+.tool-index {
+  display: grid;
+  gap: 18px;
+  padding: 22px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(248, 250, 252, 0.98));
+}
+
+.tool-breadcrumbs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+.tool-breadcrumbs__separator {
+  color: var(--border-strong);
+}
+
+.tool-index__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(280px, 0.8fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.tool-index__main,
+.tool-index__side,
+.tool-faq-list {
+  display: grid;
+  gap: 16px;
+}
+
+.tool-index__panel {
+  gap: 12px;
+}
+
+.tool-index__panel ul {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.tool-index__panel li {
+  color: var(--text-soft);
+  line-height: 1.6;
+}
+
+.tool-faq h3 {
+  font-size: 1rem;
+  line-height: 1.35;
+}
+
+@media (max-width: 1100px) {
+  .home-hero,
+  .home-section--split,
+  .tool-index__layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 760px) {
+  .home-hero,
+  .tool-index,
+  .home-category-card,
+  .home-tool-card,
+  .home-callout,
+  .tool-index__panel,
+  .tool-faq {
+    padding: 16px;
+  }
+
+  .home-category-grid,
+  .home-tool-grid,
+  .home-callout-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .home-hero__actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
 * {
   box-sizing: border-box;
 }
@@ -132,7 +451,7 @@ img {
   outline: none;
 }
 
-.site-brand__text h1 {
+.site-brand__text-title {
   margin: 0;
   font-size: 1.25rem;
   font-weight: 400;
@@ -306,6 +625,7 @@ img {
 }
 
 .sidebar__section button,
+.sidebar__section a,
 .tool-link {
   width: 100%;
   text-align: left;
@@ -956,6 +1276,7 @@ img {
   align-items: center;
 }
 
+.site-footer__links a,
 .site-footer__links button {
   border: 0;
   background: transparent;
@@ -964,6 +1285,7 @@ img {
   padding: 0;
 }
 
+.site-footer__links a:hover,
 .site-footer__links button:hover {
   color: var(--accent);
 }

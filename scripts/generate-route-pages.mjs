@@ -1,12 +1,23 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
-import { buildMeta, listAllPaths, resolveRoute } from "../src/lib/seo.js";
+import {
+  buildMeta,
+  buildPathForRoute,
+  listAliasPaths,
+  listAllPaths,
+  resolveRoute,
+} from "../src/lib/seo.js";
 import { DEFAULT_SITE_URL } from "../src/lib/site.js";
 
 const cwd = process.cwd();
 const siteUrl = process.env.SITE_URL || DEFAULT_SITE_URL;
-const renderPaths = listAllPaths({ includeAliases: true });
+const googleSiteVerification =
+  process.env.GOOGLE_SITE_VERIFICATION ||
+  process.env.VITE_GOOGLE_SITE_VERIFICATION ||
+  "";
+const renderPaths = listAllPaths();
 const sitemapPaths = listAllPaths();
+const aliasPaths = listAliasPaths();
 const GOOGLE_TAG_ID = "G-Q6WD33L36W";
 
 function createGoogleTag() {
@@ -25,17 +36,54 @@ function ensureDir(target) {
   mkdirSync(target, { recursive: true });
 }
 
+function escapeHtml(value) {
+  return String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
+function escapeScript(value) {
+  return String(value).replaceAll("</script", "<\\/script");
+}
+
+function createAlternates(alternates = []) {
+  return alternates
+    .map(
+      ({ hreflang, href }) =>
+        `    <link rel="alternate" hreflang="${escapeHtml(hreflang)}" href="${escapeHtml(href)}" />`,
+    )
+    .join("\n");
+}
+
+function createSchemaBlocks(schemaBlocks = []) {
+  return schemaBlocks
+    .map(
+      (block) =>
+        `    <script type="application/ld+json">${escapeScript(JSON.stringify(block))}</script>`,
+    )
+    .join("\n");
+}
+
+function createVerificationMeta(content) {
+  return content
+    ? `    <meta name="google-site-verification" content="${escapeHtml(content)}" />`
+    : "";
+}
+
 function createTemplate({
   title,
   description,
-  canonicalPath,
+  canonicalUrl,
   bodyTitle,
   ogType,
   robots,
-  jsonLd,
+  schemaBlocks,
   language,
+  alternates,
+  googleVerification,
 }) {
-  const canonical = new URL(canonicalPath, siteUrl).toString();
   return `<!doctype html>
 <html lang="${language === "en" ? "en" : "zh-CN"}">
   <head>
@@ -48,18 +96,21 @@ ${createGoogleTag()}
     <meta property="og:title" content="${escapeHtml(title)}" />
     <meta property="og:description" content="${escapeHtml(description)}" />
     <meta property="og:type" content="${escapeHtml(ogType || "website")}" />
-    <meta property="og:url" content="${canonical}" />
+    <meta property="og:url" content="${escapeHtml(canonicalUrl)}" />
+    <meta property="og:site_name" content="${escapeHtml(language === "en" ? "UTool" : "U途工具")}" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="${escapeHtml(title)}" />
     <meta name="twitter:description" content="${escapeHtml(description)}" />
-    <link rel="canonical" href="${canonical}" />
+    <link rel="canonical" href="${escapeHtml(canonicalUrl)}" />
+${createVerificationMeta(googleVerification)}
+${createAlternates(alternates)}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <script type="application/ld+json">${JSON.stringify(jsonLd || {})}</script>
+${createSchemaBlocks(schemaBlocks)}
   </head>
   <body>
     <div id="root"></div>
     <noscript>
-      <main style="max-width: 720px; margin: 48px auto; font-family: Arial, sans-serif; line-height: 1.7; color: #0f172a;">
+      <main style="max-width: 720px; margin: 48px auto; padding: 0 16px; font-family: Arial, sans-serif; line-height: 1.7; color: #0f172a;">
         <h1>${escapeHtml(bodyTitle)}</h1>
         <p>${escapeHtml(description)}</p>
       </main>
@@ -70,26 +121,76 @@ ${createGoogleTag()}
 `;
 }
 
-function escapeHtml(value) {
-  return String(value)
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
+function createRedirectTemplate({
+  title,
+  description,
+  canonicalUrl,
+  redirectUrl,
+  language,
+  googleVerification,
+}) {
+  return `<!doctype html>
+<html lang="${language === "en" ? "en" : "zh-CN"}">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>${escapeHtml(title)}</title>
+    <meta name="description" content="${escapeHtml(description)}" />
+    <meta name="robots" content="noindex, follow" />
+    <meta http-equiv="refresh" content="0; url=${escapeHtml(redirectUrl)}" />
+    <link rel="canonical" href="${escapeHtml(canonicalUrl)}" />
+${createVerificationMeta(googleVerification)}
+    <script>window.location.replace(${JSON.stringify(redirectUrl)});</script>
+  </head>
+  <body>
+    <main style="max-width: 720px; margin: 48px auto; padding: 0 16px; font-family: Arial, sans-serif; line-height: 1.7; color: #0f172a;">
+      <h1>${escapeHtml(language === "en" ? "Redirecting…" : "正在跳转…")}</h1>
+      <p>${escapeHtml(description)}</p>
+      <p><a href="${escapeHtml(redirectUrl)}">${escapeHtml(language === "en" ? "Continue to the canonical page" : "前往规范化页面")}</a></p>
+    </main>
+  </body>
+</html>
+`;
 }
 
 for (const path of renderPaths) {
   const route = resolveRoute(path);
   const meta = buildMeta(route, route.language);
+  const canonicalUrl = new URL(meta.canonicalPath || path, siteUrl).toString();
+  const alternates = (meta.alternates || []).map((entry) => ({
+    ...entry,
+    href: new URL(buildPathForRoute(route, entry.hreflang === "en" ? "en" : "zh"), siteUrl).toString(),
+  }));
   const html = createTemplate({
     title: meta.title,
     description: meta.description,
-    canonicalPath: meta.canonicalPath || path,
+    canonicalUrl,
     bodyTitle: meta.heading || meta.title,
-    ogType: route.type === "tool" ? "article" : "website",
+    ogType: meta.ogType,
     robots: meta.robots,
-    jsonLd: meta.jsonLd,
+    schemaBlocks: meta.schemaBlocks,
     language: route.language,
+    alternates,
+    googleVerification: meta.googleSiteVerification || googleSiteVerification,
+  });
+
+  const target = path === "/" ? resolve(cwd, "index.html") : resolve(cwd, `.${path}`, "index.html");
+  ensureDir(dirname(target));
+  writeFileSync(target, html, "utf8");
+}
+
+for (const path of aliasPaths) {
+  const route = resolveRoute(path);
+  const meta = buildMeta(route, route.language);
+  const canonicalUrl = new URL(meta.canonicalPath, siteUrl).toString();
+  const redirectUrl = canonicalUrl;
+  const html = createRedirectTemplate({
+    title: meta.title,
+    description: meta.description,
+    canonicalUrl,
+    redirectUrl,
+    language: route.language,
+    googleVerification: meta.googleSiteVerification || googleSiteVerification,
   });
 
   const target = path === "/" ? resolve(cwd, "index.html") : resolve(cwd, `.${path}`, "index.html");

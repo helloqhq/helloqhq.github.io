@@ -7,9 +7,15 @@ export const DEFAULT_SITE_URL =
   "https://utool.top";
 
 export const SITE_DESCRIPTION = {
-  zh: "U途工具为开发者提供 JSON、编码、文本、图片、音视频、数学、网络和颜色处理等浏览器本地工具。",
-  en: "UTool provides browser-based utilities for JSON, encoding, text, image, media, math, network and color workflows.",
+  zh: "U途工具提供面向开发者的浏览器本地工具箱，覆盖 JSON、文本、图片、音视频、网络、数学和颜色处理场景。",
+  en: "UTool is a browser-based toolbox for developers covering JSON, text, image, media, network, math, and color workflows.",
 };
+
+export const GOOGLE_SITE_VERIFICATION =
+  (typeof import.meta !== "undefined" &&
+    import.meta.env &&
+    import.meta.env.VITE_GOOGLE_SITE_VERIFICATION) ||
+  "";
 
 export const DEFAULT_LANGUAGE = "zh";
 

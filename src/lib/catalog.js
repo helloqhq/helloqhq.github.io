@@ -741,12 +741,513 @@ const TOOL_DEFINITIONS = [
   },
 ];
 
-export const CATEGORIES = DISPLAY_GROUPS.map((category) => ({
-  ...category,
-  tools: TOOL_DEFINITIONS.filter((tool) => tool.categoryId === category.id),
+const DISPLAY_GROUP_BY_ID = Object.fromEntries(
+  DISPLAY_GROUPS.map((category) => [category.id, category]),
+);
+
+const CATEGORY_SEO_DEFAULTS = {
+  "data-json": {
+    zh: {
+      metaAction: "JSON 格式化、结构检查和结果导出",
+      introLead: "适合接口联调、样例整理和结构化检查。",
+      useCases: [
+        "在接口联调前快速检查 {keyword} 数据、字段层级和输出格式。",
+        "临时处理测试样例、接口返回片段或导出结果，不必切换到脚本环境。",
+        "与同类转换、对比或代码生成工具串联使用，缩短整理数据的时间。",
+      ],
+      faqScenario: "当你需要整理接口返回、校验字段结构或转换数据格式时。",
+    },
+    en: {
+      metaAction: "format JSON, inspect nested structure, and export clean output",
+      introLead: "Useful for API debugging, sample cleanup, and structured data reviews.",
+      useCases: [
+        "Review {keyword} payloads, field nesting, and formatting before an API handoff.",
+        "Clean up sample data, response snippets, or exports without switching to a script.",
+        "Chain it with converters, diff tools, or code generators to speed up data prep.",
+      ],
+      faqScenario: "Use it when you need to inspect API responses, validate structure, or reshape data quickly.",
+    },
+  },
+  encoding: {
+    zh: {
+      metaAction: "编码、解码与文本格式转换",
+      introLead: "适合处理跨系统传输、粘贴修复和格式兼容。",
+      useCases: [
+        "快速处理 {keyword} 内容，确认编码结果是否符合目标系统要求。",
+        "在文档、接口或配置文件之间转换文本格式，减少手工改写。",
+        "定位编码异常、字符错乱或转义问题，并生成可直接复制的结果。",
+      ],
+      faqScenario: "当你需要在多个系统之间转换文本编码、转义格式或复制可用结果时。",
+    },
+    en: {
+      metaAction: "encode, decode, and convert text safely between formats",
+      introLead: "Designed for transport-safe text handling and cross-system compatibility.",
+      useCases: [
+        "Convert {keyword} content and verify that the output matches the target system.",
+        "Move text between docs, APIs, and config files without manual rewrite work.",
+        "Inspect encoding issues, escape sequences, or pasted text anomalies before shipping.",
+      ],
+      faqScenario: "Use it when you need a quick browser-based way to convert encoded or escaped text between systems.",
+    },
+  },
+  security: {
+    zh: {
+      metaAction: "生成凭据、摘要或安全相关调试结果",
+      introLead: "适合认证调试、临时校验和安全字段处理。",
+      useCases: [
+        "在登录、签名或令牌调试前快速生成或检查 {keyword} 结果。",
+        "为测试环境准备一次性凭据、摘要值或可复制的安全字段。",
+        "本地完成敏感字符串处理，减少把调试数据发到第三方平台的需要。",
+      ],
+      faqScenario: "当你要调试认证流程、生成测试凭据，或临时检查摘要与令牌内容时。",
+    },
+    en: {
+      metaAction: "generate credentials, hashes, and security-related debugging output",
+      introLead: "Useful for auth checks, temporary credentials, and token inspection.",
+      useCases: [
+        "Generate or inspect {keyword} values before testing login, signing, or token flows.",
+        "Prepare one-off credentials, digests, or copyable security fields for staging work.",
+        "Handle sensitive strings locally in the browser instead of pasting them into third-party tools.",
+      ],
+      faqScenario: "Use it when you need to inspect auth data, generate test credentials, or verify security-related values quickly.",
+    },
+  },
+  "text-docs": {
+    zh: {
+      metaAction: "文本整理、文档转换和内容校对",
+      introLead: "适合内容编辑、批量清洗和格式输出准备。",
+      useCases: [
+        "批量整理 {keyword} 内容，统一段落、顺序、差异或字符规范。",
+        "在写作、翻译、交付前快速处理文档格式，减少重复性手工操作。",
+        "将文本结果导出到 PDF、Word 或预览视图，方便继续交付与复核。",
+      ],
+      faqScenario: "当你需要整理文案、比较文本差异，或在浏览器里完成轻量文档转换时。",
+    },
+    en: {
+      metaAction: "clean text, convert documents, and prepare content output",
+      introLead: "Useful for writing workflows, cleanup passes, and quick document export.",
+      useCases: [
+        "Normalize {keyword} content, line order, wording differences, or character handling in bulk.",
+        "Prepare written content for review, translation, or handoff without repetitive manual edits.",
+        "Export text to PDF, Word-compatible output, or a review-friendly preview in one place.",
+      ],
+      faqScenario: "Use it when you need lightweight browser-based editing, comparison, or document conversion.",
+    },
+  },
+  numeric: {
+    zh: {
+      metaAction: "进制换算、数值转换和单位整理",
+      introLead: "适合开发调试、协议字段检查和基础数值换算。",
+      useCases: [
+        "在排查协议、日志或底层字段时快速计算 {keyword} 结果。",
+        "把不同进制、存储或时间表示方式统一成可读输出，便于沟通和记录。",
+        "在测试阶段做临时数值换算，不必打开 IDE 或命令行。",
+      ],
+      faqScenario: "当你需要处理二进制、十六进制、时间戳或存储单位等数值表示时。",
+    },
+    en: {
+      metaAction: "convert bases, numeric formats, and developer-facing values",
+      introLead: "Useful for protocol checks, low-level debugging, and quick numeric conversion.",
+      useCases: [
+        "Calculate {keyword} values while inspecting logs, payloads, or protocol fields.",
+        "Normalize bases, timestamps, or storage units into readable output for debugging notes.",
+        "Handle one-off numeric conversions without opening an IDE or command-line tool.",
+      ],
+      faqScenario: "Use it when you need to convert bases, timestamps, storage values, or other developer-facing numbers quickly.",
+    },
+  },
+  "math-random": {
+    zh: {
+      metaAction: "数学计算、序列生成与随机结果产出",
+      introLead: "适合验证公式、生成样本和快速计算。",
+      useCases: [
+        "快速得到 {keyword} 结果，用于测试数据、演示样本或临时计算。",
+        "在需求讨论或调试过程中验证公式输出，无需额外脚本。",
+        "生成可复制的随机值、序列或统计结果，方便继续下游处理。",
+      ],
+      faqScenario: "当你需要快速计算数学结果、生成随机样本或验证一个序列公式时。",
+    },
+    en: {
+      metaAction: "run math calculations, generate sequences, and produce random output",
+      introLead: "Useful for formula checks, sample generation, and quick numeric verification.",
+      useCases: [
+        "Generate {keyword} output for demos, test data, or one-off calculations.",
+        "Verify formula results during planning or debugging without writing throwaway scripts.",
+        "Produce copyable random values, sequences, or stats for the next step in your workflow.",
+      ],
+      faqScenario: "Use it when you need fast calculations, random samples, or sequence generation inside the browser.",
+    },
+  },
+  "image-canvas": {
+    zh: {
+      metaAction: "图片处理、画布编辑和导出准备",
+      introLead: "适合素材整理、快速改图和交付前预处理。",
+      useCases: [
+        "在提交素材前快速处理 {keyword} 文件，确认尺寸、格式或裁切结果。",
+        "本地完成批量改图、拼图、旋转或占位图生成，减少上传风险。",
+        "把图像结果导出到下一步设计、文档或分享流程，缩短素材准备时间。",
+      ],
+      faqScenario: "当你需要做轻量图像编辑、尺寸整理、格式转换或画布处理时。",
+    },
+    en: {
+      metaAction: "edit images, adjust canvas output, and prepare exports locally",
+      introLead: "Useful for asset prep, quick edits, and browser-based image cleanup.",
+      useCases: [
+        "Process {keyword} assets before delivery and confirm sizing, format, or crop output.",
+        "Handle lightweight image updates locally instead of uploading files to a third-party editor.",
+        "Export results into the next design, docs, or sharing workflow with fewer prep steps.",
+      ],
+      faqScenario: "Use it when you need browser-based image conversion, resizing, cropping, or canvas work.",
+    },
+  },
+  "media-audio": {
+    zh: {
+      metaAction: "音视频转换、提取和媒体预处理",
+      introLead: "适合轻量媒体处理、快速试听和交付前准备。",
+      useCases: [
+        "在上传或分享前快速处理 {keyword} 素材，确认输出格式和可用性。",
+        "本地完成音频提取、页面预览或媒体导出，避免把文件交给陌生平台。",
+        "为内容制作、测试演示或内部协作准备轻量媒体结果。",
+      ],
+      faqScenario: "当你需要提取音频、转换媒体或在浏览器里快速检查输出结果时。",
+    },
+    en: {
+      metaAction: "convert media, extract audio, and prepare lightweight output",
+      introLead: "Useful for quick media handling, previews, and pre-delivery checks.",
+      useCases: [
+        "Process {keyword} assets before upload or sharing and verify the output format.",
+        "Extract audio, preview media, or export lightweight results locally in the browser.",
+        "Prepare quick assets for content production, demos, or internal collaboration without extra apps.",
+      ],
+      faqScenario: "Use it when you need a fast browser flow for media conversion, audio extraction, or preview checks.",
+    },
+  },
+  "network-debug": {
+    zh: {
+      metaAction: "网络调试、地址解析和请求字段检查",
+      introLead: "适合联调排错、报文整理和环境诊断。",
+      useCases: [
+        "在接口联调或排障前快速检查 {keyword} 结果，减少来回切换工具。",
+        "整理请求头、Cookie、IP 或地址信息，生成便于复制和分享的输出。",
+        "在本地浏览器里完成轻量诊断，帮助确认网络配置与调试上下文。",
+      ],
+      faqScenario: "当你需要检查请求信息、地址内容、IP 数据或网络字段格式时。",
+    },
+    en: {
+      metaAction: "inspect network data, parse addresses, and debug request fields",
+      introLead: "Useful for request debugging, environment checks, and payload inspection.",
+      useCases: [
+        "Inspect {keyword} output during API debugging without bouncing between multiple tools.",
+        "Format headers, cookies, IP details, or URL data into copyable debugging notes.",
+        "Run lightweight browser-based diagnostics to confirm networking context before deeper investigation.",
+      ],
+      faqScenario: "Use it when you need to inspect request data, URLs, IP details, or other network-facing values quickly.",
+    },
+  },
+  "color-design": {
+    zh: {
+      metaAction: "颜色换算、取值整理和视觉参数生成",
+      introLead: "适合设计协作、前端实现和样式调试。",
+      useCases: [
+        "快速得到 {keyword} 结果，方便在设计稿、样式表和组件实现之间同步。",
+        "转换色值、生成渐变或检查配色参数，减少手工推算误差。",
+        "为设计评审、主题配置或前端实现准备可直接复制的颜色输出。",
+      ],
+      faqScenario: "当你需要在设计、前端和品牌配色之间快速转换颜色表示时。",
+    },
+    en: {
+      metaAction: "convert color formats, inspect values, and generate design-ready output",
+      introLead: "Useful for design handoff, frontend implementation, and style debugging.",
+      useCases: [
+        "Generate {keyword} output to move faster between design files, stylesheets, and components.",
+        "Convert color values, build gradients, or inspect palette parameters without manual math.",
+        "Prepare copyable color output for reviews, theming work, or frontend delivery.",
+      ],
+      faqScenario: "Use it when you need fast color conversion, gradient generation, or design-to-code value checks.",
+    },
+  },
+};
+
+const COMMON_FAQ = {
+  zh: [
+    {
+      q: "{toolName} 会上传我的数据吗？",
+      a: "除非页面明确说明需要网络请求，当前处理逻辑默认只在浏览器本地运行。",
+    },
+    {
+      q: "什么时候适合使用 {toolName}？",
+      a: "{faqScenario}",
+    },
+    {
+      q: "{toolName} 还能和哪些工具一起用？",
+      a: "通常可以与同分类的格式化、转换、生成或校验工具串联使用，以减少来回切换。",
+    },
+  ],
+  en: [
+    {
+      q: "Does {toolName} upload my data?",
+      a: "Unless a page explicitly calls out a network request, the current workflow runs locally in your browser.",
+    },
+    {
+      q: "When should I use {toolName}?",
+      a: "{faqScenario}",
+    },
+    {
+      q: "What tools pair well with {toolName}?",
+      a: "It usually works well with nearby formatter, converter, generator, or validation tools in the same category.",
+    },
+  ],
+};
+
+const TOOL_SEO_OVERRIDES = {
+  "json-editor": {
+    zh: {
+      metaDescription: "JSON 编辑器在线工具，支持路径定位、结构校验、格式整理和字段编辑，适合接口联调与样例修订。",
+      intro: [
+        "JSON 编辑器适合在浏览器里直接查看、修改和校验 JSON 结构，减少为了临时编辑而打开 IDE 的成本。",
+        "它把路径定位、错误提示、统计信息和导入导出放在同一工作区，适合接口联调、测试样例修订和演示数据准备。",
+      ],
+      useCases: [
+        "修订接口返回样例或测试数据，并立即确认结构是否合法。",
+        "按路径定位字段、补充缺失节点或删除无效内容，减少手工查找时间。",
+        "在演示、文档或联调前导出整理后的 JSON 结果，保持输入输出一致。",
+      ],
+      steps: [
+        "粘贴 JSON、导入文件，或直接在编辑区准备需要修改的结构。",
+        "结合路径定位、统计信息和校验提示完成字段编辑与结构修正。",
+        "导出整理后的 JSON，或继续跳转到 JSON 对比、排序和代码生成工具。",
+      ],
+      relatedToolIds: ["json", "json-diff", "json-sort"],
+    },
+    en: {
+      metaDescription: "JSON Editor online tool for path-based editing, validation, structure cleanup, and quick sample updates during API work.",
+      intro: [
+        "JSON Editor gives you a browser-based workspace for inspecting, editing, and validating structured data without opening an IDE.",
+        "Path lookup, validation feedback, stats, and import/export controls live in one place so API debugging and sample updates move faster.",
+      ],
+      useCases: [
+        "Update API response samples or fixture data and confirm the structure is still valid.",
+        "Jump to a path, add missing fields, or remove broken nodes without manual searching.",
+        "Export cleaned JSON before sending docs, demos, or staging payloads to teammates.",
+      ],
+      steps: [
+        "Paste JSON, import a file, or prepare the structure you want to edit.",
+        "Use path lookup, validation feedback, and stats to make targeted updates safely.",
+        "Export the cleaned result or continue into JSON Diff, Sort, or code generation tools.",
+      ],
+      relatedToolIds: ["json", "json-diff", "json-sort"],
+    },
+  },
+  "json-diff": {
+    zh: {
+      metaDescription: "JSON 对比在线工具，支持逐项比较结构差异、字段增删改检查和结果导出，适合接口联调与配置核对。",
+      intro: [
+        "JSON 对比工具专门用于比较两份结构化数据，帮助你快速定位新增、删除和修改的字段。",
+        "相比手工阅读原始文本，它更适合接口版本检查、配置核对和测试结果回归，能把差异结果集中展示出来。",
+      ],
+      useCases: [
+        "比较接口升级前后的响应体，确认字段变化是否符合预期。",
+        "核对配置文件、示例数据或自动化测试产物，快速定位差异来源。",
+        "把差异结果整理成可复核的输出，便于交给开发、测试或产品确认。",
+      ],
+      steps: [
+        "分别粘贴两份 JSON，或准备需要比较的旧版与新版内容。",
+        "执行对比并查看差异统计、路径定位和字段变化明细。",
+        "复制结论，或继续跳转到 JSON 编辑器和格式化工具做进一步修正。",
+      ],
+      relatedToolIds: ["json", "json-editor", "json-sort"],
+    },
+    en: {
+      metaDescription: "JSON Diff online tool for comparing structured payloads, spotting field-level changes, and reviewing added, removed, or modified data.",
+      intro: [
+        "JSON Diff is built for comparing two structured payloads and highlighting added, removed, and changed fields quickly.",
+        "It works well for API version reviews, config checks, and regression debugging because the differences stay readable instead of buried in raw text.",
+      ],
+      useCases: [
+        "Compare API responses before and after a release to verify field-level changes.",
+        "Review config files, fixtures, or test output and isolate exactly what changed.",
+        "Turn a noisy payload comparison into a concise review artifact for engineers or QA.",
+      ],
+      steps: [
+        "Paste the old and new JSON payloads into the comparison workspace.",
+        "Run the diff and review change counts, paths, and field-level details.",
+        "Copy the findings or continue into JSON Editor and Formatter for cleanup work.",
+      ],
+      relatedToolIds: ["json", "json-editor", "json-sort"],
+    },
+  },
+  "markdown-to-pdf": {
+    zh: {
+      metaDescription: "Markdown 转 PDF 在线工具，支持浏览器内编辑、预览和打印导出，适合文档交付与排版确认。",
+      relatedToolIds: ["markdown-to-word", "markdown", "word-to-pdf"],
+    },
+    en: {
+      metaDescription: "Markdown to PDF online tool for editing, previewing, and exporting print-ready documents directly in the browser.",
+      relatedToolIds: ["markdown-to-word", "markdown", "word-to-pdf"],
+    },
+  },
+  "markdown-to-word": {
+    zh: {
+      metaDescription: "Markdown 转 Word 在线工具，适合把 Markdown 文档整理成可交付的 Word 兼容文件并保留预览确认流程。",
+      relatedToolIds: ["markdown-to-pdf", "markdown", "word-to-pdf"],
+    },
+    en: {
+      metaDescription: "Markdown to Word online tool for turning Markdown drafts into Word-compatible documents with live preview before export.",
+      relatedToolIds: ["markdown-to-pdf", "markdown", "word-to-pdf"],
+    },
+  },
+  "word-to-pdf": {
+    zh: {
+      metaDescription: "Word 转 PDF 在线工具，支持浏览器内读取文档、预览内容并导出 PDF，适合交付前快速确认排版。",
+      relatedToolIds: ["markdown-to-pdf", "markdown-to-word", "pdf-to-image"],
+    },
+    en: {
+      metaDescription: "Word to PDF online tool for previewing document content in the browser and exporting a quick PDF for handoff.",
+      relatedToolIds: ["markdown-to-pdf", "markdown-to-word", "pdf-to-image"],
+    },
+  },
+  "video-mp3": {
+    zh: {
+      metaDescription: "视频转 MP3 在线工具，支持在浏览器本地提取音频并下载结果，适合轻量音频拆分与快速试听。",
+      relatedToolIds: ["word-to-pdf", "pdf-to-image", "placeholder-image"],
+    },
+    en: {
+      metaDescription: "Video to MP3 online tool for extracting audio locally in the browser and downloading lightweight results fast.",
+      relatedToolIds: ["pdf-to-image", "placeholder-image", "text-to-image"],
+    },
+  },
+  "pdf-to-image": {
+    zh: {
+      metaDescription: "PDF 转图片在线工具，支持分页预览、批量导出和页面级结果检查，适合文档截图与素材拆分。",
+      relatedToolIds: ["word-to-pdf", "image-to-pdf", "image-resize"],
+    },
+    en: {
+      metaDescription: "PDF to Image online tool for previewing pages, exporting page images, and splitting document visuals in the browser.",
+      relatedToolIds: ["word-to-pdf", "image-to-pdf", "image-resize"],
+    },
+  },
+  "drawing-board": {
+    zh: {
+      metaDescription: "在线画板工具，适合快速绘制草图、标注截图和导出轻量视觉素材，无需安装额外软件。",
+      relatedToolIds: ["text-to-image", "placeholder-image", "image-resize"],
+    },
+    en: {
+      metaDescription: "Online drawing board for quick sketches, screenshot annotation, and lightweight visual export directly in the browser.",
+      relatedToolIds: ["text-to-image", "placeholder-image", "image-resize"],
+    },
+  },
+  "ip-info": {
+    zh: {
+      metaDescription: "IP 信息查询在线工具，适合查看当前网络上下文、地址字段和调试所需的基础连接信息。",
+      relatedToolIds: ["ip-generator", "url-parser", "header-formatter"],
+    },
+    en: {
+      metaDescription: "IP Info online tool for checking current network context, address details, and quick debugging metadata in the browser.",
+      relatedToolIds: ["ip-generator", "url-parser", "header-formatter"],
+    },
+  },
+};
+
+function fillTemplate(template, values) {
+  return Object.entries(values).reduce(
+    (result, [key, value]) => result.replaceAll(`{${key}}`, value),
+    template,
+  );
+}
+
+function getKeywordTag(tool, language) {
+  const tags = tool.tags || [];
+  if (language === "en") {
+    return tags.find((tag) => /^[a-z0-9][a-z0-9 +/#.-]*$/i.test(tag)) || tool.name.en;
+  }
+  return tags.find((tag) => /[\u4e00-\u9fff]/.test(tag)) || tool.name.zh;
+}
+
+function getDefaultRelatedToolIds(tool) {
+  return TOOL_DEFINITIONS
+    .filter((candidate) => candidate.categoryId === tool.categoryId && candidate.id !== tool.id)
+    .slice(0, 3)
+    .map((candidate) => candidate.id);
+}
+
+function mergeSeoContent(base, override = {}) {
+  return {
+    ...base,
+    ...override,
+    intro: override.intro ?? base.intro,
+    useCases: override.useCases ?? base.useCases,
+    steps: override.steps ?? base.steps,
+    faq: override.faq ?? base.faq,
+    relatedToolIds: override.relatedToolIds ?? base.relatedToolIds,
+  };
+}
+
+function buildDefaultToolSeo(tool, language) {
+  const defaults = CATEGORY_SEO_DEFAULTS[tool.categoryId][language];
+  const categoryName = DISPLAY_GROUP_BY_ID[tool.categoryId]?.name[language] || tool.categoryId;
+  const toolName = tool.name[language];
+  const keyword = getKeywordTag(tool, language);
+  const metaDescription =
+    language === "en"
+      ? `${toolName} online tool to ${defaults.metaAction} directly in the browser, with local processing and quick copy-ready results.`
+      : `${toolName} 在线工具，适合在浏览器里完成${defaults.metaAction}，无需安装额外软件即可快速得到结果。`;
+  const values = {
+    categoryName,
+    faqScenario: defaults.faqScenario,
+    keyword,
+    toolName,
+  };
+
+  return {
+    metaTitle: language === "en" ? `${toolName} Online` : `${toolName} 在线工具`,
+    metaDescription,
+    intro: [
+      language === "en"
+        ? `${toolName} belongs to the ${categoryName} collection and ${defaults.introLead.toLowerCase()}`
+        : `${toolName} 属于 ${categoryName} 工具集合，${defaults.introLead}`,
+      language === "en"
+        ? `When you need to handle ${keyword} content quickly, this page keeps the main input, processing, and output steps in one browser workspace.`
+        : `当你需要快速处理 ${keyword} 相关内容时，这个页面把主要的输入、处理和结果输出集中在同一工作区里。`,
+    ],
+    useCases: defaults.useCases.map((item) => fillTemplate(item, values)),
+    steps:
+      language === "en"
+        ? [
+            `Prepare the content or file you want to process with ${toolName}.`,
+            `Run the core ${toolName} action and review the immediate output or stats.`,
+            "Copy, download, or continue into a related tool for the next step in your workflow.",
+          ]
+        : [
+            `准备需要通过 ${toolName} 处理的内容或文件。`,
+            `执行 ${toolName} 的核心操作，并查看即时输出与统计结果。`,
+            "复制、下载结果，或继续跳转到相关工具完成下一步流程。",
+          ],
+    faq: COMMON_FAQ[language].map((entry) => ({
+      q: fillTemplate(entry.q, values),
+      a: fillTemplate(entry.a, values),
+    })),
+    relatedToolIds: getDefaultRelatedToolIds(tool),
+  };
+}
+
+function buildToolSeo(tool) {
+  return {
+    zh: mergeSeoContent(buildDefaultToolSeo(tool, "zh"), TOOL_SEO_OVERRIDES[tool.id]?.zh),
+    en: mergeSeoContent(buildDefaultToolSeo(tool, "en"), TOOL_SEO_OVERRIDES[tool.id]?.en),
+  };
+}
+
+const TOOLS_WITH_SEO = TOOL_DEFINITIONS.map((tool) => ({
+  ...tool,
+  seo: buildToolSeo(tool),
 }));
 
-export const ALL_TOOLS = TOOL_DEFINITIONS;
+export const CATEGORIES = DISPLAY_GROUPS.map((category) => ({
+  ...category,
+  tools: TOOLS_WITH_SEO.filter((tool) => tool.categoryId === category.id),
+}));
+
+export const ALL_TOOLS = TOOLS_WITH_SEO;
 
 export const CATEGORY_BY_ID = Object.fromEntries(
   CATEGORIES.map((category) => [category.id, category]),
@@ -805,14 +1306,17 @@ export const PAGES = {
   },
 };
 
+export function getToolSeo(tool, language) {
+  if (!tool?.seo) {
+    return null;
+  }
+  return tool.seo[language] || tool.seo.zh || tool.seo.en || null;
+}
+
 export function getToolDescription(tool, language) {
-  if (!tool) {
+  const seo = getToolSeo(tool, language);
+  if (!seo) {
     return "";
   }
-
-  if (language === "en") {
-    return `${tool.name.en} for developers. Run conversions, generators and quick validation directly in the browser without relying on server-side processing.`;
-  }
-
-  return `面向开发者的 ${tool.name.zh} 工具，支持在浏览器内完成转换、生成、校验与日常处理，减少切换成本并提升效率。`;
+  return seo.metaDescription;
 }

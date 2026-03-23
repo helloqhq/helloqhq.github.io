@@ -54,6 +54,7 @@ import { Logo } from "./components/Logo";
 import {
   Modal,
   Button,
+  Badge,
   Card,
   CardContent,
   CardDescription,
@@ -63,7 +64,7 @@ import {
   Input,
 } from "./components/ui";
 import { ToastProvider } from "./components/toast";
-import { CATEGORIES, CATEGORY_BY_ID, ALL_TOOLS } from "./lib/catalog";
+import { CATEGORIES, CATEGORY_BY_ID, ALL_TOOLS, TOOL_BY_ID } from "./lib/catalog";
 import { CONTACT_CONTENT, DISCLAIMER_CONTENT, PRIVACY_CONTENT } from "./lib/legal";
 import {
   applyMeta,
@@ -72,7 +73,7 @@ import {
   buildPathForTool,
   resolveRoute,
 } from "./lib/seo";
-import { SITE_NAME, SITE_NAME_EN, STORAGE_KEYS } from "./lib/site";
+import { LANGUAGE_LABELS, SITE_NAME, SITE_NAME_EN, STORAGE_KEYS } from "./lib/site";
 import { JsonTools } from "./tools/JsonTools";
 import { EncodingTools } from "./tools/EncodingTools";
 import { TextTools } from "./tools/TextTools";
@@ -88,6 +89,16 @@ import { FibonacciTool } from "./tools/FibonacciTool";
 import { MediaTools } from "./tools/MediaTools";
 
 const HOME_TOOL_ID = "json";
+const HOME_FEATURED_TOOL_IDS = [
+  "json",
+  "base64",
+  "regex",
+  "password",
+  "markdown-to-pdf",
+  "image-resize",
+  "video-mp3",
+  "ip-info",
+];
 
 const CATEGORY_ICONS = {
   "data-json": FileJson,
@@ -216,6 +227,50 @@ function getToolIcon(tool) {
   return TOOL_ICONS[tool.id] || CATEGORY_ICONS[tool.categoryId] || FileText;
 }
 
+function isPlainLeftClick(event) {
+  return (
+    event.button === 0 &&
+    !event.altKey &&
+    !event.ctrlKey &&
+    !event.metaKey &&
+    !event.shiftKey
+  );
+}
+
+function InternalLink({ to, onNavigate, onClick, children, ...props }) {
+  function handleClick(event) {
+    onClick?.(event);
+    if (event.defaultPrevented || !onNavigate || !isPlainLeftClick(event)) {
+      return;
+    }
+    event.preventDefault();
+    onNavigate(to);
+  }
+
+  return (
+    <a href={to} onClick={handleClick} {...props}>
+      {children}
+    </a>
+  );
+}
+
+function InternalButtonLink({ to, onNavigate, onClick, children, ...props }) {
+  function handleClick(event) {
+    onClick?.(event);
+    if (event.defaultPrevented || !onNavigate || !isPlainLeftClick(event)) {
+      return;
+    }
+    event.preventDefault();
+    onNavigate(to);
+  }
+
+  return (
+    <Button as="a" href={to} onClick={handleClick} {...props}>
+      {children}
+    </Button>
+  );
+}
+
 function ToolRenderer({ tool, language }) {
   const props = { tool, language };
   if (tool.id === "fibonacci") {
@@ -324,16 +379,326 @@ function ContactPage({ language }) {
   );
 }
 
+function HomePage({ language, onNavigate }) {
+  const t = (zh, en) => (language === "en" ? en : zh);
+  const featuredTools = HOME_FEATURED_TOOL_IDS.map((toolId) => TOOL_BY_ID[toolId]).filter(Boolean);
+  const alternateLanguage = language === "en" ? "zh" : "en";
+  const stats = [
+    {
+      value: `${ALL_TOOLS.length}+`,
+      label: t("在线工具", "Tool pages"),
+    },
+    {
+      value: `${CATEGORIES.length}`,
+      label: t("功能分类", "Browse groups"),
+    },
+    {
+      value: t("本地处理", "Runs locally"),
+      label: t("默认浏览器执行", "Browser-first workflow"),
+    },
+    {
+      value: Object.keys(LANGUAGE_LABELS).length,
+      label: t("语言版本", "Language versions"),
+    },
+  ];
+
+  return (
+    <div className="home-page">
+      <section className="home-hero">
+        <div className="home-hero__copy">
+          <Badge tone="success">
+            {t("浏览器内完成开发工具处理", "Developer utilities that run in your browser")}
+          </Badge>
+          <h1>
+            {t(
+              "为开发、内容与轻量设计流程准备的浏览器工具箱",
+              "A browser-based toolbox for development, content, and lightweight design workflows",
+            )}
+          </h1>
+          <p>
+            {t(
+              "U途工具把 JSON、文本、图片、音视频、网络与颜色处理能力放在同一入口里，适合在不安装额外软件的前提下快速完成调试、整理与导出。",
+              "UTool brings JSON, text, image, media, network, and color utilities into one entry point so you can debug, clean up, and export results without installing extra software.",
+            )}
+          </p>
+          <p>
+            {t(
+              "首页用于发现工具，具体处理页则保留独立 URL、可抓取说明和相关工具跳转，方便被搜索引擎和真实用户同时找到。",
+              "The homepage is designed for discovery, while each tool page keeps its own URL, crawlable copy, and related links so both search engines and real users can find the right workflow fast.",
+            )}
+          </p>
+          <div className="home-hero__actions">
+            <InternalButtonLink
+              to={buildPathForTool(HOME_TOOL_ID, language)}
+              onNavigate={onNavigate}
+            >
+              {t("打开热门工具", "Open a popular tool")}
+            </InternalButtonLink>
+            <InternalButtonLink
+              to={buildPathForPage("home", alternateLanguage)}
+              onNavigate={onNavigate}
+              variant="outline"
+            >
+              {language === "en" ? "切换到中文首页" : "View English homepage"}
+            </InternalButtonLink>
+          </div>
+        </div>
+        <div className="home-hero__panel">
+          {stats.map((item) => (
+            <article className="home-stat" key={item.label}>
+              <strong>{item.value}</strong>
+              <span>{item.label}</span>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="home-section">
+        <div className="home-section__header">
+          <div>
+            <h2>{t("按分类浏览", "Browse by category")}</h2>
+            <p>
+              {t(
+                "每个分类都保留高频工具入口，便于从首页直接进入具体处理页面。",
+                "Each category keeps quick links to frequently used tools so discovery starts from the homepage.",
+              )}
+            </p>
+          </div>
+        </div>
+        <div className="home-category-grid">
+          {CATEGORIES.map((category) => {
+            const Icon = CATEGORY_ICONS[category.id] || FileText;
+            return (
+              <article className="home-category-card" key={category.id}>
+                <div className="home-category-card__head">
+                  <div className="home-category-card__title">
+                    <Icon size={18} />
+                    <h3>{category.name[language]}</h3>
+                  </div>
+                  <span>{category.tools.length}</span>
+                </div>
+                <p>
+                  {t(
+                    "从这一组里直接进入具体工具页，查看独立说明、步骤和相关工具。",
+                    "Jump straight into individual tool pages with dedicated copy, steps, and related links.",
+                  )}
+                </p>
+                <div className="home-link-list">
+                  {category.tools.slice(0, 4).map((tool) => (
+                    <InternalLink
+                      className="home-inline-link"
+                      key={tool.id}
+                      onNavigate={onNavigate}
+                      to={buildPathForTool(tool.id, language)}
+                    >
+                      {tool.name[language]}
+                    </InternalLink>
+                  ))}
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </section>
+
+      <section className="home-section">
+        <div className="home-section__header">
+          <div>
+            <h2>{t("热门工作流", "Popular workflows")}</h2>
+            <p>
+              {t(
+                "这些页面覆盖了数据整理、文档处理、图片改图和网络调试等高频需求。",
+                "These pages cover recurring tasks like data cleanup, document export, image prep, and network debugging.",
+              )}
+            </p>
+          </div>
+        </div>
+        <div className="home-tool-grid">
+          {featuredTools.map((tool) => (
+            <article className="home-tool-card" key={tool.id}>
+              <div className="home-tool-card__head">
+                <span className="home-tool-card__icon">
+                  {(() => {
+                    const Icon = getToolIcon(tool);
+                    return <Icon size={16} />;
+                  })()}
+                </span>
+                <h3>{tool.name[language]}</h3>
+              </div>
+              <p>{tool.seo[language].metaDescription}</p>
+              <InternalLink
+                className="home-tool-card__link"
+                onNavigate={onNavigate}
+                to={buildPathForTool(tool.id, language)}
+              >
+                {t("查看工具页", "Open tool page")}
+              </InternalLink>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="home-section home-section--split">
+        <ArticleSection title={t("为什么首页独立存在", "Why the homepage stands on its own")}>
+          <p>
+            {t(
+              "首页聚焦站点价值、分类导航和典型工作流，不再和某一个工具页复用相同内容。这能减少重复页面信号，也让搜索引擎更容易理解站点结构。",
+              "The homepage now focuses on site value, category discovery, and high-level workflows instead of mirroring one specific tool page. That reduces duplication signals and makes the site structure clearer to search engines.",
+            )}
+          </p>
+          <p>
+            {t(
+              "如果你已经知道具体任务，可以直接进入对应工具；如果还在探索，则可以从分类卡片和热门工作流继续浏览。",
+              "If you already know the task, jump straight to a tool. If you are still exploring, browse onward from category cards and popular workflows.",
+            )}
+          </p>
+        </ArticleSection>
+        <div className="home-callout-grid">
+          <article className="home-callout">
+            <h3>{t("本地处理优先", "Local processing first")}</h3>
+            <p>
+              {t(
+                "大多数工具默认在浏览器内处理输入，适合在临时调试、样例整理和交付前检查时使用。",
+                "Most tools run directly in the browser by default, which is useful for debugging, sample cleanup, and pre-handoff checks.",
+              )}
+            </p>
+          </article>
+          <article className="home-callout">
+            <h3>{t("辅助页面", "Policy and support pages")}</h3>
+            <div className="home-link-list">
+              <InternalLink
+                className="home-inline-link"
+                onNavigate={onNavigate}
+                to={buildPathForPage("privacy", language)}
+              >
+                {language === "en" ? "Privacy Policy" : "隐私协议"}
+              </InternalLink>
+              <InternalLink
+                className="home-inline-link"
+                onNavigate={onNavigate}
+                to={buildPathForPage("disclaimer", language)}
+              >
+                {language === "en" ? "Disclaimer" : "免责声明"}
+              </InternalLink>
+              <InternalLink
+                className="home-inline-link"
+                onNavigate={onNavigate}
+                to={buildPathForPage("contact", language)}
+              >
+                {language === "en" ? "Contact Us" : "联系我们"}
+              </InternalLink>
+            </div>
+          </article>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function ToolSeoContent({ tool, language, onNavigate }) {
+  const t = (zh, en) => (language === "en" ? en : zh);
+  const seo = tool.seo[language];
+  const relatedTools = (seo.relatedToolIds || [])
+    .map((toolId) => TOOL_BY_ID[toolId])
+    .filter(Boolean);
+
+  return (
+    <section className="tool-index">
+      <nav
+        aria-label={t("页面路径", "Page breadcrumb")}
+        className="tool-breadcrumbs"
+      >
+        <InternalLink
+          className="tool-breadcrumbs__link"
+          onNavigate={onNavigate}
+          to={buildPathForPage("home", language)}
+        >
+          {language === "en" ? SITE_NAME_EN : SITE_NAME}
+        </InternalLink>
+        <span className="tool-breadcrumbs__separator">/</span>
+        <span>{tool.name[language]}</span>
+      </nav>
+      <div className="tool-index__layout">
+        <div className="tool-index__main">
+          <ArticleSection title={t("工具介绍", "About this tool")}>
+            {seo.intro.map((paragraph) => (
+              <p key={paragraph}>{paragraph}</p>
+            ))}
+          </ArticleSection>
+
+          <ArticleSection title={t("适用场景", "Best use cases")}>
+            <ul>
+              {seo.useCases.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </ArticleSection>
+
+          <ArticleSection title={t("使用步骤", "How to use it")}>
+            <ol>
+              {seo.steps.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ol>
+          </ArticleSection>
+
+          <section className="article-section">
+            <h2>{t("常见问题", "FAQ")}</h2>
+            <div className="tool-faq-list">
+              {seo.faq.map((entry) => (
+                <article className="tool-faq" key={entry.q}>
+                  <h3>{entry.q}</h3>
+                  <p>{entry.a}</p>
+                </article>
+              ))}
+            </div>
+          </section>
+        </div>
+
+        <aside className="tool-index__side">
+          <section className="tool-index__panel">
+            <h2>{t("本地处理说明", "Local processing note")}</h2>
+            <p>
+              {t(
+                "当前页面默认以浏览器本地处理为主，适合临时调试、样例整理和交付前检查。若某个功能需要外部能力，界面会单独说明。",
+                "This page is designed to run locally in the browser for most workflows, which is useful for debugging, sample cleanup, and pre-handoff checks. If a feature needs an external capability, the UI will call that out explicitly.",
+              )}
+            </p>
+            <ul>
+              <li>{t("可以直接复制、下载结果，或继续跳转到相关工具。", "You can copy, download, or continue into related tools directly.")}</li>
+              <li>{t("页面保留独立 URL，便于收藏、分享和重新访问。", "Each tool keeps its own URL so it is easier to bookmark, share, and revisit.")}</li>
+              <li>{t("中英文页面都可访问，并通过规范化链接互相关联。", "Both Chinese and English versions are available and connected through canonical language links.")}</li>
+            </ul>
+          </section>
+
+          {relatedTools.length ? (
+            <section className="tool-index__panel">
+              <h2>{t("相关工具", "Related tools")}</h2>
+              <div className="tool-related-list">
+                {relatedTools.map((relatedTool) => (
+                  <InternalLink
+                    className="tool-related-link"
+                    key={relatedTool.id}
+                    onNavigate={onNavigate}
+                    to={buildPathForTool(relatedTool.id, language)}
+                  >
+                    {relatedTool.name[language]}
+                  </InternalLink>
+                ))}
+              </div>
+            </section>
+          ) : null}
+        </aside>
+      </div>
+    </section>
+  );
+}
+
 function MainContent({ route, language, onNavigate, immersiveMode }) {
   const t = (zh, en) => (language === "en" ? en : zh);
-  const defaultHomeTool = ALL_TOOLS.find((tool) => tool.id === HOME_TOOL_ID) || ALL_TOOLS[0];
 
   if (route.type === "home") {
-    return (
-      <div className="tool-workspace">
-        <ToolRenderer tool={defaultHomeTool} language={language} />
-      </div>
-    );
+    return <HomePage language={language} onNavigate={onNavigate} />;
   }
 
   if (route.type === "page") {
@@ -364,6 +729,7 @@ function MainContent({ route, language, onNavigate, immersiveMode }) {
     return (
       <div className="tool-workspace">
         <ToolRenderer key={route.tool.id} tool={route.tool} language={language} />
+        <ToolSeoContent tool={route.tool} language={language} onNavigate={onNavigate} />
       </div>
     );
   }
@@ -375,9 +741,9 @@ function MainContent({ route, language, onNavigate, immersiveMode }) {
         <CardDescription>{t("页面不存在，请返回首页或搜索工具。", "The page could not be found. Return home or search for a tool.")}</CardDescription>
       </CardHeader>
       <CardContent>
-        <Button onClick={() => onNavigate(buildPathForPage("home", language))}>
+        <InternalButtonLink to={buildPathForPage("home", language)} onNavigate={onNavigate}>
           {t("返回首页", "Back to home")}
-        </Button>
+        </InternalButtonLink>
       </CardContent>
     </Card>
   );
@@ -470,7 +836,7 @@ function AppInner() {
     }).slice(0, 18);
   }, [search]);
 
-  const activeWorkspaceTool = route.type === "tool" ? route.tool : route.type === "home" ? defaultHomeTool : null;
+  const activeWorkspaceTool = route.type === "tool" ? route.tool : null;
 
   function navigate(path) {
     const target = path.endsWith("/") || path === "/" ? path : `${path}/`;
@@ -488,11 +854,6 @@ function AppInner() {
     if (isCompactViewport()) {
       setSidebarOpen(false);
     }
-  }
-
-  function toggleLanguage() {
-    const nextLanguage = language === "en" ? "zh" : "en";
-    navigate(buildPathForRoute(route, nextLanguage));
   }
 
   const currentTitle = activeWorkspaceTool
@@ -522,17 +883,17 @@ function AppInner() {
               >
                 {sidebarOpen ? <PanelLeftClose size={18} /> : <PanelLeftOpen size={18} />}
               </Button>
-              <button
-                type="button"
+              <InternalLink
                 className="site-brand__home"
-                onClick={() => navigate(buildPathForPage("home", language))}
+                onNavigate={navigate}
+                to={buildPathForPage("home", language)}
                 aria-label={language === "en" ? "Go to home page" : "返回首页"}
               >
                 <Logo />
                 <div className="site-brand__text">
-                  <h1>{language === "en" ? SITE_NAME_EN : SITE_NAME}</h1>
+                  <p className="site-brand__text-title">{language === "en" ? SITE_NAME_EN : SITE_NAME}</p>
                 </div>
-              </button>
+              </InternalLink>
             </div>
             <div className="header-search">
               <Button className="search-trigger" variant="outline" onClick={() => setMobileSearch(true)}>
@@ -559,11 +920,12 @@ function AppInner() {
               >
                 <Maximize2 size={18} />
               </Button>
-              <Button
+              <InternalButtonLink
                 variant="ghost"
                 size="sm"
                 className="header-language-toggle"
-                onClick={toggleLanguage}
+                onNavigate={navigate}
+                to={buildPathForRoute(route, isEnglish ? "zh" : "en")}
                 title={isEnglish ? "切换为简体中文" : "Switch to English"}
                 aria-label={
                   isEnglish
@@ -581,7 +943,7 @@ function AppInner() {
                 >
                   EN
                 </span>
-              </Button>
+              </InternalButtonLink>
             </div>
           </div>
         </header>
@@ -611,22 +973,22 @@ function AppInner() {
                       {category.tools.map((tool) => {
                         const ToolIcon = getToolIcon(tool);
                         return (
-                          <button
+                          <InternalLink
                             key={tool.id}
-                            type="button"
                             className={`tool-link ${
-                              (route.type === "tool" && route.tool.id === tool.id) ||
-                              (route.type === "home" && defaultHomeTool.id === tool.id)
+                              route.type === "tool" && route.tool.id === tool.id
                                 ? "tool-link--active"
                                 : ""
                             }`}
-                            onClick={() => navigate(buildPathForTool(tool.id, language))}
+                            onNavigate={navigate}
+                            to={buildPathForTool(tool.id, language)}
+                            aria-current={route.type === "tool" && route.tool.id === tool.id ? "page" : undefined}
                           >
                             <span className="tool-link__label">
                               <ToolIcon size={15} />
                               <span>{tool.name[language]}</span>
                             </span>
-                          </button>
+                          </InternalLink>
                         );
                       })}
                     </div>
@@ -694,17 +1056,17 @@ function AppInner() {
         <footer className="site-footer">
           <div className="site-footer__inner">
             <div className="site-footer__links">
-              <button type="button" onClick={() => navigate(buildPathForPage("privacy", language))}>
+              <InternalLink onNavigate={navigate} to={buildPathForPage("privacy", language)}>
                 {language === "en" ? "Privacy Policy" : "隐私协议"}
-              </button>
+              </InternalLink>
               <span className="site-footer__separator">|</span>
-              <button type="button" onClick={() => navigate(buildPathForPage("disclaimer", language))}>
+              <InternalLink onNavigate={navigate} to={buildPathForPage("disclaimer", language)}>
                 {language === "en" ? "Disclaimer" : "免责声明"}
-              </button>
+              </InternalLink>
               <span className="site-footer__separator">|</span>
-              <button type="button" onClick={() => navigate(buildPathForPage("contact", language))}>
+              <InternalLink onNavigate={navigate} to={buildPathForPage("contact", language)}>
                 {language === "en" ? "Contact Us" : "联系我们"}
-              </button>
+              </InternalLink>
             </div>
             <div>{language === "en" ? `© 2026 ${SITE_NAME_EN}` : `© 2026 ${SITE_NAME}`}</div>
           </div>
@@ -719,11 +1081,11 @@ function AppInner() {
               (() => {
                 const ToolIcon = getToolIcon(tool);
                 return (
-                  <button
-                    type="button"
+                  <InternalLink
                     key={tool.id}
                     className="search-result"
-                    onClick={() => navigate(buildPathForTool(tool.id, language))}
+                    onNavigate={navigate}
+                    to={buildPathForTool(tool.id, language)}
                   >
                     <span className="search-result__title">
                       <ToolIcon size={15} />
@@ -732,7 +1094,7 @@ function AppInner() {
                     <span className="search-result__meta">
                       {CATEGORY_BY_ID[tool.categoryId]?.name[language]}
                     </span>
-                  </button>
+                  </InternalLink>
                 );
               })()
             ))
