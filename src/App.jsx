@@ -54,7 +54,6 @@ import { Logo } from "./components/Logo";
 import {
   Modal,
   Button,
-  Badge,
   Card,
   CardContent,
   CardDescription,
@@ -73,7 +72,7 @@ import {
   buildPathForTool,
   resolveRoute,
 } from "./lib/seo";
-import { LANGUAGE_LABELS, SITE_NAME, SITE_NAME_EN, STORAGE_KEYS } from "./lib/site";
+import { SITE_NAME, SITE_NAME_EN, STORAGE_KEYS } from "./lib/site";
 import { JsonTools } from "./tools/JsonTools";
 import { EncodingTools } from "./tools/EncodingTools";
 import { TextTools } from "./tools/TextTools";
@@ -92,12 +91,12 @@ const HOME_TOOL_ID = "json";
 const HOME_FEATURED_TOOL_IDS = [
   "json",
   "base64",
+  "timestamp",
   "regex",
   "password",
-  "markdown-to-pdf",
   "image-resize",
-  "video-mp3",
-  "ip-info",
+  "uuid",
+  "url-parser",
 ];
 
 const CATEGORY_ICONS = {
@@ -118,6 +117,111 @@ const PAGE_ICONS = {
   disclaimer: FileWarning,
   contact: Mail,
 };
+
+const HOME_TOOL_BLURBS = {
+  json: {
+    zh: "格式化、校验与压缩 JSON 内容。",
+    en: "Format, validate, and compress JSON content.",
+  },
+  base64: {
+    zh: "文本与文件内容的快速编解码。",
+    en: "Quick encode and decode for text and file content.",
+  },
+  timestamp: {
+    zh: "时间戳与日期格式双向转换。",
+    en: "Convert between timestamps and readable date formats.",
+  },
+  regex: {
+    zh: "实时测试表达式与匹配结果。",
+    en: "Test expressions and matches in real time.",
+  },
+  password: {
+    zh: "生成安全、可配置的随机密码。",
+    en: "Generate secure passwords with adjustable rules.",
+  },
+  "image-resize": {
+    zh: "本地调整图片尺寸，适合快速改图。",
+    en: "Resize images locally for quick asset prep.",
+  },
+  uuid: {
+    zh: "批量生成 UUID 与唯一标识。",
+    en: "Generate UUIDs and unique identifiers in batches.",
+  },
+  "url-parser": {
+    zh: "拆解 URL 结构并查看核心参数。",
+    en: "Break down URL structure and inspect parameters.",
+  },
+};
+
+const HOME_CATEGORY_SUMMARIES = {
+  "data-json": {
+    zh: "格式化、校验、转换与结构比对，适合接口联调和样例整理。",
+    en: "Format, validate, transform, and compare structured payloads for API work.",
+  },
+  encoding: {
+    zh: "Base64、Unicode、URL 与图片编码转换，覆盖常见字符处理场景。",
+    en: "Handle Base64, Unicode, URL, and image encoding workflows in one place.",
+  },
+  "text-docs": {
+    zh: "文本整理、Markdown 处理与文档导出，适合内容团队和开发文档场景。",
+    en: "Clean up text, process Markdown, and export documents for content and docs work.",
+  },
+  security: {
+    zh: "哈希、加解密、密码与标识生成，满足日常安全调试需求。",
+    en: "Generate hashes, encrypt content, and create passwords or identifiers fast.",
+  },
+  numeric: {
+    zh: "时间戳、进制、补码与数值转换，适合开发排查与手工校验。",
+    en: "Convert timestamps, number bases, complements, and calculation formats.",
+  },
+  "math-random": {
+    zh: "圆周率、质数、随机数、斐波那契与方差计算集中处理。",
+    en: "Explore PI, primes, randomness, Fibonacci, and variance calculations.",
+  },
+  "image-canvas": {
+    zh: "裁剪、缩放、旋转、九宫格、占位图与画板工具一站式完成。",
+    en: "Crop, resize, rotate, sketch, and prepare images without leaving the browser.",
+  },
+  "media-audio": {
+    zh: "视频转音频、PDF 与图片互转，覆盖轻量媒体处理需求。",
+    en: "Handle lightweight media conversion such as video audio extraction and document assets.",
+  },
+  "network-debug": {
+    zh: "IP、User-Agent、Header、Cookie 与 URL 分析，面向调试与排查流程。",
+    en: "Inspect IP, User-Agent, headers, cookies, and URLs for debugging workflows.",
+  },
+  "color-design": {
+    zh: "HEX、RGB、HSV、CMYK 与渐变工具，服务设计交付与前端实现。",
+    en: "Convert color models and generate gradients for design delivery and frontend work.",
+  },
+};
+
+const HOME_BENEFITS = [
+  {
+    id: "local",
+    icon: Shield,
+    title: { zh: "隐私优先", en: "Privacy-first" },
+    text: { zh: "默认浏览器本地处理", en: "Runs locally in your browser" },
+  },
+  {
+    id: "workflow",
+    icon: Sparkles,
+    title: { zh: "高频覆盖", en: "High-frequency tasks" },
+    text: { zh: "围绕开发与内容工作流", en: "Built for developer and content workflows" },
+  },
+  {
+    id: "language",
+    icon: Globe,
+    title: { zh: "双语可用", en: "Bilingual" },
+    text: { zh: "中英文页面可独立访问", en: "Chinese and English pages stay accessible" },
+  },
+  {
+    id: "lightweight",
+    icon: Maximize2,
+    title: { zh: "打开即用", en: "Open and use" },
+    text: { zh: "无需安装额外软件", en: "No extra software required" },
+  },
+];
 
 const TOOL_ICONS = {
   json: FileJson,
@@ -382,85 +486,104 @@ function ContactPage({ language }) {
 function HomePage({ language, onNavigate }) {
   const t = (zh, en) => (language === "en" ? en : zh);
   const featuredTools = HOME_FEATURED_TOOL_IDS.map((toolId) => TOOL_BY_ID[toolId]).filter(Boolean);
-  const alternateLanguage = language === "en" ? "zh" : "en";
-  const stats = [
-    {
-      value: `${ALL_TOOLS.length}+`,
-      label: t("在线工具", "Tool pages"),
-    },
-    {
-      value: `${CATEGORIES.length}`,
-      label: t("功能分类", "Browse groups"),
-    },
-    {
-      value: t("本地处理", "Runs locally"),
-      label: t("默认浏览器执行", "Browser-first workflow"),
-    },
-    {
-      value: Object.keys(LANGUAGE_LABELS).length,
-      label: t("语言版本", "Language versions"),
-    },
-  ];
 
   return (
     <div className="home-page">
       <section className="home-hero">
-        <div className="home-hero__copy">
-          <Badge tone="success">
-            {t("浏览器内完成开发工具处理", "Developer utilities that run in your browser")}
-          </Badge>
-          <h1>
+        <div className="home-hero__inner">
+          <p className="home-hero__eyebrow">
             {t(
-              "为开发、内容与轻量设计流程准备的浏览器工具箱",
-              "A browser-based toolbox for development, content, and lightweight design workflows",
-            )}
-          </h1>
-          <p>
-            {t(
-              "U途工具把 JSON、文本、图片、音视频、网络与颜色处理能力放在同一入口里，适合在不安装额外软件的前提下快速完成调试、整理与导出。",
-              "UTool brings JSON, text, image, media, network, and color utilities into one entry point so you can debug, clean up, and export results without installing extra software.",
+              `${ALL_TOOLS.length}+ 款免费开发者工具`,
+              `${ALL_TOOLS.length}+ free developer utilities`,
             )}
           </p>
-          <p>
+          <h1>{t("在线开发者工具箱", "Browser Toolbox for Developers")}</h1>
+          <p className="home-hero__lead">
             {t(
-              "首页用于发现工具，具体处理页则保留独立 URL、可抓取说明和相关工具跳转，方便被搜索引擎和真实用户同时找到。",
-              "The homepage is designed for discovery, while each tool page keeps its own URL, crawlable copy, and related links so both search engines and real users can find the right workflow fast.",
+              "免费、纯前端的开发者实用工具集合，覆盖 JSON 处理、编码转换、文本工具、加密安全、图片编辑、音视频处理、网络调试与颜色设计。",
+              "A free browser-first toolbox covering JSON handling, encoding, text cleanup, security utilities, image editing, media tasks, network debugging, and color workflows.",
             )}
           </p>
+          <p className="home-hero__subcopy">
+            {t(
+              "首页用于快速发现工具，具体处理页则保留独立 URL、标题说明和结构化数据，兼顾真实使用效率与搜索可见性。",
+              "The homepage is built for discovery, while individual tool pages keep their own URLs, descriptive copy, and structured data for both usability and search visibility.",
+            )}
+          </p>
+          <div className="home-hero__benefits" role="list" aria-label={t("首页特性", "Homepage highlights")}>
+            {HOME_BENEFITS.map((item) => {
+              const Icon = item.icon;
+              return (
+                <div className="home-benefit" key={item.id} role="listitem">
+                  <span className="home-benefit__icon" aria-hidden="true">
+                    <Icon size={15} />
+                  </span>
+                  <span className="home-benefit__text">
+                    <strong>{item.title[language]}</strong>
+                    <span>{item.text[language]}</span>
+                  </span>
+                </div>
+              );
+            })}
+          </div>
           <div className="home-hero__actions">
             <InternalButtonLink
               to={buildPathForTool(HOME_TOOL_ID, language)}
               onNavigate={onNavigate}
             >
-              {t("打开热门工具", "Open a popular tool")}
+              {t("进入热门工具", "Open popular tool")}
             </InternalButtonLink>
-            <InternalButtonLink
-              to={buildPathForPage("home", alternateLanguage)}
-              onNavigate={onNavigate}
-              variant="outline"
-            >
-              {language === "en" ? "切换到中文首页" : "View English homepage"}
-            </InternalButtonLink>
+            <Button as="a" href="#home-categories" variant="outline">
+              {t("查看全部分类", "Browse all categories")}
+            </Button>
           </div>
         </div>
-        <div className="home-hero__panel">
-          {stats.map((item) => (
-            <article className="home-stat" key={item.label}>
-              <strong>{item.value}</strong>
-              <span>{item.label}</span>
+      </section>
+
+      <section className="home-section" aria-labelledby="home-hot-tools">
+        <div className="home-section__header">
+          <div>
+            <h2 id="home-hot-tools">{t("热门工具", "Popular tools")}</h2>
+            <p>
+              {t(
+                "覆盖数据处理、文档转换、图片编辑与网络调试等高频场景，可直接进入独立工具页使用。",
+                "Jump into high-frequency workflows for data handling, document export, image prep, and network debugging.",
+              )}
+            </p>
+          </div>
+        </div>
+        <div className="home-tool-grid">
+          {featuredTools.map((tool) => (
+            <article className="home-tool-card" key={tool.id}>
+              <InternalLink
+                className="home-tool-card__surface"
+                onNavigate={onNavigate}
+                to={buildPathForTool(tool.id, language)}
+              >
+                <div className="home-tool-card__head">
+                  <span className="home-tool-card__icon">
+                    {(() => {
+                      const Icon = getToolIcon(tool);
+                      return <Icon size={16} />;
+                    })()}
+                  </span>
+                  <h3>{tool.name[language]}</h3>
+                </div>
+                <p>{HOME_TOOL_BLURBS[tool.id]?.[language] || tool.seo[language].metaDescription}</p>
+              </InternalLink>
             </article>
           ))}
         </div>
       </section>
 
-      <section className="home-section">
+      <section className="home-section" id="home-categories" aria-labelledby="home-all-categories">
         <div className="home-section__header">
           <div>
-            <h2>{t("按分类浏览", "Browse by category")}</h2>
+            <h2 id="home-all-categories">{t("全部分类", "All categories")}</h2>
             <p>
               {t(
-                "每个分类都保留高频工具入口，便于从首页直接进入具体处理页面。",
-                "Each category keeps quick links to frequently used tools so discovery starts from the homepage.",
+                "按任务类型组织工具入口，每个分类都保留常用链接，方便直接进入具体处理页。",
+                "Tools are grouped by task type, with direct links to the most-used pages inside each collection.",
               )}
             </p>
           </div>
@@ -469,22 +592,21 @@ function HomePage({ language, onNavigate }) {
           {CATEGORIES.map((category) => {
             const Icon = CATEGORY_ICONS[category.id] || FileText;
             return (
-              <article className="home-category-card" key={category.id}>
+              <article className="home-category-card" data-category={category.id} key={category.id}>
                 <div className="home-category-card__head">
                   <div className="home-category-card__title">
-                    <Icon size={18} />
+                    <span className="home-category-card__icon" aria-hidden="true">
+                      <Icon size={18} />
+                    </span>
                     <h3>{category.name[language]}</h3>
                   </div>
-                  <span>{category.tools.length}</span>
+                  <span className="home-category-card__count">
+                    {t(`${category.tools.length} 个工具`, `${category.tools.length} tools`)}
+                  </span>
                 </div>
-                <p>
-                  {t(
-                    "从这一组里直接进入具体工具页，查看独立说明、步骤和相关工具。",
-                    "Jump straight into individual tool pages with dedicated copy, steps, and related links.",
-                  )}
-                </p>
+                <p>{HOME_CATEGORY_SUMMARIES[category.id]?.[language]}</p>
                 <div className="home-link-list">
-                  {category.tools.slice(0, 4).map((tool) => (
+                  {category.tools.slice(0, 3).map((tool) => (
                     <InternalLink
                       className="home-inline-link"
                       key={tool.id}
@@ -501,95 +623,52 @@ function HomePage({ language, onNavigate }) {
         </div>
       </section>
 
-      <section className="home-section">
+      <section className="home-section home-section--support" aria-labelledby="home-support-links">
         <div className="home-section__header">
           <div>
-            <h2>{t("热门工作流", "Popular workflows")}</h2>
+            <h2 id="home-support-links">{t("辅助页面", "Support pages")}</h2>
             <p>
               {t(
-                "这些页面覆盖了数据整理、文档处理、图片改图和网络调试等高频需求。",
-                "These pages cover recurring tasks like data cleanup, document export, image prep, and network debugging.",
+                "隐私协议、免责声明与联系页面继续保留独立入口，便于搜索引擎抓取与用户快速访问。",
+                "Policy and contact pages keep their own entry points for search crawlers and direct user access.",
               )}
             </p>
           </div>
         </div>
-        <div className="home-tool-grid">
-          {featuredTools.map((tool) => (
-            <article className="home-tool-card" key={tool.id}>
-              <div className="home-tool-card__head">
-                <span className="home-tool-card__icon">
-                  {(() => {
-                    const Icon = getToolIcon(tool);
-                    return <Icon size={16} />;
-                  })()}
-                </span>
-                <h3>{tool.name[language]}</h3>
-              </div>
-              <p>{tool.seo[language].metaDescription}</p>
-              <InternalLink
-                className="home-tool-card__link"
-                onNavigate={onNavigate}
-                to={buildPathForTool(tool.id, language)}
-              >
-                {t("查看工具页", "Open tool page")}
-              </InternalLink>
-            </article>
-          ))}
+        <div className="home-callout">
+          <div className="home-link-list">
+            <InternalLink
+              className="home-inline-link"
+              onNavigate={onNavigate}
+              to={buildPathForPage("privacy", language)}
+            >
+              {language === "en" ? "Privacy Policy" : "隐私协议"}
+            </InternalLink>
+            <InternalLink
+              className="home-inline-link"
+              onNavigate={onNavigate}
+              to={buildPathForPage("disclaimer", language)}
+            >
+              {language === "en" ? "Disclaimer" : "免责声明"}
+            </InternalLink>
+            <InternalLink
+              className="home-inline-link"
+              onNavigate={onNavigate}
+              to={buildPathForPage("contact", language)}
+            >
+              {language === "en" ? "Contact Us" : "联系我们"}
+            </InternalLink>
+          </div>
         </div>
       </section>
 
-      <section className="home-section home-section--split">
-        <ArticleSection title={t("为什么首页独立存在", "Why the homepage stands on its own")}>
-          <p>
-            {t(
-              "首页聚焦站点价值、分类导航和典型工作流，不再和某一个工具页复用相同内容。这能减少重复页面信号，也让搜索引擎更容易理解站点结构。",
-              "The homepage now focuses on site value, category discovery, and high-level workflows instead of mirroring one specific tool page. That reduces duplication signals and makes the site structure clearer to search engines.",
-            )}
-          </p>
-          <p>
-            {t(
-              "如果你已经知道具体任务，可以直接进入对应工具；如果还在探索，则可以从分类卡片和热门工作流继续浏览。",
-              "If you already know the task, jump straight to a tool. If you are still exploring, browse onward from category cards and popular workflows.",
-            )}
-          </p>
-        </ArticleSection>
-        <div className="home-callout-grid">
-          <article className="home-callout">
-            <h3>{t("本地处理优先", "Local processing first")}</h3>
-            <p>
-              {t(
-                "大多数工具默认在浏览器内处理输入，适合在临时调试、样例整理和交付前检查时使用。",
-                "Most tools run directly in the browser by default, which is useful for debugging, sample cleanup, and pre-handoff checks.",
-              )}
-            </p>
-          </article>
-          <article className="home-callout">
-            <h3>{t("辅助页面", "Policy and support pages")}</h3>
-            <div className="home-link-list">
-              <InternalLink
-                className="home-inline-link"
-                onNavigate={onNavigate}
-                to={buildPathForPage("privacy", language)}
-              >
-                {language === "en" ? "Privacy Policy" : "隐私协议"}
-              </InternalLink>
-              <InternalLink
-                className="home-inline-link"
-                onNavigate={onNavigate}
-                to={buildPathForPage("disclaimer", language)}
-              >
-                {language === "en" ? "Disclaimer" : "免责声明"}
-              </InternalLink>
-              <InternalLink
-                className="home-inline-link"
-                onNavigate={onNavigate}
-                to={buildPathForPage("contact", language)}
-              >
-                {language === "en" ? "Contact Us" : "联系我们"}
-              </InternalLink>
-            </div>
-          </article>
-        </div>
+      <section className="home-seo-note" aria-label={t("首页说明", "Homepage note")}>
+        <p>
+          {t(
+            `U途工具是一款免费开源的开发者工具集合，目前提供 ${ALL_TOOLS.length}+ 款浏览器内可运行的实用工具，覆盖 JSON、Base64、正则表达式、时间戳、哈希、UUID、二维码、图片裁剪、颜色转换等常见场景。所有工具页继续保留独立 URL、标题说明与站内关联链接，首页则聚焦发现与导航，不牺牲既有 SEO 入口。`,
+            `UTool is a free browser-based collection of ${ALL_TOOLS.length}+ utilities covering JSON, Base64, regex, timestamps, hashes, UUIDs, QR codes, image editing, and color workflows. Individual tool pages keep their own URLs, descriptive copy, and internal links, while the homepage focuses on discovery without sacrificing existing SEO entry points.`,
+          )}
+        </p>
       </section>
     </div>
   );
@@ -999,7 +1078,7 @@ function AppInner() {
           </aside>
         ) : null}
 
-        <main className="main-column">
+        <main className={`main-column ${route.type === "home" ? "main-column--home" : ""}`.trim()}>
           {route.type === "page" ? (
             immersiveMode ? (
               <div className="page-banner page-banner--immersive">
