@@ -721,7 +721,7 @@ function ToolSeoContent({ tool, language, onNavigate }) {
             </ol>
           </ArticleSection>
 
-          <section className="article-section">
+          <section className="article-section article-section--faq">
             <h2>{t("常见问题", "FAQ")}</h2>
             <div className="tool-faq-list">
               {seo.faq.map((entry) => (
@@ -735,7 +735,7 @@ function ToolSeoContent({ tool, language, onNavigate }) {
         </div>
 
         <aside className="tool-index__side">
-          <section className="tool-index__panel">
+          <section className="tool-index__panel tool-index__panel--note">
             <h2>{t("本地处理说明", "Local processing note")}</h2>
             <p>
               {t(
@@ -751,7 +751,7 @@ function ToolSeoContent({ tool, language, onNavigate }) {
           </section>
 
           {relatedTools.length ? (
-            <section className="tool-index__panel">
+            <section className="tool-index__panel tool-index__panel--related">
               <h2>{t("相关工具", "Related tools")}</h2>
               <div className="tool-related-list">
                 {relatedTools.map((relatedTool) => (
