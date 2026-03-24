@@ -108,6 +108,35 @@ function hello() {
 [Link example](https://utool.top/)`,
 };
 
+const PLANTUML_SAMPLES = {
+  zh: `@startuml
+skinparam backgroundColor #fbfdff
+skinparam shadowing false
+actor 用户 as User
+participant "PlantUML 编辑器" as Editor
+participant "PlantUML Web Server" as Server
+
+User -> Editor: 输入图源码
+Editor -> Editor: 做基础语法检查
+Editor -> Server: 请求 SVG 预览
+Server --> Editor: 返回渲染结果
+Editor --> User: 展示预览与状态
+@enduml`,
+  en: `@startuml
+skinparam backgroundColor #fbfdff
+skinparam shadowing false
+actor User
+participant "PlantUML Editor" as Editor
+participant "PlantUML Web Server" as Server
+
+User -> Editor: Write PlantUML source
+Editor -> Editor: Run basic syntax checks
+Editor -> Server: Request SVG preview
+Server --> Editor: Return rendered output
+Editor --> User: Show preview and status
+@enduml`,
+};
+
 const TEXT_DIFF_LEFT_SAMPLE = `README.md
 src/App.jsx
 src/styles.css
@@ -132,6 +161,7 @@ charlie@example.com`;
 
 const WORD_PDF_ACCEPT = ".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 const WORD_PDF_MIME = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+const PLANTUML_SERVER_BASE_URL = "https://www.plantuml.com/plantuml";
 
 const WORD_PDF_PRINT_CSS = `
   @page { margin: 14mm; }
@@ -220,6 +250,145 @@ function isUserCancelledPicker(error) {
     error instanceof Error &&
     (error.name === "AbortError" || /aborted|cancelled|canceled/i.test(error.message))
   );
+}
+
+function encodeTextAsHex(input) {
+  return Array.from(new TextEncoder().encode(String(input ?? "")))
+    .map((byte) => byte.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+function buildPlantUmlPreviewUrl(source) {
+  return `${PLANTUML_SERVER_BASE_URL}/svg/~h${encodeTextAsHex(source)}`;
+}
+
+function normalizePlantUmlBlockType(value) {
+  return (value || "uml").toLowerCase();
+}
+
+function isRenderablePlantUmlLine(line) {
+  const trimmed = line.trim();
+  return Boolean(trimmed && !trimmed.startsWith("'") && !trimmed.startsWith("//"));
+}
+
+function analyzePlantUmlSource(input) {
+  const normalized = String(input ?? "").replace(/\r\n?/g, "\n");
+
+  if (!normalized.trim()) {
+    return {
+      status: "idle",
+      canPreview: false,
+      errorKey: null,
+      diagramType: null,
+      line: null,
+      startLine: null,
+      endLine: null,
+      bodyLineCount: 0,
+      sourceForPreview: "",
+      hasDetachedContent: false,
+    };
+  }
+
+  const lines = normalized.split("\n");
+  const startRegex = /^\s*@start([a-z0-9_-]+)?(?=\s|$|[({])/i;
+  const endRegex = /^\s*@end([a-z0-9_-]+)?(?=\s|$|[({])/i;
+  const starts = [];
+  const ends = [];
+
+  lines.forEach((line, index) => {
+    const startMatch = line.match(startRegex);
+    if (startMatch) {
+      starts.push({
+        line: index + 1,
+        type: normalizePlantUmlBlockType(startMatch[1]),
+      });
+    }
+
+    const endMatch = line.match(endRegex);
+    if (endMatch) {
+      ends.push({
+        line: index + 1,
+        type: normalizePlantUmlBlockType(endMatch[1]),
+      });
+    }
+  });
+
+  function invalid(errorKey, line, meta = {}) {
+    return {
+      status: "invalid",
+      canPreview: false,
+      errorKey,
+      diagramType: meta.diagramType ?? null,
+      line,
+      startLine: meta.startLine ?? null,
+      endLine: meta.endLine ?? null,
+      bodyLineCount: meta.bodyLineCount ?? 0,
+      sourceForPreview: "",
+      hasDetachedContent: false,
+    };
+  }
+
+  if (!starts.length) {
+    return invalid("missing-start", 1);
+  }
+
+  if (!ends.length) {
+    return invalid("missing-end", starts[0].line, {
+      diagramType: starts[0].type,
+      startLine: starts[0].line,
+    });
+  }
+
+  if (starts.length > 1 || ends.length > 1) {
+    const duplicateLine = starts[1]?.line ?? ends[1]?.line ?? starts[0].line;
+    return invalid("multiple-diagrams", duplicateLine);
+  }
+
+  const start = starts[0];
+  const end = ends[0];
+
+  if (end.line < start.line) {
+    return invalid("end-before-start", end.line, {
+      diagramType: start.type,
+      startLine: start.line,
+      endLine: end.line,
+    });
+  }
+
+  if (start.type !== end.type) {
+    return invalid("mismatched-end", end.line, {
+      diagramType: start.type,
+      startLine: start.line,
+      endLine: end.line,
+    });
+  }
+
+  const blockLines = lines.slice(start.line, end.line - 1);
+  const bodyLineCount = blockLines.filter(isRenderablePlantUmlLine).length;
+
+  if (!bodyLineCount) {
+    return invalid("empty-body", start.line, {
+      diagramType: start.type,
+      startLine: start.line,
+      endLine: end.line,
+    });
+  }
+
+  const beforeBlock = lines.slice(0, start.line - 1).join("\n").trim();
+  const afterBlock = lines.slice(end.line).join("\n").trim();
+
+  return {
+    status: "valid",
+    canPreview: true,
+    errorKey: null,
+    diagramType: start.type,
+    line: null,
+    startLine: start.line,
+    endLine: end.line,
+    bodyLineCount,
+    sourceForPreview: lines.slice(start.line - 1, end.line).join("\n"),
+    hasDetachedContent: Boolean(beforeBlock || afterBlock),
+  };
 }
 
 const EMPTY_TEXT_DIFF_RESULT = () => ({
@@ -1158,6 +1327,395 @@ function InvisibleCharsWorkspace({ language }) {
   );
 }
 
+function PlantUmlWorkspace({ language, title }) {
+  const toast = useToast();
+  const t = (zh, en) => (language === "en" ? en : zh);
+  const initialSample = PLANTUML_SAMPLES[language] ?? PLANTUML_SAMPLES.zh;
+  const sampleRef = useRef(initialSample);
+  const [source, setSource] = useState(initialSample);
+  const [renderSource, setRenderSource] = useState("");
+  const [previewNonce, setPreviewNonce] = useState(0);
+  const [previewState, setPreviewState] = useState("idle");
+  const [previewError, setPreviewError] = useState("");
+
+  useEffect(() => {
+    const nextSample = PLANTUML_SAMPLES[language] ?? PLANTUML_SAMPLES.zh;
+    setSource((current) => (current === sampleRef.current ? nextSample : current));
+    sampleRef.current = nextSample;
+  }, [language]);
+
+  const stats = useMemo(() => textStats(source), [source]);
+  const analysis = useMemo(() => analyzePlantUmlSource(source), [source]);
+
+  useEffect(() => {
+    if (!analysis.canPreview) {
+      setRenderSource("");
+      setPreviewState(analysis.status === "idle" ? "idle" : "invalid");
+      setPreviewError("");
+      return undefined;
+    }
+
+    setPreviewState("loading");
+    setPreviewError("");
+
+    const timer = window.setTimeout(() => {
+      setRenderSource(analysis.sourceForPreview);
+      setPreviewNonce((current) => current + 1);
+    }, 360);
+
+    return () => window.clearTimeout(timer);
+  }, [analysis.canPreview, analysis.sourceForPreview, analysis.status]);
+
+  const previewUrl = useMemo(() => {
+    if (!renderSource) {
+      return "";
+    }
+    return `${buildPlantUmlPreviewUrl(renderSource)}?v=${previewNonce}`;
+  }, [renderSource, previewNonce]);
+
+  const validationMeta = useMemo(() => {
+    if (analysis.status === "idle") {
+      return {
+        tone: "default",
+        label: t("等待输入", "Waiting for input"),
+        detail: t(
+          "输入单个 @start... / @end... PlantUML 图块后，这里会显示基础语法检查结果。",
+          "Enter a single @start... / @end... PlantUML block to see basic syntax feedback here.",
+        ),
+      };
+    }
+
+    if (analysis.status === "valid") {
+      return {
+        tone: "success",
+        label: t("基础检查通过", "Basic checks passed"),
+        detail: analysis.hasDetachedContent
+          ? t(
+              "已识别首个完整图块。块外文本会被忽略，预览只渲染这一段 PlantUML。",
+              "The first complete block was detected. Text outside the block is ignored and only that diagram is rendered.",
+            )
+          : t(
+              `已识别 ${analysis.diagramType?.toUpperCase() ?? "UML"} 图块，预览会自动刷新。`,
+              `Detected a ${analysis.diagramType?.toUpperCase() ?? "UML"} block. The preview refreshes automatically.`,
+            ),
+      };
+    }
+
+    const issueLocation = analysis.line
+      ? t(`定位到第 ${analysis.line} 行。`, `Located near line ${analysis.line}.`)
+      : "";
+
+    const messages = {
+      "missing-start": t(
+        "未找到开始标记，请补上 @startuml 或其他 @start... 图块头。",
+        "No start marker found. Add @startuml or another @start... block header.",
+      ),
+      "missing-end": t(
+        "已找到开始标记，但缺少对应的 @end... 结束标记。",
+        "A start marker was found, but the matching @end... marker is missing.",
+      ),
+      "multiple-diagrams": t(
+        "当前编辑器一次只预览一个图块，请保留单个 @start... / @end... 结构。",
+        "This editor previews one diagram block at a time. Keep only one @start... / @end... block.",
+      ),
+      "end-before-start": t(
+        "结束标记出现在开始标记之前，请调整顺序。",
+        "The end marker appears before the start marker. Reorder the block.",
+      ),
+      "mismatched-end": t(
+        "开始和结束标记类型不一致，请检查 @start... 与 @end... 是否成对。",
+        "The start and end marker types do not match. Make sure @start... and @end... are paired correctly.",
+      ),
+      "empty-body": t(
+        "图块内没有可渲染内容，请至少保留一行 PlantUML 指令。",
+        "The diagram body is empty. Add at least one PlantUML instruction line.",
+      ),
+    };
+
+    return {
+      tone: "warning",
+      label: t("需要修正", "Needs attention"),
+      detail: [messages[analysis.errorKey] ?? "", issueLocation].filter(Boolean).join(" "),
+    };
+  }, [analysis, language]);
+
+  const previewMeta = useMemo(() => {
+    if (analysis.status === "idle") {
+      return {
+        tone: "default",
+        label: t("等待预览", "Preview pending"),
+        detail: t(
+          "输入有效 PlantUML 后会自动请求 SVG 预览。",
+          "An SVG preview will load automatically after the PlantUML block becomes valid.",
+        ),
+      };
+    }
+
+    if (analysis.status === "invalid") {
+      return {
+        tone: "warning",
+        label: t("预览已暂停", "Preview paused"),
+        detail: t(
+          "基础语法检查未通过，右侧不会发起渲染请求。",
+          "The basic syntax check failed, so rendering requests are paused.",
+        ),
+      };
+    }
+
+    if (previewState === "error") {
+      return {
+        tone: "warning",
+        label: t("预览失败", "Preview failed"),
+        detail:
+          previewError ||
+          t(
+            "无法从 PlantUML Web Server 加载 SVG，请检查网络连接后重试。",
+            "Unable to load SVG from the PlantUML Web Server. Check your network and try again.",
+          ),
+      };
+    }
+
+    if (previewState === "ready") {
+      return {
+        tone: "success",
+        label: t("预览已同步", "Preview ready"),
+        detail: t(
+          "SVG 已根据当前图块更新，可直接检查布局与连线。",
+          "The SVG preview has been refreshed for the current block and is ready for review.",
+        ),
+      };
+    }
+
+    return {
+      tone: "default",
+      label: t("生成中", "Rendering"),
+      detail: t(
+        "正在请求官方 PlantUML 预览服务并生成 SVG。",
+        "Requesting the official PlantUML preview service to render the SVG.",
+      ),
+    };
+  }, [analysis.status, previewError, previewState, language]);
+
+  function handleRestoreSample() {
+    const nextSample = PLANTUML_SAMPLES[language] ?? PLANTUML_SAMPLES.zh;
+    setSource(nextSample);
+    toast(t("已恢复示例图块", "Sample PlantUML restored"), "success");
+  }
+
+  function handleClear() {
+    setSource("");
+    setRenderSource("");
+    setPreviewState("idle");
+    setPreviewError("");
+  }
+
+  function handleCopySource() {
+    copyText(source)
+      .then(() => toast(t("已复制 PlantUML 源码", "PlantUML source copied"), "success"))
+      .catch(() => toast(t("复制失败", "Copy failed"), "error"));
+  }
+
+  function handleRefreshPreview() {
+    if (!analysis.canPreview) {
+      toast(t("请先修复语法问题", "Fix syntax issues first"), "error");
+      return;
+    }
+
+    setRenderSource(analysis.sourceForPreview);
+    setPreviewNonce((current) => current + 1);
+    setPreviewState("loading");
+    setPreviewError("");
+  }
+
+  return (
+    <Card className="card--plantuml-tool">
+      <CardHeader>
+        <CardTitle>{title}</CardTitle>
+        <CardDescription>
+          {t(
+            "在浏览器中编辑 PlantUML 源码，先做基础语法检查，再通过官方 PlantUML Web Server 生成 SVG 预览。",
+            "Edit PlantUML source in the browser, run basic syntax checks first, then generate an SVG preview through the official PlantUML Web Server.",
+          )}
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="tool-seo plantuml-tool">
+        <div className="plantuml-tool__badges">
+          <Badge tone="success">{t("基础语法检查", "Basic syntax checks")}</Badge>
+          <Badge tone="default">SVG {t("预览", "Preview")}</Badge>
+          <Badge tone="warning">{t("预览需联网", "Preview uses network")}</Badge>
+        </div>
+
+        <div className="plantuml-tool__layout">
+          <section className="plantuml-tool__panel">
+            <div className="plantuml-tool__panel-head">
+              <span className="field__label">PlantUML</span>
+              <span className="field__hint">
+                {t("仅支持单图块预览", "Single diagram block preview")}
+              </span>
+            </div>
+
+            <div className="plantuml-tool__status">
+              <Badge tone={validationMeta.tone}>{validationMeta.label}</Badge>
+              <span className="plantuml-tool__status-copy">{validationMeta.detail}</span>
+            </div>
+
+            <Textarea
+              mono
+              size="lg"
+              className="plantuml-tool__editor"
+              value={source}
+              onChange={(event) => setSource(event.target.value)}
+              placeholder={t(
+                "输入 @startuml ... @enduml 图块源码",
+                "Enter a @startuml ... @enduml diagram block",
+              )}
+            />
+
+            <div className="button-row plantuml-tool__actions">
+              <Button variant="outline" onClick={handleRestoreSample}>
+                {t("恢复示例", "Restore sample")}
+              </Button>
+              <Button variant="outline" onClick={handleRefreshPreview} disabled={!analysis.canPreview}>
+                <Eye size={14} />
+                {t("刷新预览", "Refresh preview")}
+              </Button>
+              <Button variant="outline" onClick={handleClear}>
+                <Trash2 size={14} />
+                {t("清空", "Clear")}
+              </Button>
+              <Button variant="outline" onClick={handleCopySource} disabled={!source}>
+                <Copy size={14} />
+                {t("复制源码", "Copy source")}
+              </Button>
+            </div>
+
+            <StatGrid
+              compact
+              items={[
+                { label: t("字符数", "Characters"), value: stats.chars },
+                { label: t("行数", "Lines"), value: stats.lines },
+                {
+                  label: t("图类型", "Diagram"),
+                  value: analysis.diagramType ? analysis.diagramType.toUpperCase() : "-",
+                },
+                {
+                  label: t("图块范围", "Block range"),
+                  value:
+                    analysis.startLine && analysis.endLine
+                      ? `${analysis.startLine}-${analysis.endLine}`
+                      : "-",
+                },
+              ]}
+            />
+
+            <div className="subtle-note">
+              {t(
+                "基础检查只覆盖图块边界、单图块约束和空内容；更深层的 PlantUML 语义问题，请以右侧预览结果为准。",
+                "The basic check only covers block boundaries, single-block constraints, and empty content. For deeper PlantUML syntax issues, rely on the preview result on the right.",
+              )}
+            </div>
+          </section>
+
+          <section className="plantuml-tool__panel">
+            <div className="plantuml-tool__panel-head">
+              <span className="field__label">{t("SVG 预览", "SVG preview")}</span>
+              <span className="field__hint">{t("由官方 PlantUML 服务渲染", "Rendered by the official PlantUML service")}</span>
+            </div>
+
+            <div className="plantuml-tool__status">
+              <Badge tone={previewMeta.tone}>{previewMeta.label}</Badge>
+              <span className="plantuml-tool__status-copy">{previewMeta.detail}</span>
+            </div>
+
+            {analysis.status === "idle" ? (
+              <div className="result-block plantuml-tool__empty">
+                <EmptyState
+                  title={t("这里会显示 SVG 预览", "SVG preview will appear here")}
+                  description={t(
+                    "输入完整的 PlantUML 图块后，右侧会自动生成预览。",
+                    "Once the PlantUML block is complete, the preview will appear here automatically.",
+                  )}
+                />
+              </div>
+            ) : analysis.status === "invalid" ? (
+              <div className="result-block plantuml-tool__empty">
+                <EmptyState
+                  title={t("先修正语法问题", "Fix syntax issues first")}
+                  description={validationMeta.detail}
+                />
+              </div>
+            ) : previewState === "error" ? (
+              <div className="result-block plantuml-tool__empty">
+                <EmptyState
+                  title={t("预览加载失败", "Preview failed to load")}
+                  description={previewMeta.detail}
+                />
+              </div>
+            ) : (
+              <div className="result-block plantuml-tool__preview">
+                <div className="plantuml-tool__preview-canvas">
+                  {previewState === "loading" ? (
+                    <div className="plantuml-tool__preview-loading">
+                      {t("正在生成 SVG 预览...", "Generating SVG preview...")}
+                    </div>
+                  ) : null}
+                  {previewUrl ? (
+                    <img
+                      key={previewUrl}
+                      className={`plantuml-tool__preview-image ${
+                        previewState === "loading" ? "plantuml-tool__preview-image--loading" : ""
+                      }`.trim()}
+                      src={previewUrl}
+                      alt={t("PlantUML 图预览", "PlantUML diagram preview")}
+                      onLoad={() => {
+                        setPreviewState("ready");
+                        setPreviewError("");
+                      }}
+                      onError={() => {
+                        setPreviewState("error");
+                        setPreviewError(
+                          t(
+                            "无法从 PlantUML Web Server 加载 SVG，请稍后重试或检查网络连接。",
+                            "Unable to load SVG from the PlantUML Web Server. Try again later or check your network connection.",
+                          ),
+                        );
+                      }}
+                    />
+                  ) : null}
+                </div>
+              </div>
+            )}
+
+            <div className="plantuml-tool__notes">
+              <h3>{t("使用说明", "How to use")}</h3>
+              <ul>
+                <li>
+                  {t(
+                    "预览会把当前图块内容发送到 PlantUML 渲染服务，不要输入敏感信息。",
+                    "Preview rendering sends the current diagram block to the PlantUML service, so do not paste sensitive information.",
+                  )}
+                </li>
+                <li>
+                  {t(
+                    "如果你写了多段图块，请拆开分别检查；当前编辑器只保留第一段预览工作流。",
+                    "If you have multiple diagram blocks, check them one at a time. This editor is designed around a single preview block.",
+                  )}
+                </li>
+                <li>
+                  {t(
+                    "需要离线渲染或更严格的完整语法校验时，建议配合本地 PlantUML CLI 或 IDE 插件使用。",
+                    "If you need offline rendering or stricter full syntax validation, use a local PlantUML CLI or IDE plugin alongside this page.",
+                  )}
+                </li>
+              </ul>
+            </div>
+          </section>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
 export function TextTools({ tool, language }) {
   const toast = useToast();
   const t = (zh, en) => (language === "en" ? en : zh);
@@ -1874,6 +2432,10 @@ export function TextTools({ tool, language }) {
         </CardContent>
       </Card>
     );
+  }
+
+  if (tool.id === "plantuml-editor") {
+    return <PlantUmlWorkspace language={language} title={tool.name[language]} />;
   }
 
   if (tool.id === "markdown" || tool.id === "markdown-to-pdf" || tool.id === "markdown-to-word") {

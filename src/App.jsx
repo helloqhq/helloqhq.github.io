@@ -251,6 +251,7 @@ const TOOL_ICONS = {
   "word-count": FileText,
   "case-convert": Type,
   markdown: FileText,
+  "plantuml-editor": FileCode,
   "markdown-to-pdf": FileText,
   "markdown-to-word": FileText,
   "word-to-pdf": FileText,

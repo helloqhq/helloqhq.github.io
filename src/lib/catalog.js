@@ -323,6 +323,14 @@ const TOOL_DEFINITIONS = [
     tags: ["markdown", "editor", "preview", "md"],
   },
   {
+    id: "plantuml-editor",
+    slug: "plantuml-editor",
+    name: { zh: "PlantUML编辑器", en: "PlantUML Editor" },
+    categoryId: "text-docs",
+    rendererId: "text",
+    tags: ["plantuml", "uml", "diagram", "editor", "preview", "语法检查", "时序图"],
+  },
+  {
     id: "markdown-to-pdf",
     slug: "markdown-to-pdf",
     name: { zh: "Markdown转PDF", en: "Markdown to PDF" },
@@ -1074,6 +1082,44 @@ const TOOL_SEO_OVERRIDES = {
         "Copy the findings or continue into JSON Editor and Formatter for cleanup work.",
       ],
       relatedToolIds: ["json", "json-editor", "json-sort"],
+    },
+  },
+  "plantuml-editor": {
+    zh: {
+      metaDescription: "PlantUML 编辑器在线工具，支持基础语法检查、SVG 预览和 UML 图源码编辑，适合快速整理时序图、流程图与接口说明。",
+      intro: [
+        "PlantUML 编辑器提供一个轻量工作区，用来直接编写 UML 源码、检查基础结构，并在同页查看 SVG 预览。",
+        "它适合时序图、流程图和说明文档草稿这类需要快速试写与反复微调的场景；预览会通过 PlantUML Web Server 渲染，因此页面会明确提示联网请求。",
+      ],
+      useCases: [
+        "在接口设计、评审说明或技术文档中快速编写 PlantUML 图，并立即查看 SVG 结果。",
+        "先检查 @start... / @end... 结构是否完整，再继续修正图块内容，减少来回切换编辑器的成本。",
+        "把图源码整理好后继续配合 Markdown、画板或图片类工具完成文档交付。",
+      ],
+      steps: [
+        "输入或粘贴一段 PlantUML 源码，保持单个 @start... / @end... 图块结构完整。",
+        "查看基础语法检查结果，并根据提示修复缺少起止标记或空图块等问题。",
+        "等待右侧 SVG 预览刷新，确认结构后继续复制源码或进入相关工具。",
+      ],
+      relatedToolIds: ["markdown", "drawing-board", "text-to-image"],
+    },
+    en: {
+      metaDescription: "PlantUML Editor online tool with basic syntax checks, SVG preview, and browser-based UML source editing for quick diagram iteration.",
+      intro: [
+        "PlantUML Editor gives you a lightweight workspace for writing UML source, checking the basic block structure, and viewing an SVG preview on the same page.",
+        "It works well for sequence diagrams, flowcharts, and draft documentation where you need fast iteration; the preview is rendered through the PlantUML Web Server, so the network request is called out explicitly.",
+      ],
+      useCases: [
+        "Draft PlantUML diagrams for API design notes, reviews, or technical documentation and inspect the SVG output immediately.",
+        "Check that the @start... / @end... block is complete before refining the body of the diagram.",
+        "Clean up diagram source here, then continue into Markdown, drawing, or image tools for delivery work.",
+      ],
+      steps: [
+        "Paste or write PlantUML source and keep a single @start... / @end... diagram block intact.",
+        "Review the basic syntax feedback and fix missing markers, mismatched end tags, or empty diagram bodies.",
+        "Wait for the SVG preview to refresh, then copy the source or move into related tools for the next step.",
+      ],
+      relatedToolIds: ["markdown", "drawing-board", "text-to-image"],
     },
   },
   "markdown-to-pdf": {
