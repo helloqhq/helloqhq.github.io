@@ -41,7 +41,6 @@ import {
   Textarea,
 } from "../components/ui";
 import { useToast } from "../components/toast";
-import { buildPathForTool } from "../lib/seo";
 import {
   analyzeInvisibleChars,
   asciiToText,
@@ -1469,49 +1468,6 @@ function PlantUmlWorkspace({ language, title }) {
           "SVG 更适合检查连线细节，也更适合嵌入文档。",
           "SVG is better for inspecting connections and embedding in docs.",
         );
-  const aboutParagraphs = [
-    t(
-      "PlantUML 编辑器把源码输入、基础结构检查和图像预览放在同一个工作台里，适合快速整理时序图、类图和状态图。",
-      "PlantUML Editor keeps source input, structural checks, and visual preview in one workbench for fast sequence, class, and state diagram drafting.",
-    ),
-    t(
-      "页面会优先识别首个完整的 @start... / @end... 图块，再根据当前输出格式请求官方渲染服务生成 SVG 或 PNG 预览。",
-      "The page first isolates the first complete @start... / @end... block, then asks the official rendering service for an SVG or PNG preview in the selected format.",
-    ),
-  ];
-  const useCases = [
-    t("接口流程、权限链路和异步回调的时序草图。", "Sequence sketches for API flows, auth handshakes, and async callbacks."),
-    t("文档里的类图、状态流或活动流快速试写。", "Quick drafting of class diagrams, state flows, and activity flows for docs."),
-    t("评审前检查图块范围、消息方向和命名是否清晰。", "Review block boundaries, message direction, and naming before sharing diagrams."),
-  ];
-  const howTo = [
-    t(
-      "选择模板或直接粘贴源码，保持单个 @start... / @end... 图块完整。",
-      "Choose a template or paste your source directly, keeping one complete @start... / @end... block.",
-    ),
-    t(
-      "根据状态提示修正图块边界和空内容问题，再按 Render 或使用快捷键刷新。",
-      "Fix block boundary or empty-body issues from the status hints, then press Render or use the shortcut.",
-    ),
-    t(
-      "在右侧检查图像结果，确认无误后复制源码或预览链接再继续分享。",
-      "Inspect the rendered image on the right, then copy the source or preview link when it is ready to share.",
-    ),
-  ];
-  const renderNotes = [
-    t(
-      "编辑与基础检查在浏览器内完成，但预览会把当前图块发送到官方 PlantUML 服务。",
-      "Editing and basic checks run in the browser, but preview sends the current block to the official PlantUML service.",
-    ),
-    t("SVG 适合排查布局和连线细节。", "SVG is best for checking layout and arrow detail."),
-    t("PNG 更适合截图、贴工单或即时分享。", "PNG is better for screenshots, tickets, and quick sharing."),
-    t("如果有多段图块，请拆开分别预览。", "If you have multiple blocks, preview them one at a time."),
-  ];
-  const relatedTools = [
-    { id: "markdown-preview", label: t("MD 预览", "MD Preview") },
-    { id: "text-diff", label: t("文本对比", "Text Diff") },
-    { id: "json-editor", label: t("JSON 编辑器", "JSON Editor") },
-  ];
   const heroStats = [
     {
       label: t("图类型", "Diagram"),
@@ -1999,91 +1955,6 @@ function PlantUmlWorkspace({ language, title }) {
             ))}
           </div>
         </section>
-
-        <div className="plantuml-tool__details">
-          <article className="plantuml-tool__article">
-            <div className="plantuml-tool__breadcrumb">
-              <span>{t("Toolbox", "Toolbox")}</span>
-              <span>{title}</span>
-            </div>
-
-            <section className="plantuml-tool__info-section">
-              <h3>{t("关于这个工具", "About This Tool")}</h3>
-              {aboutParagraphs.map((paragraph) => (
-                <p key={paragraph}>{paragraph}</p>
-              ))}
-            </section>
-
-            <section className="plantuml-tool__info-section">
-              <h3>{t("适用场景", "Use Cases")}</h3>
-              <ul className="plantuml-tool__bullet-list">
-                {useCases.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
-            </section>
-
-            <section className="plantuml-tool__info-section">
-              <h3>{t("如何使用", "How to Use")}</h3>
-              <ol className="plantuml-tool__step-list">
-                {howTo.map((item, index) => (
-                  <li key={item}>
-                    <span className="plantuml-tool__step-index">{index + 1}</span>
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ol>
-            </section>
-
-            <section className="plantuml-tool__faq-card">
-              <h3>{t("FAQ", "FAQ")}</h3>
-              <div className="plantuml-tool__faq-item">
-                <strong>{t("预览会上传数据吗？", "Does preview upload my data?")}</strong>
-                <p>
-                  {t(
-                    "会。右侧预览会把当前图块发送到官方 PlantUML 服务渲染，因此不要输入敏感内容。",
-                    "Yes. The preview sends the current diagram block to the official PlantUML service, so avoid sensitive content.",
-                  )}
-                </p>
-              </div>
-            </section>
-          </article>
-
-          <aside className="plantuml-tool__sidebar">
-            <section className="plantuml-tool__sidebar-card">
-              <h3>{t("渲染说明", "Render Notes")}</h3>
-              <p>
-                {t(
-                  "这个工作台优先保证输入和结构检查流畅，最终图像结果则根据你选择的输出格式从官方服务返回。",
-                  "This workbench keeps input and structural checks fast, while the final image is fetched from the official service in the selected output format.",
-                )}
-              </p>
-              <ul className="plantuml-tool__sidebar-list">
-                {renderNotes.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
-            </section>
-
-            <section className="plantuml-tool__sidebar-card">
-              <h3>{t("相关工具", "Related Tools")}</h3>
-              <div className="plantuml-tool__related-grid">
-                {relatedTools.map((tool) => (
-                  <Button
-                    key={tool.id}
-                    as="a"
-                    href={buildPathForTool(tool.id, language)}
-                    variant="outline"
-                    size="sm"
-                    className="plantuml-tool__related-button"
-                  >
-                    {tool.label}
-                  </Button>
-                ))}
-              </div>
-            </section>
-          </aside>
-        </div>
       </CardContent>
     </Card>
   );
