@@ -4,6 +4,7 @@ import {
   ArrowUpDown,
   Bold,
   Copy,
+  Download,
   Eye,
   EyeOff,
   GitCompare,
@@ -16,6 +17,7 @@ import {
   List,
   ListOrdered,
   Minus,
+  Play,
   Quote,
   SquareCheck,
   SquareCode,
@@ -34,10 +36,12 @@ import {
   EmptyState,
   Field,
   Input,
+  Select,
   StatGrid,
   Textarea,
 } from "../components/ui";
 import { useToast } from "../components/toast";
+import { buildPathForTool } from "../lib/seo";
 import {
   analyzeInvisibleChars,
   asciiToText,
@@ -108,8 +112,11 @@ function hello() {
 [Link example](https://utool.top/)`,
 };
 
-const PLANTUML_SAMPLES = {
-  zh: `@startuml
+const PLANTUML_TEMPLATE_LIBRARY = {
+  sequence: {
+    label: { zh: "时序图模板", en: "Sequence Template" },
+    source: {
+      zh: `@startuml
 skinparam backgroundColor #fbfdff
 skinparam shadowing false
 actor 用户 as User
@@ -122,7 +129,7 @@ Editor -> Server: 请求 SVG 预览
 Server --> Editor: 返回渲染结果
 Editor --> User: 展示预览与状态
 @enduml`,
-  en: `@startuml
+      en: `@startuml
 skinparam backgroundColor #fbfdff
 skinparam shadowing false
 actor User
@@ -135,7 +142,87 @@ Editor -> Server: Request SVG preview
 Server --> Editor: Return rendered output
 Editor --> User: Show preview and status
 @enduml`,
+    },
+  },
+  class: {
+    label: { zh: "类图模板", en: "Class Diagram" },
+    source: {
+      zh: `@startuml
+skinparam backgroundColor #fbfdff
+skinparam shadowing false
+
+class PlantUmlEditor {
+  +validate()
+  +render()
+  +copyPreviewUrl()
+}
+
+class PreviewService {
+  +svg()
+  +png()
+}
+
+PlantUmlEditor --> PreviewService : 请求渲染
+@enduml`,
+      en: `@startuml
+skinparam backgroundColor #fbfdff
+skinparam shadowing false
+
+class PlantUmlEditor {
+  +validate()
+  +render()
+  +copyPreviewUrl()
+}
+
+class PreviewService {
+  +svg()
+  +png()
+}
+
+PlantUmlEditor --> PreviewService : render request
+@enduml`,
+    },
+  },
+  state: {
+    label: { zh: "状态图模板", en: "State Diagram" },
+    source: {
+      zh: `@startuml
+skinparam backgroundColor #fbfdff
+skinparam shadowing false
+
+[*] --> Draft
+Draft --> Validating : 点击 Render
+Validating --> PreviewReady : 语法通过
+Validating --> NeedsFix : 发现问题
+NeedsFix --> Draft : 修改源码
+PreviewReady --> [*]
+@enduml`,
+      en: `@startuml
+skinparam backgroundColor #fbfdff
+skinparam shadowing false
+
+[*] --> Draft
+Draft --> Validating : click Render
+Validating --> PreviewReady : syntax ok
+Validating --> NeedsFix : issue found
+NeedsFix --> Draft : update source
+PreviewReady --> [*]
+@enduml`,
+    },
+  },
 };
+
+const PLANTUML_REFERENCE_ITEMS = [
+  { code: "A -> B : msg", label: { zh: "同步消息", en: "Sync message" } },
+  { code: "A --> B : msg", label: { zh: "返回消息", en: "Reply" } },
+  { code: "class Foo { }", label: { zh: "类定义", en: "Class" } },
+  { code: "A --|> B", label: { zh: "继承", en: "Inheritance" } },
+  { code: "A ..|> B", label: { zh: "实现", en: "Implementation" } },
+  { code: "[*] --> State", label: { zh: "状态起点", en: "State start" } },
+  { code: ":action;", label: { zh: "活动动作", en: "Activity action" } },
+  { code: "if (cond) then", label: { zh: "条件分支", en: "Condition" } },
+  { code: "note right : text", label: { zh: "注释", en: "Note" } },
+];
 
 const TEXT_DIFF_LEFT_SAMPLE = `README.md
 src/App.jsx
@@ -258,8 +345,20 @@ function encodeTextAsHex(input) {
     .join("");
 }
 
-function buildPlantUmlPreviewUrl(source) {
-  return `${PLANTUML_SERVER_BASE_URL}/svg/~h${encodeTextAsHex(source)}`;
+function normalizePlantUmlOutputFormat(format) {
+  return format === "png" ? "png" : "svg";
+}
+
+function buildPlantUmlPreviewUrl(source, format = "svg") {
+  return `${PLANTUML_SERVER_BASE_URL}/${normalizePlantUmlOutputFormat(format)}/~h${encodeTextAsHex(source)}`;
+}
+
+function getPlantUmlTemplates(language) {
+  return Object.entries(PLANTUML_TEMPLATE_LIBRARY).map(([id, entry]) => ({
+    id,
+    label: entry.label[language] ?? entry.label.zh,
+    source: entry.source[language] ?? entry.source.zh,
+  }));
 }
 
 function normalizePlantUmlBlockType(value) {
@@ -1330,22 +1429,100 @@ function InvisibleCharsWorkspace({ language }) {
 function PlantUmlWorkspace({ language, title }) {
   const toast = useToast();
   const t = (zh, en) => (language === "en" ? en : zh);
-  const initialSample = PLANTUML_SAMPLES[language] ?? PLANTUML_SAMPLES.zh;
-  const sampleRef = useRef(initialSample);
-  const [source, setSource] = useState(initialSample);
+  const templates = useMemo(() => getPlantUmlTemplates(language), [language]);
+  const defaultTemplateId = templates[0]?.id ?? "sequence";
+  const templateMap = useMemo(
+    () => new Map(templates.map((template) => [template.id, template])),
+    [templates],
+  );
+  const [templateId, setTemplateId] = useState(defaultTemplateId);
+  const templateSourceRef = useRef(templateMap.get(defaultTemplateId)?.source ?? "");
+  const [source, setSource] = useState(() => templateMap.get(defaultTemplateId)?.source ?? "");
   const [renderSource, setRenderSource] = useState("");
   const [previewNonce, setPreviewNonce] = useState(0);
   const [previewState, setPreviewState] = useState("idle");
   const [previewError, setPreviewError] = useState("");
+  const [outputFormat, setOutputFormat] = useState("svg");
 
   useEffect(() => {
-    const nextSample = PLANTUML_SAMPLES[language] ?? PLANTUML_SAMPLES.zh;
-    setSource((current) => (current === sampleRef.current ? nextSample : current));
-    sampleRef.current = nextSample;
-  }, [language]);
+    const fallbackTemplateId = templateMap.has(templateId) ? templateId : defaultTemplateId;
+    if (fallbackTemplateId !== templateId) {
+      setTemplateId(fallbackTemplateId);
+    }
+
+    const nextTemplateSource = templateMap.get(fallbackTemplateId)?.source ?? "";
+    setSource((current) => (current === templateSourceRef.current ? nextTemplateSource : current));
+    templateSourceRef.current = nextTemplateSource;
+  }, [defaultTemplateId, templateId, templateMap]);
 
   const stats = useMemo(() => textStats(source), [source]);
   const analysis = useMemo(() => analyzePlantUmlSource(source), [source]);
+  const activeTemplate = templateMap.get(templateId) ?? templates[0] ?? null;
+  const outputModeNote =
+    outputFormat === "png"
+      ? t(
+          "PNG 更适合截图、工单附件与即时分享。",
+          "PNG works better for screenshots, ticket attachments, and quick sharing.",
+        )
+      : t(
+          "SVG 更适合检查连线细节，也更适合嵌入文档。",
+          "SVG is better for inspecting connections and embedding in docs.",
+        );
+  const aboutParagraphs = [
+    t(
+      "PlantUML 编辑器把源码输入、基础结构检查和图像预览放在同一个工作台里，适合快速整理时序图、类图和状态图。",
+      "PlantUML Editor keeps source input, structural checks, and visual preview in one workbench for fast sequence, class, and state diagram drafting.",
+    ),
+    t(
+      "页面会优先识别首个完整的 @start... / @end... 图块，再根据当前输出格式请求官方渲染服务生成 SVG 或 PNG 预览。",
+      "The page first isolates the first complete @start... / @end... block, then asks the official rendering service for an SVG or PNG preview in the selected format.",
+    ),
+  ];
+  const useCases = [
+    t("接口流程、权限链路和异步回调的时序草图。", "Sequence sketches for API flows, auth handshakes, and async callbacks."),
+    t("文档里的类图、状态流或活动流快速试写。", "Quick drafting of class diagrams, state flows, and activity flows for docs."),
+    t("评审前检查图块范围、消息方向和命名是否清晰。", "Review block boundaries, message direction, and naming before sharing diagrams."),
+  ];
+  const howTo = [
+    t(
+      "选择模板或直接粘贴源码，保持单个 @start... / @end... 图块完整。",
+      "Choose a template or paste your source directly, keeping one complete @start... / @end... block.",
+    ),
+    t(
+      "根据状态提示修正图块边界和空内容问题，再按 Render 或使用快捷键刷新。",
+      "Fix block boundary or empty-body issues from the status hints, then press Render or use the shortcut.",
+    ),
+    t(
+      "在右侧检查图像结果，确认无误后复制源码或预览链接再继续分享。",
+      "Inspect the rendered image on the right, then copy the source or preview link when it is ready to share.",
+    ),
+  ];
+  const renderNotes = [
+    t(
+      "编辑与基础检查在浏览器内完成，但预览会把当前图块发送到官方 PlantUML 服务。",
+      "Editing and basic checks run in the browser, but preview sends the current block to the official PlantUML service.",
+    ),
+    t("SVG 适合排查布局和连线细节。", "SVG is best for checking layout and arrow detail."),
+    t("PNG 更适合截图、贴工单或即时分享。", "PNG is better for screenshots, tickets, and quick sharing."),
+    t("如果有多段图块，请拆开分别预览。", "If you have multiple blocks, preview them one at a time."),
+  ];
+  const relatedTools = [
+    { id: "markdown-preview", label: t("MD 预览", "MD Preview") },
+    { id: "text-diff", label: t("文本对比", "Text Diff") },
+    { id: "json-editor", label: t("JSON 编辑器", "JSON Editor") },
+  ];
+  const heroStats = [
+    {
+      label: t("图类型", "Diagram"),
+      value: analysis.diagramType ? analysis.diagramType.toUpperCase() : "—",
+    },
+    {
+      label: t("图块范围", "Block"),
+      value:
+        analysis.startLine && analysis.endLine ? `${analysis.startLine}-${analysis.endLine}` : "—",
+    },
+    { label: t("行数", "Lines"), value: stats.lines },
+  ];
 
   useEffect(() => {
     if (!analysis.canPreview) {
@@ -1370,8 +1547,8 @@ function PlantUmlWorkspace({ language, title }) {
     if (!renderSource) {
       return "";
     }
-    return `${buildPlantUmlPreviewUrl(renderSource)}?v=${previewNonce}`;
-  }, [renderSource, previewNonce]);
+    return `${buildPlantUmlPreviewUrl(renderSource, outputFormat)}?v=${previewNonce}`;
+  }, [outputFormat, renderSource, previewNonce]);
 
   const validationMeta = useMemo(() => {
     if (analysis.status === "idle") {
@@ -1445,8 +1622,8 @@ function PlantUmlWorkspace({ language, title }) {
         tone: "default",
         label: t("等待预览", "Preview pending"),
         detail: t(
-          "输入有效 PlantUML 后会自动请求 SVG 预览。",
-          "An SVG preview will load automatically after the PlantUML block becomes valid.",
+          "输入有效 PlantUML 后会自动请求图像预览。",
+          "A rendered preview will load automatically after the PlantUML block becomes valid.",
         ),
       };
     }
@@ -1469,8 +1646,8 @@ function PlantUmlWorkspace({ language, title }) {
         detail:
           previewError ||
           t(
-            "无法从 PlantUML Web Server 加载 SVG，请检查网络连接后重试。",
-            "Unable to load SVG from the PlantUML Web Server. Check your network and try again.",
+            "无法从 PlantUML Web Server 加载预览图像，请检查网络连接后重试。",
+            "Unable to load the rendered preview from the PlantUML Web Server. Check your network and try again.",
           ),
       };
     }
@@ -1480,8 +1657,8 @@ function PlantUmlWorkspace({ language, title }) {
         tone: "success",
         label: t("预览已同步", "Preview ready"),
         detail: t(
-          "SVG 已根据当前图块更新，可直接检查布局与连线。",
-          "The SVG preview has been refreshed for the current block and is ready for review.",
+          "预览图已根据当前图块更新，可直接检查布局与连线。",
+          "The preview has been refreshed for the current block and is ready for review.",
         ),
       };
     }
@@ -1490,16 +1667,33 @@ function PlantUmlWorkspace({ language, title }) {
       tone: "default",
       label: t("生成中", "Rendering"),
       detail: t(
-        "正在请求官方 PlantUML 预览服务并生成 SVG。",
-        "Requesting the official PlantUML preview service to render the SVG.",
+        "正在请求官方 PlantUML 服务并生成预览图像。",
+        "Requesting the official PlantUML service to render the preview image.",
       ),
     };
   }, [analysis.status, previewError, previewState, language]);
 
+  function handleTemplateChange(event) {
+    const nextTemplateId = event.target.value;
+    const nextTemplate = templateMap.get(nextTemplateId);
+    if (!nextTemplate) {
+      return;
+    }
+
+    setTemplateId(nextTemplateId);
+    setSource(nextTemplate.source);
+    templateSourceRef.current = nextTemplate.source;
+    setPreviewError("");
+  }
+
   function handleRestoreSample() {
-    const nextSample = PLANTUML_SAMPLES[language] ?? PLANTUML_SAMPLES.zh;
-    setSource(nextSample);
-    toast(t("已恢复示例图块", "Sample PlantUML restored"), "success");
+    if (!activeTemplate) {
+      return;
+    }
+
+    setSource(activeTemplate.source);
+    templateSourceRef.current = activeTemplate.source;
+    toast(t("已恢复当前模板", "Current template restored"), "success");
   }
 
   function handleClear() {
@@ -1513,6 +1707,46 @@ function PlantUmlWorkspace({ language, title }) {
     copyText(source)
       .then(() => toast(t("已复制 PlantUML 源码", "PlantUML source copied"), "success"))
       .catch(() => toast(t("复制失败", "Copy failed"), "error"));
+  }
+
+  function handleCopyPreviewUrl() {
+    if (!previewUrl) {
+      toast(t("当前没有可复制的预览地址", "There is no preview URL to copy yet"), "error");
+      return;
+    }
+
+    copyText(previewUrl)
+      .then(() => toast(t("已复制预览地址", "Preview URL copied"), "success"))
+      .catch(() => toast(t("复制失败", "Copy failed"), "error"));
+  }
+
+  function handleOpenPreview() {
+    if (!previewUrl) {
+      toast(t("当前没有可打开的预览", "There is no preview to open yet"), "error");
+      return;
+    }
+
+    window.open(previewUrl, "_blank", "noopener,noreferrer");
+  }
+
+  function handleEditorKeyDown(event) {
+    if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
+      event.preventDefault();
+      handleRefreshPreview();
+    }
+  }
+
+  function handleFormatChange(nextFormat) {
+    const normalizedFormat = normalizePlantUmlOutputFormat(nextFormat);
+    if (normalizedFormat === outputFormat) {
+      return;
+    }
+
+    setOutputFormat(normalizedFormat);
+    if (analysis.canPreview) {
+      setPreviewState("loading");
+      setPreviewError("");
+    }
   }
 
   function handleRefreshPreview() {
@@ -1529,34 +1763,118 @@ function PlantUmlWorkspace({ language, title }) {
 
   return (
     <Card className="card--plantuml-tool">
-      <CardHeader>
-        <CardTitle>{title}</CardTitle>
-        <CardDescription>
-          {t(
-            "在浏览器中编辑 PlantUML 源码，先做基础语法检查，再通过官方 PlantUML Web Server 生成 SVG 预览。",
-            "Edit PlantUML source in the browser, run basic syntax checks first, then generate an SVG preview through the official PlantUML Web Server.",
-          )}
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="tool-seo plantuml-tool">
-        <div className="plantuml-tool__badges">
-          <Badge tone="success">{t("基础语法检查", "Basic syntax checks")}</Badge>
-          <Badge tone="default">SVG {t("预览", "Preview")}</Badge>
-          <Badge tone="warning">{t("预览需联网", "Preview uses network")}</Badge>
+      <CardHeader className="plantuml-tool__hero">
+        <div className="plantuml-tool__hero-head">
+          <div className="plantuml-tool__hero-copy">
+            <div className="plantuml-tool__eyebrow">
+              {t("Text Tools / PlantUML Workspace", "Text Tools / PlantUML Workspace")}
+            </div>
+            <CardTitle className="plantuml-tool__hero-title">
+              <SquareCode size={18} />
+              {title}
+            </CardTitle>
+            <CardDescription className="plantuml-tool__hero-description">
+              {t(
+                "在浏览器中编辑 PlantUML 源码，先做基础语法检查，再通过官方 PlantUML Web Server 生成 SVG / PNG 预览。",
+                "Edit PlantUML source in the browser, run basic syntax checks first, then generate SVG or PNG previews through the official PlantUML Web Server.",
+              )}
+            </CardDescription>
+          </div>
+
+          <div className="plantuml-tool__hero-stats">
+            {heroStats.map((item) => (
+              <div className="plantuml-tool__hero-stat" key={item.label}>
+                <span>{item.label}</span>
+                <strong>{item.value}</strong>
+              </div>
+            ))}
+          </div>
         </div>
 
-        <div className="plantuml-tool__layout">
-          <section className="plantuml-tool__panel">
-            <div className="plantuml-tool__panel-head">
-              <span className="field__label">PlantUML</span>
-              <span className="field__hint">
-                {t("仅支持单图块预览", "Single diagram block preview")}
-              </span>
+        <div className="plantuml-tool__badges">
+          <Badge tone="success">{t("基础语法检查", "Basic syntax checks")}</Badge>
+          <Badge tone="default">SVG / PNG {t("预览", "Preview")}</Badge>
+          <Badge tone="warning">{t("预览需联网", "Preview uses network")}</Badge>
+        </div>
+      </CardHeader>
+
+      <CardContent className="tool-seo plantuml-tool">
+        <div className="plantuml-tool__toolbar">
+          <div className="plantuml-tool__toolbar-group">
+            <Select
+              className="plantuml-tool__template-select"
+              value={templateId}
+              onChange={handleTemplateChange}
+              aria-label={t("选择模板", "Select template")}
+            >
+              {templates.map((template) => (
+                <option key={template.id} value={template.id}>
+                  {template.label}
+                </option>
+              ))}
+            </Select>
+
+            <div className="plantuml-tool__format-switch" role="tablist" aria-label={t("输出格式", "Output format")}>
+              {["svg", "png"].map((format) => (
+                <button
+                  key={format}
+                  type="button"
+                  className={`plantuml-tool__format-button ${
+                    outputFormat === format ? "plantuml-tool__format-button--active" : ""
+                  }`.trim()}
+                  onClick={() => handleFormatChange(format)}
+                  aria-pressed={outputFormat === format}
+                >
+                  {format.toUpperCase()}
+                </button>
+              ))}
             </div>
 
-            <div className="plantuml-tool__status">
-              <Badge tone={validationMeta.tone}>{validationMeta.label}</Badge>
-              <span className="plantuml-tool__status-copy">{validationMeta.detail}</span>
+            <Button className="plantuml-tool__render-button" onClick={handleRefreshPreview} disabled={!analysis.canPreview}>
+              <Play size={14} />
+              {t("Render", "Render")}
+              <span className="plantuml-tool__shortcut">⌘↵</span>
+            </Button>
+          </div>
+
+          <div className="plantuml-tool__toolbar-group plantuml-tool__toolbar-group--end">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="plantuml-tool__icon-button"
+              onClick={handleCopySource}
+              disabled={!source}
+              aria-label={t("复制源码", "Copy source")}
+            >
+              <Copy size={15} />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="plantuml-tool__icon-button"
+              onClick={handleOpenPreview}
+              disabled={!previewUrl}
+              aria-label={t("打开原始预览", "Open raw preview")}
+            >
+              <Download size={15} />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="plantuml-tool__icon-button"
+              onClick={handleClear}
+              aria-label={t("清空编辑器", "Clear editor")}
+            >
+              <Trash2 size={15} />
+            </Button>
+          </div>
+        </div>
+
+        <div className="plantuml-tool__workspace">
+          <section className="plantuml-tool__panel-card plantuml-tool__panel-card--editor">
+            <div className="plantuml-tool__panel-top">
+              <span className="plantuml-tool__panel-label">{t("PlantUML Code", "PlantUML Code")}</span>
+              <span className="plantuml-tool__panel-meta">{t(`${stats.lines} 行`, `${stats.lines} lines`)}</span>
             </div>
 
             <Textarea
@@ -1565,100 +1883,67 @@ function PlantUmlWorkspace({ language, title }) {
               className="plantuml-tool__editor"
               value={source}
               onChange={(event) => setSource(event.target.value)}
+              onKeyDown={handleEditorKeyDown}
               placeholder={t(
                 "输入 @startuml ... @enduml 图块源码",
                 "Enter a @startuml ... @enduml diagram block",
               )}
             />
 
-            <div className="button-row plantuml-tool__actions">
-              <Button variant="outline" onClick={handleRestoreSample}>
-                {t("恢复示例", "Restore sample")}
-              </Button>
-              <Button variant="outline" onClick={handleRefreshPreview} disabled={!analysis.canPreview}>
-                <Eye size={14} />
-                {t("刷新预览", "Refresh preview")}
-              </Button>
-              <Button variant="outline" onClick={handleClear}>
-                <Trash2 size={14} />
-                {t("清空", "Clear")}
-              </Button>
-              <Button variant="outline" onClick={handleCopySource} disabled={!source}>
-                <Copy size={14} />
-                {t("复制源码", "Copy source")}
-              </Button>
-            </div>
+            <div className="plantuml-tool__panel-bottom">
+              <div className="plantuml-tool__status">
+                <Badge tone={validationMeta.tone}>{validationMeta.label}</Badge>
+                <span className="plantuml-tool__status-copy">{validationMeta.detail}</span>
+              </div>
 
-            <StatGrid
-              compact
-              items={[
-                { label: t("字符数", "Characters"), value: stats.chars },
-                { label: t("行数", "Lines"), value: stats.lines },
-                {
-                  label: t("图类型", "Diagram"),
-                  value: analysis.diagramType ? analysis.diagramType.toUpperCase() : "-",
-                },
-                {
-                  label: t("图块范围", "Block range"),
-                  value:
-                    analysis.startLine && analysis.endLine
-                      ? `${analysis.startLine}-${analysis.endLine}`
-                      : "-",
-                },
-              ]}
-            />
-
-            <div className="subtle-note">
-              {t(
-                "基础检查只覆盖图块边界、单图块约束和空内容；更深层的 PlantUML 语义问题，请以右侧预览结果为准。",
-                "The basic check only covers block boundaries, single-block constraints, and empty content. For deeper PlantUML syntax issues, rely on the preview result on the right.",
-              )}
+              <div className="button-row plantuml-tool__panel-actions">
+                <Button variant="ghost" size="sm" onClick={handleRestoreSample}>
+                  {t("恢复当前模板", "Restore template")}
+                </Button>
+                <Button variant="ghost" size="sm" onClick={handleCopySource} disabled={!source}>
+                  <Copy size={14} />
+                  {t("复制源码", "Copy source")}
+                </Button>
+              </div>
             </div>
           </section>
 
-          <section className="plantuml-tool__panel">
-            <div className="plantuml-tool__panel-head">
-              <span className="field__label">{t("SVG 预览", "SVG preview")}</span>
-              <span className="field__hint">{t("由官方 PlantUML 服务渲染", "Rendered by the official PlantUML service")}</span>
+          <section className="plantuml-tool__panel-card plantuml-tool__panel-card--preview">
+            <div className="plantuml-tool__panel-top">
+              <span className="plantuml-tool__panel-label">{t("Preview", "Preview")}</span>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="plantuml-tool__copy-link"
+                onClick={handleCopyPreviewUrl}
+                disabled={!previewUrl}
+              >
+                <Link2 size={14} />
+                {t("复制 URL", "Copy URL")}
+              </Button>
             </div>
 
-            <div className="plantuml-tool__status">
-              <Badge tone={previewMeta.tone}>{previewMeta.label}</Badge>
-              <span className="plantuml-tool__status-copy">{previewMeta.detail}</span>
-            </div>
-
-            {analysis.status === "idle" ? (
-              <div className="result-block plantuml-tool__empty">
+            <div className="plantuml-tool__preview-stage">
+              {analysis.status === "idle" ? (
                 <EmptyState
-                  title={t("这里会显示 SVG 预览", "SVG preview will appear here")}
+                  title={t("这里会显示图像预览", "Rendered preview will appear here")}
                   description={t(
                     "输入完整的 PlantUML 图块后，右侧会自动生成预览。",
                     "Once the PlantUML block is complete, the preview will appear here automatically.",
                   )}
                 />
-              </div>
-            ) : analysis.status === "invalid" ? (
-              <div className="result-block plantuml-tool__empty">
+              ) : analysis.status === "invalid" ? (
                 <EmptyState
                   title={t("先修正语法问题", "Fix syntax issues first")}
                   description={validationMeta.detail}
                 />
-              </div>
-            ) : previewState === "error" ? (
-              <div className="result-block plantuml-tool__empty">
+              ) : previewState === "error" ? (
                 <EmptyState
                   title={t("预览加载失败", "Preview failed to load")}
                   description={previewMeta.detail}
                 />
-              </div>
-            ) : (
-              <div className="result-block plantuml-tool__preview">
-                <div className="plantuml-tool__preview-canvas">
-                  {previewState === "loading" ? (
-                    <div className="plantuml-tool__preview-loading">
-                      {t("正在生成 SVG 预览...", "Generating SVG preview...")}
-                    </div>
-                  ) : null}
+              ) : (
+                <div className="plantuml-tool__preview-surface">
                   {previewUrl ? (
                     <img
                       key={previewUrl}
@@ -1675,41 +1960,128 @@ function PlantUmlWorkspace({ language, title }) {
                         setPreviewState("error");
                         setPreviewError(
                           t(
-                            "无法从 PlantUML Web Server 加载 SVG，请稍后重试或检查网络连接。",
-                            "Unable to load SVG from the PlantUML Web Server. Try again later or check your network connection.",
+                            "无法从 PlantUML Web Server 加载图像，请稍后重试或检查网络连接。",
+                            "Unable to load the rendered image from the PlantUML Web Server. Try again later or check your network connection.",
                           ),
                         );
                       }}
                     />
                   ) : null}
                 </div>
-              </div>
-            )}
+              )}
 
-            <div className="plantuml-tool__notes">
-              <h3>{t("使用说明", "How to use")}</h3>
-              <ul>
-                <li>
-                  {t(
-                    "预览会把当前图块内容发送到 PlantUML 渲染服务，不要输入敏感信息。",
-                    "Preview rendering sends the current diagram block to the PlantUML service, so do not paste sensitive information.",
-                  )}
-                </li>
-                <li>
-                  {t(
-                    "如果你写了多段图块，请拆开分别检查；当前编辑器只保留第一段预览工作流。",
-                    "If you have multiple diagram blocks, check them one at a time. This editor is designed around a single preview block.",
-                  )}
-                </li>
-                <li>
-                  {t(
-                    "需要离线渲染或更严格的完整语法校验时，建议配合本地 PlantUML CLI 或 IDE 插件使用。",
-                    "If you need offline rendering or stricter full syntax validation, use a local PlantUML CLI or IDE plugin alongside this page.",
-                  )}
-                </li>
-              </ul>
+              {analysis.status === "valid" && previewState === "loading" ? (
+                <div className="plantuml-tool__preview-loading">
+                  {t("正在生成预览...", "Rendering preview...")}
+                </div>
+              ) : null}
+            </div>
+
+            <div className="plantuml-tool__panel-bottom">
+              <div className="plantuml-tool__status">
+                <Badge tone={previewMeta.tone}>{previewMeta.label}</Badge>
+                <span className="plantuml-tool__status-copy">{previewMeta.detail}</span>
+              </div>
+              <p className="plantuml-tool__preview-note">{outputModeNote}</p>
             </div>
           </section>
+        </div>
+
+        <section className="plantuml-tool__reference">
+          <div className="plantuml-tool__reference-title">{t("Quick Reference", "Quick Reference")}</div>
+          <div className="plantuml-tool__reference-grid">
+            {PLANTUML_REFERENCE_ITEMS.map((item) => (
+              <div className="plantuml-tool__reference-item" key={item.code}>
+                <code>{item.code}</code>
+                <span>{item.label[language] ?? item.label.zh}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <div className="plantuml-tool__details">
+          <article className="plantuml-tool__article">
+            <div className="plantuml-tool__breadcrumb">
+              <span>{t("Toolbox", "Toolbox")}</span>
+              <span>{title}</span>
+            </div>
+
+            <section className="plantuml-tool__info-section">
+              <h3>{t("关于这个工具", "About This Tool")}</h3>
+              {aboutParagraphs.map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
+              ))}
+            </section>
+
+            <section className="plantuml-tool__info-section">
+              <h3>{t("适用场景", "Use Cases")}</h3>
+              <ul className="plantuml-tool__bullet-list">
+                {useCases.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </section>
+
+            <section className="plantuml-tool__info-section">
+              <h3>{t("如何使用", "How to Use")}</h3>
+              <ol className="plantuml-tool__step-list">
+                {howTo.map((item, index) => (
+                  <li key={item}>
+                    <span className="plantuml-tool__step-index">{index + 1}</span>
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ol>
+            </section>
+
+            <section className="plantuml-tool__faq-card">
+              <h3>{t("FAQ", "FAQ")}</h3>
+              <div className="plantuml-tool__faq-item">
+                <strong>{t("预览会上传数据吗？", "Does preview upload my data?")}</strong>
+                <p>
+                  {t(
+                    "会。右侧预览会把当前图块发送到官方 PlantUML 服务渲染，因此不要输入敏感内容。",
+                    "Yes. The preview sends the current diagram block to the official PlantUML service, so avoid sensitive content.",
+                  )}
+                </p>
+              </div>
+            </section>
+          </article>
+
+          <aside className="plantuml-tool__sidebar">
+            <section className="plantuml-tool__sidebar-card">
+              <h3>{t("渲染说明", "Render Notes")}</h3>
+              <p>
+                {t(
+                  "这个工作台优先保证输入和结构检查流畅，最终图像结果则根据你选择的输出格式从官方服务返回。",
+                  "This workbench keeps input and structural checks fast, while the final image is fetched from the official service in the selected output format.",
+                )}
+              </p>
+              <ul className="plantuml-tool__sidebar-list">
+                {renderNotes.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </section>
+
+            <section className="plantuml-tool__sidebar-card">
+              <h3>{t("相关工具", "Related Tools")}</h3>
+              <div className="plantuml-tool__related-grid">
+                {relatedTools.map((tool) => (
+                  <Button
+                    key={tool.id}
+                    as="a"
+                    href={buildPathForTool(tool.id, language)}
+                    variant="outline"
+                    size="sm"
+                    className="plantuml-tool__related-button"
+                  >
+                    {tool.label}
+                  </Button>
+                ))}
+              </div>
+            </section>
+          </aside>
         </div>
       </CardContent>
     </Card>

@@ -2278,15 +2278,83 @@ img {
 }
 
 .card--plantuml-tool {
+  gap: 0;
+  overflow: hidden;
+  border-radius: 16px;
+  border-color: rgba(15, 23, 42, 0.08);
+  background: linear-gradient(180deg, #ffffff, #fcfcfd);
+  box-shadow: 0 20px 48px rgba(15, 23, 42, 0.06);
+}
+
+.card--plantuml-tool .card__header {
+  gap: 20px;
+  padding: 28px 28px 24px;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.06);
   background:
-    radial-gradient(circle at top right, rgba(14, 165, 233, 0.08), transparent 24%),
-    radial-gradient(circle at bottom left, rgba(37, 99, 235, 0.08), transparent 28%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.97), rgba(255, 255, 255, 0.93));
+    radial-gradient(circle at top right, rgba(43, 127, 255, 0.12), transparent 26%),
+    linear-gradient(180deg, #ffffff, #fbfcff);
+}
+
+.card--plantuml-tool .card__content {
+  padding: 24px 28px 28px;
 }
 
 .plantuml-tool {
   display: grid;
-  gap: 18px;
+  gap: 20px;
+}
+
+.plantuml-tool__hero {
+  gap: 20px;
+}
+
+.plantuml-tool__hero-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.plantuml-tool__hero-copy {
+  display: grid;
+  gap: 10px;
+  max-width: 60ch;
+}
+
+.plantuml-tool__eyebrow {
+  color: #667085;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.plantuml-tool__hero-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.15;
+  color: #101828;
+}
+
+.plantuml-tool__hero-title svg {
+  color: var(--accent-strong);
+}
+
+.plantuml-tool__hero-description {
+  max-width: 62ch;
+  font-size: 0.95rem;
+  line-height: 1.7;
+}
+
+.plantuml-tool__hero-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(92px, 1fr));
+  gap: 10px;
+  min-width: 310px;
 }
 
 .plantuml-tool__badges {
@@ -2295,33 +2363,154 @@ img {
   gap: 8px;
 }
 
-.plantuml-tool__layout {
+.plantuml-tool__hero-stat {
   display: grid;
-  grid-template-columns: minmax(320px, 1.05fr) minmax(0, 0.95fr);
-  gap: 18px;
-  align-items: start;
-}
-
-.plantuml-tool__panel {
-  display: grid;
-  gap: 16px;
-  padding: 18px;
-  border-radius: 18px;
+  gap: 6px;
+  padding: 12px 14px;
+  border-radius: 12px;
   border: 1px solid rgba(15, 23, 42, 0.08);
-  background: rgba(255, 255, 255, 0.94);
-  box-shadow: var(--shadow-soft);
+  background: rgba(249, 250, 251, 0.92);
 }
 
-.plantuml-tool__panel-head,
-.plantuml-tool__status {
+.plantuml-tool__hero-stat span {
+  color: #667085;
+  font-size: 0.75rem;
+}
+
+.plantuml-tool__hero-stat strong {
+  color: #101828;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.plantuml-tool__toolbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
 }
 
+.plantuml-tool__toolbar-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.plantuml-tool__toolbar-group--end {
+  margin-left: auto;
+}
+
+.plantuml-tool__template-select.input {
+  min-width: 156px;
+  background: #ffffff;
+  border-color: rgba(15, 23, 42, 0.1);
+  box-shadow: none;
+}
+
+.plantuml-tool__format-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 10px;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  background: #f3f4f6;
+}
+
+.plantuml-tool__format-button {
+  min-width: 48px;
+  height: 28px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #667085;
+  cursor: pointer;
+  font-size: 0.75rem;
+  font-weight: 600;
+  transition:
+    background 0.18s ease,
+    color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.plantuml-tool__format-button--active {
+  background: #ffffff;
+  color: #101828;
+  box-shadow:
+    0 1px 3px rgba(16, 24, 40, 0.1),
+    0 1px 2px rgba(16, 24, 40, 0.08);
+}
+
+.plantuml-tool__render-button.button {
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 10px;
+}
+
+.plantuml-tool__shortcut {
+  margin-left: 4px;
+  padding-left: 8px;
+  border-left: 1px solid rgba(255, 255, 255, 0.22);
+  font-size: 0.72rem;
+  opacity: 0.72;
+}
+
+.plantuml-tool__icon-button.button {
+  border-radius: 10px;
+  color: #4a5565;
+}
+
+.plantuml-tool__icon-button.button:hover {
+  background: #f3f4f6;
+}
+
+.plantuml-tool__workspace {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.plantuml-tool__panel-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 592px;
+  overflow: hidden;
+  border-radius: 14px;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  background: #ffffff;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.05);
+}
+
+.plantuml-tool__panel-top,
+.plantuml-tool__status,
+.plantuml-tool__breadcrumb {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.plantuml-tool__panel-top {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  background: #f9fafb;
+}
+
+.plantuml-tool__panel-label {
+  color: #4a5565;
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.plantuml-tool__panel-meta {
+  color: #99a1af;
+  font-size: 0.75rem;
+}
+
 .plantuml-tool__status {
   justify-content: flex-start;
+  align-items: flex-start;
   flex-wrap: wrap;
 }
 
@@ -2332,98 +2521,331 @@ img {
 }
 
 .plantuml-tool__editor.textarea {
-  min-height: 420px;
+  flex: 1;
+  min-height: 488px;
+  padding: 18px 16px;
+  border: 0;
+  border-radius: 0;
+  background: #101828;
+  color: #e5f7ee;
+  box-shadow: none;
+  line-height: 1.65;
   resize: vertical;
 }
 
-.plantuml-tool__actions {
-  align-items: center;
+.plantuml-tool__editor.textarea:focus {
+  border: 0;
+  box-shadow: inset 0 0 0 1px rgba(43, 127, 255, 0.28);
 }
 
-.plantuml-tool__preview.result-block,
-.plantuml-tool__empty.result-block {
-  min-height: 420px;
-  padding: 16px;
-  border-radius: 18px;
-  border-color: rgba(15, 23, 42, 0.1);
-  background:
-    linear-gradient(180deg, rgba(248, 250, 252, 0.95), rgba(255, 255, 255, 0.98)),
-    linear-gradient(90deg, rgba(37, 99, 235, 0.04), transparent);
+.plantuml-tool__editor.textarea::placeholder {
+  color: rgba(5, 223, 114, 0.55);
 }
 
-.plantuml-tool__empty.result-block {
+.plantuml-tool__panel-bottom {
   display: grid;
-  place-items: center;
+  gap: 12px;
+  padding: 12px 14px 14px;
+  border-top: 1px solid rgba(15, 23, 42, 0.08);
+  background: #ffffff;
 }
 
-.plantuml-tool__preview {
-  overflow: auto;
+.plantuml-tool__panel-actions {
+  justify-content: flex-start;
 }
 
-.plantuml-tool__preview-canvas {
+.plantuml-tool__copy-link.button {
+  min-height: auto;
+  padding: 0;
+  color: var(--accent);
+}
+
+.plantuml-tool__copy-link.button:hover {
+  background: transparent;
+  color: var(--accent-strong);
+}
+
+.plantuml-tool__preview-stage {
   position: relative;
-  min-height: 388px;
+  flex: 1;
+  min-height: 488px;
+  overflow: auto;
+  background: #ffffff;
   display: grid;
   place-items: center;
-  padding: 18px;
-  border-radius: 14px;
-  border: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+.plantuml-tool__preview-surface {
+  width: 100%;
+  min-height: inherit;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px;
   background:
-    linear-gradient(135deg, rgba(255, 255, 255, 0.98), rgba(248, 250, 252, 0.98)),
-    repeating-linear-gradient(
-      45deg,
-      rgba(148, 163, 184, 0.05),
-      rgba(148, 163, 184, 0.05) 12px,
-      transparent 12px,
-      transparent 24px
-    );
+    radial-gradient(circle at top, rgba(37, 99, 235, 0.05), transparent 34%),
+    #ffffff;
+}
+
+.plantuml-tool__preview-stage .empty-state {
+  max-width: 360px;
 }
 
 .plantuml-tool__preview-loading {
   position: absolute;
-  inset: 16px;
+  inset: 18px;
   display: grid;
   place-items: center;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.78);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.82);
   color: var(--text-muted);
   font-size: 0.9375rem;
-  backdrop-filter: blur(2px);
+  backdrop-filter: blur(3px);
 }
 
 .plantuml-tool__preview-image {
   display: block;
-  width: 100%;
   max-width: 100%;
+  width: auto;
   height: auto;
-  border-radius: 10px;
+  max-height: 100%;
   background: #ffffff;
-  transition: opacity 0.18s ease;
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s ease;
 }
 
 .plantuml-tool__preview-image--loading {
-  opacity: 0.42;
+  opacity: 0.32;
+  transform: scale(0.995);
 }
 
-.plantuml-tool__notes {
-  display: grid;
-  gap: 8px;
-}
-
-.plantuml-tool__notes h3 {
+.plantuml-tool__preview-note {
   margin: 0;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  line-height: 1.6;
+}
+
+.plantuml-tool__reference {
+  display: grid;
+  gap: 14px;
+  padding: 18px 20px;
+  border-radius: 14px;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  background: #ffffff;
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.04);
+}
+
+.plantuml-tool__reference-title {
+  color: #364153;
+  font-size: 1.05rem;
+  font-weight: 500;
+}
+
+.plantuml-tool__reference-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px 24px;
+}
+
+.plantuml-tool__reference-item {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  line-height: 1.65;
+}
+
+.plantuml-tool__reference-item code {
+  padding: 0;
+  background: transparent;
+  color: #155dfc;
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  white-space: nowrap;
+}
+
+.plantuml-tool__details {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 290px;
+  gap: 32px;
+  align-items: start;
+}
+
+.plantuml-tool__article {
+  display: grid;
+  gap: 28px;
+}
+
+.plantuml-tool__breadcrumb {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+.plantuml-tool__breadcrumb span {
+  display: inline-flex;
+  align-items: center;
+}
+
+.plantuml-tool__breadcrumb span + span::before {
+  content: "/";
+  margin-right: 8px;
+  color: #d1d5db;
+}
+
+.plantuml-tool__info-section,
+.plantuml-tool__sidebar-card,
+.plantuml-tool__faq-item {
+  display: grid;
+  gap: 12px;
+}
+
+.plantuml-tool__info-section h3,
+.plantuml-tool__faq-card h3,
+.plantuml-tool__sidebar-card h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  color: #101828;
+}
+
+.plantuml-tool__info-section p,
+.plantuml-tool__faq-item p,
+.plantuml-tool__sidebar-card p {
+  margin: 0;
+  color: var(--text-muted);
+  line-height: 1.8;
+}
+
+.plantuml-tool__bullet-list,
+.plantuml-tool__sidebar-list,
+.plantuml-tool__step-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.plantuml-tool__bullet-list,
+.plantuml-tool__sidebar-list {
+  display: grid;
+  gap: 10px;
+}
+
+.plantuml-tool__bullet-list li,
+.plantuml-tool__sidebar-list li {
+  position: relative;
+  padding-left: 16px;
+  color: var(--text-muted);
+  line-height: 1.75;
+}
+
+.plantuml-tool__bullet-list li::before,
+.plantuml-tool__sidebar-list li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.72em;
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: #d1d5dc;
+}
+
+.plantuml-tool__step-list {
+  display: grid;
+  gap: 12px;
+}
+
+.plantuml-tool__step-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  color: var(--text-muted);
+  line-height: 1.75;
+}
+
+.plantuml-tool__step-index {
+  display: inline-flex;
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: #f3f4f6;
+  color: #6a7282;
+  font-size: 0.75rem;
+}
+
+.plantuml-tool__faq-card {
+  display: grid;
+  gap: 14px;
+  padding: 18px 20px;
+  border-radius: 14px;
+  border: 1px solid #f1f3f5;
+  background: rgba(249, 250, 251, 0.84);
+}
+
+.plantuml-tool__faq-item strong {
+  color: #1e2939;
   font-size: 0.95rem;
 }
 
-.plantuml-tool__notes ul {
-  margin: 0;
-  padding-left: 1.2rem;
-  color: var(--text-muted);
-  line-height: 1.7;
+.plantuml-tool__sidebar {
+  display: grid;
+  gap: 18px;
 }
 
-.plantuml-tool__notes li + li {
-  margin-top: 8px;
+.plantuml-tool__sidebar-card {
+  padding: 18px 18px 20px;
+  border-radius: 14px;
+  border: 1px solid #f1f3f5;
+  background: rgba(249, 250, 251, 0.82);
+}
+
+.plantuml-tool__related-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.plantuml-tool__related-button.button {
+  border-radius: 10px;
+  background: #ffffff;
+}
+
+@media (max-width: 640px) {
+  .card--plantuml-tool .card__header,
+  .card--plantuml-tool .card__content {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .plantuml-tool__hero-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .plantuml-tool__toolbar-group {
+    width: 100%;
+  }
+
+  .plantuml-tool__template-select.input,
+  .plantuml-tool__render-button.button {
+    width: 100%;
+  }
+
+  .plantuml-tool__panel-top {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .plantuml-tool__copy-link.button {
+    justify-content: flex-start;
+  }
 }
 
 .card--word-pdf-tool {
@@ -4822,20 +5244,6 @@ img {
     flex: 1 1 calc(50% - 4px);
   }
 
-  .plantuml-tool__layout {
-    grid-template-columns: 1fr;
-  }
-
-  .plantuml-tool__panel-head,
-  .plantuml-tool__status {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .plantuml-tool__actions .button {
-    flex: 1 1 calc(50% - 4px);
-  }
-
   .json-editor__editor-board {
     min-height: 420px;
   }
@@ -4844,11 +5252,44 @@ img {
     min-height: 420px;
   }
 
-  .plantuml-tool__preview.result-block,
-  .plantuml-tool__empty.result-block,
+  .card--plantuml-tool .card__header,
+  .card--plantuml-tool .card__content {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+
+  .plantuml-tool__hero-head,
+  .plantuml-tool__toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .plantuml-tool__hero-stats {
+    min-width: 0;
+  }
+
+  .plantuml-tool__toolbar-group--end {
+    margin-left: 0;
+  }
+
+  .plantuml-tool__workspace,
+  .plantuml-tool__details,
+  .plantuml-tool__reference-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .plantuml-tool__status {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .plantuml-tool__panel-card {
+    min-height: auto;
+  }
+
   .plantuml-tool__editor.textarea,
-  .plantuml-tool__preview-canvas {
-    min-height: 320px;
+  .plantuml-tool__preview-stage {
+    min-height: 340px;
   }
 
   .text-dedup__header .button {
