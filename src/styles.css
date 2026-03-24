@@ -1208,6 +1208,14 @@ img {
   line-height: 1.5;
 }
 
+.tool-workspace > .card > .card__header > .card__title {
+  display: none;
+}
+
+.tool-workspace > .invisible-chars-card > .card__header > .invisible-chars-card__title {
+  display: inline-flex;
+}
+
 .card__content {
   padding: 0 24px 24px;
 }
