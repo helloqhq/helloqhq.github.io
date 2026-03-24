@@ -331,6 +331,14 @@ const TOOL_DEFINITIONS = [
     tags: ["plantuml", "uml", "diagram", "editor", "preview", "语法检查", "时序图"],
   },
   {
+    id: "mermaid-editor",
+    slug: "mermaid-editor",
+    name: { zh: "Mermaid编辑器", en: "Mermaid Editor" },
+    categoryId: "text-docs",
+    rendererId: "text",
+    tags: ["mermaid", "diagram", "flowchart", "sequence", "class", "editor", "preview", "流程图", "时序图"],
+  },
+  {
     id: "markdown-to-pdf",
     slug: "markdown-to-pdf",
     name: { zh: "Markdown转PDF", en: "Markdown to PDF" },
@@ -1101,7 +1109,7 @@ const TOOL_SEO_OVERRIDES = {
         "查看基础语法检查结果，并根据提示修复缺少起止标记或空图块等问题。",
         "等待右侧 SVG 预览刷新，确认结构后继续复制源码或进入相关工具。",
       ],
-      relatedToolIds: ["markdown", "drawing-board", "text-to-image"],
+      relatedToolIds: ["mermaid-editor", "markdown", "text-to-image"],
     },
     en: {
       metaDescription: "PlantUML Editor online tool with basic syntax checks, SVG preview, and browser-based UML source editing for quick diagram iteration.",
@@ -1119,7 +1127,45 @@ const TOOL_SEO_OVERRIDES = {
         "Review the basic syntax feedback and fix missing markers, mismatched end tags, or empty diagram bodies.",
         "Wait for the SVG preview to refresh, then copy the source or move into related tools for the next step.",
       ],
-      relatedToolIds: ["markdown", "drawing-board", "text-to-image"],
+      relatedToolIds: ["mermaid-editor", "markdown", "text-to-image"],
+    },
+  },
+  "mermaid-editor": {
+    zh: {
+      metaDescription: "Mermaid 编辑器在线工具，支持本地编写 Mermaid 图源码、预览流程图/时序图/类图，并导出 PNG 或 SVG。",
+      intro: [
+        "Mermaid 编辑器把源码编写、模板切换和图形预览放在同一页面里，适合快速试画流程图、时序图、类图和状态图。",
+        "当前版本直接在浏览器里使用 Mermaid 本地渲染，不依赖第三方图形服务，适合对隐私和响应速度有要求的文档编写场景。",
+      ],
+      useCases: [
+        "给技术方案、接口说明和知识库补一张轻量流程图，并即时确认节点关系。",
+        "在 PR、评审文档或项目周报里快速绘制时序图或状态图，无需切换到单独桌面软件。",
+        "把 Mermaid 草图整理好后，再继续进入 Markdown、PlantUML 或文本类工具完善交付内容。",
+      ],
+      steps: [
+        "选择模板或直接粘贴 Mermaid 源码，在左侧编辑器中完成修改。",
+        "点击 Render 或使用快捷键刷新右侧预览，确认布局和连线效果。",
+        "按需要导出 PNG / SVG，或复制源码继续用于文档与仓库说明。",
+      ],
+      relatedToolIds: ["plantuml-editor", "markdown", "text-diff"],
+    },
+    en: {
+      metaDescription: "Mermaid Editor online tool for writing Mermaid source locally, previewing flowcharts, sequence diagrams, and class diagrams, and exporting PNG or SVG.",
+      intro: [
+        "Mermaid Editor keeps source editing, template switching, and live diagram preview in the same workspace for fast flowchart, sequence, class, and state diagram drafting.",
+        "This version renders directly in the browser with the local Mermaid runtime, so it does not rely on a third-party diagram service and fits privacy-sensitive documentation workflows.",
+      ],
+      useCases: [
+        "Add lightweight diagrams to architecture notes, API docs, and knowledge base pages while checking node relationships immediately.",
+        "Create sequence or state diagrams quickly for pull requests, technical reviews, or weekly project updates without switching to separate desktop software.",
+        "Clean up Mermaid drafts here, then continue into Markdown, PlantUML, or text tools to finish the delivery flow.",
+      ],
+      steps: [
+        "Pick a template or paste Mermaid source and edit it in the left-side workspace.",
+        "Press Render or use the shortcut to refresh the preview and verify layout and connections.",
+        "Export PNG or SVG when ready, or copy the source for your docs and repositories.",
+      ],
+      relatedToolIds: ["plantuml-editor", "markdown", "text-diff"],
     },
   },
   "markdown-to-pdf": {

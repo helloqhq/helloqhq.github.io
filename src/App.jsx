@@ -252,6 +252,7 @@ const TOOL_ICONS = {
   "case-convert": Type,
   markdown: FileText,
   "plantuml-editor": FileCode,
+  "mermaid-editor": FileCode,
   "markdown-to-pdf": FileText,
   "markdown-to-word": FileText,
   "word-to-pdf": FileText,

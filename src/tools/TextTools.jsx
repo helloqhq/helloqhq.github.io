@@ -60,6 +60,7 @@ import {
   textStats,
   textToAscii,
 } from "../lib/tool-utils";
+import { MermaidWorkspace } from "./MermaidWorkspace";
 
 const MARKDOWN_SAMPLES = {
   zh: `# Markdown Editor
@@ -2808,6 +2809,10 @@ export function TextTools({ tool, language }) {
 
   if (tool.id === "plantuml-editor") {
     return <PlantUmlWorkspace language={language} title={tool.name[language]} />;
+  }
+
+  if (tool.id === "mermaid-editor") {
+    return <MermaidWorkspace language={language} title={tool.name[language]} />;
   }
 
   if (tool.id === "markdown" || tool.id === "markdown-to-pdf" || tool.id === "markdown-to-word") {

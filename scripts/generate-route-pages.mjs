@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import {
   buildMeta,
@@ -34,6 +34,20 @@ function createGoogleTag() {
 
 function ensureDir(target) {
   mkdirSync(target, { recursive: true });
+}
+
+function writeTextFile(target, content) {
+  try {
+    if (readFileSync(target, "utf8") === content) {
+      return;
+    }
+  } catch {
+    // Fall through to replace the file when it does not exist or is unreadable.
+  }
+
+  const tempTarget = `${target}.tmp-${process.pid}-${Date.now()}`;
+  writeFileSync(tempTarget, content, { encoding: "utf8", mode: 0o644 });
+  renameSync(tempTarget, target);
 }
 
 function escapeHtml(value) {
@@ -176,7 +190,7 @@ for (const path of renderPaths) {
 
   const target = path === "/" ? resolve(cwd, "index.html") : resolve(cwd, `.${path}`, "index.html");
   ensureDir(dirname(target));
-  writeFileSync(target, html, "utf8");
+  writeTextFile(target, html);
 }
 
 for (const path of aliasPaths) {
@@ -195,16 +209,15 @@ for (const path of aliasPaths) {
 
   const target = path === "/" ? resolve(cwd, "index.html") : resolve(cwd, `.${path}`, "index.html");
   ensureDir(dirname(target));
-  writeFileSync(target, html, "utf8");
+  writeTextFile(target, html);
 }
 
 const publicDir = resolve(cwd, "public");
 ensureDir(publicDir);
 
-writeFileSync(
+writeTextFile(
   resolve(publicDir, "robots.txt"),
   `User-agent: *\nAllow: /\n\nSitemap: ${new URL("/sitemap.xml", siteUrl).toString()}\n`,
-  "utf8",
 );
 
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
@@ -218,9 +231,9 @@ ${sitemapPaths
 </urlset>
 `;
 
-writeFileSync(resolve(publicDir, "sitemap.xml"), sitemap, "utf8");
+writeTextFile(resolve(publicDir, "sitemap.xml"), sitemap);
 
-writeFileSync(
+writeTextFile(
   resolve(publicDir, "favicon.svg"),
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
   <defs>
@@ -235,5 +248,4 @@ writeFileSync(
   <path d="M40 54l-7 7m7 0l-7-7" stroke="#eff6ff" stroke-width="5" stroke-linecap="round" />
   <path d="M60 54l7 7m-7 0l7-7" stroke="#eff6ff" stroke-width="5" stroke-linecap="round" />
 </svg>`,
-  "utf8",
 );
