@@ -1426,7 +1426,7 @@ function InvisibleCharsWorkspace({ language }) {
   );
 }
 
-function PlantUmlWorkspace({ language, title }) {
+function PlantUmlWorkspace({ language }) {
   const toast = useToast();
   const t = (zh, en) => (language === "en" ? en : zh);
   const templates = useMemo(() => getPlantUmlTemplates(language), [language]);
@@ -1723,13 +1723,6 @@ function PlantUmlWorkspace({ language, title }) {
       <CardHeader className="plantuml-tool__hero">
         <div className="plantuml-tool__hero-head">
           <div className="plantuml-tool__hero-copy">
-            <div className="plantuml-tool__eyebrow">
-              {t("Text Tools / PlantUML Workspace", "Text Tools / PlantUML Workspace")}
-            </div>
-            <CardTitle className="plantuml-tool__hero-title">
-              <SquareCode size={18} />
-              {title}
-            </CardTitle>
             <CardDescription className="plantuml-tool__hero-description">
               {t(
                 "在浏览器中编辑 PlantUML 源码，先做基础语法检查，再通过官方 PlantUML Web Server 生成 SVG / PNG 预览。",
@@ -2679,7 +2672,7 @@ export function TextTools({ tool, language }) {
   }
 
   if (tool.id === "plantuml-editor") {
-    return <PlantUmlWorkspace language={language} title={tool.name[language]} />;
+    return <PlantUmlWorkspace language={language} />;
   }
 
   if (tool.id === "mermaid-editor") {

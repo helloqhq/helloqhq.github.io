@@ -2317,31 +2317,8 @@ img {
 
 .plantuml-tool__hero-copy {
   display: grid;
-  gap: 10px;
+  gap: 0;
   max-width: 60ch;
-}
-
-.plantuml-tool__eyebrow {
-  color: #667085;
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.plantuml-tool__hero-title {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 0;
-  font-size: 1.75rem;
-  font-weight: 600;
-  line-height: 1.15;
-  color: #101828;
-}
-
-.plantuml-tool__hero-title svg {
-  color: var(--accent-strong);
 }
 
 .plantuml-tool__hero-description {
