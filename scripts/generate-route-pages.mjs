@@ -66,7 +66,7 @@ function createAlternates(alternates = []) {
   return alternates
     .map(
       ({ hreflang, href }) =>
-        `    <link rel="alternate" hreflang="${escapeHtml(hreflang)}" href="${escapeHtml(href)}" />`,
+        `    <link rel="alternate" hreflang="${escapeHtml(hreflang)}" href="${escapeHtml(href)}" data-seo-managed="alternate" />`,
     )
     .join("\n");
 }
@@ -75,7 +75,7 @@ function createSchemaBlocks(schemaBlocks = []) {
   return schemaBlocks
     .map(
       (block) =>
-        `    <script type="application/ld+json">${escapeScript(JSON.stringify(block))}</script>`,
+        `    <script type="application/ld+json" data-seo-managed="json-ld">${escapeScript(JSON.stringify(block))}</script>`,
     )
     .join("\n");
 }

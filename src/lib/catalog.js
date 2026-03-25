@@ -1270,6 +1270,7 @@ function mergeSeoContent(base, override = {}) {
     useCases: override.useCases ?? base.useCases,
     steps: override.steps ?? base.steps,
     faq: override.faq ?? base.faq,
+    faqSchema: override.faqSchema ?? base.faqSchema,
     relatedToolIds: override.relatedToolIds ?? base.relatedToolIds,
   };
 }
@@ -1318,6 +1319,7 @@ function buildDefaultToolSeo(tool, language) {
       q: fillTemplate(entry.q, values),
       a: fillTemplate(entry.a, values),
     })),
+    faqSchema: false,
     relatedToolIds: getDefaultRelatedToolIds(tool),
   };
 }

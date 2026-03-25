@@ -124,7 +124,9 @@ function buildToolSchemas(route, language, canonicalUrl, description) {
     blocks.push(breadcrumb);
   }
 
-  if (seo?.faq?.length) {
+  // Keep FAQ content visible on-page, but only emit FAQPage schema for pages
+  // that are explicitly approved to carry it.
+  if (seo?.faqSchema && seo?.faq?.length) {
     blocks.push({
       "@context": "https://schema.org",
       "@type": "FAQPage",
@@ -366,9 +368,14 @@ function upsertLink(rel, href) {
   el.setAttribute("href", href);
 }
 
-function replaceManagedHeadElements(kind, items, createElement) {
+function replaceManagedHeadElements(kind, items, createElement, fallbackSelector = "") {
+  const selectors = [`[data-seo-managed="${kind}"]`];
+  if (fallbackSelector) {
+    selectors.push(fallbackSelector);
+  }
+
   document.head
-    .querySelectorAll(`[data-seo-managed="${kind}"]`)
+    .querySelectorAll(selectors.join(", "))
     .forEach((el) => el.remove());
 
   items.forEach((item) => {
@@ -406,20 +413,30 @@ export function applyMeta(route, language = DEFAULT_LANGUAGE) {
     removeMeta("google-site-verification");
   }
 
-  replaceManagedHeadElements("alternate", meta.alternates || [], ({ hreflang, href }) => {
-    const el = document.createElement("link");
-    el.setAttribute("rel", "alternate");
-    el.setAttribute("hreflang", hreflang);
-    el.setAttribute("href", href);
-    return el;
-  });
+  replaceManagedHeadElements(
+    "alternate",
+    meta.alternates || [],
+    ({ hreflang, href }) => {
+      const el = document.createElement("link");
+      el.setAttribute("rel", "alternate");
+      el.setAttribute("hreflang", hreflang);
+      el.setAttribute("href", href);
+      return el;
+    },
+    'link[rel="alternate"][hreflang]',
+  );
 
-  replaceManagedHeadElements("json-ld", meta.schemaBlocks || [], (block) => {
-    const el = document.createElement("script");
-    el.type = "application/ld+json";
-    el.textContent = JSON.stringify(block);
-    return el;
-  });
+  replaceManagedHeadElements(
+    "json-ld",
+    meta.schemaBlocks || [],
+    (block) => {
+      const el = document.createElement("script");
+      el.type = "application/ld+json";
+      el.textContent = JSON.stringify(block);
+      return el;
+    },
+    'script[type="application/ld+json"]',
+  );
 
   return meta;
 }
