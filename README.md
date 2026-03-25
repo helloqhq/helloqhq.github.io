@@ -168,6 +168,41 @@ npm run generate:routes
 
 一般不需要手动执行；只有在你想单独刷新静态页面骨架时，才需要单独运行这个命令。
 
+## SEO 规则
+
+后续修改页面 SEO、JSON-LD 或静态路由生成逻辑时，必须遵守下面这些规则，避免再次出现 `FAQPage` 重复和 Search Console 噪音问题。
+
+### 1. FAQ 内容和 FAQ schema 分开管理
+
+- 页面里可以保留对用户可见的 FAQ 文案。
+- 不允许因为页面上有 FAQ 区块，就默认输出 `FAQPage` 结构化数据。
+- 当前仓库的工具页默认 `faqSchema: false`，只有明确评估后才允许显式开启。
+
+### 2. 同一页面的结构化数据只能有一份
+
+- 静态生成的 JSON-LD 和运行时更新的 JSON-LD 不能重复叠加。
+- `scripts/generate-route-pages.mjs` 生成的 `application/ld+json` 必须带 `data-seo-managed`。
+- `src/lib/seo.js` 中运行时更新 head 时，必须先清理旧的受管节点，再插入新的节点。
+
+### 3. 只在确实需要时输出 schema
+
+- 工具页默认保留 `SoftwareApplication` 和 `BreadcrumbList`。
+- `FAQPage` 只能用于明确批准的页面，不能全站批量套模板。
+- 如果 FAQ 文案在多个工具页高度复用，不要给这些页面加 `FAQPage`。
+
+### 4. 校验以最终渲染 DOM 为准
+
+- 不能只检查生成后的静态 HTML。
+- 每次改 SEO 逻辑后，都要检查浏览器渲染后的 `document.head`。
+- 至少确认当前页和一次前端路由切换后，`script[type="application/ld+json"]` 的数量和类型都正确，没有重复残留。
+
+### 5. 改动后的最低验证要求
+
+- 运行 `npm run build`
+- 抽查目标页面生成产物中的 JSON-LD
+- 在浏览器里打开目标页面，确认最终 head 中没有重复 schema
+- 如果涉及 FAQ，确认工具页默认不再输出 `FAQPage`
+
 ## 常用命令
 
 ```bash
