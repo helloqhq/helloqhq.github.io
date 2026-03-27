@@ -71,6 +71,15 @@ function escapeHtml(value) {
     .replaceAll('"', "&quot;");
 }
 
+function escapeXml(value) {
+  return String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&apos;");
+}
+
 function escapeScript(value) {
   return String(value).replaceAll("</script", "<\\/script");
 }
@@ -639,7 +648,7 @@ const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 ${sitemapPaths
   .map((path) => {
     const absolute = new URL(path, siteUrl).toString();
-    return `  <url><loc>${absolute}</loc></url>`;
+    return `  <url><loc>${escapeXml(absolute)}</loc></url>`;
   })
   .join("\n")}
 </urlset>
