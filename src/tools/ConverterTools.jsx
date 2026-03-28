@@ -157,9 +157,6 @@ export function ConverterTools({ tool, language }) {
       if (tool.id === "timestamp") {
         setOutput(action === "to" ? String(toTimestamp(text)) : fromTimestamp(text, "ms"));
       }
-      if (tool.id === "unix-time") {
-        setOutput(action === "to" ? String(Math.floor(toTimestamp(text) / 1000)) : fromTimestamp(text, "s"));
-      }
       toast(t("处理成功", "Completed"), "success");
     } catch (error) {
       toast(error.message || t("处理失败", "Action failed"), "error");
@@ -260,7 +257,7 @@ export function ConverterTools({ tool, language }) {
           </>
         ) : null}
 
-        {(tool.id === "timestamp" || tool.id === "unix-time") && (
+        {tool.id === "timestamp" && (
           <Field label={t("输入内容", "Input")}>
             <Textarea mono size="lg" value={text} onChange={(event) => setText(event.target.value)} />
           </Field>
@@ -294,18 +291,6 @@ export function ConverterTools({ tool, language }) {
         {tool.id === "timestamp" ? (
           <div className="button-row">
             <Button onClick={() => run("to")}>{t("转时间戳", "To timestamp")}</Button>
-            <Button variant="outline" onClick={() => run("from")}>
-              {t("转日期", "To date")}
-            </Button>
-            <Button variant="outline" onClick={clearOutput}>
-              {t("清空结果", "Clear output")}
-            </Button>
-          </div>
-        ) : null}
-
-        {tool.id === "unix-time" ? (
-          <div className="button-row">
-            <Button onClick={() => run("to")}>{t("转 Unix 秒", "To Unix seconds")}</Button>
             <Button variant="outline" onClick={() => run("from")}>
               {t("转日期", "To date")}
             </Button>

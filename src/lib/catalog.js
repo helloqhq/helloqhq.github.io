@@ -387,14 +387,6 @@ const TOOL_DEFINITIONS = [
     tags: ["timestamp", "date", "时间戳", "日期"],
   },
   {
-    id: "unix-time",
-    slug: "unix-time-converter",
-    name: { zh: "Unix时间戳转换", en: "Unix Time Converter" },
-    categoryId: "numeric",
-    rendererId: "converters",
-    tags: ["unix", "timestamp", "date", "时间戳", "日期"],
-  },
-  {
     id: "base-convert",
     slug: "base-converter",
     name: { zh: "进制转换", en: "Base Converter" },

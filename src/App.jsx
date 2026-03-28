@@ -270,7 +270,6 @@ const TOOL_ICONS = {
   color: Palette,
   "rgb-hex": Palette,
   timestamp: Clock,
-  "unix-time": Clock,
   "base-convert": Binary,
   "image-base64": ImageIcon,
   "storage-converter": HardDrive,
