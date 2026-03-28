@@ -850,7 +850,9 @@ function MainContent({ route, language, onNavigate, immersiveMode }) {
     return (
       <div className="tool-workspace">
         <ToolRenderer key={route.tool.id} tool={route.tool} language={language} />
-        <ToolSeoContent tool={route.tool} language={language} onNavigate={onNavigate} />
+        {!immersiveMode ? (
+          <ToolSeoContent tool={route.tool} language={language} onNavigate={onNavigate} />
+        ) : null}
       </div>
     );
   }
@@ -921,6 +923,12 @@ function AppInner() {
   }, [defaultHomeTool.categoryId, route, language]);
 
   useEffect(() => {
+    if (route.type !== "tool" && immersiveMode) {
+      setImmersiveMode(false);
+    }
+  }, [route.type, immersiveMode]);
+
+  useEffect(() => {
     window.localStorage.setItem(STORAGE_KEYS.language, language);
   }, [language]);
 
@@ -981,6 +989,8 @@ function AppInner() {
   }, [search]);
 
   const activeWorkspaceTool = route.type === "tool" ? route.tool : null;
+  const canUseImmersiveMode = Boolean(activeWorkspaceTool);
+  const isImmersiveMode = canUseImmersiveMode && immersiveMode;
 
   function scrollToTop() {
     scrollPageToTop();
@@ -1020,7 +1030,7 @@ function AppInner() {
   const scrollTopLabel = language === "en" ? "Back to top" : "回到顶部";
   return (
     <div className="app-shell">
-      {!immersiveMode ? (
+      {!isImmersiveMode ? (
         <header className="site-header">
           <div className="site-header__inner">
             <div className="site-brand">
@@ -1061,15 +1071,17 @@ function AppInner() {
               >
                 <Search size={16} />
               </Button>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="header-icon-button"
-                onClick={() => setImmersiveMode(true)}
-                title={language === "en" ? "Immersive mode" : "沉浸模式"}
-              >
-                <Maximize2 size={18} />
-              </Button>
+              {canUseImmersiveMode ? (
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="header-icon-button"
+                  onClick={() => setImmersiveMode(true)}
+                  title={language === "en" ? "Immersive mode" : "沉浸模式"}
+                >
+                  <Maximize2 size={18} />
+                </Button>
+              ) : null}
               <InternalButtonLink
                 variant="ghost"
                 size="sm"
@@ -1100,7 +1112,7 @@ function AppInner() {
       ) : null}
 
       <div className="content-frame">
-        {!immersiveMode ? (
+        {!isImmersiveMode ? (
           <aside className={`sidebar ${sidebarOpen ? "" : "sidebar--collapsed"}`}>
             {CATEGORIES.map((category) => {
               const Icon = CATEGORY_ICONS[category.id] || FileText;
@@ -1151,7 +1163,7 @@ function AppInner() {
 
         <main className={`main-column ${route.type === "home" ? "main-column--home" : ""}`.trim()}>
           {route.type === "page" ? (
-            immersiveMode ? (
+            isImmersiveMode ? (
               <div className="page-banner page-banner--immersive">
                 <div className="page-banner__title">
                   <Button
@@ -1179,9 +1191,9 @@ function AppInner() {
               </div>
             )
           ) : activeWorkspaceTool ? (
-            <div className={`page-banner ${immersiveMode ? "page-banner--immersive" : ""} page-banner--tool`.trim()}>
+            <div className={`page-banner ${isImmersiveMode ? "page-banner--immersive" : ""} page-banner--tool`.trim()}>
               <div className="page-banner__title">
-                {immersiveMode ? (
+                {isImmersiveMode ? (
                   <Button
                     variant="outline"
                     size="icon"
@@ -1198,11 +1210,11 @@ function AppInner() {
               </div>
             </div>
           ) : null}
-          <MainContent route={route} language={language} onNavigate={navigate} immersiveMode={immersiveMode} />
+          <MainContent route={route} language={language} onNavigate={navigate} immersiveMode={isImmersiveMode} />
         </main>
       </div>
 
-      {!immersiveMode ? (
+      {!isImmersiveMode ? (
         <footer className="site-footer">
           <div className="site-footer__inner">
             <div className="site-footer__links">
