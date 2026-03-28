@@ -1,0 +1,4 @@
+interface:
+  display_name: "前端专家"
+  short_description: "前端改版技能：先规划确认，再实现、构建并询问是否提交"
+  default_prompt: "使用 $frontend-expert 先阅读相关代码并给出方案，待我确认后再实现；完成后自动构建并询问是否执行 git commit。"
