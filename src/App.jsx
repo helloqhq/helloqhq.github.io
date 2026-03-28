@@ -3,6 +3,7 @@ import {
   Search,
   PanelLeftClose,
   PanelLeftOpen,
+  ArrowUp,
   Globe,
   Maximize2,
   Minimize2,
@@ -327,6 +328,45 @@ function getStoredValue(key, fallback) {
 
 function isCompactViewport() {
   return typeof window !== "undefined" && window.innerWidth <= 760;
+}
+
+function getScrollTopThreshold() {
+  if (typeof window === "undefined") {
+    return 280;
+  }
+  return Math.min(560, Math.max(280, window.innerHeight * 0.6));
+}
+
+function shouldReduceMotion() {
+  return (
+    typeof window !== "undefined" &&
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+}
+
+function shouldShowScrollTopButton() {
+  if (typeof window === "undefined") {
+    return false;
+  }
+  const scrollHeight = Math.max(
+    document.body?.scrollHeight || 0,
+    document.documentElement?.scrollHeight || 0,
+  );
+  const maxScrollableDistance = scrollHeight - window.innerHeight;
+  const threshold = getScrollTopThreshold();
+  const scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
+  return maxScrollableDistance > threshold && scrollTop > threshold;
+}
+
+function scrollPageToTop() {
+  if (typeof window === "undefined") {
+    return;
+  }
+  window.scrollTo({
+    top: 0,
+    behavior: shouldReduceMotion() ? "auto" : "smooth",
+  });
 }
 
 function getToolIcon(tool) {
@@ -840,6 +880,7 @@ function AppInner() {
   const [mobileSearch, setMobileSearch] = useState(false);
   const [immersiveMode, setImmersiveMode] = useState(() => getStoredValue(STORAGE_KEYS.immersive, "false") === "true");
   const [openCategory, setOpenCategory] = useState(route.type === "tool" ? route.tool.categoryId : defaultHomeTool.categoryId);
+  const [showScrollTop, setShowScrollTop] = useState(() => shouldShowScrollTopButton());
 
   useEffect(() => {
     function syncRoute(pathname) {
@@ -899,6 +940,28 @@ function AppInner() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
+  useEffect(() => {
+    function syncScrollTopVisibility() {
+      const nextVisible = shouldShowScrollTopButton();
+      setShowScrollTop((current) => (current === nextVisible ? current : nextVisible));
+    }
+
+    syncScrollTopVisibility();
+    window.addEventListener("scroll", syncScrollTopVisibility, { passive: true });
+    window.addEventListener("resize", syncScrollTopVisibility);
+    return () => {
+      window.removeEventListener("scroll", syncScrollTopVisibility);
+      window.removeEventListener("resize", syncScrollTopVisibility);
+    };
+  }, []);
+
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(() => {
+      setShowScrollTop(shouldShowScrollTopButton());
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [route.pathname]);
+
   const searchResults = useMemo(() => {
     if (!search.trim()) {
       return ALL_TOOLS.slice(0, 18);
@@ -919,6 +982,11 @@ function AppInner() {
 
   const activeWorkspaceTool = route.type === "tool" ? route.tool : null;
 
+  function scrollToTop() {
+    scrollPageToTop();
+    setShowScrollTop(false);
+  }
+
   function navigate(path) {
     const target = path.endsWith("/") || path === "/" ? path : `${path}/`;
     const nextRoute = resolveRoute(target);
@@ -929,7 +997,7 @@ function AppInner() {
     window.history.pushState({}, "", target);
     setRoute(nextRoute);
     setLanguage(nextRoute.language);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    scrollToTop();
     setSearch("");
     setMobileSearch(false);
     if (isCompactViewport()) {
@@ -949,6 +1017,7 @@ function AppInner() {
     : route.type === "page"
       ? PAGE_ICONS[route.page.id] || FileText
       : FileText;
+  const scrollTopLabel = language === "en" ? "Back to top" : "回到顶部";
   return (
     <div className="app-shell">
       {!immersiveMode ? (
@@ -1187,6 +1256,20 @@ function AppInner() {
           )}
         </div>
       </Modal>
+
+      <Button
+        type="button"
+        variant="outline"
+        size="icon"
+        className={`scroll-top-button ${showScrollTop ? "scroll-top-button--visible" : ""}`.trim()}
+        onClick={scrollToTop}
+        title={scrollTopLabel}
+        aria-label={scrollTopLabel}
+        aria-hidden={!showScrollTop}
+        tabIndex={showScrollTop ? 0 : -1}
+      >
+        <ArrowUp size={18} />
+      </Button>
     </div>
   );
 }
