@@ -59,6 +59,14 @@ const TOOL_DEFINITIONS = [
     tags: ["json", "editor", "path", "validate", "编辑", "校验"],
   },
   {
+    id: "xml-editor",
+    slug: "xml-editor",
+    name: { zh: "XML编辑器", en: "XML Editor" },
+    categoryId: "data-json",
+    rendererId: "xml",
+    tags: ["xml", "editor", "formatter", "validate", "节点", "编辑", "校验"],
+  },
+  {
     id: "json-sort",
     slug: "json-sort",
     name: { zh: "JSON排序", en: "JSON Sort" },
@@ -1052,6 +1060,44 @@ const TOOL_SEO_OVERRIDES = {
         "Export the cleaned result or continue into JSON Diff, Sort, or code generation tools.",
       ],
       relatedToolIds: ["json", "json-diff", "json-sort"],
+    },
+  },
+  "xml-editor": {
+    zh: {
+      metaDescription: "XML 编辑器在线工具，支持浏览器内格式化、压缩、语法校验和节点路径查看，适合接口样例与配置文件整理。",
+      intro: [
+        "XML 编辑器提供一个轻量文本工作区，用来直接修改 XML 内容、检查语法结构，并查看元素与属性路径。",
+        "它适合接口样例修订、配置文件整理和排查格式错误这类需要快速编辑、即时验证的浏览器内场景。",
+      ],
+      useCases: [
+        "整理接口请求或响应中的 XML 样例，快速确认标签闭合、属性和值是否正确。",
+        "对配置文件做格式化、压缩和局部修订，减少在 IDE 与浏览器之间切换。",
+        "通过路径列表定位元素、属性和文本节点，便于联调时快速解释结构层级。",
+      ],
+      steps: [
+        "粘贴 XML、导入文件，或先加载示例内容开始修改。",
+        "使用格式化、压缩和校验操作确认结构有效，再结合路径搜索定位目标节点。",
+        "复制或下载整理后的 XML，继续用于接口联调、文档示例和配置交付。",
+      ],
+      relatedToolIds: ["json-editor", "json-xml", "json"],
+    },
+    en: {
+      metaDescription: "XML Editor online tool for formatting, minifying, validating, and inspecting XML node paths directly in the browser.",
+      intro: [
+        "XML Editor gives you a lightweight browser workspace for updating XML text, checking syntax, and browsing element or attribute paths.",
+        "It fits API sample cleanup, config file edits, and quick parsing checks when you want immediate feedback without opening a full IDE.",
+      ],
+      useCases: [
+        "Clean up request or response XML samples and verify that tags, attributes, and values stay valid.",
+        "Format, minify, and revise configuration files without switching between multiple tools.",
+        "Inspect node paths for elements, attributes, and text content during debugging or documentation work.",
+      ],
+      steps: [
+        "Paste XML, import a file, or start from the example content.",
+        "Run format, minify, and validation actions, then use path search to inspect target nodes.",
+        "Copy or download the cleaned XML for API debugging, docs, or config delivery.",
+      ],
+      relatedToolIds: ["json-editor", "json-xml", "json"],
     },
   },
   "json-diff": {

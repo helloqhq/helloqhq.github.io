@@ -28,4 +28,5 @@ export const STORAGE_KEYS = {
   language: "online-toolbox.language",
   immersive: "online-toolbox.immersive",
   jsonEditorDraft: "online-toolbox.json-editor-draft",
+  xmlEditorDraft: "online-toolbox.xml-editor-draft",
 };

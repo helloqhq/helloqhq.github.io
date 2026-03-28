@@ -87,6 +87,7 @@ import { NetworkTools } from "./tools/NetworkTools";
 import { ColorTools } from "./tools/ColorTools";
 import { FibonacciTool } from "./tools/FibonacciTool";
 import { MediaTools } from "./tools/MediaTools";
+import { XmlTools } from "./tools/XmlTools";
 
 const HOME_TOOL_ID = "json";
 const HOME_FEATURED_TOOL_IDS = [
@@ -227,6 +228,7 @@ const HOME_BENEFITS = [
 const TOOL_ICONS = {
   json: FileJson,
   "json-editor": Pen,
+  "xml-editor": FileCode,
   "json-sort": ArrowUpDown,
   "json-diff": GitCompare,
   "json-xml": FileCode,
@@ -425,6 +427,9 @@ function ToolRenderer({ tool, language }) {
   const rendererId = tool.rendererId || tool.categoryId;
   if (rendererId === "json") {
     return <JsonTools {...props} />;
+  }
+  if (rendererId === "xml") {
+    return <XmlTools {...props} />;
   }
   if (rendererId === "encoding") {
     return <EncodingTools {...props} />;

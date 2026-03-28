@@ -4239,6 +4239,17 @@ img {
   overflow: auto;
 }
 
+.json-editor__empty {
+  padding: 12px;
+  border: 1px dashed rgba(0, 0, 0, 0.12);
+  border-radius: var(--radius-sm);
+  background: #fbfbfc;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  text-align: center;
+}
+
 .json-editor__path-item {
   display: grid;
   gap: 6px;

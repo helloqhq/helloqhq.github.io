@@ -1,4 +1,11 @@
 const BASE32_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+const XML_NODE_TYPES = {
+  element: 1,
+  text: 3,
+  cdata: 4,
+  processingInstruction: 7,
+  comment: 8,
+};
 
 export function copyText(value) {
   return navigator.clipboard.writeText(value);
@@ -102,6 +109,28 @@ function positionToLineColumn(input, position) {
   return { line, column };
 }
 
+function lineColumnToOffset(input, lineNumber, columnNumber) {
+  const safeLine = Math.max(1, Number(lineNumber) || 1);
+  const safeColumn = Math.max(1, Number(columnNumber) || 1);
+  let line = 1;
+  let column = 1;
+
+  for (let index = 0; index < input.length; index += 1) {
+    if (line === safeLine && column === safeColumn) {
+      return index;
+    }
+
+    if (input[index] === "\n") {
+      line += 1;
+      column = 1;
+    } else {
+      column += 1;
+    }
+  }
+
+  return input.length;
+}
+
 function extractJsonErrorMeta(input, message) {
   const positionMatch = /position\s+(\d+)/i.exec(message);
   const lineColumnMatch = /line\s+(\d+)\s+column\s+(\d+)/i.exec(message);
@@ -162,6 +191,181 @@ export function analyzeJsonInput(input) {
       column: meta.column,
     };
   }
+}
+
+function getXmlDeclaration(input) {
+  const source = String(input ?? "").trimStart();
+  const match = source.match(/^<\?xml[\s\S]*?\?>/i);
+  return match ? match[0] : "";
+}
+
+function getXmlParserError(document) {
+  const parserError =
+    document?.getElementsByTagName?.("parsererror")?.[0] ||
+    document?.querySelector?.("parsererror");
+
+  if (!parserError) {
+    return "";
+  }
+
+  return String(parserError.textContent || "")
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .join(" ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function extractXmlErrorMeta(input, message) {
+  const patterns = [
+    /line\s+(\d+)\s+at\s+column\s+(\d+)/i,
+    /line\s+(\d+)\s*,\s*column\s+(\d+)/i,
+    /line\s+(\d+)\s+column\s+(\d+)/i,
+  ];
+
+  let line = null;
+  let column = null;
+
+  for (const pattern of patterns) {
+    const match = pattern.exec(message);
+    if (match) {
+      line = Number(match[1]);
+      column = Number(match[2]);
+      break;
+    }
+  }
+
+  return {
+    line,
+    column,
+    position: line && column ? lineColumnToOffset(input, line, column) : null,
+  };
+}
+
+function createXmlError(message) {
+  const detail = message || "Invalid XML input.";
+  return new Error(detail);
+}
+
+function stripXmlWhitespaceNodes(node) {
+  if (!node?.childNodes?.length) {
+    return;
+  }
+
+  Array.from(node.childNodes).forEach((child) => {
+    if (
+      child.nodeType === XML_NODE_TYPES.text &&
+      !String(child.nodeValue || "").trim()
+    ) {
+      child.parentNode?.removeChild(child);
+      return;
+    }
+
+    stripXmlWhitespaceNodes(child);
+  });
+}
+
+function serializeXmlDocument(document, declaration = "") {
+  const serializer = new XMLSerializer();
+  const body = serializer
+    .serializeToString(document)
+    .replace(/^\s*<\?xml[\s\S]*?\?>\s*/i, "")
+    .trim();
+
+  return declaration ? `${declaration}\n${body}` : body;
+}
+
+function prettyPrintXml(serialized, indentUnit = "  ") {
+  const source = String(serialized ?? "").trim();
+  if (!source) {
+    return "";
+  }
+
+  const declarationMatch = source.match(/^(<\?xml[\s\S]*?\?>)\s*/i);
+  const declaration = declarationMatch ? declarationMatch[1] : "";
+  const body = declarationMatch ? source.slice(declarationMatch[0].length).trim() : source;
+  const normalized = body
+    .replace(/>\s*</g, "><")
+    .replace(/(>)(<)(\/*)/g, "$1\n$2$3");
+
+  const output = [];
+  let depth = 0;
+
+  normalized.split("\n").forEach((line) => {
+    const trimmed = line.trim();
+    if (!trimmed) {
+      return;
+    }
+
+    if (/^<\//.test(trimmed)) {
+      depth = Math.max(0, depth - 1);
+    }
+
+    output.push(`${indentUnit.repeat(depth)}${trimmed}`);
+
+    if (
+      /^<[^!?/][^>]*>$/.test(trimmed) &&
+      !/\/>$/.test(trimmed) &&
+      !trimmed.includes("</")
+    ) {
+      depth += 1;
+    }
+  });
+
+  return declaration ? `${declaration}\n${output.join("\n")}` : output.join("\n");
+}
+
+function summarizeXmlValue(value, maxLength = 80) {
+  const text = String(value ?? "")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  return truncateText(text, maxLength);
+}
+
+export function analyzeXmlInput(input) {
+  const source = String(input ?? "");
+
+  if (!source.trim()) {
+    return {
+      valid: false,
+      parsed: null,
+      error: null,
+      message: "",
+      position: null,
+      line: null,
+      column: null,
+    };
+  }
+
+  const parser = new DOMParser();
+  const document = parser.parseFromString(source, "application/xml");
+  const errorMessage = getXmlParserError(document);
+
+  if (!errorMessage) {
+    return {
+      valid: true,
+      parsed: document,
+      error: null,
+      message: "",
+      position: null,
+      line: null,
+      column: null,
+    };
+  }
+
+  const meta = extractXmlErrorMeta(source, errorMessage);
+
+  return {
+    valid: false,
+    parsed: null,
+    error: createXmlError(errorMessage),
+    message: errorMessage,
+    position: meta.position,
+    line: meta.line,
+    column: meta.column,
+  };
 }
 
 export function summarizeJsonNode(value, maxLength = 80) {
@@ -253,6 +457,33 @@ function xmlEscape(value) {
     .replaceAll('"', "&quot;");
 }
 
+function getXmlElementPathSegment(name, index, total) {
+  return total > 1 ? `${name}[${index}]` : name;
+}
+
+function buildXmlElementPreview(element) {
+  const attributes = Array.from(element.attributes || []);
+  const childElements = Array.from(element.children || []);
+  const directText = Array.from(element.childNodes || [])
+    .filter((child) => child.nodeType === XML_NODE_TYPES.text && String(child.nodeValue || "").trim())
+    .map((child) => String(child.nodeValue || "").trim())
+    .join(" ");
+
+  if (directText && !childElements.length) {
+    return summarizeXmlValue(directText);
+  }
+
+  const parts = [];
+  if (attributes.length) {
+    parts.push(`${attributes.length} attrs`);
+  }
+  if (childElements.length) {
+    parts.push(`${childElements.length} children`);
+  }
+
+  return parts.length ? parts.join(" · ") : "Empty element";
+}
+
 export function jsonToXml(value, rootName = "root") {
   function convert(node, name) {
     if (Array.isArray(node)) {
@@ -268,6 +499,157 @@ export function jsonToXml(value, rootName = "root") {
   }
 
   return `<?xml version="1.0" encoding="UTF-8"?>\n${convert(value, rootName)}`;
+}
+
+export function formatXml(input, indentUnit = "  ") {
+  const analysis = analyzeXmlInput(input);
+  if (!analysis.valid || !analysis.parsed) {
+    throw analysis.error || createXmlError(analysis.message || "Invalid XML input.");
+  }
+
+  const nextDocument = analysis.parsed.cloneNode(true);
+  stripXmlWhitespaceNodes(nextDocument);
+  return prettyPrintXml(
+    serializeXmlDocument(nextDocument, getXmlDeclaration(input)),
+    indentUnit,
+  );
+}
+
+export function minifyXml(input) {
+  const analysis = analyzeXmlInput(input);
+  if (!analysis.valid || !analysis.parsed) {
+    throw analysis.error || createXmlError(analysis.message || "Invalid XML input.");
+  }
+
+  const nextDocument = analysis.parsed.cloneNode(true);
+  stripXmlWhitespaceNodes(nextDocument);
+  return serializeXmlDocument(nextDocument, getXmlDeclaration(input));
+}
+
+export function flattenXmlPaths(document) {
+  const root = document?.documentElement;
+  if (!root) {
+    return [];
+  }
+
+  const serializer = new XMLSerializer();
+  const nodes = [];
+
+  function pushNode(node) {
+    nodes.push({
+      id: node.path,
+      ...node,
+    });
+  }
+
+  function visitElement(element, path, depth) {
+    pushNode({
+      path,
+      key: element.tagName,
+      depth,
+      type: "element",
+      preview: buildXmlElementPreview(element),
+      valueSnippet: summarizeXmlValue(serializer.serializeToString(element)),
+      value: prettyPrintXml(serializer.serializeToString(element)),
+    });
+
+    Array.from(element.attributes || []).forEach((attribute) => {
+      pushNode({
+        path: `${path}/@${attribute.name}`,
+        key: attribute.name,
+        depth: depth + 1,
+        type: "attribute",
+        preview: summarizeXmlValue(attribute.value),
+        valueSnippet: summarizeXmlValue(attribute.value),
+        value: `${attribute.name}="${attribute.value}"`,
+      });
+    });
+
+    const childElements = Array.from(element.children || []);
+    const siblingTotals = childElements.reduce((map, child) => {
+      map.set(child.tagName, (map.get(child.tagName) || 0) + 1);
+      return map;
+    }, new Map());
+    const siblingIndex = new Map();
+    let textIndex = 0;
+    let commentIndex = 0;
+
+    Array.from(element.childNodes || []).forEach((child) => {
+      if (child.nodeType === XML_NODE_TYPES.element) {
+        const index = (siblingIndex.get(child.tagName) || 0) + 1;
+        siblingIndex.set(child.tagName, index);
+        visitElement(
+          child,
+          `${path}/${getXmlElementPathSegment(child.tagName, index, siblingTotals.get(child.tagName) || 1)}`,
+          depth + 1,
+        );
+        return;
+      }
+
+      if (child.nodeType === XML_NODE_TYPES.text) {
+        const text = String(child.nodeValue || "").trim();
+        if (!text) {
+          return;
+        }
+        textIndex += 1;
+        pushNode({
+          path: `${path}/text()[${textIndex}]`,
+          key: "#text",
+          depth: depth + 1,
+          type: "text",
+          preview: summarizeXmlValue(text),
+          valueSnippet: summarizeXmlValue(text),
+          value: text,
+        });
+        return;
+      }
+
+      if (child.nodeType === XML_NODE_TYPES.cdata) {
+        textIndex += 1;
+        const text = String(child.nodeValue || "");
+        pushNode({
+          path: `${path}/cdata()[${textIndex}]`,
+          key: "#cdata",
+          depth: depth + 1,
+          type: "cdata",
+          preview: summarizeXmlValue(text),
+          valueSnippet: summarizeXmlValue(text),
+          value: `<![CDATA[${text}]]>`,
+        });
+        return;
+      }
+
+      if (child.nodeType === XML_NODE_TYPES.comment) {
+        commentIndex += 1;
+        const text = String(child.nodeValue || "");
+        pushNode({
+          path: `${path}/comment()[${commentIndex}]`,
+          key: "#comment",
+          depth: depth + 1,
+          type: "comment",
+          preview: summarizeXmlValue(text),
+          valueSnippet: summarizeXmlValue(text),
+          value: `<!--${text}-->`,
+        });
+        return;
+      }
+
+      if (child.nodeType === XML_NODE_TYPES.processingInstruction) {
+        pushNode({
+          path: `${path}/processing-instruction()`,
+          key: child.nodeName,
+          depth: depth + 1,
+          type: "instruction",
+          preview: summarizeXmlValue(child.nodeValue || ""),
+          valueSnippet: summarizeXmlValue(child.nodeValue || ""),
+          value: `<?${child.nodeName} ${child.nodeValue || ""}?>`,
+        });
+      }
+    });
+  }
+
+  visitElement(root, `/${root.tagName}`, 0);
+  return nodes;
 }
 
 export function jsonToCsv(value) {
