@@ -974,11 +974,12 @@ function AppInner() {
     return () => window.cancelAnimationFrame(frame);
   }, [route.pathname]);
 
+  const trimmedSearch = search.trim();
   const searchResults = useMemo(() => {
-    if (!search.trim()) {
+    if (!trimmedSearch) {
       return ALL_TOOLS.slice(0, 18);
     }
-    const keyword = search.trim().toLowerCase();
+    const keyword = trimmedSearch.toLowerCase();
     return ALL_TOOLS.filter((tool) => {
       const category = CATEGORY_BY_ID[tool.categoryId];
       return (
@@ -990,7 +991,38 @@ function AppInner() {
         tool.tags?.some((tag) => tag.toLowerCase().includes(keyword))
       );
     }).slice(0, 18);
-  }, [search]);
+  }, [trimmedSearch]);
+
+  const searchRequestEmailHref = useMemo(() => {
+    const emailChannel = CONTACT_CONTENT[language].channels.find((channel) => channel.href.startsWith("mailto:"));
+    const emailAddress = emailChannel?.href.replace(/^mailto:/i, "") || "helloqhq123@gmail.com";
+    const subject = language === "en"
+      ? `Tool request: ${trimmedSearch || "new tool"}`
+      : `工具补充申请：${trimmedSearch || "新工具"}`;
+    const body = language === "en"
+      ? [
+          "Hi admin,",
+          "",
+          "I could not find the tool I need on UTool.",
+          `Requested keyword: ${trimmedSearch || "(not provided)"}`,
+          "",
+          "Use case:",
+          "Expected input:",
+          "Expected output:",
+        ].join("\n")
+      : [
+          "管理员你好，",
+          "",
+          "我在 U途工具里没有找到需要的工具。",
+          `搜索关键词：${trimmedSearch || "未填写"}`,
+          "",
+          "使用场景：",
+          "期望输入：",
+          "期望输出：",
+        ].join("\n");
+
+    return `mailto:${emailAddress}?${new URLSearchParams({ subject, body }).toString()}`;
+  }, [language, trimmedSearch]);
 
   const activeWorkspaceTool = route.type === "tool" ? route.tool : null;
   const canUseImmersiveMode = Boolean(activeWorkspaceTool);
@@ -1265,9 +1297,17 @@ function AppInner() {
               })()
             ))
           ) : (
-            <div className="empty-state">
+            <div className="empty-state empty-state--search">
               <h3>{language === "en" ? "No tools found" : "未找到相关工具"}</h3>
-              <p>{language === "en" ? "Try another keyword." : "换个关键词试试。"}</p>
+              <p>
+                {language === "en"
+                  ? "Try another keyword, or email the admin to request a new tool."
+                  : "换个关键词试试，或者发邮件通知管理员补充工具。"}
+              </p>
+              <Button as="a" className="empty-state__action" href={searchRequestEmailHref} variant="outline">
+                <Mail size={16} />
+                <span>{language === "en" ? "Request by email" : "发邮件申请补充"}</span>
+              </Button>
             </div>
           )}
         </div>

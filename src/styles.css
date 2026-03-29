@@ -1548,6 +1548,19 @@ img {
   color: var(--text-muted);
 }
 
+.empty-state--search {
+  display: grid;
+  gap: 14px;
+  justify-items: center;
+}
+
+.empty-state__action {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+}
+
 .article-section + .article-section {
   margin-top: 0;
 }
