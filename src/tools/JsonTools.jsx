@@ -1465,6 +1465,44 @@ export function JsonTools({ tool, language }) {
       { label: t("行数", "Lines"), value: input ? input.split(/\r?\n/).length : 0 },
     ];
 
+    if (tool.id === "jwt") {
+      const trimmedInput = input.trim();
+      const segments = trimmedInput ? trimmedInput.split(".").filter(Boolean).length : 0;
+
+      try {
+        parseJwtToken(trimmedInput, t);
+        return {
+          valid: true,
+          stats: [
+            ...baseStats,
+            {
+              label: t("分段", "Segments"),
+              value: segments,
+            },
+            {
+              label: t("状态", "Status"),
+              value: t("JWT 可解析", "JWT ready to decode"),
+            },
+          ],
+        };
+      } catch (error) {
+        return {
+          valid: false,
+          stats: [
+            ...baseStats,
+            {
+              label: t("分段", "Segments"),
+              value: segments,
+            },
+            {
+              label: t("状态", "Status"),
+              value: trimmedInput ? t("JWT 格式无效", "Invalid JWT format") : t("空输入", "Empty"),
+            },
+          ],
+        };
+      }
+    }
+
     try {
       const parsed = safeJsonParse(input);
       return {
@@ -1681,12 +1719,15 @@ export function JsonTools({ tool, language }) {
   );
 }
 
-function decodeJwt(token, language) {
-  const t = (zh, en) => (language === "en" ? en : zh);
-  const parts = token.split(".");
-  if (parts.length < 2) {
-    throw new Error(t("请输入有效的 JWT", "Enter a valid JWT"));
+function parseJwtToken(token, t) {
+  const normalizedToken = token.trim();
+  const invalidError = () => new Error(t("请输入有效的 JWT", "Enter a valid JWT"));
+  const parts = normalizedToken.split(".");
+
+  if (parts.length < 2 || !parts[0] || !parts[1]) {
+    throw invalidError();
   }
+
   const parsePart = (part) =>
     JSON.parse(
       decodeURIComponent(
@@ -1696,8 +1737,20 @@ function decodeJwt(token, language) {
           .join(""),
       ),
     );
-  const header = parsePart(parts[0]);
-  const payload = parsePart(parts[1]);
+
+  try {
+    return {
+      header: parsePart(parts[0]),
+      payload: parsePart(parts[1]),
+    };
+  } catch (error) {
+    throw invalidError();
+  }
+}
+
+function decodeJwt(token, language) {
+  const t = (zh, en) => (language === "en" ? en : zh);
+  const { header, payload } = parseJwtToken(token, t);
   return JSON.stringify(
     {
       header,
