@@ -52,6 +52,8 @@ const SAMPLE_JSON = `{
   "features": ["json", "text", "image"]
 }`;
 
+const SAMPLE_JWT = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1dG9vbC1kZW1vIiwicm9sZSI6InRlc3RlciIsInNjb3BlIjpbInJlYWQ6cHJvZmlsZSIsImRlYnVnOnRva2VuIl0sImV4cCI6MTg5MzQ1NjAwMH0.signature-demo";
+
 const JSON_EDITOR_SAMPLE = `{
   "project": {
     "name": "U途工具",
@@ -128,6 +130,10 @@ function getStoredJsonEditorDraft() {
     return null;
   }
   return window.localStorage.getItem(STORAGE_KEYS.jsonEditorDraft);
+}
+
+function getInitialJsonToolInput(toolId) {
+  return toolId === "jwt" ? SAMPLE_JWT : SAMPLE_JSON;
 }
 
 function getInitialJsonEditorInput() {
@@ -1446,7 +1452,7 @@ function JsonEditorWorkspace({ language }) {
 
 export function JsonTools({ tool, language }) {
   const toast = useToast();
-  const [input, setInput] = useState(SAMPLE_JSON);
+  const [input, setInput] = useState(() => getInitialJsonToolInput(tool.id));
   const [output, setOutput] = useState("");
   const [typeName, setTypeName] = useState("ToolData");
   const [lastOutputKind, setLastOutputKind] = useState("json");
@@ -1595,6 +1601,11 @@ export function JsonTools({ tool, language }) {
                 "在一个工作台中完成 JSON 格式化、视图、压缩、转义与反转义。",
                 "Format, inspect, minify, escape and unescape JSON in one workspace.",
               )
+            : tool.id === "jwt"
+              ? t(
+                  "本地解析 JWT 的 header、payload 与过期时间，适合认证联调和 token 排查。",
+                  "Decode JWT header, payload, and expiration locally for auth debugging and token inspection.",
+                )
             : t(
                 "针对 JSON 数据提供格式化、校验、结构化转换与代码生成能力。",
                 "Format, validate and transform JSON into readable structures or starter code.",
@@ -1612,13 +1623,24 @@ export function JsonTools({ tool, language }) {
         )}
 
         <Field
-          label={tool.id === "json" ? t("输入内容", "Input") : t("输入 JSON", "Input JSON")}
+          label={
+            tool.id === "json"
+              ? t("输入内容", "Input")
+              : tool.id === "jwt"
+                ? t("输入 JWT", "Input JWT")
+                : t("输入 JSON", "Input JSON")
+          }
           hint={
             tool.id === "json"
               ? t(
                   "支持 JSON 对象、数组，或需要转义的普通文本。",
                   "Supports JSON objects, arrays, or plain text that needs escaping.",
                 )
+              : tool.id === "jwt"
+                ? t(
+                    "粘贴完整 JWT 字符串，通常为 `header.payload.signature` 格式。当前工具只做解码展示，不校验签名。",
+                    "Paste the full JWT string, usually in `header.payload.signature` format. This tool decodes for inspection only and does not verify signatures.",
+                  )
               : t("可粘贴对象或对象数组。", "Paste an object or an array of objects.")
           }
         >

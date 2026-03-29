@@ -197,10 +197,10 @@ const TOOL_DEFINITIONS = [
   {
     id: "jwt",
     slug: "jwt-tool",
-    name: { zh: "JWT加密/解密", en: "JWT Tool" },
+    name: { zh: "JWT解析", en: "JWT Decoder" },
     categoryId: "security",
     rendererId: "json",
-    tags: ["jwt", "token", "auth", "json web token", "令牌", "认证"],
+    tags: ["jwt", "token", "auth", "json web token", "令牌", "认证", "decode", "parse", "解码", "解析"],
   },
   {
     id: "hash",
@@ -1016,6 +1016,72 @@ const COMMON_FAQ = {
 };
 
 const TOOL_SEO_OVERRIDES = {
+  jwt: {
+    zh: {
+      metaDescription: "JWT 解析在线工具，支持本地解码 header 与 payload、查看声明字段和过期时间，适合认证联调与 token 排查。",
+      intro: [
+        "JWT 解析工具用于在浏览器里快速查看 token 的 header、payload 和过期时间，方便排查认证流程中的声明字段与上下文信息。",
+        "当前页面侧重本地解码与可读化展示，不会验证签名，也不会重新生成或签发 token，适合调试时先快速确认内容是否正确。",
+      ],
+      useCases: [
+        "检查登录或接口联调中的 JWT，确认 issuer、subject、audience、role 等声明字段是否符合预期。",
+        "在排查鉴权问题时快速查看 exp 等时间字段，判断 token 是否过期或上下文是否写错。",
+        "把 token 内容留在本地浏览器里查看，减少将测试凭据粘贴到第三方平台的需要。",
+      ],
+      steps: [
+        "粘贴完整 JWT 字符串，通常为 `header.payload.signature` 格式。",
+        "点击“解析 JWT”，查看格式化后的 header、payload 和过期时间字段。",
+        "按需复制结果，继续结合 JSON、Base64 或哈希工具完成后续排查。",
+      ],
+      faq: [
+        {
+          q: "JWT解析 会上传我的 token 吗？",
+          a: "除非页面明确说明需要网络请求，当前解析逻辑默认只在浏览器本地运行。",
+        },
+        {
+          q: "JWT解析 会校验签名吗？",
+          a: "当前工具主要用于解码与查看可读内容，不会验证签名，也不会重新签发 JWT。",
+        },
+        {
+          q: "什么时候适合使用 JWT解析？",
+          a: "当你需要联调登录态、核对声明字段、检查 payload 内容或确认 token 是否过期时，这个工具最合适。",
+        },
+      ],
+      relatedToolIds: ["json", "base64", "hash"],
+    },
+    en: {
+      metaDescription: "JWT Decoder online tool for locally decoding header and payload, inspecting claims, and checking expiration during auth debugging.",
+      intro: [
+        "JWT Decoder helps you inspect a token header, payload, and expiration timestamp directly in the browser so auth claims stay easy to review during debugging.",
+        "This page focuses on local decoding and readable output. It does not verify the signature and does not mint or re-sign tokens, which keeps the workflow aligned with quick inspection tasks.",
+      ],
+      useCases: [
+        "Inspect JWTs from login or API flows and verify claims such as issuer, subject, audience, role, or custom fields.",
+        "Check `exp` and related time-based claims while debugging auth failures, expired sessions, or mismatched environments.",
+        "Review token contents locally in the browser instead of pasting staging credentials into third-party sites.",
+      ],
+      steps: [
+        "Paste the full JWT string, usually in `header.payload.signature` format.",
+        "Click `Decode JWT` to inspect the formatted header, payload, and expiration field.",
+        "Copy the decoded result or continue into JSON, Base64, or hash tools for the next debugging step.",
+      ],
+      faq: [
+        {
+          q: "Does JWT Decoder upload my token?",
+          a: "Unless the page explicitly says a network request is required, the decoding flow runs locally in your browser.",
+        },
+        {
+          q: "Does JWT Decoder verify signatures?",
+          a: "No. This tool is for decoding and readable inspection only. It does not validate signatures or issue new JWTs.",
+        },
+        {
+          q: "When should I use JWT Decoder?",
+          a: "Use it when you need to inspect claims, confirm payload content, or check whether a token has expired during auth debugging.",
+        },
+      ],
+      relatedToolIds: ["json", "base64", "hash"],
+    },
+  },
   "json-editor": {
     zh: {
       metaDescription: "JSON 编辑器在线工具，支持路径定位、结构校验、格式整理和字段编辑，适合接口联调与样例修订。",
