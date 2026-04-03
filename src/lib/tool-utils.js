@@ -881,16 +881,52 @@ export function decodeBase32(input) {
   return new TextDecoder().decode(new Uint8Array(bytes));
 }
 
-export function textToUnicode(input) {
+function formatUnicodeEscape(codePoint) {
+  if (codePoint <= 0xffff) {
+    return `\\u${codePoint.toString(16).padStart(4, "0")}`;
+  }
+
+  const normalized = codePoint - 0x10000;
+  const high = 0xd800 + (normalized >> 10);
+  const low = 0xdc00 + (normalized & 0x3ff);
+  return `\\u${high.toString(16).padStart(4, "0")}\\u${low.toString(16).padStart(4, "0")}`;
+}
+
+export function textToUnicode(input, { preserveAscii = false } = {}) {
   return Array.from(input)
-    .map((char) => `\\u${char.charCodeAt(0).toString(16).padStart(4, "0")}`)
+    .map((char) => {
+      const codePoint = char.codePointAt(0);
+
+      if (preserveAscii && codePoint <= 0x7f) {
+        return char;
+      }
+
+      return formatUnicodeEscape(codePoint);
+    })
     .join("");
 }
 
 export function unicodeToText(input) {
-  return input.replace(/\\u([0-9a-fA-F]{4})/g, (_, code) =>
-    String.fromCharCode(parseInt(code, 16)),
-  );
+  return input
+    .replace(/\\u\{([0-9a-fA-F]{1,6})\}/g, (match, code) => {
+      const codePoint = parseInt(code, 16);
+      if (codePoint > 0x10ffff) {
+        return match;
+      }
+      return String.fromCodePoint(codePoint);
+    })
+    .replace(
+      /\\u(d[89abAB][0-9a-fA-F]{2})\\u(d[cdefCDEF][0-9a-fA-F]{2})/g,
+      (_, high, low) => {
+        const highCode = parseInt(high, 16);
+        const lowCode = parseInt(low, 16);
+        const codePoint = (highCode - 0xd800) * 0x400 + (lowCode - 0xdc00) + 0x10000;
+        return String.fromCodePoint(codePoint);
+      },
+    )
+    .replace(/\\u([0-9a-fA-F]{4})/g, (_, code) =>
+      String.fromCharCode(parseInt(code, 16)),
+    );
 }
 
 export function encodeHtmlEntities(input) {

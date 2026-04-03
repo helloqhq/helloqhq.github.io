@@ -42,7 +42,9 @@ import {
   readFileAsText,
   safeJsonParse,
   sortJsonValue,
+  textToUnicode,
   unescapeJsonString,
+  unicodeToText,
 } from "../lib/tool-utils";
 
 const SAMPLE_JSON = `{
@@ -1546,6 +1548,19 @@ export function JsonTools({ tool, language }) {
           ? typeof value === "string"
             ? "text"
             : "json"
+          : outputKind === "text-or-json"
+            ? (() => {
+                if (typeof value !== "string") {
+                  return "json";
+                }
+
+                try {
+                  safeJsonParse(value);
+                  return "json";
+                } catch {
+                  return "text";
+                }
+              })()
           : outputKind;
       setOutput(typeof value === "string" ? value : JSON.stringify(value, null, 2));
       setLastOutputKind(nextOutputKind);
@@ -1609,6 +1624,12 @@ export function JsonTools({ tool, language }) {
       [t("校验", "Validate"), () => formatJson(input, 2), "json"],
       [t("转义", "Escape"), () => escapeJsonString(input), "text"],
       [t("反转义", "Unescape"), () => unescapeJsonString(input), "detect"],
+      [
+        t("中文转 Unicode", "Text to Unicode"),
+        () => textToUnicode(input, { preserveAscii: true }),
+        "text-or-json",
+      ],
+      [t("Unicode 转中文", "Unicode to Text"), () => unicodeToText(input), "text-or-json"],
     ],
     "json-sort": [
       [
@@ -1636,8 +1657,8 @@ export function JsonTools({ tool, language }) {
         <CardDescription>
           {tool.id === "json"
             ? t(
-                "在一个工作台中完成 JSON 格式化、视图、压缩、转义与反转义。",
-                "Format, inspect, minify, escape and unescape JSON in one workspace.",
+                "在一个工作台中完成 JSON 格式化、视图、压缩、转义、反转义和 Unicode 互转。",
+                "Format, inspect, minify, escape, unescape, and convert Unicode in one workspace.",
               )
             : tool.id === "jwt"
               ? t(
@@ -1671,8 +1692,8 @@ export function JsonTools({ tool, language }) {
           hint={
             tool.id === "json"
               ? t(
-                  "支持 JSON 对象、数组，或需要转义的普通文本。",
-                  "Supports JSON objects, arrays, or plain text that needs escaping.",
+                  "支持 JSON 对象、数组，或需要转义、Unicode 互转的普通文本。",
+                  "Supports JSON objects, arrays, or plain text for escaping and Unicode conversion.",
                 )
               : tool.id === "jwt"
                 ? t(
