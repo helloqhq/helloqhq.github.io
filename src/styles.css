@@ -1991,6 +1991,10 @@ img {
   gap: 20px;
 }
 
+.json-formatter-card > .card__content {
+  padding-top: 16px;
+}
+
 .base-converter-card {
   border-radius: 14px;
   border-color: rgba(0, 0, 0, 0.1);

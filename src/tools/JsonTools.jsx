@@ -1616,6 +1616,8 @@ export function JsonTools({ tool, language }) {
     return <JsonEditorWorkspace language={language} />;
   }
 
+  const isJsonFormatter = tool.id === "json";
+
   const actions = {
     json: [
       [t("格式化", "Format"), () => formatJson(input, 2), "json"],
@@ -1651,26 +1653,23 @@ export function JsonTools({ tool, language }) {
   };
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{tool.name[language]}</CardTitle>
-        <CardDescription>
-          {tool.id === "json"
-            ? t(
-                "在一个工作台中完成 JSON 格式化、视图、压缩、转义、反转义和 Unicode 互转。",
-                "Format, inspect, minify, escape, unescape, and convert Unicode in one workspace.",
-              )
-            : tool.id === "jwt"
+    <Card className={isJsonFormatter ? "json-formatter-card" : ""}>
+      {!isJsonFormatter ? (
+        <CardHeader>
+          <CardTitle>{tool.name[language]}</CardTitle>
+          <CardDescription>
+            {tool.id === "jwt"
               ? t(
                   "本地解析 JWT 的 header、payload 与过期时间，适合认证联调和 token 排查。",
                   "Decode JWT header, payload, and expiration locally for auth debugging and token inspection.",
                 )
-            : t(
-                "针对 JSON 数据提供格式化、校验、结构化转换与代码生成能力。",
-                "Format, validate and transform JSON into readable structures or starter code.",
-              )}
-        </CardDescription>
-      </CardHeader>
+              : t(
+                  "针对 JSON 数据提供格式化、校验、结构化转换与代码生成能力。",
+                  "Format, validate and transform JSON into readable structures or starter code.",
+                )}
+          </CardDescription>
+        </CardHeader>
+      ) : null}
       <CardContent className="tool-seo">
         {CODEGEN_TOOL_IDS.includes(tool.id) && (
           <Field
@@ -1690,11 +1689,8 @@ export function JsonTools({ tool, language }) {
                 : t("输入 JSON", "Input JSON")
           }
           hint={
-            tool.id === "json"
-              ? t(
-                  "支持 JSON 对象、数组，或需要转义、Unicode 互转的普通文本。",
-                  "Supports JSON objects, arrays, or plain text for escaping and Unicode conversion.",
-                )
+            isJsonFormatter
+              ? undefined
               : tool.id === "jwt"
                 ? t(
                     "粘贴完整 JWT 字符串，通常为 `header.payload.signature` 格式。当前工具只做解码展示，不校验签名。",
@@ -1727,11 +1723,11 @@ export function JsonTools({ tool, language }) {
           ) : null}
         </div>
 
-        <StatGrid items={jsonStats.stats} compact />
+        {!isJsonFormatter ? <StatGrid items={jsonStats.stats} compact /> : null}
 
         <Field
           label={t("输出结果", "Output")}
-          hint={t("处理结果会显示在这里。", "The transformed result will appear here.")}
+          hint={isJsonFormatter ? undefined : t("处理结果会显示在这里。", "The transformed result will appear here.")}
         >
           <Textarea mono size="lg" value={output} readOnly placeholder={t("等待处理结果", "Waiting for output")} />
         </Field>
