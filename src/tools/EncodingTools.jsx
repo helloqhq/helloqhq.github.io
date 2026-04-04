@@ -3,9 +3,6 @@ import {
   Button,
   Card,
   CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
   Field,
   Textarea,
 } from "../components/ui";
@@ -59,18 +56,9 @@ export function EncodingTools({ tool, language }) {
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{tool.name[language]}</CardTitle>
-        <CardDescription>
-          {t(
-            "编码类工具适合快速处理 URL、Base 系列、Unicode 与 HTML 实体场景。",
-            "Use these codecs to quickly process URL strings, Base encodings, Unicode escapes and HTML entities.",
-          )}
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="tool-seo">
-        <Field label={t("输入内容", "Input")} hint={t("在左侧输入待转换的文本。", "Enter the content to transform.")}>
+    <Card className="workspace-card--compact">
+      <CardContent className="tool-seo tool-seo--compact">
+        <Field label={t("输入内容", "Input")}>
           <Textarea mono size="lg" value={input} onChange={(event) => setInput(event.target.value)} />
         </Field>
         <div className="button-row">
@@ -94,7 +82,7 @@ export function EncodingTools({ tool, language }) {
             </Button>
           ) : null}
         </div>
-        <Field label={t("输出结果", "Output")} hint={t("编码或解码结果会显示在这里。", "The transformed result will appear here.")}>
+        <Field label={t("输出结果", "Output")}>
           <Textarea mono size="lg" value={output} readOnly placeholder={t("等待处理结果", "Waiting for output")} />
         </Field>
       </CardContent>

@@ -3,9 +3,6 @@ import {
   Button,
   Card,
   CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
   Field,
   Input,
   StatGrid,
@@ -130,27 +127,8 @@ export function NetworkTools({ tool, language }) {
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{tool.name[language]}</CardTitle>
-        <CardDescription>
-          {isCookieTool
-            ? t(
-                "支持格式化 Cookie 请求头、document.cookie 与 Set-Cookie 响应头，便于排查登录态、属性和编码值。",
-                "Format Cookie headers, document.cookie strings, and Set-Cookie responses to inspect sessions, attributes, and encoded values.",
-              )
-            : isHeaderTool
-              ? t(
-                  "支持格式化原始 HTTP 请求头、响应头和包含首行的报文片段，便于排查重复字段、大小写和编码值。",
-                  "Format raw HTTP request headers, response headers, and header blocks with start lines to inspect duplicates, casing, and encoded values.",
-                )
-              : t(
-                  "网络工具涵盖地址生成、URL 解析与当前浏览器环境识别。",
-                  "Network pages cover address generation, URL parsing and current browser environment inspection.",
-                )}
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="tool-seo">
+    <Card className="workspace-card--compact">
+      <CardContent className="tool-seo tool-seo--compact">
         {tool.id === "url-parser" ? (
           <Field label="URL">
             <Input mono value={input} onChange={(event) => setInput(event.target.value)} />

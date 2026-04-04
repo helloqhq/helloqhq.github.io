@@ -6,9 +6,6 @@ import {
   Button,
   Card,
   CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
   Field,
   Input,
   StatGrid,
@@ -143,34 +140,9 @@ export function GeneratorTools({ tool, language }) {
     setPasswordOptions((current) => ({ ...current, [key]: !current[key] }));
   }
 
-  const generatorCardTitle =
-    tool.id === "password"
-      ? t("密码生成器", "Password Generator")
-      : tool.name[language];
-
-  const generatorDescription =
-    tool.id === "password"
-      ? t(
-          "同时生成 2 组安全的随机密码",
-          "Generate 2 secure random passwords at once",
-        )
-      : tool.id === "uuid"
-        ? t(
-            "批量生成标准 UUID，适合测试数据、接口调试与占位标识场景。",
-            "Generate UUID batches for fixtures, API testing and placeholder identifiers.",
-          )
-        : t(
-            "生成类工具用于快速创建密码、UUID 与二维码，适合测试数据或分享场景。",
-            "Create passwords, UUIDs and QR codes for test data, demos or quick sharing flows.",
-          );
-
   return (
-    <Card className={tool.id === "password" ? "password-card" : ""}>
-      <CardHeader>
-        <CardTitle>{generatorCardTitle}</CardTitle>
-        <CardDescription>{generatorDescription}</CardDescription>
-      </CardHeader>
-      <CardContent className={`tool-seo ${tool.id === "password" ? "password-card__content" : ""}`.trim()}>
+    <Card className={`${tool.id === "password" ? "password-card " : ""}workspace-card--compact`.trim()}>
+      <CardContent className={`tool-seo tool-seo--compact ${tool.id === "password" ? "password-card__content" : ""}`.trim()}>
         {tool.id === "password" ? (
           <div className="password-tool">
             <div className="password-tool__section">

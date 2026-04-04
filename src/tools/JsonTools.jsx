@@ -12,9 +12,6 @@ import {
   Button,
   Card,
   CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
   Field,
   Input,
   StatGrid,
@@ -363,17 +360,8 @@ function JsonDiffWorkspace({ language }) {
   const ActiveModeIcon = modeMeta[mode].icon;
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{t("JSON 对比工具", "JSON Diff Tool")}</CardTitle>
-        <CardDescription>
-          {t(
-            "对比两段 JSON 数据的结构和值差异，支持直接对比和排序后对比。",
-            "Compare structure and value differences between two JSON payloads.",
-          )}
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="tool-seo json-diff">
+    <Card className="workspace-card--compact">
+      <CardContent className="tool-seo tool-seo--compact json-diff">
         <section className="json-diff__mode-bar">
           <span className="json-diff__mode-label">{t("对比模式：", "Compare Mode:")}</span>
           <div className="json-diff__mode-switch">
@@ -1139,16 +1127,7 @@ function JsonEditorWorkspace({ language }) {
       : null;
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{t("JSON编辑器", "JSON Editor")}</CardTitle>
-        <CardDescription>
-          {t(
-            "以文本编辑为主，提供自动校验、错误定位、路径检索、导入导出和本地草稿恢复。",
-            "A text-first JSON workspace with validation, error location, path search, import/export and local draft restore.",
-          )}
-        </CardDescription>
-      </CardHeader>
+    <Card className="workspace-card--compact">
       <CardContent className="tool-seo json-editor">
         <input
           ref={fileInputRef}
@@ -1461,85 +1440,6 @@ export function JsonTools({ tool, language }) {
 
   const t = (zh, en) => (language === "en" ? en : zh);
 
-  const jsonStats = useMemo(() => {
-    const baseStats = [
-      { label: t("字符", "Chars"), value: input.length },
-      { label: t("行数", "Lines"), value: input ? input.split(/\r?\n/).length : 0 },
-    ];
-
-    if (tool.id === "jwt") {
-      const trimmedInput = input.trim();
-      const segments = trimmedInput ? trimmedInput.split(".").filter(Boolean).length : 0;
-
-      try {
-        parseJwtToken(trimmedInput, t);
-        return {
-          valid: true,
-          stats: [
-            ...baseStats,
-            {
-              label: t("分段", "Segments"),
-              value: segments,
-            },
-            {
-              label: t("状态", "Status"),
-              value: t("JWT 可解析", "JWT ready to decode"),
-            },
-          ],
-        };
-      } catch (error) {
-        return {
-          valid: false,
-          stats: [
-            ...baseStats,
-            {
-              label: t("分段", "Segments"),
-              value: segments,
-            },
-            {
-              label: t("状态", "Status"),
-              value: trimmedInput ? t("JWT 格式无效", "Invalid JWT format") : t("空输入", "Empty"),
-            },
-          ],
-        };
-      }
-    }
-
-    try {
-      const parsed = safeJsonParse(input);
-      return {
-        valid: true,
-        stats: [
-          ...baseStats,
-          {
-            label: t("顶层键", "Top-level keys"),
-            value:
-              parsed && typeof parsed === "object" && !Array.isArray(parsed)
-                ? Object.keys(parsed).length
-                : Array.isArray(parsed)
-                  ? parsed.length
-                  : 1,
-          },
-          {
-            label: t("类型", "Type"),
-            value: Array.isArray(parsed) ? "Array" : typeof parsed,
-          },
-        ],
-      };
-    } catch (error) {
-      return {
-        valid: false,
-        stats: [
-          ...baseStats,
-          {
-            label: t("状态", "Status"),
-            value: input ? t("文本 / 无效 JSON", "Text / Invalid JSON") : t("空输入", "Empty"),
-          },
-        ],
-      };
-    }
-  }, [input, language]);
-
   function run(action, outputKind = "text") {
     try {
       const value = action();
@@ -1616,7 +1516,7 @@ export function JsonTools({ tool, language }) {
     return <JsonEditorWorkspace language={language} />;
   }
 
-  const isJsonFormatter = tool.id === "json";
+  const isJwtTool = tool.id === "jwt";
 
   const actions = {
     json: [
@@ -1653,24 +1553,8 @@ export function JsonTools({ tool, language }) {
   };
 
   return (
-    <Card className={isJsonFormatter ? "json-formatter-card" : ""}>
-      {!isJsonFormatter ? (
-        <CardHeader>
-          <CardTitle>{tool.name[language]}</CardTitle>
-          <CardDescription>
-            {tool.id === "jwt"
-              ? t(
-                  "本地解析 JWT 的 header、payload 与过期时间，适合认证联调和 token 排查。",
-                  "Decode JWT header, payload, and expiration locally for auth debugging and token inspection.",
-                )
-              : t(
-                  "针对 JSON 数据提供格式化、校验、结构化转换与代码生成能力。",
-                  "Format, validate and transform JSON into readable structures or starter code.",
-                )}
-          </CardDescription>
-        </CardHeader>
-      ) : null}
-      <CardContent className="tool-seo">
+    <Card className="workspace-card--compact">
+      <CardContent className="tool-seo tool-seo--compact">
         {CODEGEN_TOOL_IDS.includes(tool.id) && (
           <Field
             label={t("类型名称", "Type name")}
@@ -1689,14 +1573,12 @@ export function JsonTools({ tool, language }) {
                 : t("输入 JSON", "Input JSON")
           }
           hint={
-            isJsonFormatter
-              ? undefined
-              : tool.id === "jwt"
-                ? t(
-                    "粘贴完整 JWT 字符串，通常为 `header.payload.signature` 格式。当前工具只做解码展示，不校验签名。",
-                    "Paste the full JWT string, usually in `header.payload.signature` format. This tool decodes for inspection only and does not verify signatures.",
-                  )
-              : t("可粘贴对象或对象数组。", "Paste an object or an array of objects.")
+            isJwtTool
+              ? t(
+                  "粘贴完整 JWT 字符串，通常为 `header.payload.signature` 格式。当前工具只做解码展示，不校验签名。",
+                  "Paste the full JWT string, usually in `header.payload.signature` format. This tool decodes for inspection only and does not verify signatures.",
+                )
+              : undefined
           }
         >
           <Textarea mono size="lg" value={input} onChange={(event) => setInput(event.target.value)} />
@@ -1723,12 +1605,7 @@ export function JsonTools({ tool, language }) {
           ) : null}
         </div>
 
-        {!isJsonFormatter ? <StatGrid items={jsonStats.stats} compact /> : null}
-
-        <Field
-          label={t("输出结果", "Output")}
-          hint={isJsonFormatter ? undefined : t("处理结果会显示在这里。", "The transformed result will appear here.")}
-        >
+        <Field label={t("输出结果", "Output")}>
           <Textarea mono size="lg" value={output} readOnly placeholder={t("等待处理结果", "Waiting for output")} />
         </Field>
       </CardContent>

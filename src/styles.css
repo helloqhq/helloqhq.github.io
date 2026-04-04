@@ -1991,7 +1991,11 @@ img {
   gap: 20px;
 }
 
-.json-formatter-card > .card__content {
+.tool-seo--compact {
+  gap: 16px;
+}
+
+.workspace-card--compact > .card__content {
   padding-top: 16px;
 }
 

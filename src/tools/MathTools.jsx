@@ -3,9 +3,6 @@ import {
   Button,
   Card,
   CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
   Field,
   Input,
   Select,
@@ -96,17 +93,8 @@ export function MathTools({ tool, language }) {
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{tool.name[language]}</CardTitle>
-        <CardDescription>
-          {t(
-            "数学工具适合处理整数关系、随机数据、数列和简单统计。",
-            "Math tools help with integer relationships, random data, sequences and lightweight statistics.",
-          )}
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="tool-seo">
+    <Card className="workspace-card--compact">
+      <CardContent className="tool-seo tool-seo--compact">
         {(tool.id === "gcd-lcm" || tool.id === "bitwise") && (
           <div className="two-column">
             <Field label="A">
@@ -149,7 +137,7 @@ export function MathTools({ tool, language }) {
 
         {tool.id === "variance" ? (
           <>
-            <Field label={t("数字列表", "Number list")} hint={t("使用逗号或空格分隔。", "Separate numbers with commas or spaces.")}>
+            <Field label={t("数字列表", "Number list")}>
               <Textarea value={listText} onChange={(event) => setListText(event.target.value)} />
             </Field>
             {varianceStats ? (

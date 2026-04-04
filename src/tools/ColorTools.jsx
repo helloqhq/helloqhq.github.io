@@ -3,9 +3,6 @@ import {
   Button,
   Card,
   CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
   Field,
   Input,
   StatGrid,
@@ -92,17 +89,8 @@ export function ColorTools({ tool, language }) {
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{tool.name[language]}</CardTitle>
-        <CardDescription>
-          {t(
-            "颜色类页面可在多种模型之间切换，并快速生成可复制的结果。",
-            "Switch between multiple color models and generate copyable output quickly.",
-          )}
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="tool-seo">
+    <Card className="workspace-card--compact">
+      <CardContent className="tool-seo tool-seo--compact">
         {(tool.id === "hex-hsv" || tool.id === "hex-cmyk" || tool.id === "invert-color") && (
           <div className="two-column">
             <Field label="HEX">
@@ -195,14 +183,6 @@ export function ColorTools({ tool, language }) {
             { label: "RGB", value: `${previewRgb.r}, ${previewRgb.g}, ${previewRgb.b}` },
           ]}
         />
-        {tool.id === "gradient-generator" ? (
-          <div className="subtle-note">
-            {t(
-              "复制结果即可直接粘贴到 CSS 中使用。",
-              "Copy the generated result and paste it directly into CSS.",
-            )}
-          </div>
-        ) : null}
       </CardContent>
     </Card>
   );

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Copy, TrendingUp } from "lucide-react";
-import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Input } from "../components/ui";
+import { Button, Card, CardContent, Input } from "../components/ui";
 import { useToast } from "../components/toast";
 import { copyText } from "../lib/tool-utils";
 
@@ -81,22 +81,8 @@ export function FibonacciTool({ language }) {
   }
 
   return (
-    <Card className="fibonacci-tool">
-      <CardHeader>
-        <CardTitle>{t("斐波那契数列生成", "Fibonacci Sequence Generator")}</CardTitle>
-        <CardDescription>
-          {t("生成斐波那契数列", "Generate a Fibonacci sequence directly in the browser.")}
-        </CardDescription>
-      </CardHeader>
-
+    <Card className="fibonacci-tool workspace-card--compact">
       <CardContent className="fibonacci-tool__content">
-        <section className="fibonacci-tool__formula" aria-label={t("公式说明", "Formula summary")}>
-          <p className="fibonacci-tool__formula-title">{t("斐波那契数列：", "Fibonacci sequence:")}</p>
-          <p>F(0) = 0, F(1) = 1</p>
-          <p>{t("F(n) = F(n-1) + F(n-2)，当 n ≥ 2", "F(n) = F(n-1) + F(n-2), when n ≥ 2")}</p>
-          <p>{t("序列开始: 0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55...", "Starts with: 0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55...")}</p>
-        </section>
-
         <form className="fibonacci-tool__form" onSubmit={handleSubmit}>
           <div className="fibonacci-tool__field">
             <label className="fibonacci-tool__label" htmlFor="fibonacci-count">

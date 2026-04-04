@@ -4,9 +4,6 @@ import {
   Button,
   Card,
   CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
   Field,
   Input,
   Textarea,
@@ -61,17 +58,8 @@ export function CryptoTools({ tool, language }) {
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{tool.name[language]}</CardTitle>
-        <CardDescription>
-          {t(
-            "用于快速生成摘要或完成对称加解密。请勿将演示输出直接用于生产密钥管理。",
-            "Generate hashes or run symmetric encryption quickly. Do not treat demo output as production-grade key management.",
-          )}
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="tool-seo">
+    <Card className="workspace-card--compact">
+      <CardContent className="tool-seo tool-seo--compact">
         <Field label={t("输入文本", "Input text")}>
           <Textarea mono size="lg" value={input} onChange={(event) => setInput(event.target.value)} />
         </Field>

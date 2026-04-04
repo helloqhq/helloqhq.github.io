@@ -3,9 +3,6 @@ import {
   Button,
   Card,
   CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
   Field,
   Input,
   Select,
@@ -84,14 +81,6 @@ export function ConverterTools({ tool, language }) {
         body: t("在任意输入框中输入数值，其他进制会自动转换。", "Enter a value in any field and the other bases update automatically."),
         tone: "info",
       };
-  const cardTitle = tool.id === "base-convert" ? t("进制转换器", "Base Converter") : tool.name[language];
-  const cardDescription = tool.id === "base-convert"
-    ? t("十进制、二进制、八进制、十六进制互转", "Convert instantly between decimal, binary, octal, and hexadecimal.")
-    : t(
-        "转换类页面用于把常见输入快速映射成另一种格式或单位。",
-        "These pages convert common input formats into a different representation or unit.",
-      );
-
   function handleCopy() {
     copyText(output)
       .then(() => toast(t("已复制", "Copied"), "success"))
@@ -168,12 +157,8 @@ export function ConverterTools({ tool, language }) {
   }
 
   return (
-    <Card className={tool.id === "base-convert" ? "base-converter-card" : ""}>
-      <CardHeader>
-        <CardTitle>{cardTitle}</CardTitle>
-        <CardDescription>{cardDescription}</CardDescription>
-      </CardHeader>
-      <CardContent className="tool-seo">
+    <Card className={`${tool.id === "base-convert" ? "base-converter-card " : ""}workspace-card--compact`.trim()}>
+      <CardContent className="tool-seo tool-seo--compact">
         {tool.id === "image-base64" ? (
           <>
             <Field label={t("上传图片", "Upload image")}>

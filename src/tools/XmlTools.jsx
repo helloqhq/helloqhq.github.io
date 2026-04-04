@@ -4,9 +4,6 @@ import {
   Button,
   Card,
   CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
   Field,
   Input,
   StatGrid,
@@ -563,16 +560,7 @@ function XmlEditorWorkspace({ tool, language }) {
       : null;
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{tool.name[language]}</CardTitle>
-        <CardDescription>
-          {t(
-            "在浏览器里完成 XML 编辑、格式化、压缩、校验和节点路径查看，适合接口样例与配置文件修订。",
-            "Edit, format, minify, validate, and inspect XML node paths directly in the browser.",
-          )}
-        </CardDescription>
-      </CardHeader>
+    <Card className="workspace-card--compact">
       <CardContent className="tool-seo json-editor">
         <input
           ref={fileInputRef}

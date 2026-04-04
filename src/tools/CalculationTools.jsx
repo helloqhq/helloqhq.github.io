@@ -1,12 +1,9 @@
 import { useEffect, useState } from "react";
-import { Calculator as CalculatorIcon, Delete } from "lucide-react";
+import { Delete } from "lucide-react";
 import {
   Button,
   Card,
   CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
   Field,
   Input,
   Select,
@@ -288,17 +285,8 @@ export function CalculationTools({ tool, language }) {
       pendingOperation && previousValue !== null ? `${previousValue} ${pendingOperation}` : t("准备开始", "Ready");
 
     return (
-      <Card className="calculator-card">
-        <CardHeader>
-          <CardTitle className="calculator-card__title">
-            <CalculatorIcon size={18} />
-            <span>{tool.name[language]}</span>
-          </CardTitle>
-          <CardDescription>
-            {t("基础四则运算配合常用科学功能，支持键盘直接输入。", "Basic arithmetic with common scientific actions and direct keyboard input.")}
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="tool-seo">
+      <Card className="calculator-card workspace-card--compact">
+        <CardContent className="tool-seo tool-seo--compact">
           <section className="calculator-display">
             <div className="calculator-display__memory">{memoryLine}</div>
             <div className="calculator-display__value">{display}</div>
@@ -389,17 +377,8 @@ export function CalculationTools({ tool, language }) {
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{tool.name[language]}</CardTitle>
-        <CardDescription>
-          {t(
-            "包含常见进制运算、补码分析、科学记数法与基础表达式求值。",
-            "Includes base arithmetic, complement analysis, scientific notation and general expression evaluation.",
-          )}
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="tool-seo">
+    <Card className="workspace-card--compact">
+      <CardContent className="tool-seo tool-seo--compact">
         {tool.id === "basic-calculator" ? (
           <Field label={t("表达式", "Expression")}>
             <Input mono value={expr} onChange={(event) => setExpr(event.target.value)} />

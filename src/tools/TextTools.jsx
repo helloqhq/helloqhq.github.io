@@ -660,17 +660,8 @@ function TextDiffWorkspace({ language, title }) {
   const ActiveModeIcon = modeMeta[mode].icon;
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{title}</CardTitle>
-        <CardDescription>
-          {t(
-            "把文本 A 和文本 B 按行拆开后做对齐比对，相同内容会落在同一行，单侧独有内容会让另一侧留空。",
-            "Split text A and text B into lines, align matching content on the same row, and leave the opposite side blank for one-sided lines.",
-          )}
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="tool-seo json-diff text-diff">
+    <Card className="workspace-card--compact">
+      <CardContent className="tool-seo tool-seo--compact json-diff text-diff">
         <section className="json-diff__mode-bar">
           <span className="json-diff__mode-label">{t("对比模式：", "Compare Mode:")}</span>
           <div className="json-diff__mode-switch">
@@ -947,17 +938,8 @@ function TextDedupWorkspace({ language, title }) {
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{title}</CardTitle>
-        <CardDescription>
-          {t(
-            "按行去重文本，适合整理名单、邮箱、URL、关键词和日志片段，结果会实时更新。",
-            "Remove duplicate lines from lists, emails, URLs, keywords, and log snippets with a live preview.",
-          )}
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="tool-seo text-dedup">
+    <Card className="workspace-card--compact">
+      <CardContent className="tool-seo tool-seo--compact text-dedup">
         <div className="text-dedup__header">
           <Badge tone={result.stats.removedLines ? "success" : "default"}>
             {result.stats.removedLines
@@ -1991,30 +1973,6 @@ export function TextTools({ tool, language }) {
     { id: "preview", label: t("预览", "Preview") },
   ];
 
-  const markdownCardCopy = {
-    markdown: {
-      description: t(
-        "实时编辑并预览 Markdown 文档，并通过语法工具栏快速组织内容。",
-        "Edit and preview Markdown documents in real time, and compose faster with the syntax toolbar.",
-      ),
-    },
-    "markdown-to-pdf": {
-      description: t(
-        "编辑并预览 Markdown 内容，确认排版后可直接打开打印窗口导出 PDF。",
-        "Compose and preview Markdown, then open the print flow to export a PDF.",
-      ),
-    },
-    "markdown-to-word": {
-      description: t(
-        "编辑并预览 Markdown 内容，确认后可导出为 Word 兼容文档。",
-        "Compose and preview Markdown, then export it as a Word-compatible document.",
-      ),
-    },
-  };
-
-  const markdownCardDescription =
-    markdownCardCopy[tool.id]?.description ?? markdownCardCopy.markdown.description;
-
   const focusMarkdownEditor = (selectionStart, selectionEnd) => {
     window.requestAnimationFrame(() => {
       const textarea = markdownEditorRef.current;
@@ -2594,17 +2552,8 @@ export function TextTools({ tool, language }) {
 
   if (tool.id === "regex") {
     return (
-      <Card>
-        <CardHeader>
-          <CardTitle>{tool.name[language]}</CardTitle>
-          <CardDescription>
-            {t(
-              "测试正则表达式、标记和匹配位置。",
-              "Test regular expressions, flags and match positions.",
-            )}
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="tool-seo">
+      <Card className="workspace-card--compact">
+        <CardContent className="tool-seo tool-seo--compact">
           <div className="two-column">
             <Field label={t("表达式", "Pattern")}>
               <Input mono value={regexPattern} onChange={(event) => setRegexPattern(event.target.value)} />
@@ -2627,12 +2576,6 @@ export function TextTools({ tool, language }) {
               </Button>
             ) : null}
           </div>
-          <div className="subtle-note">
-            {t(
-              "支持原生 JavaScript 正则语法，结果会显示匹配内容和出现位置。",
-              "Uses native JavaScript regular expressions and returns both match text and positions.",
-            )}
-          </div>
           <Field label={t("匹配结果", "Matches")}>
             <Textarea mono size="lg" value={output} readOnly />
           </Field>
@@ -2643,17 +2586,8 @@ export function TextTools({ tool, language }) {
 
   if (tool.id === "word-count") {
     return (
-      <Card>
-        <CardHeader>
-          <CardTitle>{tool.name[language]}</CardTitle>
-          <CardDescription>
-            {t(
-              "统计字符、单词、行数与段落信息。",
-              "Count characters, words, lines and paragraphs.",
-            )}
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="tool-seo">
+      <Card className="workspace-card--compact">
+        <CardContent className="tool-seo tool-seo--compact">
           <Field label={t("输入文本", "Input text")}>
             <Textarea mono size="lg" value={input} onChange={(event) => setInput(event.target.value)} />
           </Field>
@@ -2681,11 +2615,7 @@ export function TextTools({ tool, language }) {
 
   if (tool.id === "markdown" || tool.id === "markdown-to-pdf" || tool.id === "markdown-to-word") {
     return (
-      <Card className="card--markdown-tool">
-        <CardHeader>
-          <CardTitle>{tool.name[language]}</CardTitle>
-          <CardDescription>{markdownCardDescription}</CardDescription>
-        </CardHeader>
+      <Card className="card--markdown-tool workspace-card--compact">
         <CardContent className="tool-seo markdown-tool">
           <div className="markdown-tool__mode-switch" role="tablist" aria-label={t("编辑模式", "Editor mode")}>
             {markdownModes.map((mode) => (
@@ -2797,16 +2727,7 @@ export function TextTools({ tool, language }) {
     const hasRenderableWordDocument = wordPdfLoaded && Boolean(wordPdfHtml);
 
     return (
-      <Card className="card--word-pdf-tool">
-        <CardHeader>
-          <CardTitle>{tool.name[language]}</CardTitle>
-          <CardDescription>
-            {t(
-              "上传 .docx 后在浏览器内解析预览，并打开打印窗口导出 PDF。",
-              "Upload a .docx file, preview it in the browser, then open the print flow to export PDF.",
-            )}
-          </CardDescription>
-        </CardHeader>
+      <Card className="card--word-pdf-tool workspace-card--compact">
         <CardContent className="tool-seo word-pdf-tool">
           <div className="word-pdf-tool__badges">
             <Badge tone="success">{t("本地处理", "Local processing")}</Badge>
@@ -3029,17 +2950,8 @@ export function TextTools({ tool, language }) {
   };
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{tool.name[language]}</CardTitle>
-        <CardDescription>
-          {t(
-            "用于处理文本顺序、列表结构、大小写、不可见字符和编码可读性。",
-            "Handle text order, list structure, casing, invisible characters and ASCII readability.",
-          )}
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="tool-seo">
+    <Card className="workspace-card--compact">
+      <CardContent className="tool-seo tool-seo--compact">
         <Field label={t("输入文本", "Input text")}>
           <Textarea mono size="lg" value={input} onChange={(event) => setInput(event.target.value)} />
         </Field>
