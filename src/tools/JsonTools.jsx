@@ -14,7 +14,6 @@ import {
   CardContent,
   Field,
   Input,
-  StatGrid,
   Textarea,
 } from "../components/ui";
 import { useToast } from "../components/toast";
@@ -137,29 +136,6 @@ function getInitialJsonToolInput(toolId) {
 
 function getInitialJsonEditorInput() {
   return getStoredJsonEditorDraft() ?? JSON_EDITOR_SAMPLE;
-}
-
-function getJsonValueTypeLabel(value) {
-  if (Array.isArray(value)) {
-    return "Array";
-  }
-  if (value === null) {
-    return "null";
-  }
-  if (typeof value === "object") {
-    return "object";
-  }
-  return typeof value;
-}
-
-function getTopLevelSize(value) {
-  if (Array.isArray(value)) {
-    return value.length;
-  }
-  if (value && typeof value === "object") {
-    return Object.keys(value).length;
-  }
-  return 1;
 }
 
 function formatPreviewValue(value) {
@@ -748,33 +724,9 @@ function JsonEditorWorkspace({ language }) {
       ? t("解析成功，可进行格式化、排序和路径检索。", "Parsed successfully. Formatting and path search are ready.")
       : validationState === "pending"
         ? t("输入已变更，250ms 后自动重新校验。", "Input changed. Validation refreshes after 250ms.")
-        : validationState === "invalid"
-          ? t("当前文本不是有效 JSON，可继续编辑或手动校验。", "The current text is not valid JSON yet. Keep editing or run validation.")
-          : t("粘贴 JSON 后会自动显示结构统计和路径列表。", "Paste JSON to unlock structure stats and path search.");
-
-  const statsItems = useMemo(
-    () => [
-      { label: t("字符", "Chars"), value: input.length },
-      { label: t("行数", "Lines"), value: input ? input.split(/\r?\n/).length : 0 },
-      {
-        label: t("类型", "Type"),
-        value: canTransform ? getJsonValueTypeLabel(analysis.parsed) : "--",
-      },
-      {
-        label: t("顶层键", "Top-level"),
-        value: canTransform ? getTopLevelSize(analysis.parsed) : "--",
-      },
-      {
-        label: t("路径", "Paths"),
-        value: pathNodes.length,
-      },
-      {
-        label: t("状态", "Status"),
-        value: validationLabel,
-      },
-    ],
-    [analysis.parsed, canTransform, input, pathNodes.length, t, validationLabel],
-  );
+      : validationState === "invalid"
+        ? t("当前文本不是有效 JSON，可继续编辑或手动校验。", "The current text is not valid JSON yet. Keep editing or run validation.")
+      : t("粘贴 JSON 后会自动解锁路径搜索和节点预览。", "Paste JSON to unlock path search and node preview.");
 
   function syncCursorPosition(source, start = 0, end = start) {
     setCursorMeta({
@@ -1348,16 +1300,6 @@ function JsonEditorWorkspace({ language }) {
           </section>
 
           <aside className="json-editor__sidebar">
-            <section className="json-editor__panel">
-              <div className="json-editor__panel-head">
-                <h3>{t("结构概览", "Structure Overview")}</h3>
-                <span>{canTransform ? t("已解析", "Parsed") : t("等待有效 JSON", "Waiting for valid JSON")}</span>
-              </div>
-              <div className="json-editor__stats-grid">
-                <StatGrid items={statsItems} compact />
-              </div>
-            </section>
-
             <section className="json-editor__panel">
               <div className="json-editor__panel-head">
                 <h3>{t("路径搜索", "Path Search")}</h3>

@@ -1087,7 +1087,7 @@ const TOOL_SEO_OVERRIDES = {
       metaDescription: "JSON 编辑器在线工具，支持路径定位、结构校验、格式整理和字段编辑，适合接口联调与样例修订。",
       intro: [
         "JSON 编辑器适合在浏览器里直接查看、修改和校验 JSON 结构，减少为了临时编辑而打开 IDE 的成本。",
-        "它把路径定位、错误提示、统计信息和导入导出放在同一工作区，适合接口联调、测试样例修订和演示数据准备。",
+        "它把路径定位、错误提示和导入导出放在同一工作区，适合接口联调、测试样例修订和演示数据准备。",
       ],
       useCases: [
         "修订接口返回样例或测试数据，并立即确认结构是否合法。",
@@ -1096,7 +1096,7 @@ const TOOL_SEO_OVERRIDES = {
       ],
       steps: [
         "粘贴 JSON、导入文件，或直接在编辑区准备需要修改的结构。",
-        "结合路径定位、统计信息和校验提示完成字段编辑与结构修正。",
+        "结合路径定位和校验提示完成字段编辑与结构修正。",
         "导出整理后的 JSON，或继续跳转到 JSON 对比、排序和代码生成工具。",
       ],
       relatedToolIds: ["json", "json-diff", "json-sort"],
@@ -1105,7 +1105,7 @@ const TOOL_SEO_OVERRIDES = {
       metaDescription: "JSON Editor online tool for path-based editing, validation, structure cleanup, and quick sample updates during API work.",
       intro: [
         "JSON Editor gives you a browser-based workspace for inspecting, editing, and validating structured data without opening an IDE.",
-        "Path lookup, validation feedback, stats, and import/export controls live in one place so API debugging and sample updates move faster.",
+        "Path lookup, validation feedback, and import/export controls live in one place so API debugging and sample updates move faster.",
       ],
       useCases: [
         "Update API response samples or fixture data and confirm the structure is still valid.",
@@ -1114,7 +1114,7 @@ const TOOL_SEO_OVERRIDES = {
       ],
       steps: [
         "Paste JSON, import a file, or prepare the structure you want to edit.",
-        "Use path lookup, validation feedback, and stats to make targeted updates safely.",
+        "Use path lookup and validation feedback to make targeted updates safely.",
         "Export the cleaned result or continue into JSON Diff, Sort, or code generation tools.",
       ],
       relatedToolIds: ["json", "json-diff", "json-sort"],
