@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { Suspense, lazy, useEffect, useMemo, useState } from "react";
 import {
   Search,
   PanelLeftClose,
@@ -83,20 +83,6 @@ import {
   syncAnalyticsConsent,
   writeStorageItem,
 } from "./lib/consent";
-import { JsonTools } from "./tools/JsonTools";
-import { EncodingTools } from "./tools/EncodingTools";
-import { TextTools } from "./tools/TextTools";
-import { CryptoTools } from "./tools/CryptoTools";
-import { GeneratorTools } from "./tools/GeneratorTools";
-import { ConverterTools } from "./tools/ConverterTools";
-import { CalculationTools } from "./tools/CalculationTools";
-import { ImageTools } from "./tools/ImageTools";
-import { MathTools } from "./tools/MathTools";
-import { NetworkTools } from "./tools/NetworkTools";
-import { ColorTools } from "./tools/ColorTools";
-import { FibonacciTool } from "./tools/FibonacciTool";
-import { MediaTools } from "./tools/MediaTools";
-import { XmlTools } from "./tools/XmlTools";
 
 const HOME_TOOL_ID = "json";
 const HOME_FEATURED_TOOL_IDS = [
@@ -128,6 +114,41 @@ const PAGE_ICONS = {
   disclaimer: FileWarning,
   contact: Mail,
 };
+
+function lazyNamed(factory, exportName) {
+  return lazy(() =>
+    factory().then((module) => ({
+      default: module[exportName],
+    })),
+  );
+}
+
+const LazyJsonTools = lazyNamed(() => import("./tools/JsonTools"), "JsonTools");
+const LazyEncodingTools = lazyNamed(() => import("./tools/EncodingTools"), "EncodingTools");
+const LazyTextTools = lazyNamed(() => import("./tools/TextTools"), "TextTools");
+const LazyCryptoTools = lazyNamed(() => import("./tools/CryptoTools"), "CryptoTools");
+const LazyGeneratorTools = lazyNamed(
+  () => import("./tools/GeneratorTools"),
+  "GeneratorTools",
+);
+const LazyConverterTools = lazyNamed(
+  () => import("./tools/ConverterTools"),
+  "ConverterTools",
+);
+const LazyCalculationTools = lazyNamed(
+  () => import("./tools/CalculationTools"),
+  "CalculationTools",
+);
+const LazyImageTools = lazyNamed(() => import("./tools/ImageTools"), "ImageTools");
+const LazyMathTools = lazyNamed(() => import("./tools/MathTools"), "MathTools");
+const LazyNetworkTools = lazyNamed(() => import("./tools/NetworkTools"), "NetworkTools");
+const LazyColorTools = lazyNamed(() => import("./tools/ColorTools"), "ColorTools");
+const LazyFibonacciTool = lazyNamed(
+  () => import("./tools/FibonacciTool"),
+  "FibonacciTool",
+);
+const LazyMediaTools = lazyNamed(() => import("./tools/MediaTools"), "MediaTools");
+const LazyXmlTools = lazyNamed(() => import("./tools/XmlTools"), "XmlTools");
 
 const HOME_TOOL_BLURBS = {
   json: {
@@ -496,52 +517,69 @@ function ConsentBanner({ language, onAcceptAll, onReject, onManage }) {
   );
 }
 
+function ToolRendererFallback({ language }) {
+  return (
+    <Card className="workspace-card--compact tool-renderer-fallback">
+      <CardHeader>
+        <CardTitle>{language === "en" ? "Loading tool…" : "正在加载工具…"}</CardTitle>
+        <CardDescription>
+          {language === "en"
+            ? "The tool bundle is loaded on demand to keep the main page lighter."
+            : "工具代码会按需加载，以减少首页主包体积。"}
+        </CardDescription>
+      </CardHeader>
+    </Card>
+  );
+}
+
 function ToolRenderer({ tool, language }) {
   const props = { tool, language };
+  let Renderer = null;
+
   if (tool.id === "fibonacci") {
-    return <FibonacciTool {...props} />;
+    Renderer = LazyFibonacciTool;
   }
-  const rendererId = tool.rendererId || tool.categoryId;
-  if (rendererId === "json") {
-    return <JsonTools {...props} />;
+
+  if (!Renderer) {
+    const rendererId = tool.rendererId || tool.categoryId;
+    if (rendererId === "json") {
+      Renderer = LazyJsonTools;
+    } else if (rendererId === "xml") {
+      Renderer = LazyXmlTools;
+    } else if (rendererId === "encoding") {
+      Renderer = LazyEncodingTools;
+    } else if (rendererId === "text") {
+      Renderer = LazyTextTools;
+    } else if (rendererId === "crypto") {
+      Renderer = LazyCryptoTools;
+    } else if (rendererId === "generators") {
+      Renderer = LazyGeneratorTools;
+    } else if (rendererId === "converters") {
+      Renderer = LazyConverterTools;
+    } else if (rendererId === "calculation") {
+      Renderer = LazyCalculationTools;
+    } else if (rendererId === "image") {
+      Renderer = LazyImageTools;
+    } else if (rendererId === "media") {
+      Renderer = LazyMediaTools;
+    } else if (rendererId === "math") {
+      Renderer = LazyMathTools;
+    } else if (rendererId === "network") {
+      Renderer = LazyNetworkTools;
+    } else if (rendererId === "colors") {
+      Renderer = LazyColorTools;
+    }
   }
-  if (rendererId === "xml") {
-    return <XmlTools {...props} />;
+
+  if (!Renderer) {
+    return null;
   }
-  if (rendererId === "encoding") {
-    return <EncodingTools {...props} />;
-  }
-  if (rendererId === "text") {
-    return <TextTools {...props} />;
-  }
-  if (rendererId === "crypto") {
-    return <CryptoTools {...props} />;
-  }
-  if (rendererId === "generators") {
-    return <GeneratorTools {...props} />;
-  }
-  if (rendererId === "converters") {
-    return <ConverterTools {...props} />;
-  }
-  if (rendererId === "calculation") {
-    return <CalculationTools {...props} />;
-  }
-  if (rendererId === "image") {
-    return <ImageTools {...props} />;
-  }
-  if (rendererId === "media") {
-    return <MediaTools {...props} />;
-  }
-  if (rendererId === "math") {
-    return <MathTools {...props} />;
-  }
-  if (rendererId === "network") {
-    return <NetworkTools {...props} />;
-  }
-  if (rendererId === "colors") {
-    return <ColorTools {...props} />;
-  }
-  return null;
+
+  return (
+    <Suspense fallback={<ToolRendererFallback language={language} />}>
+      <Renderer {...props} />
+    </Suspense>
+  );
 }
 
 function LegalPage({ title, description, sections }) {
