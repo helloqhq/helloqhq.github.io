@@ -12,6 +12,11 @@ import {
 import { useToast } from "../components/toast";
 import { STORAGE_KEYS } from "../lib/site";
 import {
+  readStorageItem,
+  removeStorageItem,
+  writeStorageItem,
+} from "../lib/consent";
+import {
   analyzeXmlInput,
   copyText,
   downloadTextFile,
@@ -36,11 +41,7 @@ const MAX_PATH_RESULTS = 200;
 const XML_INDENT_UNIT = "  ";
 
 function getStoredXmlEditorDraft() {
-  if (typeof window === "undefined") {
-    return null;
-  }
-
-  return window.localStorage.getItem(STORAGE_KEYS.xmlEditorDraft);
+  return readStorageItem(STORAGE_KEYS.xmlEditorDraft);
 }
 
 function getLineColumnFromOffset(input, offset) {
@@ -167,9 +168,12 @@ function XmlEditorWorkspace({ tool, language }) {
     }
 
     if (input) {
-      window.localStorage.setItem(STORAGE_KEYS.xmlEditorDraft, input);
+      const persisted = writeStorageItem(STORAGE_KEYS.xmlEditorDraft, input);
+      if (!persisted) {
+        setDraftEnabled(false);
+      }
     } else {
-      window.localStorage.removeItem(STORAGE_KEYS.xmlEditorDraft);
+      removeStorageItem(STORAGE_KEYS.xmlEditorDraft);
     }
   }, [draftEnabled, input]);
 
@@ -504,7 +508,7 @@ function XmlEditorWorkspace({ tool, language }) {
 
   function handleClear() {
     if (typeof window !== "undefined") {
-      window.localStorage.removeItem(STORAGE_KEYS.xmlEditorDraft);
+      removeStorageItem(STORAGE_KEYS.xmlEditorDraft);
     }
 
     setDraftEnabled(false);

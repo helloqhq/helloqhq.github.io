@@ -19,6 +19,11 @@ import {
 import { useToast } from "../components/toast";
 import { STORAGE_KEYS } from "../lib/site";
 import {
+  readStorageItem,
+  removeStorageItem,
+  writeStorageItem,
+} from "../lib/consent";
+import {
   analyzeJsonInput,
   copyText,
   diffJsonValues,
@@ -124,10 +129,7 @@ function buildJsonDiffResult(leftInput, rightInput, mode) {
 }
 
 function getStoredJsonEditorDraft() {
-  if (typeof window === "undefined") {
-    return null;
-  }
-  return window.localStorage.getItem(STORAGE_KEYS.jsonEditorDraft);
+  return readStorageItem(STORAGE_KEYS.jsonEditorDraft);
 }
 
 function getInitialJsonToolInput(toolId) {
@@ -634,9 +636,12 @@ function JsonEditorWorkspace({ language }) {
     }
 
     if (input) {
-      window.localStorage.setItem(STORAGE_KEYS.jsonEditorDraft, input);
+      const persisted = writeStorageItem(STORAGE_KEYS.jsonEditorDraft, input);
+      if (!persisted) {
+        setDraftEnabled(false);
+      }
     } else {
-      window.localStorage.removeItem(STORAGE_KEYS.jsonEditorDraft);
+      removeStorageItem(STORAGE_KEYS.jsonEditorDraft);
     }
   }, [draftEnabled, input]);
 
@@ -995,7 +1000,7 @@ function JsonEditorWorkspace({ language }) {
 
   function handleClear() {
     if (typeof window !== "undefined") {
-      window.localStorage.removeItem(STORAGE_KEYS.jsonEditorDraft);
+      removeStorageItem(STORAGE_KEYS.jsonEditorDraft);
     }
     setDraftEnabled(false);
     setPathQuery("");

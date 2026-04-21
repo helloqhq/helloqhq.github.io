@@ -74,6 +74,15 @@ import {
   resolveRoute,
 } from "./lib/seo";
 import { SITE_NAME, SITE_NAME_EN, STORAGE_KEYS } from "./lib/site";
+import {
+  clearDeniedStorage,
+  getDefaultConsentState,
+  readConsentState,
+  readStorageItem,
+  saveConsentState,
+  syncAnalyticsConsent,
+  writeStorageItem,
+} from "./lib/consent";
 import { JsonTools } from "./tools/JsonTools";
 import { EncodingTools } from "./tools/EncodingTools";
 import { TextTools } from "./tools/TextTools";
@@ -317,14 +326,7 @@ const TOOL_ICONS = {
 };
 
 function getStoredValue(key, fallback) {
-  if (typeof window === "undefined") {
-    return fallback;
-  }
-  const value = window.localStorage.getItem(key);
-  if (value === null) {
-    return fallback;
-  }
-  return value;
+  return readStorageItem(key, { fallback });
 }
 
 function isCompactViewport() {
@@ -415,6 +417,82 @@ function InternalButtonLink({ to, onNavigate, onClick, children, ...props }) {
     <Button as="a" href={to} onClick={handleClick} {...props}>
       {children}
     </Button>
+  );
+}
+
+function ConsentCategoryRow({
+  title,
+  description,
+  enabled,
+  locked = false,
+  onToggle,
+  language,
+}) {
+  return (
+    <div className={`consent-row ${enabled ? "consent-row--enabled" : ""}`.trim()}>
+      <div className="consent-row__copy">
+        <strong>{title}</strong>
+        <p>{description}</p>
+      </div>
+      <div className="consent-row__actions">
+        <span className={`consent-row__status ${enabled ? "consent-row__status--enabled" : ""}`.trim()}>
+          {locked
+            ? language === "en"
+              ? "Always active"
+              : "始终启用"
+            : enabled
+              ? language === "en"
+                ? "Allowed"
+                : "已允许"
+              : language === "en"
+                ? "Blocked"
+                : "已拒绝"}
+        </span>
+        {!locked ? (
+          <Button variant={enabled ? "primary" : "outline"} size="sm" onClick={onToggle}>
+            {enabled
+              ? language === "en"
+                ? "Disable"
+                : "关闭"
+              : language === "en"
+                ? "Enable"
+                : "开启"}
+          </Button>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+function ConsentBanner({ language, onAcceptAll, onReject, onManage }) {
+  return (
+    <section
+      className="consent-banner"
+      aria-label={language === "en" ? "Cookie consent" : "Cookie 同意"}
+    >
+      <div className="consent-banner__copy">
+        <p className="consent-banner__eyebrow">
+          {language === "en" ? "Privacy controls" : "隐私控制"}
+        </p>
+        <h2>{language === "en" ? "Choose how this site stores data" : "选择本站如何存储数据"}</h2>
+        <p>
+          {language === "en"
+            ? "We only enable analytics after consent. Functional preferences and editor drafts can also be controlled here."
+            : "我们只会在你同意后启用统计分析；功能偏好和编辑器草稿保存也可以在这里控制。"}
+        </p>
+      </div>
+      <div className="consent-banner__actions">
+        <Button variant="outline" onClick={onReject}>
+          {language === "en" ? "Reject non-essential" : "拒绝非必要项"}
+        </Button>
+        <Button variant="outline" onClick={onManage}>
+          {language === "en" ? "Manage settings" : "管理设置"}
+        </Button>
+        <Button onClick={onAcceptAll}>
+          {language === "en" ? "Accept all" : "接受全部"}
+        </Button>
+      </div>
+    </section>
   );
 }
 
@@ -887,6 +965,15 @@ function AppInner() {
   const [immersiveMode, setImmersiveMode] = useState(() => getStoredValue(STORAGE_KEYS.immersive, "false") === "true");
   const [openCategory, setOpenCategory] = useState(route.type === "tool" ? route.tool.categoryId : defaultHomeTool.categoryId);
   const [showScrollTop, setShowScrollTop] = useState(() => shouldShowScrollTopButton());
+  const [consentState, setConsentState] = useState(() => readConsentState());
+  const [consentDraft, setConsentDraft] = useState(() => {
+    const initialConsent = readConsentState();
+    return {
+      preferences: initialConsent.preferences,
+      analytics: initialConsent.analytics,
+    };
+  });
+  const [consentModalOpen, setConsentModalOpen] = useState(false);
 
   useEffect(() => {
     function syncRoute(pathname) {
@@ -933,12 +1020,24 @@ function AppInner() {
   }, [route.type, immersiveMode]);
 
   useEffect(() => {
-    window.localStorage.setItem(STORAGE_KEYS.language, language);
-  }, [language]);
+    writeStorageItem(STORAGE_KEYS.language, language, { consentState });
+  }, [consentState, language]);
 
   useEffect(() => {
-    window.localStorage.setItem(STORAGE_KEYS.immersive, String(immersiveMode));
-  }, [immersiveMode]);
+    writeStorageItem(STORAGE_KEYS.immersive, String(immersiveMode), { consentState });
+  }, [consentState, immersiveMode]);
+
+  useEffect(() => {
+    clearDeniedStorage(consentState);
+    syncAnalyticsConsent(consentState);
+  }, [consentState]);
+
+  useEffect(() => {
+    setConsentDraft({
+      preferences: consentState.preferences,
+      analytics: consentState.analytics,
+    });
+  }, [consentState.analytics, consentState.preferences]);
 
   useEffect(() => {
     function handleKeyDown(event) {
@@ -1027,6 +1126,39 @@ function AppInner() {
   const activeWorkspaceTool = route.type === "tool" ? route.tool : null;
   const canUseImmersiveMode = Boolean(activeWorkspaceTool);
   const isImmersiveMode = canUseImmersiveMode && immersiveMode;
+  const showConsentBanner = !consentState.hasInteracted;
+
+  function persistConsent(nextValues) {
+    const nextState = saveConsentState({
+      ...getDefaultConsentState(),
+      ...nextValues,
+    });
+    setConsentState(nextState);
+    return nextState;
+  }
+
+  function openConsentSettings() {
+    setConsentDraft({
+      preferences: consentState.preferences,
+      analytics: consentState.analytics,
+    });
+    setConsentModalOpen(true);
+  }
+
+  function handleAcceptAllConsent() {
+    persistConsent({ preferences: true, analytics: true });
+    setConsentModalOpen(false);
+  }
+
+  function handleRejectNonEssentialConsent() {
+    persistConsent({ preferences: false, analytics: false });
+    setConsentModalOpen(false);
+  }
+
+  function handleSaveConsentSettings() {
+    persistConsent(consentDraft);
+    setConsentModalOpen(false);
+  }
 
   function scrollToTop() {
     scrollPageToTop();
@@ -1266,7 +1398,12 @@ function AppInner() {
                 {language === "en" ? "Contact Us" : "联系我们"}
               </InternalLink>
             </div>
-            <div>{language === "en" ? `© 2026 ${SITE_NAME_EN}` : `© 2026 ${SITE_NAME}`}</div>
+            <div className="site-footer__meta">
+              <Button variant="ghost" size="sm" className="site-footer__button" onClick={openConsentSettings}>
+                {language === "en" ? "Cookie Settings" : "Cookie 设置"}
+              </Button>
+              <span>{language === "en" ? `© 2026 ${SITE_NAME_EN}` : `© 2026 ${SITE_NAME}`}</span>
+            </div>
           </div>
         </footer>
       ) : null}
@@ -1312,6 +1449,85 @@ function AppInner() {
           )}
         </div>
       </Modal>
+
+      <Modal
+        open={consentModalOpen}
+        onClose={() => setConsentModalOpen(false)}
+        title={language === "en" ? "Cookie settings" : "Cookie 设置"}
+      >
+        <div className="consent-modal">
+          <p className="consent-modal__intro">
+            {language === "en"
+              ? "Necessary storage keeps the site working. You can choose whether to allow local preferences and analytics."
+              : "必要存储用于保障站点正常运行；你可以选择是否允许本地偏好存储和统计分析。"}
+          </p>
+          <div className="consent-modal__grid">
+            <ConsentCategoryRow
+              title={language === "en" ? "Necessary storage" : "必要存储"}
+              description={
+                language === "en"
+                  ? "Required for consent memory, core navigation, and basic site functionality."
+                  : "用于保存 consent 选择、基础导航和站点核心功能。"
+              }
+              enabled
+              locked
+              language={language}
+            />
+            <ConsentCategoryRow
+              title={language === "en" ? "Preferences" : "偏好存储"}
+              description={
+                language === "en"
+                  ? "Stores language, workspace mode, and editor drafts in local storage."
+                  : "在本地存储语言、工作区模式和编辑器草稿。"
+              }
+              enabled={consentDraft.preferences}
+              onToggle={() =>
+                setConsentDraft((current) => ({
+                  ...current,
+                  preferences: !current.preferences,
+                }))
+              }
+              language={language}
+            />
+            <ConsentCategoryRow
+              title={language === "en" ? "Analytics" : "统计分析"}
+              description={
+                language === "en"
+                  ? "Loads Google Analytics only after consent to measure traffic and usage."
+                  : "仅在你同意后加载 Google Analytics，用于统计访问和使用情况。"
+              }
+              enabled={consentDraft.analytics}
+              onToggle={() =>
+                setConsentDraft((current) => ({
+                  ...current,
+                  analytics: !current.analytics,
+                }))
+              }
+              language={language}
+            />
+          </div>
+          <div className="consent-modal__actions">
+            <Button variant="outline" onClick={handleRejectNonEssentialConsent}>
+              {language === "en" ? "Reject non-essential" : "拒绝非必要项"}
+            </Button>
+            <Button variant="outline" onClick={handleAcceptAllConsent}>
+              {language === "en" ? "Accept all" : "接受全部"}
+            </Button>
+            <Button onClick={handleSaveConsentSettings}>
+              {language === "en" ? "Save settings" : "保存设置"}
+            </Button>
+          </div>
+        </div>
+      </Modal>
+
+      {!isImmersiveMode && showConsentBanner ? (
+        <ConsentBanner
+          language={language}
+          onAcceptAll={handleAcceptAllConsent}
+          onReject={handleRejectNonEssentialConsent}
+          onManage={openConsentSettings}
+        />
+      ) : null}
 
       <Button
         type="button"

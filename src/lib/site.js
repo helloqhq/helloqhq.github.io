@@ -17,6 +17,12 @@ export const GOOGLE_SITE_VERIFICATION =
     import.meta.env.VITE_GOOGLE_SITE_VERIFICATION) ||
   "";
 
+export const GOOGLE_ANALYTICS_ID =
+  (typeof import.meta !== "undefined" &&
+    import.meta.env &&
+    import.meta.env.VITE_GOOGLE_ANALYTICS_ID) ||
+  "G-Q6WD33L36W";
+
 export const DEFAULT_LANGUAGE = "zh";
 
 export const LANGUAGE_LABELS = {
@@ -25,8 +31,17 @@ export const LANGUAGE_LABELS = {
 };
 
 export const STORAGE_KEYS = {
+  consent: "online-toolbox.consent",
   language: "online-toolbox.language",
   immersive: "online-toolbox.immersive",
   jsonEditorDraft: "online-toolbox.json-editor-draft",
   xmlEditorDraft: "online-toolbox.xml-editor-draft",
+};
+
+export const STORAGE_KEY_CATEGORIES = {
+  [STORAGE_KEYS.consent]: "necessary",
+  [STORAGE_KEYS.language]: "preferences",
+  [STORAGE_KEYS.immersive]: "preferences",
+  [STORAGE_KEYS.jsonEditorDraft]: "preferences",
+  [STORAGE_KEYS.xmlEditorDraft]: "preferences",
 };
