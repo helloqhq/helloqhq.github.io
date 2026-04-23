@@ -36,7 +36,13 @@ export function EncodingTools({ tool, language }) {
         setOutput(kind === "encode" ? encodeBase32(input) : decodeBase32(input));
       }
       if (tool.id === "url") {
-        setOutput(kind === "encode" ? encodeURIComponent(input) : decodeURIComponent(input));
+        if (kind === "encode") {
+          setOutput(encodeURIComponent(input));
+        } else if (kind === "decode") {
+          setOutput(decodeURIComponent(input));
+        } else if (kind === "html-entity-decode") {
+          setOutput(decodeHtmlEntities(input));
+        }
       }
       if (tool.id === "unicode") {
         setOutput(kind === "encode" ? textToUnicode(input) : unicodeToText(input));
@@ -66,6 +72,11 @@ export function EncodingTools({ tool, language }) {
           <Button variant="outline" onClick={() => execute("decode")}>
             {t("解码", "Decode")}
           </Button>
+          {tool.id === "url" ? (
+            <Button variant="outline" onClick={() => execute("html-entity-decode")}>
+              {t("html实体解码", "HTML entity decode")}
+            </Button>
+          ) : null}
           <Button variant="outline" onClick={clearAll}>
             {t("清空", "Clear")}
           </Button>
