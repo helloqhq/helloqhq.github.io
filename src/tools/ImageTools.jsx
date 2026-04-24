@@ -9,6 +9,7 @@ import {
   CardTitle,
   Field,
   Input,
+  Modal,
   Select,
   StatGrid,
   Textarea,
@@ -118,6 +119,25 @@ function getExportFormat(mimeType) {
   return EXPORT_FORMATS.find((format) => format.mime === mimeType) || EXPORT_FORMATS[0];
 }
 
+function resolveCompressionMime(preferredMime, formats) {
+  const matchedPreferred = formats.find((format) => format.mime === preferredMime && format.supportsQuality);
+  if (matchedPreferred) {
+    return matchedPreferred.mime;
+  }
+
+  const webp = formats.find((format) => format.mime === "image/webp");
+  if (webp) {
+    return webp.mime;
+  }
+
+  const jpeg = formats.find((format) => format.mime === "image/jpeg");
+  if (jpeg) {
+    return jpeg.mime;
+  }
+
+  return formats.find((format) => format.supportsQuality)?.mime || formats[0]?.mime || FALLBACK_EXPORT_MIME;
+}
+
 function getMimeTypeFromDataUrl(dataUrl) {
   const match = /^data:([^;,]+)[;,]/.exec(dataUrl || "");
   return match?.[1] || "";
@@ -149,6 +169,15 @@ function readFileAsArrayBuffer(file) {
     reader.onload = () => resolve(reader.result);
     reader.onerror = reject;
     reader.readAsArrayBuffer(file);
+  });
+}
+
+function readBlobAsDataUrl(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = reject;
+    reader.readAsDataURL(blob);
   });
 }
 
@@ -213,6 +242,25 @@ function formatBytes(bytes) {
 
   const formatted = size >= 100 || unitIndex === 0 ? Math.round(size) : size.toFixed(1);
   return `${formatted} ${units[unitIndex]}`;
+}
+
+function formatCompressionDelta(originalBytes, resultBytes, language) {
+  if (!Number.isFinite(originalBytes) || originalBytes <= 0 || !Number.isFinite(resultBytes) || resultBytes <= 0) {
+    return "-";
+  }
+
+  const delta = ((originalBytes - resultBytes) / originalBytes) * 100;
+  const formatted = `${Math.abs(delta).toFixed(Math.abs(delta) >= 10 ? 0 : 1)}%`;
+
+  if (delta > 0) {
+    return language === "en" ? `${formatted} smaller` : `减小 ${formatted}`;
+  }
+
+  if (delta < 0) {
+    return language === "en" ? `${formatted} larger` : `增大 ${formatted}`;
+  }
+
+  return language === "en" ? "No size change" : "大小无变化";
 }
 
 function downloadBlob(filename, blob) {
@@ -463,6 +511,11 @@ export function ImageTools({ tool, language }) {
   const [convertMime, setConvertMime] = useState(FALLBACK_EXPORT_MIME);
   const [convertQuality, setConvertQuality] = useState(92);
   const [convertBackground, setConvertBackground] = useState("#FFFFFF");
+  const [compressMime, setCompressMime] = useState("image/webp");
+  const [compressQuality, setCompressQuality] = useState(82);
+  const [compressBackground, setCompressBackground] = useState("#FFFFFF");
+  const [compressedSize, setCompressedSize] = useState(0);
+  const [imagePreview, setImagePreview] = useState(null);
   const [resultFilename, setResultFilename] = useState("");
   const [pdfDocumentName, setPdfDocumentName] = useState("");
   const [pdfPageCount, setPdfPageCount] = useState(0);
@@ -491,6 +544,15 @@ export function ImageTools({ tool, language }) {
 
   const selectedExportFormat =
     exportFormats.find((format) => format.mime === convertMime) || exportFormats[0] || EXPORT_FORMATS[0];
+  const selectedCompressionFormat =
+    exportFormats.find((format) => format.mime === compressMime) ||
+    exportFormats.find((format) => format.supportsQuality) ||
+    exportFormats[0] ||
+    EXPORT_FORMATS[0];
+  const compressionChangeLabel = useMemo(
+    () => formatCompressionDelta(fileInfo?.size, compressedSize, language),
+    [compressedSize, fileInfo?.size, language],
+  );
   const imagePdfStats = useMemo(() => {
     if (!imagePdfItems.length) {
       return [];
@@ -518,6 +580,12 @@ export function ImageTools({ tool, language }) {
       setConvertMime(exportFormats[0].mime);
     }
   }, [convertMime, exportFormats]);
+
+  useEffect(() => {
+    if (!exportFormats.some((format) => format.mime === compressMime) && exportFormats.length) {
+      setCompressMime(resolveCompressionMime("", exportFormats));
+    }
+  }, [compressMime, exportFormats]);
 
   useEffect(() => {
     if (!imagePdfItems.length) {
@@ -635,6 +703,7 @@ export function ImageTools({ tool, language }) {
       setResultData("");
       setSamples([]);
       setResultFilename("");
+      setCompressedSize(0);
       setFileInfo({
         name: file.name,
         type: file.type || getMimeTypeFromDataUrl(url),
@@ -642,6 +711,9 @@ export function ImageTools({ tool, language }) {
         width: image.width,
         height: image.height,
       });
+      if (tool.id === "image-compress") {
+        setCompressMime(resolveCompressionMime(file.type || getMimeTypeFromDataUrl(url), exportFormats));
+      }
       toast(t("图片已加载", "Image loaded"), "success");
     } catch (error) {
       toast(error.message || t("图片读取失败", "Could not read this image"), "error");
@@ -906,7 +978,38 @@ export function ImageTools({ tool, language }) {
         throw new Error(t("请先上传图片", "Upload an image first"));
       }
 
-      if (tool.id === "image-convert") {
+      if (tool.id === "image-compress") {
+        const image = await loadImage(imageData);
+        const format = selectedCompressionFormat || getExportFormat(FALLBACK_EXPORT_MIME);
+        const quality = clampQuality(compressQuality) / 100;
+        const canvas = document.createElement("canvas");
+        canvas.width = image.width;
+        canvas.height = image.height;
+        const context = canvas.getContext("2d");
+
+        if (!context) {
+          throw new Error(t("当前浏览器不支持 Canvas 导出。", "This browser does not support canvas export."));
+        }
+
+        if (!format.supportsAlpha) {
+          context.fillStyle = compressBackground;
+          context.fillRect(0, 0, canvas.width, canvas.height);
+        }
+
+        context.drawImage(image, 0, 0, image.width, image.height);
+
+        const blob = await canvasToBlob(
+          canvas,
+          format.mime,
+          format.supportsQuality ? quality : undefined,
+        );
+        const dataUrl = await readBlobAsDataUrl(blob);
+        const nextFileName = buildDownloadName(fileInfo?.name || "image-compressed", format.extension);
+
+        setResultData(dataUrl);
+        setCompressedSize(blob.size);
+        setResultFilename(nextFileName);
+      } else if (tool.id === "image-convert") {
         const image = await loadImage(imageData);
         const format = selectedExportFormat || getExportFormat(FALLBACK_EXPORT_MIME);
         const quality = clampQuality(convertQuality) / 100;
@@ -1117,6 +1220,8 @@ export function ImageTools({ tool, language }) {
     setResultData("");
     setSamples([]);
     setResultFilename("");
+    setCompressedSize(0);
+    setImagePreview(null);
     clearPdfResults();
   }
 
@@ -1125,7 +1230,7 @@ export function ImageTools({ tool, language }) {
         tool,
         resultData,
         fileInfo?.name,
-        tool.id === "image-convert" ? resultFilename : "",
+        tool.id === "image-convert" || tool.id === "image-compress" ? resultFilename : "",
       )
     : "";
 
@@ -1134,6 +1239,8 @@ export function ImageTools({ tool, language }) {
       className={
         tool.id === "image-to-pdf"
           ? "card--image-pdf-tool"
+          : tool.id === "image-compress"
+            ? "card--image-compress-tool"
           : tool.id === "pdf-to-image"
             ? "card--pdf-image-tool"
             : ""
@@ -1156,6 +1263,11 @@ export function ImageTools({ tool, language }) {
             ? t(
                 "上传图片后可在浏览器本地转换为 PNG、JPEG、WebP 或当前浏览器支持的其他导出格式，无需经过服务器。",
                 "Convert images locally in the browser to PNG, JPEG, WebP, or any other export formats your browser supports without sending files to a server.",
+              )
+            : tool.id === "image-compress"
+            ? t(
+                "在浏览器本地压缩单张图片，支持调整输出格式、压缩质量和透明底色，便于快速减小体积并预览结果。",
+                "Compress a single image locally in the browser with output format, quality, and transparency controls for quick size reduction and preview.",
               )
             : t(
                 "所有图片操作都在浏览器本地完成，适合快速裁切、改尺寸、出图和取色。",
@@ -1612,6 +1724,259 @@ export function ImageTools({ tool, language }) {
           </>
         ) : null}
 
+        {tool.id === "image-compress" ? (
+          <div className="image-compress-tool">
+            {fileInfo ? (
+              <div className="image-compress-tool__info-grid">
+                <section className="image-compress-tool__info-panel image-compress-tool__info-panel--before">
+                  <div className="image-compress-tool__info-head">
+                    <div>
+                      <div className="image-compress-tool__info-kicker">{t("压缩前", "Before compression")}</div>
+                      <div className="image-compress-tool__info-title">{t("原图信息", "Original image info")}</div>
+                    </div>
+                    <Badge>{t("原图", "Original")}</Badge>
+                  </div>
+                  <StatGrid
+                    compact
+                    items={[
+                      { label: t("文件名", "File"), value: fileInfo.name },
+                      { label: t("原始格式", "Source format"), value: fileInfo.type || "-" },
+                      { label: t("原始尺寸", "Dimensions"), value: `${fileInfo.width} × ${fileInfo.height}` },
+                      { label: t("原始大小", "Original size"), value: formatBytes(fileInfo.size) },
+                    ]}
+                  />
+                </section>
+
+                <section className="image-compress-tool__info-panel image-compress-tool__info-panel--after">
+                  <div className="image-compress-tool__info-head">
+                    <div>
+                      <div className="image-compress-tool__info-kicker">{t("压缩后", "After compression")}</div>
+                      <div className="image-compress-tool__info-title">{t("结果信息", "Result info")}</div>
+                    </div>
+                    <Badge tone={resultData && compressedSize > (fileInfo?.size || 0) ? "default" : "success"}>
+                      {resultData ? compressionChangeLabel : t("等待结果", "Waiting")}
+                    </Badge>
+                  </div>
+                  <StatGrid
+                    compact
+                    items={[
+                      { label: t("压缩后大小", "Compressed size"), value: resultData ? formatBytes(compressedSize) : "-" },
+                      { label: t("体积变化", "Size change"), value: resultData ? compressionChangeLabel : "-" },
+                      { label: t("输出格式", "Output format"), value: resultData ? selectedCompressionFormat.extension.toUpperCase() : "-" },
+                      { label: t("结果尺寸", "Result dimensions"), value: resultData ? `${fileInfo.width} × ${fileInfo.height}` : "-" },
+                    ]}
+                  />
+                </section>
+              </div>
+            ) : null}
+
+            <div className="image-compress-tool__controls">
+              <div className="button-row image-compress-tool__primary-actions">
+                <Button onClick={runImageAction}>{t("开始压缩", "Compress image")}</Button>
+                <Button variant="outline" onClick={clearGenerated}>
+                  {t("清空结果", "Clear result")}
+                </Button>
+              </div>
+
+              <div className="two-column">
+                <Field
+                  label={t("输出格式", "Output format")}
+                  hint={t("优先选择支持有损压缩的格式，以便明显减小体积", "Lossy formats usually reduce file size more effectively")}
+                >
+                  <Select value={selectedCompressionFormat.mime} onChange={(event) => setCompressMime(event.target.value)}>
+                    {exportFormats.map((format) => (
+                      <option key={format.mime} value={format.mime}>
+                        {format.label[language]}
+                      </option>
+                    ))}
+                  </Select>
+                </Field>
+
+                {selectedCompressionFormat.supportsQuality ? (
+                  <Field
+                    label={t("压缩质量", "Compression quality")}
+                    hint={t("1 到 100，越低通常体积越小", "1 to 100. Lower values are usually smaller")}
+                  >
+                    <Input
+                      type="number"
+                      min="1"
+                      max="100"
+                      value={compressQuality}
+                      onChange={(event) => setCompressQuality(clampQuality(Number(event.target.value)))}
+                    />
+                  </Field>
+                ) : (
+                  <Field
+                    label={t("压缩质量", "Compression quality")}
+                    hint={t("当前格式没有独立质量参数。", "This format does not expose a separate quality setting.")}
+                  >
+                    <Input value={t("当前格式无需设置", "Not needed for this format")} readOnly />
+                  </Field>
+                )}
+              </div>
+
+              {!selectedCompressionFormat.supportsAlpha ? (
+                <Field
+                  label={t("透明底填充色", "Background fill")}
+                  hint={t("当原图包含透明区域时，会先铺底色再导出。", "Transparent pixels are flattened onto this color before export.")}
+                >
+                  <Input type="color" value={compressBackground} onChange={(event) => setCompressBackground(event.target.value)} />
+                </Field>
+              ) : null}
+
+              {fileInfo ? (
+                <section className="image-compress-tool__compare" aria-label={t("压缩前后对比", "Compression comparison")}>
+                  <article className="image-compress-tool__card image-compress-tool__card--before">
+                    <div className="image-compress-tool__card-head">
+                      <div className="image-compress-tool__card-copy">
+                        <div className="image-compress-tool__card-title">{t("压缩前", "Before compression")}</div>
+                        <div className="image-compress-tool__card-meta">
+                          {`${(fileInfo.type || getMimeTypeFromDataUrl(imageData) || "image")
+                            .replace("image/", "")
+                            .toUpperCase()} · ${fileInfo.width} × ${fileInfo.height} · ${formatBytes(fileInfo.size)}`}
+                        </div>
+                      </div>
+                      <Badge>{t("原图", "Original")}</Badge>
+                    </div>
+
+                    <button
+                      type="button"
+                      className="image-compress-tool__preview-shell"
+                      onClick={() =>
+                        imageData
+                          ? setImagePreview({
+                              src: imageData,
+                              title: t("压缩前预览", "Before compression preview"),
+                              meta: `${(fileInfo.type || getMimeTypeFromDataUrl(imageData) || "image")
+                                .replace("image/", "")
+                                .toUpperCase()} · ${fileInfo.width} × ${fileInfo.height} · ${formatBytes(fileInfo.size)}`,
+                            })
+                          : undefined
+                      }
+                      disabled={!imageData}
+                    >
+                      {imageData ? <img src={imageData} alt={t("压缩前预览", "Before compression preview")} /> : null}
+                      <span className="image-compress-tool__preview-hint">{t("点击查看大图", "Click to enlarge")}</span>
+                    </button>
+
+                    <div className="image-compress-tool__card-status">
+                      <span className="image-compress-tool__card-status-label">{t("当前状态", "Current status")}</span>
+                      <strong>{t("保持原始格式与体积，用于对照。", "Keeps the original format and size for reference.")}</strong>
+                    </div>
+
+                    <div className="button-row image-compress-tool__card-actions">
+                      {imageData ? (
+                        <Button
+                          variant="outline"
+                          onClick={() =>
+                            setImagePreview({
+                              src: imageData,
+                              title: t("压缩前预览", "Before compression preview"),
+                              meta: `${(fileInfo.type || getMimeTypeFromDataUrl(imageData) || "image")
+                                .replace("image/", "")
+                                .toUpperCase()} · ${fileInfo.width} × ${fileInfo.height} · ${formatBytes(fileInfo.size)}`,
+                            })
+                          }
+                        >
+                          {t("查看原图", "Preview original")}
+                        </Button>
+                      ) : null}
+                    </div>
+                  </article>
+
+                  <article className="image-compress-tool__card image-compress-tool__card--after">
+                    <div className="image-compress-tool__card-head">
+                      <div className="image-compress-tool__card-copy">
+                        <div className="image-compress-tool__card-title">{t("压缩后", "After compression")}</div>
+                        <div className="image-compress-tool__card-meta">
+                          {resultData
+                            ? `${selectedCompressionFormat.extension.toUpperCase()} · ${fileInfo.width} × ${fileInfo.height} · ${formatBytes(compressedSize)}`
+                            : t("生成结果后会在这里显示新的格式和体积。", "The new format and size will appear here after compression.")}
+                        </div>
+                      </div>
+                      <Badge tone={resultData && compressedSize > (fileInfo?.size || 0) ? "default" : "success"}>
+                        {resultData ? compressionChangeLabel : t("等待结果", "Waiting")}
+                      </Badge>
+                    </div>
+
+                    <button
+                      type="button"
+                      className="image-compress-tool__preview-shell image-compress-tool__preview-shell--result"
+                      onClick={() =>
+                        resultData
+                          ? setImagePreview({
+                              src: resultData,
+                              title: t("压缩后预览", "After compression preview"),
+                              meta: `${selectedCompressionFormat.extension.toUpperCase()} · ${fileInfo.width} × ${fileInfo.height} · ${formatBytes(compressedSize)}`,
+                            })
+                          : undefined
+                      }
+                      disabled={!resultData}
+                    >
+                      {resultData ? (
+                        <>
+                          <img src={resultData} alt={t("压缩后预览", "After compression preview")} />
+                          <span className="image-compress-tool__preview-hint">{t("点击查看大图", "Click to enlarge")}</span>
+                        </>
+                      ) : (
+                        <div className="image-compress-tool__preview-empty">
+                          <strong>{t("压缩后预览", "Compressed preview")}</strong>
+                          <p>
+                            {t(
+                              "选择格式与质量后点击“开始压缩”，这里会展示结果图和体积变化。",
+                              'Choose the format and quality, then click "Compress image" to preview the result and size change here.',
+                            )}
+                          </p>
+                        </div>
+                      )}
+                    </button>
+
+                    <div className="image-compress-tool__card-status image-compress-tool__card-status--result">
+                      <span className="image-compress-tool__card-status-label">{t("结果判断", "Result status")}</span>
+                      <strong>
+                        {resultData
+                          ? compressedSize > (fileInfo?.size || 0)
+                            ? t("当前参数下文件变大了，建议降低质量或改用 JPEG。", "This output is larger than the original. Try lowering quality or switching to JPEG.")
+                            : t("当前结果已生成，可继续调整参数重新压缩。", "The result is ready. Adjust the settings and compress again if needed.")
+                          : t("压缩完成后，这里会给出结果提示。", "A result hint will appear here after compression.")}
+                      </strong>
+                    </div>
+
+                    <div className="button-row image-compress-tool__card-actions">
+                      {resultData ? (
+                        <>
+                          <Button variant="outline" onClick={() => downloadDataUrl(resultDownloadName, resultData)}>
+                            {t("下载压缩结果", "Download compressed file")}
+                          </Button>
+                          <Button
+                            variant="outline"
+                            onClick={() =>
+                              setImagePreview({
+                                src: resultData,
+                                title: t("压缩后预览", "After compression preview"),
+                                meta: `${selectedCompressionFormat.extension.toUpperCase()} · ${fileInfo.width} × ${fileInfo.height} · ${formatBytes(compressedSize)}`,
+                              })
+                            }
+                          >
+                            {t("查看结果图", "Preview result")}
+                          </Button>
+                        </>
+                      ) : null}
+                    </div>
+                  </article>
+                </section>
+              ) : null}
+
+              <p className="helper-text">
+                {t(
+                  "压缩不会改动原图尺寸；若你还需要减小像素尺寸，可以继续配合“图片缩放”或“图片格式转换”使用。",
+                  "Compression keeps the original dimensions. If you also need smaller pixel dimensions, pair it with Image Resize or Image Format Converter.",
+                )}
+              </p>
+            </div>
+          </div>
+        ) : null}
+
         {tool.id === "image-crop" ? (
           <div className="quad-grid">
             {["x", "y", "width", "height"].map((key) => (
@@ -1737,11 +2102,14 @@ export function ImageTools({ tool, language }) {
         {tool.id !== "drawing-board" &&
         tool.id !== "color-picker" &&
         tool.id !== "pdf-to-image" &&
-        tool.id !== "image-to-pdf" ? (
+        tool.id !== "image-to-pdf" &&
+        tool.id !== "image-compress" ? (
           <div className="button-row">
             <Button onClick={runImageAction}>
               {tool.id === "nine-grid"
                 ? t("切分九宫格", "Create 9-grid")
+                : tool.id === "image-compress"
+                  ? t("开始压缩", "Compress image")
                 : tool.id === "image-convert"
                   ? t("开始转换", "Convert image")
                   : t("生成结果", "Generate result")}
@@ -1749,9 +2117,11 @@ export function ImageTools({ tool, language }) {
             <Button variant="outline" onClick={clearGenerated}>
               {t("清空结果", "Clear result")}
             </Button>
-            {resultData ? (
+            {resultData && tool.id !== "image-compress" ? (
               <Button variant="outline" onClick={() => downloadDataUrl(resultDownloadName, resultData)}>
-                {tool.id === "image-convert" ? t("下载转换结果", "Download converted file") : t("下载结果", "Download result")}
+                {tool.id === "image-convert"
+                  ? t("下载转换结果", "Download converted file")
+                  : t("下载结果", "Download result")}
               </Button>
             ) : null}
           </div>
@@ -1760,6 +2130,7 @@ export function ImageTools({ tool, language }) {
         {imageData &&
         tool.id !== "color-picker" &&
         tool.id !== "drawing-board" &&
+        tool.id !== "image-compress" &&
         tool.id !== "pdf-to-image" &&
         tool.id !== "image-to-pdf" ? (
           <div className="canvas-wrap">
@@ -1767,7 +2138,7 @@ export function ImageTools({ tool, language }) {
           </div>
         ) : null}
 
-        {resultData && tool.id !== "pdf-to-image" && tool.id !== "image-to-pdf" ? (
+        {resultData && tool.id !== "image-compress" && tool.id !== "pdf-to-image" && tool.id !== "image-to-pdf" ? (
           <div className="canvas-wrap">
             <img src={resultData} alt="result" />
           </div>
@@ -1787,6 +2158,21 @@ export function ImageTools({ tool, language }) {
             ))}
           </div>
         ) : null}
+
+        <Modal
+          open={Boolean(imagePreview)}
+          onClose={() => setImagePreview(null)}
+          title={imagePreview?.title || t("图片预览", "Image preview")}
+        >
+          {imagePreview ? (
+            <div className="image-compress-tool__modal">
+              <div className="image-compress-tool__modal-stage">
+                <img src={imagePreview.src} alt={imagePreview.title} />
+              </div>
+              {imagePreview.meta ? <p className="image-compress-tool__modal-meta">{imagePreview.meta}</p> : null}
+            </div>
+          ) : null}
+        </Modal>
       </CardContent>
     </Card>
   );

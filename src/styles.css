@@ -4995,6 +4995,247 @@ img {
     linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(248, 250, 252, 0.96));
 }
 
+.card--image-compress-tool {
+  background:
+    radial-gradient(circle at top left, rgba(16, 185, 129, 0.12), transparent 24%),
+    radial-gradient(circle at bottom right, rgba(59, 130, 246, 0.1), transparent 26%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(248, 250, 252, 0.96));
+}
+
+.image-compress-tool {
+  display: grid;
+  gap: 16px;
+}
+
+.image-compress-tool__info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.image-compress-tool__info-panel {
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+  border-radius: 18px;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+.image-compress-tool__info-panel--before {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(244, 247, 250, 0.96));
+}
+
+.image-compress-tool__info-panel--after {
+  background: linear-gradient(180deg, rgba(236, 253, 245, 0.98), rgba(240, 249, 255, 0.96));
+  border-color: rgba(16, 185, 129, 0.18);
+}
+
+.image-compress-tool__info-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.image-compress-tool__info-kicker {
+  color: var(--accent-strong);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.image-compress-tool__info-title {
+  margin-top: 4px;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.image-compress-tool__controls {
+  display: grid;
+  gap: 16px;
+  padding: 18px;
+  border-radius: 18px;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: var(--shadow-soft);
+}
+
+.image-compress-tool__primary-actions .button {
+  min-width: 148px;
+}
+
+.image-compress-tool__compare {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.image-compress-tool__card {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 18px;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+.image-compress-tool__card--before {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(247, 250, 252, 0.96));
+}
+
+.image-compress-tool__card--after {
+  background: linear-gradient(180deg, rgba(236, 253, 245, 0.98), rgba(239, 246, 255, 0.96));
+  border-color: rgba(16, 185, 129, 0.22);
+  box-shadow: 0 18px 40px rgba(16, 185, 129, 0.08);
+}
+
+.image-compress-tool__card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.image-compress-tool__card-copy {
+  min-width: 0;
+}
+
+.image-compress-tool__card-title {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.image-compress-tool__card-meta {
+  margin-top: 4px;
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  word-break: break-word;
+}
+
+.image-compress-tool__preview-shell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 220px;
+  max-height: 220px;
+  width: 100%;
+  padding: 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  background:
+    linear-gradient(180deg, rgba(248, 250, 252, 0.96), rgba(255, 255, 255, 0.94)),
+    linear-gradient(45deg, rgba(226, 232, 240, 0.36) 25%, transparent 25%, transparent 75%, rgba(226, 232, 240, 0.36) 75%),
+    linear-gradient(45deg, rgba(226, 232, 240, 0.36) 25%, transparent 25%, transparent 75%, rgba(226, 232, 240, 0.36) 75%);
+  background-size: auto, 18px 18px, 18px 18px;
+  background-position: 0 0, 0 0, 9px 9px;
+  overflow: hidden;
+  cursor: zoom-in;
+  appearance: none;
+  text-align: left;
+}
+
+.image-compress-tool__preview-shell img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.image-compress-tool__preview-hint {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.72);
+  color: #fff;
+  font-size: 0.75rem;
+  line-height: 1;
+}
+
+.image-compress-tool__preview-empty {
+  display: grid;
+  gap: 6px;
+  max-width: 280px;
+  text-align: center;
+}
+
+.image-compress-tool__card-status {
+  display: grid;
+  gap: 4px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.76);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+.image-compress-tool__card-status--result {
+  background: rgba(255, 255, 255, 0.82);
+  border-color: rgba(16, 185, 129, 0.16);
+}
+
+.image-compress-tool__card-status-label {
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+
+.image-compress-tool__card-status strong {
+  color: var(--text);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.image-compress-tool__preview-empty strong {
+  font-size: 0.95rem;
+  color: var(--text);
+}
+
+.image-compress-tool__preview-empty p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.image-compress-tool__card-actions .button {
+  flex: 1 1 calc(50% - 6px);
+}
+
+.image-compress-tool__modal {
+  display: grid;
+  gap: 12px;
+}
+
+.image-compress-tool__modal-stage {
+  display: grid;
+  place-items: center;
+  max-height: min(72vh, 780px);
+  overflow: auto;
+  padding: 12px;
+  border-radius: 14px;
+  background:
+    linear-gradient(180deg, rgba(248, 250, 252, 0.98), rgba(255, 255, 255, 0.98)),
+    linear-gradient(45deg, rgba(226, 232, 240, 0.4) 25%, transparent 25%, transparent 75%, rgba(226, 232, 240, 0.4) 75%),
+    linear-gradient(45deg, rgba(226, 232, 240, 0.4) 25%, transparent 25%, transparent 75%, rgba(226, 232, 240, 0.4) 75%);
+  background-size: auto, 20px 20px, 20px 20px;
+  background-position: 0 0, 0 0, 10px 10px;
+}
+
+.image-compress-tool__modal-stage img {
+  max-width: 100%;
+  max-height: min(66vh, 720px);
+  object-fit: contain;
+}
+
+.image-compress-tool__modal-meta {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  text-align: center;
+}
+
 .image-pdf-tool {
   display: grid;
   gap: 18px;
@@ -5852,6 +6093,7 @@ img {
   }
 
   .image-pdf-tool__layout,
+  .image-compress-tool__compare,
   .word-pdf-tool__layout {
     grid-template-columns: 1fr;
   }
@@ -6045,10 +6287,23 @@ img {
   }
 
   .image-pdf-tool__panel,
+  .image-compress-tool__controls,
+  .image-compress-tool__card,
   .image-pdf-tool__item,
   .pdf-image-tool__panel,
   .pdf-image-tool__page {
     padding: 16px;
+  }
+
+  .image-compress-tool__card-head,
+  .image-compress-tool__card-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .image-compress-tool__preview-shell {
+    min-height: 180px;
+    max-height: 180px;
   }
 
   .media-tool__video {

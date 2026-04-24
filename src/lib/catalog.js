@@ -523,6 +523,14 @@ const TOOL_DEFINITIONS = [
     tags: ["image", "format", "convert", "jpg", "jpeg", "png", "webp", "avif", "图片", "格式", "转换"],
   },
   {
+    id: "image-compress",
+    slug: "image-compress",
+    name: { zh: "图片压缩", en: "Image Compression" },
+    categoryId: "image-canvas",
+    rendererId: "image",
+    tags: ["image", "compress", "compression", "jpg", "jpeg", "png", "webp", "avif", "图片", "压缩"],
+  },
+  {
     id: "image-to-pdf",
     slug: "image-to-pdf",
     name: { zh: "图片转PDF", en: "Image to PDF" },
@@ -1320,6 +1328,16 @@ const TOOL_SEO_OVERRIDES = {
     en: {
       metaDescription: "PDF to Image online tool for previewing pages, exporting page images, and splitting document visuals in the browser.",
       relatedToolIds: ["word-to-pdf", "image-to-pdf", "image-resize"],
+    },
+  },
+  "image-compress": {
+    zh: {
+      metaDescription: "图片压缩在线工具，支持在浏览器本地调整压缩质量、输出格式和透明底色，适合快速减小图片体积并预览结果。",
+      relatedToolIds: ["image-convert", "image-resize", "pdf-to-image"],
+    },
+    en: {
+      metaDescription: "Image Compression online tool for reducing image size locally in the browser with quality, export format, and transparency controls.",
+      relatedToolIds: ["image-convert", "image-resize", "pdf-to-image"],
     },
   },
   "drawing-board": {
