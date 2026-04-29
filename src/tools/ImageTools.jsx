@@ -50,6 +50,7 @@ const EXPORT_FORMATS = [
 
 const FALLBACK_EXPORT_MIME = "image/png";
 const DEFAULT_IMAGE_PDF_FILENAME = "images-to-pdf.pdf";
+const DEFAULT_BATCH_IMAGE_ZIP_FILENAME = "compressed-images.zip";
 const MAX_PDF_IMAGE_LONG_EDGE = 2480;
 const PDF_PAGE_PRESETS = [
   {
@@ -66,6 +67,19 @@ const PDF_PAGE_PRESETS = [
   },
 ];
 let pdfRuntimePromise;
+const CRC32_TABLE = (() => {
+  const table = new Uint32Array(256);
+
+  for (let index = 0; index < 256; index += 1) {
+    let value = index;
+    for (let bit = 0; bit < 8; bit += 1) {
+      value = value & 1 ? 0xedb88320 ^ (value >>> 1) : value >>> 1;
+    }
+    table[index] = value >>> 0;
+  }
+
+  return table;
+})();
 
 function loadImage(src) {
   return new Promise((resolve, reject) => {
@@ -276,6 +290,10 @@ function buildPdfName(baseName) {
   return `${getBaseFileName(baseName || "images-to-pdf")}.pdf`;
 }
 
+function buildZipName(baseName) {
+  return `${getBaseFileName(baseName || "compressed-images")}.zip`;
+}
+
 function mmToPoints(value) {
   return (value / 25.4) * 72;
 }
@@ -328,6 +346,102 @@ function canvasToBlob(canvas, mimeType, quality) {
       quality,
     );
   });
+}
+
+function getDosDateTime(date = new Date()) {
+  const year = Math.max(1980, date.getFullYear());
+
+  return {
+    date: (((year - 1980) << 9) | ((date.getMonth() + 1) << 5) | date.getDate()) & 0xffff,
+    time: ((date.getHours() << 11) | (date.getMinutes() << 5) | Math.floor(date.getSeconds() / 2)) & 0xffff,
+  };
+}
+
+function computeCrc32(bytes) {
+  let crc = 0xffffffff;
+
+  for (let index = 0; index < bytes.length; index += 1) {
+    crc = CRC32_TABLE[(crc ^ bytes[index]) & 0xff] ^ (crc >>> 8);
+  }
+
+  return (crc ^ 0xffffffff) >>> 0;
+}
+
+function writeZipUint16(view, offset, value) {
+  view.setUint16(offset, value, true);
+}
+
+function writeZipUint32(view, offset, value) {
+  view.setUint32(offset, value >>> 0, true);
+}
+
+async function buildZipBlobFromFiles(files) {
+  const encoder = new TextEncoder();
+  const localChunks = [];
+  const centralChunks = [];
+  let localSize = 0;
+  let centralSize = 0;
+
+  for (const file of files) {
+    const nameBytes = encoder.encode(file.name);
+    const dataBytes = new Uint8Array(await file.blob.arrayBuffer());
+    const crc32 = computeCrc32(dataBytes);
+    const { date, time } = getDosDateTime(file.lastModified ? new Date(file.lastModified) : new Date());
+    const localHeader = new Uint8Array(30);
+    const localView = new DataView(localHeader.buffer);
+
+    writeZipUint32(localView, 0, 0x04034b50);
+    writeZipUint16(localView, 4, 20);
+    writeZipUint16(localView, 6, 0x0800);
+    writeZipUint16(localView, 8, 0);
+    writeZipUint16(localView, 10, time);
+    writeZipUint16(localView, 12, date);
+    writeZipUint32(localView, 14, crc32);
+    writeZipUint32(localView, 18, dataBytes.length);
+    writeZipUint32(localView, 22, dataBytes.length);
+    writeZipUint16(localView, 26, nameBytes.length);
+    writeZipUint16(localView, 28, 0);
+
+    localChunks.push(localHeader, nameBytes, dataBytes);
+
+    const centralHeader = new Uint8Array(46);
+    const centralView = new DataView(centralHeader.buffer);
+
+    writeZipUint32(centralView, 0, 0x02014b50);
+    writeZipUint16(centralView, 4, 20);
+    writeZipUint16(centralView, 6, 20);
+    writeZipUint16(centralView, 8, 0x0800);
+    writeZipUint16(centralView, 10, 0);
+    writeZipUint16(centralView, 12, time);
+    writeZipUint16(centralView, 14, date);
+    writeZipUint32(centralView, 16, crc32);
+    writeZipUint32(centralView, 20, dataBytes.length);
+    writeZipUint32(centralView, 24, dataBytes.length);
+    writeZipUint16(centralView, 28, nameBytes.length);
+    writeZipUint16(centralView, 30, 0);
+    writeZipUint16(centralView, 32, 0);
+    writeZipUint16(centralView, 34, 0);
+    writeZipUint16(centralView, 36, 0);
+    writeZipUint32(centralView, 38, 0);
+    writeZipUint32(centralView, 42, localSize);
+
+    centralChunks.push(centralHeader, nameBytes);
+    localSize += localHeader.length + nameBytes.length + dataBytes.length;
+    centralSize += centralHeader.length + nameBytes.length;
+  }
+
+  const endRecord = new Uint8Array(22);
+  const endView = new DataView(endRecord.buffer);
+  writeZipUint32(endView, 0, 0x06054b50);
+  writeZipUint16(endView, 4, 0);
+  writeZipUint16(endView, 6, 0);
+  writeZipUint16(endView, 8, files.length);
+  writeZipUint16(endView, 10, files.length);
+  writeZipUint32(endView, 12, centralSize);
+  writeZipUint32(endView, 16, localSize);
+  writeZipUint16(endView, 20, 0);
+
+  return new Blob([...localChunks, ...centralChunks, endRecord], { type: "application/zip" });
 }
 
 async function prepareImagePdfPage(item, options) {
@@ -491,6 +605,16 @@ function getResultDownloadName(tool, resultData, sourceName, explicitName) {
   return buildDownloadName(baseName, extension);
 }
 
+function resetBatchCompressItemState(item) {
+  return {
+    ...item,
+    status: "idle",
+    resultSize: 0,
+    resultName: "",
+    error: "",
+  };
+}
+
 export function ImageTools({ tool, language }) {
   const toast = useToast();
   const t = (zh, en) => (language === "en" ? en : zh);
@@ -539,6 +663,13 @@ export function ImageTools({ tool, language }) {
   const [imagePdfExporting, setImagePdfExporting] = useState(false);
   const [imagePdfProgress, setImagePdfProgress] = useState({ current: 0, total: 0 });
   const [imagePdfError, setImagePdfError] = useState("");
+  const [batchCompressItems, setBatchCompressItems] = useState([]);
+  const [batchCompressFilename, setBatchCompressFilename] = useState(DEFAULT_BATCH_IMAGE_ZIP_FILENAME);
+  const [batchCompressLoading, setBatchCompressLoading] = useState(false);
+  const [batchCompressExporting, setBatchCompressExporting] = useState(false);
+  const [batchCompressProgress, setBatchCompressProgress] = useState({ current: 0, total: 0 });
+  const [batchCompressError, setBatchCompressError] = useState("");
+  const [batchCompressZipBlob, setBatchCompressZipBlob] = useState(null);
   const canvasRef = useRef(null);
   const pdfDocumentRef = useRef(null);
 
@@ -574,6 +705,30 @@ export function ImageTools({ tool, language }) {
       { label: t("纸张", "Paper"), value: `${preset.label[language]} · ${orientationLabel}` },
     ];
   }, [imagePdfItems, imagePdfOrientation, imagePdfPageSize, language]);
+  const batchCompressStats = useMemo(() => {
+    if (!batchCompressItems.length) {
+      return [];
+    }
+
+    const originalSize = batchCompressItems.reduce((sum, item) => sum + item.size, 0);
+    const compressedItems = batchCompressItems.filter((item) => item.resultSize > 0);
+    const compressedSize = compressedItems.reduce((sum, item) => sum + item.resultSize, 0);
+    const stats = [
+      { label: t("图片数量", "Images"), value: String(batchCompressItems.length) },
+      { label: t("原始总大小", "Original total"), value: formatBytes(originalSize) },
+      { label: t("压缩后总大小", "Compressed total"), value: compressedItems.length ? formatBytes(compressedSize) : "-" },
+      {
+        label: t("整体变化", "Overall change"),
+        value: compressedItems.length ? formatCompressionDelta(originalSize, compressedSize, language) : "-",
+      },
+    ];
+
+    if (batchCompressZipBlob) {
+      stats.push({ label: t("ZIP 大小", "ZIP size"), value: formatBytes(batchCompressZipBlob.size) });
+    }
+
+    return stats;
+  }, [batchCompressItems, batchCompressZipBlob, language]);
 
   useEffect(() => {
     if (!exportFormats.some((format) => format.mime === convertMime) && exportFormats.length) {
@@ -592,6 +747,13 @@ export function ImageTools({ tool, language }) {
       setImagePdfFilename(DEFAULT_IMAGE_PDF_FILENAME);
     }
   }, [imagePdfItems.length]);
+
+  useEffect(() => {
+    if (!batchCompressItems.length) {
+      setBatchCompressFilename(DEFAULT_BATCH_IMAGE_ZIP_FILENAME);
+      setBatchCompressZipBlob(null);
+    }
+  }, [batchCompressItems.length]);
 
   useEffect(() => {
     if (tool.id !== "drawing-board" || !canvasRef.current) {
@@ -967,6 +1129,190 @@ export function ImageTools({ tool, language }) {
     }
   }
 
+  async function exportCompressedImage(sourceDataUrl) {
+    const image = await loadImage(sourceDataUrl);
+    const format = selectedCompressionFormat || getExportFormat(FALLBACK_EXPORT_MIME);
+    const quality = clampQuality(compressQuality) / 100;
+    const canvas = document.createElement("canvas");
+    canvas.width = image.width;
+    canvas.height = image.height;
+    const context = canvas.getContext("2d");
+
+    if (!context) {
+      throw new Error(t("当前浏览器不支持 Canvas 导出。", "This browser does not support canvas export."));
+    }
+
+    if (!format.supportsAlpha) {
+      context.fillStyle = compressBackground;
+      context.fillRect(0, 0, canvas.width, canvas.height);
+    }
+
+    context.drawImage(image, 0, 0, image.width, image.height);
+
+    return {
+      blob: await canvasToBlob(canvas, format.mime, format.supportsQuality ? quality : undefined),
+      format,
+      width: image.width,
+      height: image.height,
+    };
+  }
+
+  function clearBatchCompressQueue() {
+    setBatchCompressItems([]);
+    setBatchCompressZipBlob(null);
+    setBatchCompressError("");
+    setBatchCompressProgress({ current: 0, total: 0 });
+    setImagePreview(null);
+  }
+
+  function removeBatchCompressItem(itemId) {
+    setBatchCompressItems((current) =>
+      current
+        .filter((item) => item.id !== itemId)
+        .map((item) => resetBatchCompressItemState(item)),
+    );
+    setBatchCompressZipBlob(null);
+    setBatchCompressError("");
+    setBatchCompressProgress({ current: 0, total: 0 });
+  }
+
+  async function handleBatchCompressFiles(event) {
+    const files = Array.from(event.target.files || []);
+    if (!files.length) {
+      return;
+    }
+
+    setBatchCompressLoading(true);
+    setBatchCompressError("");
+
+    try {
+      const nextItems = await Promise.all(
+        files.map(async (file, index) => {
+          const dataUrl = await readFileAsDataUrl(file);
+          const image = await loadImage(dataUrl);
+
+          return {
+            id: `${Date.now()}-${index}-${Math.random().toString(16).slice(2)}`,
+            name: file.name,
+            type: file.type || getMimeTypeFromDataUrl(dataUrl),
+            size: file.size,
+            width: image.width,
+            height: image.height,
+            dataUrl,
+            status: "idle",
+            resultSize: 0,
+            resultName: "",
+            error: "",
+          };
+        }),
+      );
+
+      setBatchCompressItems((current) => [...current.map((item) => resetBatchCompressItemState(item)), ...nextItems]);
+      setBatchCompressZipBlob(null);
+      setBatchCompressProgress({ current: 0, total: 0 });
+      setBatchCompressFilename((current) => {
+        if (current && current !== DEFAULT_BATCH_IMAGE_ZIP_FILENAME) {
+          return current;
+        }
+        return files.length === 1 ? buildZipName(files[0].name) : DEFAULT_BATCH_IMAGE_ZIP_FILENAME;
+      });
+      toast(
+        t(`已加入 ${nextItems.length} 张图片。`, `${nextItems.length} image${nextItems.length > 1 ? "s" : ""} added.`),
+        "success",
+      );
+    } catch (error) {
+      setBatchCompressError(error.message || t("图片读取失败。", "Failed to load the selected images."));
+      toast(error.message || t("图片读取失败。", "Failed to load the selected images."), "error");
+    } finally {
+      event.target.value = "";
+      setBatchCompressLoading(false);
+    }
+  }
+
+  async function compressBatchImages() {
+    if (!batchCompressItems.length) {
+      toast(t("请先上传至少一张图片。", "Upload at least one image first."), "error");
+      return;
+    }
+
+    const nextItems = [];
+    const zipEntries = [];
+
+    setBatchCompressExporting(true);
+    setBatchCompressError("");
+    setBatchCompressZipBlob(null);
+    setBatchCompressProgress({ current: 0, total: batchCompressItems.length });
+
+    try {
+      for (let index = 0; index < batchCompressItems.length; index += 1) {
+        const item = batchCompressItems[index];
+        setBatchCompressProgress({ current: index + 1, total: batchCompressItems.length });
+
+        try {
+          const { blob, format } = await exportCompressedImage(item.dataUrl);
+          const resultName = buildDownloadName(item.name, format.extension);
+
+          zipEntries.push({
+            name: resultName,
+            blob,
+            lastModified: Date.now(),
+          });
+          nextItems.push({
+            ...item,
+            status: "done",
+            resultSize: blob.size,
+            resultName,
+            error: "",
+          });
+        } catch (error) {
+          nextItems.push({
+            ...item,
+            status: "error",
+            resultSize: 0,
+            resultName: "",
+            error: error.message || t("压缩失败。", "Compression failed."),
+          });
+        }
+
+        await new Promise((resolve) => window.setTimeout(resolve, 0));
+      }
+
+      setBatchCompressItems(nextItems);
+
+      if (!zipEntries.length) {
+        throw new Error(t("没有成功压缩的图片。", "No images were compressed successfully."));
+      }
+
+      const zipBlob = await buildZipBlobFromFiles(zipEntries);
+      const zipName = buildZipName(batchCompressFilename);
+      setBatchCompressZipBlob(zipBlob);
+      setBatchCompressProgress({ current: batchCompressItems.length, total: batchCompressItems.length });
+      downloadBlob(zipName, zipBlob);
+
+      if (zipEntries.length !== batchCompressItems.length) {
+        setBatchCompressError(
+          t(
+            `其中 ${batchCompressItems.length - zipEntries.length} 张图片压缩失败，已跳过并继续导出 ZIP。`,
+            `${batchCompressItems.length - zipEntries.length} image${batchCompressItems.length - zipEntries.length > 1 ? "s were" : " was"} skipped because compression failed.`,
+          ),
+        );
+      }
+
+      toast(
+        t(`已压缩 ${zipEntries.length} 张图片并打包为 ZIP。`, `Compressed ${zipEntries.length} image${zipEntries.length > 1 ? "s" : ""} into one ZIP.`),
+        "success",
+      );
+    } catch (error) {
+      if (nextItems.length) {
+        setBatchCompressItems(nextItems);
+      }
+      setBatchCompressError(error.message || t("批量压缩失败。", "Batch compression failed."));
+      toast(error.message || t("批量压缩失败。", "Batch compression failed."), "error");
+    } finally {
+      setBatchCompressExporting(false);
+    }
+  }
+
   async function runImageAction() {
     try {
       if (tool.id === "pdf-to-image") {
@@ -979,30 +1325,7 @@ export function ImageTools({ tool, language }) {
       }
 
       if (tool.id === "image-compress") {
-        const image = await loadImage(imageData);
-        const format = selectedCompressionFormat || getExportFormat(FALLBACK_EXPORT_MIME);
-        const quality = clampQuality(compressQuality) / 100;
-        const canvas = document.createElement("canvas");
-        canvas.width = image.width;
-        canvas.height = image.height;
-        const context = canvas.getContext("2d");
-
-        if (!context) {
-          throw new Error(t("当前浏览器不支持 Canvas 导出。", "This browser does not support canvas export."));
-        }
-
-        if (!format.supportsAlpha) {
-          context.fillStyle = compressBackground;
-          context.fillRect(0, 0, canvas.width, canvas.height);
-        }
-
-        context.drawImage(image, 0, 0, image.width, image.height);
-
-        const blob = await canvasToBlob(
-          canvas,
-          format.mime,
-          format.supportsQuality ? quality : undefined,
-        );
+        const { blob, format } = await exportCompressedImage(imageData);
         const dataUrl = await readBlobAsDataUrl(blob);
         const nextFileName = buildDownloadName(fileInfo?.name || "image-compressed", format.extension);
 
@@ -1239,11 +1562,13 @@ export function ImageTools({ tool, language }) {
       className={
         tool.id === "image-to-pdf"
           ? "card--image-pdf-tool"
+          : tool.id === "batch-image-compress"
+            ? "card--batch-image-compress-tool"
           : tool.id === "image-compress"
             ? "card--image-compress-tool"
-          : tool.id === "pdf-to-image"
-            ? "card--pdf-image-tool"
-            : ""
+            : tool.id === "pdf-to-image"
+              ? "card--pdf-image-tool"
+             : ""
       }
     >
       <CardHeader>
@@ -1269,6 +1594,11 @@ export function ImageTools({ tool, language }) {
                 "在浏览器本地压缩单张图片，支持调整输出格式、压缩质量和透明底色，便于快速减小体积并预览结果。",
                 "Compress a single image locally in the browser with output format, quality, and transparency controls for quick size reduction and preview.",
               )
+            : tool.id === "batch-image-compress"
+              ? t(
+                  "在浏览器本地一次压缩多张图片，统一设置输出格式与质量，并将结果打包为单个 ZIP 下载。",
+                  "Compress multiple images locally in the browser with shared format and quality settings, then download the results as one ZIP.",
+                )
             : t(
                 "所有图片操作都在浏览器本地完成，适合快速裁切、改尺寸、出图和取色。",
                 "All image operations stay in the browser, making them suitable for quick crops, resizing, exports and color picking.",
@@ -1657,10 +1987,242 @@ export function ImageTools({ tool, language }) {
         ) : tool.id !== "placeholder-image" &&
           tool.id !== "text-to-image" &&
           tool.id !== "drawing-board" &&
-          tool.id !== "image-to-pdf" ? (
+          tool.id !== "image-to-pdf" &&
+          tool.id !== "batch-image-compress" ? (
           <Field label={t("上传图片", "Upload image")}>
             <Input type="file" accept="image/*" onChange={handleFile} />
           </Field>
+        ) : null}
+
+        {tool.id === "batch-image-compress" ? (
+          <div className="batch-image-compress-tool">
+            <div className="batch-image-compress-tool__badges">
+              <Badge tone="success">{t("浏览器本地处理", "Local in-browser processing")}</Badge>
+              <Badge>{t("批量压缩并打包 ZIP", "Batch compress into one ZIP")}</Badge>
+              <Badge>{t("统一输出参数", "Shared output settings")}</Badge>
+            </div>
+
+            <div className="batch-image-compress-tool__layout">
+              <section className="batch-image-compress-tool__panel">
+                <Field
+                  label={t("上传图片", "Upload images")}
+                  hint={t(
+                    "可一次选择多张图片，也可以分批继续添加；文件只在本地浏览器中处理。",
+                    "Select multiple images at once or add more in batches. Files stay in this browser only.",
+                  )}
+                >
+                  <Input
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    onChange={handleBatchCompressFiles}
+                    disabled={batchCompressLoading || batchCompressExporting}
+                  />
+                </Field>
+
+                {batchCompressStats.length ? <StatGrid items={batchCompressStats} /> : null}
+
+                <Field
+                  label={t("ZIP 文件名", "ZIP filename")}
+                  hint={t("自动补全 .zip 后缀", "The .zip extension is added automatically")}
+                >
+                  <Input
+                    mono
+                    value={batchCompressFilename}
+                    onChange={(event) => setBatchCompressFilename(event.target.value)}
+                    disabled={batchCompressExporting}
+                    placeholder={DEFAULT_BATCH_IMAGE_ZIP_FILENAME}
+                  />
+                </Field>
+
+                <div className="two-column">
+                  <Field
+                    label={t("输出格式", "Output format")}
+                    hint={t("优先选择支持有损压缩的格式，以便明显减小体积", "Lossy formats usually reduce file size more effectively")}
+                  >
+                    <Select
+                      value={selectedCompressionFormat.mime}
+                      onChange={(event) => setCompressMime(event.target.value)}
+                      disabled={batchCompressExporting}
+                    >
+                      {exportFormats.map((format) => (
+                        <option key={format.mime} value={format.mime}>
+                          {format.label[language]}
+                        </option>
+                      ))}
+                    </Select>
+                  </Field>
+
+                  {selectedCompressionFormat.supportsQuality ? (
+                    <Field
+                      label={t("压缩质量", "Compression quality")}
+                      hint={t("1 到 100，越低通常体积越小", "1 to 100. Lower values are usually smaller")}
+                    >
+                      <Input
+                        type="number"
+                        min="1"
+                        max="100"
+                        value={compressQuality}
+                        onChange={(event) => setCompressQuality(clampQuality(Number(event.target.value)))}
+                        disabled={batchCompressExporting}
+                      />
+                    </Field>
+                  ) : (
+                    <Field
+                      label={t("压缩质量", "Compression quality")}
+                      hint={t("当前格式没有独立质量参数。", "This format does not expose a separate quality setting.")}
+                    >
+                      <Input value={t("当前格式无需设置", "Not needed for this format")} readOnly />
+                    </Field>
+                  )}
+                </div>
+
+                {!selectedCompressionFormat.supportsAlpha ? (
+                  <Field
+                    label={t("透明底填充色", "Background fill")}
+                    hint={t("当原图包含透明区域时，会先铺底色再导出。", "Transparent pixels are flattened onto this color before export.")}
+                  >
+                    <Input
+                      type="color"
+                      value={compressBackground}
+                      onChange={(event) => setCompressBackground(event.target.value)}
+                      disabled={batchCompressExporting}
+                    />
+                  </Field>
+                ) : null}
+
+                <div className="button-row batch-image-compress-tool__actions">
+                  <Button
+                    onClick={compressBatchImages}
+                    disabled={!batchCompressItems.length || batchCompressLoading || batchCompressExporting}
+                  >
+                    {batchCompressLoading
+                      ? t("读取中...", "Loading...")
+                      : batchCompressExporting
+                        ? t("压缩并打包中...", "Compressing and packing...")
+                        : t("压缩并下载 ZIP", "Compress and download ZIP")}
+                  </Button>
+                  {batchCompressZipBlob ? (
+                    <Button
+                      variant="outline"
+                      onClick={() => downloadBlob(buildZipName(batchCompressFilename), batchCompressZipBlob)}
+                      disabled={batchCompressExporting}
+                    >
+                      {t("重新下载 ZIP", "Download ZIP again")}
+                    </Button>
+                  ) : null}
+                  <Button variant="outline" onClick={clearBatchCompressQueue} disabled={batchCompressExporting}>
+                    {t("清空队列", "Clear queue")}
+                  </Button>
+                </div>
+
+                {batchCompressExporting ? (
+                  <p className="helper-text">
+                    {t(
+                      `正在处理第 ${batchCompressProgress.current} / ${batchCompressProgress.total} 张图片，请稍候。`,
+                      `Processing image ${batchCompressProgress.current} / ${batchCompressProgress.total}. Please wait.`,
+                    )}
+                  </p>
+                ) : null}
+
+                {batchCompressError ? <p className="helper-text batch-image-compress-tool__error">{batchCompressError}</p> : null}
+
+                <p className="helper-text">
+                  {t(
+                    "压缩不会改动原图尺寸；如果还需要缩小像素尺寸，建议先压缩，再配合“图片缩放”处理。",
+                    "Compression keeps the original dimensions. If you also need smaller pixel dimensions, pair it with Image Resize after compression.",
+                  )}
+                </p>
+              </section>
+
+              {batchCompressItems.length ? (
+                <section className="batch-image-compress-tool__queue">
+                  {batchCompressItems.map((item, index) => (
+                    <article className="batch-image-compress-tool__item" key={item.id}>
+                      <div className="batch-image-compress-tool__item-meta">
+                        <div className="batch-image-compress-tool__item-copy">
+                          <div className="batch-image-compress-tool__item-order">{t(`图片 ${index + 1}`, `Image ${index + 1}`)}</div>
+                          <div className="batch-image-compress-tool__item-name">{item.name}</div>
+                          <div className="batch-image-compress-tool__item-subtitle">
+                            {`${String(item.type || "image").replace("image/", "").toUpperCase()} · ${item.width} × ${item.height} · ${formatBytes(item.size)}`}
+                          </div>
+                        </div>
+                        <Badge
+                          tone={
+                            item.status === "done"
+                              ? item.resultSize > item.size
+                                ? "warning"
+                                : "success"
+                              : item.status === "error"
+                                ? "warning"
+                                : "default"
+                          }
+                        >
+                          {item.status === "done"
+                            ? item.resultSize > item.size
+                              ? t("已完成，体积变大", "Done, larger")
+                              : t("已完成", "Done")
+                            : item.status === "error"
+                              ? t("失败", "Failed")
+                              : t("待处理", "Pending")}
+                        </Badge>
+                      </div>
+
+                      <button
+                        type="button"
+                        className="image-compress-tool__preview-shell"
+                        onClick={() =>
+                          setImagePreview({
+                            src: item.dataUrl,
+                            title: t("原图预览", "Original image preview"),
+                            meta: `${String(item.type || "image").replace("image/", "").toUpperCase()} · ${item.width} × ${item.height} · ${formatBytes(item.size)}`,
+                          })
+                        }
+                      >
+                        <img src={item.dataUrl} alt={item.name} />
+                        <span className="image-compress-tool__preview-hint">{t("点击查看大图", "Click to enlarge")}</span>
+                      </button>
+
+                      <StatGrid
+                        compact
+                        items={[
+                          { label: t("原始大小", "Original size"), value: formatBytes(item.size) },
+                          { label: t("压缩后大小", "Compressed size"), value: item.resultSize ? formatBytes(item.resultSize) : "-" },
+                          {
+                            label: t("体积变化", "Size change"),
+                            value: item.resultSize ? formatCompressionDelta(item.size, item.resultSize, language) : "-",
+                          },
+                          { label: t("输出文件", "Output file"), value: item.resultName || "-" },
+                        ]}
+                      />
+
+                      {item.error ? <p className="helper-text batch-image-compress-tool__item-error">{item.error}</p> : null}
+
+                      <div className="button-row batch-image-compress-tool__item-actions">
+                        <Button
+                          variant="outline"
+                          onClick={() => removeBatchCompressItem(item.id)}
+                          disabled={batchCompressLoading || batchCompressExporting}
+                        >
+                          {t("移除", "Remove")}
+                        </Button>
+                      </div>
+                    </article>
+                  ))}
+                </section>
+              ) : (
+                <div className="result-block batch-image-compress-tool__empty">
+                  <strong>{t("上传图片后会在这里生成批量压缩队列", "Upload images and the batch queue will appear here")}</strong>
+                  <p>
+                    {t(
+                      "统一设置格式与质量后，点击“压缩并下载 ZIP”，系统会在本地压缩每张图片并打包成一个 ZIP。",
+                      'Choose a shared format and quality, then click "Compress and download ZIP" to compress each image locally and pack everything into one archive.',
+                    )}
+                  </p>
+                </div>
+              )}
+            </div>
+          </div>
         ) : null}
 
         {tool.id === "image-convert" ? (
@@ -2103,7 +2665,8 @@ export function ImageTools({ tool, language }) {
         tool.id !== "color-picker" &&
         tool.id !== "pdf-to-image" &&
         tool.id !== "image-to-pdf" &&
-        tool.id !== "image-compress" ? (
+        tool.id !== "image-compress" &&
+        tool.id !== "batch-image-compress" ? (
           <div className="button-row">
             <Button onClick={runImageAction}>
               {tool.id === "nine-grid"
@@ -2131,6 +2694,7 @@ export function ImageTools({ tool, language }) {
         tool.id !== "color-picker" &&
         tool.id !== "drawing-board" &&
         tool.id !== "image-compress" &&
+        tool.id !== "batch-image-compress" &&
         tool.id !== "pdf-to-image" &&
         tool.id !== "image-to-pdf" ? (
           <div className="canvas-wrap">
@@ -2144,7 +2708,7 @@ export function ImageTools({ tool, language }) {
           </div>
         ) : null}
 
-        {samples.length && tool.id !== "pdf-to-image" && tool.id !== "image-to-pdf" ? (
+        {samples.length && tool.id !== "pdf-to-image" && tool.id !== "image-to-pdf" && tool.id !== "batch-image-compress" ? (
           <div className="three-column">
             {samples.map((sample, index) => (
               <div key={sample} className="tool-seo">

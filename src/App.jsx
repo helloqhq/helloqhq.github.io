@@ -312,6 +312,7 @@ const TOOL_ICONS = {
   "basic-calculator": Calculator,
   "image-convert": ArrowLeftRight,
   "image-compress": Minimize2,
+  "batch-image-compress": Minimize2,
   "image-to-pdf": FileText,
   "pdf-to-image": ImageIcon,
   "image-crop": Crop,

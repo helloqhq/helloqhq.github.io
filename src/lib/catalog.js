@@ -531,6 +531,29 @@ const TOOL_DEFINITIONS = [
     tags: ["image", "compress", "compression", "jpg", "jpeg", "png", "webp", "avif", "图片", "压缩"],
   },
   {
+    id: "batch-image-compress",
+    slug: "batch-image-compress",
+    name: { zh: "批量图片压缩", en: "Batch Image Compression" },
+    categoryId: "image-canvas",
+    rendererId: "image",
+    tags: [
+      "image",
+      "batch",
+      "compress",
+      "compression",
+      "zip",
+      "jpg",
+      "jpeg",
+      "png",
+      "webp",
+      "avif",
+      "图片",
+      "批量",
+      "压缩",
+      "打包",
+    ],
+  },
+  {
     id: "image-to-pdf",
     slug: "image-to-pdf",
     name: { zh: "图片转PDF", en: "Image to PDF" },
@@ -1338,6 +1361,16 @@ const TOOL_SEO_OVERRIDES = {
     en: {
       metaDescription: "Image Compression online tool for reducing image size locally in the browser with quality, export format, and transparency controls.",
       relatedToolIds: ["image-convert", "image-resize", "pdf-to-image"],
+    },
+  },
+  "batch-image-compress": {
+    zh: {
+      metaDescription: "批量图片压缩在线工具，支持在浏览器本地一次压缩多张图片，并打包为 ZIP 下载，适合素材整理与批量瘦身。",
+      relatedToolIds: ["image-compress", "image-convert", "image-resize"],
+    },
+    en: {
+      metaDescription: "Batch Image Compression online tool for compressing multiple images locally in the browser and downloading the results as one ZIP archive.",
+      relatedToolIds: ["image-compress", "image-convert", "image-resize"],
     },
   },
   "drawing-board": {
