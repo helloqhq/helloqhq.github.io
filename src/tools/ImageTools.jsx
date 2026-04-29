@@ -615,6 +615,10 @@ function resetBatchCompressItemState(item) {
   };
 }
 
+function buildBatchCompressEstimateSignature(items) {
+  return items.map((item) => `${item.id}:${item.size}:${item.dataUrl.length}`).join("|");
+}
+
 export function ImageTools({ tool, language }) {
   const toast = useToast();
   const t = (zh, en) => (language === "en" ? en : zh);
@@ -670,6 +674,8 @@ export function ImageTools({ tool, language }) {
   const [batchCompressProgress, setBatchCompressProgress] = useState({ current: 0, total: 0 });
   const [batchCompressError, setBatchCompressError] = useState("");
   const [batchCompressZipBlob, setBatchCompressZipBlob] = useState(null);
+  const [batchCompressEstimates, setBatchCompressEstimates] = useState({});
+  const [batchCompressEstimating, setBatchCompressEstimating] = useState(false);
   const canvasRef = useRef(null);
   const pdfDocumentRef = useRef(null);
 
@@ -680,6 +686,10 @@ export function ImageTools({ tool, language }) {
     exportFormats.find((format) => format.supportsQuality) ||
     exportFormats[0] ||
     EXPORT_FORMATS[0];
+  const batchCompressEstimateSignature = useMemo(
+    () => buildBatchCompressEstimateSignature(batchCompressItems),
+    [batchCompressItems],
+  );
   const compressionChangeLabel = useMemo(
     () => formatCompressionDelta(fileInfo?.size, compressedSize, language),
     [compressedSize, fileInfo?.size, language],
@@ -713,13 +723,26 @@ export function ImageTools({ tool, language }) {
     const originalSize = batchCompressItems.reduce((sum, item) => sum + item.size, 0);
     const compressedItems = batchCompressItems.filter((item) => item.resultSize > 0);
     const compressedSize = compressedItems.reduce((sum, item) => sum + item.resultSize, 0);
+    const estimatedItems = batchCompressItems.filter((item) => batchCompressEstimates[item.id]?.resultSize > 0);
+    const estimatedSize = estimatedItems.reduce((sum, item) => sum + batchCompressEstimates[item.id].resultSize, 0);
+    const hasActualResults = compressedItems.length > 0;
+    const hasCompleteEstimates =
+      batchCompressItems.length > 0 &&
+      batchCompressItems.every((item) => batchCompressEstimates[item.id]?.resultSize > 0);
     const stats = [
       { label: t("图片数量", "Images"), value: String(batchCompressItems.length) },
       { label: t("原始总大小", "Original total"), value: formatBytes(originalSize) },
-      { label: t("压缩后总大小", "Compressed total"), value: compressedItems.length ? formatBytes(compressedSize) : "-" },
       {
-        label: t("整体变化", "Overall change"),
-        value: compressedItems.length ? formatCompressionDelta(originalSize, compressedSize, language) : "-",
+        label: hasActualResults ? t("压缩后总大小", "Compressed total") : t("预估压缩后总大小", "Estimated compressed total"),
+        value: hasActualResults ? formatBytes(compressedSize) : hasCompleteEstimates ? `≈ ${formatBytes(estimatedSize)}` : "-",
+      },
+      {
+        label: hasActualResults ? t("整体变化", "Overall change") : t("预估整体变化", "Estimated overall change"),
+        value: hasActualResults
+          ? formatCompressionDelta(originalSize, compressedSize, language)
+          : hasCompleteEstimates
+            ? formatCompressionDelta(originalSize, estimatedSize, language)
+            : "-",
       },
     ];
 
@@ -728,7 +751,46 @@ export function ImageTools({ tool, language }) {
     }
 
     return stats;
-  }, [batchCompressItems, batchCompressZipBlob, language]);
+  }, [batchCompressEstimates, batchCompressItems, batchCompressZipBlob, language]);
+  const batchCompressEstimateComplete = useMemo(() => {
+    if (!batchCompressItems.length) {
+      return false;
+    }
+
+    return batchCompressItems.every((item) => Boolean(batchCompressEstimates[item.id]));
+  }, [batchCompressEstimates, batchCompressItems]);
+  const batchCompressEstimateHasError = useMemo(
+    () => batchCompressItems.some((item) => Boolean(batchCompressEstimates[item.id]?.error)),
+    [batchCompressEstimates, batchCompressItems],
+  );
+  const batchCompressEstimateMessage = useMemo(() => {
+    if (!batchCompressItems.length) {
+      return "";
+    }
+
+    if (batchCompressEstimating) {
+      return t(
+        "正在按当前输出格式与质量预估压缩体积，请稍候。",
+        "Estimating the compressed size with the current format and quality.",
+      );
+    }
+
+    if (batchCompressEstimateHasError) {
+      return t(
+        "部分图片暂时无法预估，仍可继续尝试实际压缩。",
+        "Some images could not be estimated yet. You can still continue with the actual compression.",
+      );
+    }
+
+    if (batchCompressEstimateComplete) {
+      return t(
+        "预估值基于当前设置在浏览器本地试算，最终 ZIP 体积会因打包开销略有差异。",
+        "Estimates are calculated locally with the current settings. The final ZIP can be slightly larger because of archive overhead.",
+      );
+    }
+
+    return "";
+  }, [batchCompressEstimateComplete, batchCompressEstimateHasError, batchCompressEstimating, batchCompressItems.length, language]);
 
   useEffect(() => {
     if (!exportFormats.some((format) => format.mime === convertMime) && exportFormats.length) {
@@ -754,6 +816,74 @@ export function ImageTools({ tool, language }) {
       setBatchCompressZipBlob(null);
     }
   }, [batchCompressItems.length]);
+
+  useEffect(() => {
+    setBatchCompressItems((current) => {
+      if (!current.some((item) => item.status !== "idle" || item.resultSize > 0 || item.resultName || item.error)) {
+        return current;
+      }
+
+      return current.map((item) => resetBatchCompressItemState(item));
+    });
+    setBatchCompressZipBlob(null);
+    setBatchCompressError("");
+    setBatchCompressProgress({ current: 0, total: 0 });
+  }, [compressBackground, compressMime, compressQuality]);
+
+  useEffect(() => {
+    if (!batchCompressItems.length) {
+      setBatchCompressEstimates({});
+      setBatchCompressEstimating(false);
+      return undefined;
+    }
+
+    let cancelled = false;
+    setBatchCompressEstimates({});
+    setBatchCompressEstimating(true);
+
+    async function estimateBatchCompression() {
+      for (let index = 0; index < batchCompressItems.length; index += 1) {
+        const item = batchCompressItems[index];
+
+        try {
+          const { blob } = await exportCompressedImage(item.dataUrl);
+
+          if (cancelled) {
+            return;
+          }
+
+          setBatchCompressEstimates((current) => ({
+            ...current,
+            [item.id]: { resultSize: blob.size, error: "" },
+          }));
+        } catch (error) {
+          if (cancelled) {
+            return;
+          }
+
+          setBatchCompressEstimates((current) => ({
+            ...current,
+            [item.id]: {
+              resultSize: 0,
+              error: error.message || t("预估失败，可继续尝试实际压缩。", "Estimate failed. You can still try the actual compression."),
+            },
+          }));
+        }
+
+        await new Promise((resolve) => window.setTimeout(resolve, 0));
+      }
+
+      if (!cancelled) {
+        setBatchCompressEstimating(false);
+      }
+    }
+
+    void estimateBatchCompression();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [batchCompressEstimateSignature, compressBackground, compressMime, compressQuality]);
 
   useEffect(() => {
     if (tool.id !== "drawing-board" || !canvasRef.current) {
@@ -2019,6 +2149,8 @@ export function ImageTools({ tool, language }) {
 
                 {batchCompressStats.length ? <StatGrid items={batchCompressStats} /> : null}
 
+                {batchCompressEstimateMessage ? <p className="helper-text">{batchCompressEstimateMessage}</p> : null}
+
                 <Field
                   label={t("ZIP 文件名", "ZIP filename")}
                   hint={t("自动补全 .zip 后缀", "The .zip extension is added automatically")}
@@ -2089,15 +2221,23 @@ export function ImageTools({ tool, language }) {
                 ) : null}
 
                 <div className="button-row batch-image-compress-tool__actions">
-                  <Button
-                    onClick={compressBatchImages}
-                    disabled={!batchCompressItems.length || batchCompressLoading || batchCompressExporting}
-                  >
-                    {batchCompressLoading
-                      ? t("读取中...", "Loading...")
-                      : batchCompressExporting
-                        ? t("压缩并打包中...", "Compressing and packing...")
-                        : t("压缩并下载 ZIP", "Compress and download ZIP")}
+                    <Button
+                      onClick={compressBatchImages}
+                      disabled={
+                        !batchCompressItems.length ||
+                        batchCompressLoading ||
+                        batchCompressExporting ||
+                        batchCompressEstimating ||
+                        !batchCompressEstimateComplete
+                      }
+                    >
+                      {batchCompressLoading
+                        ? t("读取中...", "Loading...")
+                        : batchCompressEstimating
+                          ? t("预估中...", "Estimating...")
+                        : batchCompressExporting
+                          ? t("压缩并打包中...", "Compressing and packing...")
+                          : t("压缩并下载 ZIP", "Compress and download ZIP")}
                   </Button>
                   {batchCompressZipBlob ? (
                     <Button
@@ -2134,80 +2274,116 @@ export function ImageTools({ tool, language }) {
 
               {batchCompressItems.length ? (
                 <section className="batch-image-compress-tool__queue" style={{ gridTemplateColumns: "minmax(0, 1fr)" }}>
-                  {batchCompressItems.map((item, index) => (
-                    <article className="batch-image-compress-tool__item" key={item.id}>
-                      <div className="batch-image-compress-tool__item-meta">
-                        <div className="batch-image-compress-tool__item-copy">
-                          <div className="batch-image-compress-tool__item-order">{t(`图片 ${index + 1}`, `Image ${index + 1}`)}</div>
-                          <div className="batch-image-compress-tool__item-name" style={{ overflowWrap: "anywhere" }}>
-                            {item.name}
+                  {batchCompressItems.map((item, index) => {
+                    const estimate = batchCompressEstimates[item.id];
+                    const nextResultName = item.resultName || buildDownloadName(item.name, selectedCompressionFormat.extension);
+                    const sizeLabel = item.resultSize
+                      ? formatBytes(item.resultSize)
+                      : estimate?.resultSize
+                        ? `≈ ${formatBytes(estimate.resultSize)}`
+                        : "-";
+                    const deltaLabel = item.resultSize
+                      ? formatCompressionDelta(item.size, item.resultSize, language)
+                      : estimate?.resultSize
+                        ? formatCompressionDelta(item.size, estimate.resultSize, language)
+                        : "-";
+                    const itemStats = [
+                      { label: t("原始大小", "Original size"), value: formatBytes(item.size) },
+                      { label: t("压缩后大小", "Compressed size"), value: sizeLabel },
+                      { label: t("体积变化", "Size change"), value: deltaLabel },
+                      { label: t("输出文件", "Output file"), value: nextResultName },
+                    ];
+
+                    return (
+                      <article className="batch-image-compress-tool__item" key={item.id}>
+                        <div className="batch-image-compress-tool__item-meta">
+                          <div className="batch-image-compress-tool__item-copy">
+                            <div className="batch-image-compress-tool__item-order">{t(`图片 ${index + 1}`, `Image ${index + 1}`)}</div>
+                            <div className="batch-image-compress-tool__item-name" style={{ overflowWrap: "anywhere" }}>
+                              {item.name}
+                            </div>
+                            <div className="batch-image-compress-tool__item-subtitle" style={{ overflowWrap: "anywhere" }}>
+                              {`${String(item.type || "image").replace("image/", "").toUpperCase()} · ${item.width} × ${item.height} · ${formatBytes(item.size)}`}
+                            </div>
                           </div>
-                          <div className="batch-image-compress-tool__item-subtitle" style={{ overflowWrap: "anywhere" }}>
-                            {`${String(item.type || "image").replace("image/", "").toUpperCase()} · ${item.width} × ${item.height} · ${formatBytes(item.size)}`}
-                          </div>
-                        </div>
-                        <Badge
-                          tone={
-                            item.status === "done"
+                          <Badge
+                            tone={
+                              item.status === "done"
+                                ? item.resultSize > item.size
+                                  ? "warning"
+                                  : "success"
+                                : item.status === "error"
+                                  ? "warning"
+                                  : "default"
+                            }
+                          >
+                            {item.status === "done"
                               ? item.resultSize > item.size
-                                ? "warning"
-                                : "success"
+                                ? t("已完成，体积变大", "Done, larger")
+                                : t("已完成", "Done")
                               : item.status === "error"
-                                ? "warning"
-                                : "default"
+                                ? t("失败", "Failed")
+                                : t("待处理", "Pending")}
+                          </Badge>
+                        </div>
+
+                        <button
+                          type="button"
+                          className="image-compress-tool__preview-shell"
+                          onClick={() =>
+                            setImagePreview({
+                              src: item.dataUrl,
+                              title: t("原图预览", "Original image preview"),
+                              meta: `${String(item.type || "image").replace("image/", "").toUpperCase()} · ${item.width} × ${item.height} · ${formatBytes(item.size)}`,
+                            })
                           }
                         >
-                          {item.status === "done"
-                            ? item.resultSize > item.size
-                              ? t("已完成，体积变大", "Done, larger")
-                              : t("已完成", "Done")
-                            : item.status === "error"
-                              ? t("失败", "Failed")
-                              : t("待处理", "Pending")}
-                        </Badge>
-                      </div>
+                          <img src={item.dataUrl} alt={item.name} />
+                          <span className="image-compress-tool__preview-hint">{t("点击查看大图", "Click to enlarge")}</span>
+                        </button>
 
-                      <button
-                        type="button"
-                        className="image-compress-tool__preview-shell"
-                        onClick={() =>
-                          setImagePreview({
-                            src: item.dataUrl,
-                            title: t("原图预览", "Original image preview"),
-                            meta: `${String(item.type || "image").replace("image/", "").toUpperCase()} · ${item.width} × ${item.height} · ${formatBytes(item.size)}`,
-                          })
-                        }
-                      >
-                        <img src={item.dataUrl} alt={item.name} />
-                        <span className="image-compress-tool__preview-hint">{t("点击查看大图", "Click to enlarge")}</span>
-                      </button>
+                        <div className="stat-grid stat-grid--compact">
+                          {itemStats.map((stat, statIndex) => {
+                            const isOutputRow = statIndex === itemStats.length - 1;
+                            return (
+                              <div
+                                className="stat stat--compact"
+                                key={stat.label}
+                                style={isOutputRow ? { gridColumn: "1 / -1", display: "grid", gap: 4 } : undefined}
+                              >
+                                <div className="stat__label">{stat.label}</div>
+                                <div
+                                  className="stat__value"
+                                  style={
+                                    isOutputRow
+                                      ? { marginTop: 0, textAlign: "left", overflowWrap: "anywhere", wordBreak: "break-word" }
+                                      : undefined
+                                  }
+                                >
+                                  {stat.value}
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
 
-                      <StatGrid
-                        compact
-                        items={[
-                          { label: t("原始大小", "Original size"), value: formatBytes(item.size) },
-                          { label: t("压缩后大小", "Compressed size"), value: item.resultSize ? formatBytes(item.resultSize) : "-" },
-                          {
-                            label: t("体积变化", "Size change"),
-                            value: item.resultSize ? formatCompressionDelta(item.size, item.resultSize, language) : "-",
-                          },
-                          { label: t("输出文件", "Output file"), value: item.resultName || "-" },
-                        ]}
-                      />
+                        {item.error ? <p className="helper-text batch-image-compress-tool__item-error">{item.error}</p> : null}
+                        {!item.error && estimate?.error ? (
+                          <p className="helper-text batch-image-compress-tool__item-error">{estimate.error}</p>
+                        ) : null}
 
-                      {item.error ? <p className="helper-text batch-image-compress-tool__item-error">{item.error}</p> : null}
-
-                      <div className="button-row batch-image-compress-tool__item-actions">
-                        <Button
-                          variant="outline"
-                          onClick={() => removeBatchCompressItem(item.id)}
-                          disabled={batchCompressLoading || batchCompressExporting}
-                        >
-                          {t("移除", "Remove")}
-                        </Button>
-                      </div>
-                    </article>
-                  ))}
+                        <div className="button-row batch-image-compress-tool__item-actions">
+                          <Button
+                            variant="outline"
+                            onClick={() => removeBatchCompressItem(item.id)}
+                            disabled={batchCompressLoading || batchCompressExporting}
+                          >
+                            {t("移除", "Remove")}
+                          </Button>
+                        </div>
+                      </article>
+                    );
+                  })}
                 </section>
               ) : (
                 <div className="result-block batch-image-compress-tool__empty">
