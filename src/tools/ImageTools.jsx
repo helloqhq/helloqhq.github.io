@@ -1573,37 +1573,34 @@ export function ImageTools({ tool, language }) {
     >
       <CardHeader>
         <CardTitle>{tool.name[language]}</CardTitle>
-        <CardDescription>
-          {tool.id === "image-to-pdf"
-            ? t(
-                "按顺序上传多张图片，在浏览器本地合并为单个 PDF，可设置纸张尺寸、方向、边距和压缩质量。",
-                "Upload multiple images in order and merge them into a single PDF locally in the browser, with paper size, orientation, margin, and compression controls.",
-              )
-            : tool.id === "pdf-to-image"
-            ? t(
-                "在浏览器本地把 PDF 页面渲染成 PNG、JPEG、WebP 或其他当前浏览器支持的图片格式，可选择页码范围与清晰度。",
-                "Render PDF pages locally in the browser into PNG, JPEG, WebP, or any other image formats supported by your browser, with page range and quality controls.",
-              )
-            : tool.id === "image-convert"
-            ? t(
-                "上传图片后可在浏览器本地转换为 PNG、JPEG、WebP 或当前浏览器支持的其他导出格式，无需经过服务器。",
-                "Convert images locally in the browser to PNG, JPEG, WebP, or any other export formats your browser supports without sending files to a server.",
-              )
-            : tool.id === "image-compress"
-            ? t(
-                "在浏览器本地压缩单张图片，支持调整输出格式、压缩质量和透明底色，便于快速减小体积并预览结果。",
-                "Compress a single image locally in the browser with output format, quality, and transparency controls for quick size reduction and preview.",
-              )
-            : tool.id === "batch-image-compress"
+        {tool.id !== "batch-image-compress" ? (
+          <CardDescription>
+            {tool.id === "image-to-pdf"
               ? t(
-                  "在浏览器本地一次压缩多张图片，统一设置输出格式与质量，并将结果打包为单个 ZIP 下载。",
-                  "Compress multiple images locally in the browser with shared format and quality settings, then download the results as one ZIP.",
+                  "按顺序上传多张图片，在浏览器本地合并为单个 PDF，可设置纸张尺寸、方向、边距和压缩质量。",
+                  "Upload multiple images in order and merge them into a single PDF locally in the browser, with paper size, orientation, margin, and compression controls.",
                 )
-            : t(
-                "所有图片操作都在浏览器本地完成，适合快速裁切、改尺寸、出图和取色。",
-                "All image operations stay in the browser, making them suitable for quick crops, resizing, exports and color picking.",
-              )}
-        </CardDescription>
+              : tool.id === "pdf-to-image"
+              ? t(
+                  "在浏览器本地把 PDF 页面渲染成 PNG、JPEG、WebP 或其他当前浏览器支持的图片格式，可选择页码范围与清晰度。",
+                  "Render PDF pages locally in the browser into PNG, JPEG, WebP, or any other image formats supported by your browser, with page range and quality controls.",
+                )
+              : tool.id === "image-convert"
+              ? t(
+                  "上传图片后可在浏览器本地转换为 PNG、JPEG、WebP 或当前浏览器支持的其他导出格式，无需经过服务器。",
+                  "Convert images locally in the browser to PNG, JPEG, WebP, or any other export formats your browser supports without sending files to a server.",
+                )
+              : tool.id === "image-compress"
+              ? t(
+                  "在浏览器本地压缩单张图片，支持调整输出格式、压缩质量和透明底色，便于快速减小体积并预览结果。",
+                  "Compress a single image locally in the browser with output format, quality, and transparency controls for quick size reduction and preview.",
+                )
+              : t(
+                  "所有图片操作都在浏览器本地完成，适合快速裁切、改尺寸、出图和取色。",
+                  "All image operations stay in the browser, making them suitable for quick crops, resizing, exports and color picking.",
+                )}
+          </CardDescription>
+        ) : null}
       </CardHeader>
       <CardContent className="tool-seo">
         {tool.id === "image-to-pdf" ? (
@@ -2136,14 +2133,16 @@ export function ImageTools({ tool, language }) {
               </section>
 
               {batchCompressItems.length ? (
-                <section className="batch-image-compress-tool__queue">
+                <section className="batch-image-compress-tool__queue" style={{ gridTemplateColumns: "minmax(0, 1fr)" }}>
                   {batchCompressItems.map((item, index) => (
                     <article className="batch-image-compress-tool__item" key={item.id}>
                       <div className="batch-image-compress-tool__item-meta">
                         <div className="batch-image-compress-tool__item-copy">
                           <div className="batch-image-compress-tool__item-order">{t(`图片 ${index + 1}`, `Image ${index + 1}`)}</div>
-                          <div className="batch-image-compress-tool__item-name">{item.name}</div>
-                          <div className="batch-image-compress-tool__item-subtitle">
+                          <div className="batch-image-compress-tool__item-name" style={{ overflowWrap: "anywhere" }}>
+                            {item.name}
+                          </div>
+                          <div className="batch-image-compress-tool__item-subtitle" style={{ overflowWrap: "anywhere" }}>
                             {`${String(item.type || "image").replace("image/", "").toUpperCase()} · ${item.width} × ${item.height} · ${formatBytes(item.size)}`}
                           </div>
                         </div>
