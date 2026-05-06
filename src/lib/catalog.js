@@ -792,260 +792,6 @@ const DISPLAY_GROUP_BY_ID = Object.fromEntries(
   DISPLAY_GROUPS.map((category) => [category.id, category]),
 );
 
-const CATEGORY_SEO_DEFAULTS = {
-  "data-json": {
-    zh: {
-      metaAction: "JSON 格式化、结构检查和结果导出",
-      introLead: "适合接口联调、样例整理和结构化检查。",
-      useCases: [
-        "在接口联调前快速检查 {keyword} 数据、字段层级和输出格式。",
-        "临时处理测试样例、接口返回片段或导出结果，不必切换到脚本环境。",
-        "与同类转换、对比或代码生成工具串联使用，缩短整理数据的时间。",
-      ],
-      faqScenario: "当你需要整理接口返回、校验字段结构或转换数据格式时。",
-    },
-    en: {
-      metaAction: "format JSON, inspect nested structure, and export clean output",
-      introLead: "Useful for API debugging, sample cleanup, and structured data reviews.",
-      useCases: [
-        "Review {keyword} payloads, field nesting, and formatting before an API handoff.",
-        "Clean up sample data, response snippets, or exports without switching to a script.",
-        "Chain it with converters, diff tools, or code generators to speed up data prep.",
-      ],
-      faqScenario: "Use it when you need to inspect API responses, validate structure, or reshape data quickly.",
-    },
-  },
-  encoding: {
-    zh: {
-      metaAction: "编码、解码与文本格式转换",
-      introLead: "适合处理跨系统传输、粘贴修复和格式兼容。",
-      useCases: [
-        "快速处理 {keyword} 内容，确认编码结果是否符合目标系统要求。",
-        "在文档、接口或配置文件之间转换文本格式，减少手工改写。",
-        "定位编码异常、字符错乱或转义问题，并生成可直接复制的结果。",
-      ],
-      faqScenario: "当你需要在多个系统之间转换文本编码、转义格式或复制可用结果时。",
-    },
-    en: {
-      metaAction: "encode, decode, and convert text safely between formats",
-      introLead: "Designed for transport-safe text handling and cross-system compatibility.",
-      useCases: [
-        "Convert {keyword} content and verify that the output matches the target system.",
-        "Move text between docs, APIs, and config files without manual rewrite work.",
-        "Inspect encoding issues, escape sequences, or pasted text anomalies before shipping.",
-      ],
-      faqScenario: "Use it when you need a quick browser-based way to convert encoded or escaped text between systems.",
-    },
-  },
-  security: {
-    zh: {
-      metaAction: "生成凭据、摘要或安全相关调试结果",
-      introLead: "适合认证调试、临时校验和安全字段处理。",
-      useCases: [
-        "在登录、签名或令牌调试前快速生成或检查 {keyword} 结果。",
-        "为测试环境准备一次性凭据、摘要值或可复制的安全字段。",
-        "本地完成敏感字符串处理，减少把调试数据发到第三方平台的需要。",
-      ],
-      faqScenario: "当你要调试认证流程、生成测试凭据，或临时检查摘要与令牌内容时。",
-    },
-    en: {
-      metaAction: "generate credentials, hashes, and security-related debugging output",
-      introLead: "Useful for auth checks, temporary credentials, and token inspection.",
-      useCases: [
-        "Generate or inspect {keyword} values before testing login, signing, or token flows.",
-        "Prepare one-off credentials, digests, or copyable security fields for staging work.",
-        "Handle sensitive strings locally in the browser instead of pasting them into third-party tools.",
-      ],
-      faqScenario: "Use it when you need to inspect auth data, generate test credentials, or verify security-related values quickly.",
-    },
-  },
-  "text-docs": {
-    zh: {
-      metaAction: "文本整理、文档转换和内容校对",
-      introLead: "适合内容编辑、批量清洗和格式输出准备。",
-      useCases: [
-        "批量整理 {keyword} 内容，统一段落、顺序、差异或字符规范。",
-        "在写作、翻译、交付前快速处理文档格式，减少重复性手工操作。",
-        "将文本结果导出到 PDF、Word 或预览视图，方便继续交付与复核。",
-      ],
-      faqScenario: "当你需要整理文案、比较文本差异，或在浏览器里完成轻量文档转换时。",
-    },
-    en: {
-      metaAction: "clean text, convert documents, and prepare content output",
-      introLead: "Useful for writing workflows, cleanup passes, and quick document export.",
-      useCases: [
-        "Normalize {keyword} content, line order, wording differences, or character handling in bulk.",
-        "Prepare written content for review, translation, or handoff without repetitive manual edits.",
-        "Export text to PDF, Word-compatible output, or a review-friendly preview in one place.",
-      ],
-      faqScenario: "Use it when you need lightweight browser-based editing, comparison, or document conversion.",
-    },
-  },
-  numeric: {
-    zh: {
-      metaAction: "进制换算、数值转换和单位整理",
-      introLead: "适合开发调试、协议字段检查和基础数值换算。",
-      useCases: [
-        "在排查协议、日志或底层字段时快速计算 {keyword} 结果。",
-        "把不同进制、存储或时间表示方式统一成可读输出，便于沟通和记录。",
-        "在测试阶段做临时数值换算，不必打开 IDE 或命令行。",
-      ],
-      faqScenario: "当你需要处理二进制、十六进制、时间戳或存储单位等数值表示时。",
-    },
-    en: {
-      metaAction: "convert bases, numeric formats, and developer-facing values",
-      introLead: "Useful for protocol checks, low-level debugging, and quick numeric conversion.",
-      useCases: [
-        "Calculate {keyword} values while inspecting logs, payloads, or protocol fields.",
-        "Normalize bases, timestamps, or storage units into readable output for debugging notes.",
-        "Handle one-off numeric conversions without opening an IDE or command-line tool.",
-      ],
-      faqScenario: "Use it when you need to convert bases, timestamps, storage values, or other developer-facing numbers quickly.",
-    },
-  },
-  "math-random": {
-    zh: {
-      metaAction: "数学计算、序列生成与随机结果产出",
-      introLead: "适合验证公式、生成样本和快速计算。",
-      useCases: [
-        "快速得到 {keyword} 结果，用于测试数据、演示样本或临时计算。",
-        "在需求讨论或调试过程中验证公式输出，无需额外脚本。",
-        "生成可复制的随机值、序列或统计结果，方便继续下游处理。",
-      ],
-      faqScenario: "当你需要快速计算数学结果、生成随机样本或验证一个序列公式时。",
-    },
-    en: {
-      metaAction: "run math calculations, generate sequences, and produce random output",
-      introLead: "Useful for formula checks, sample generation, and quick numeric verification.",
-      useCases: [
-        "Generate {keyword} output for demos, test data, or one-off calculations.",
-        "Verify formula results during planning or debugging without writing throwaway scripts.",
-        "Produce copyable random values, sequences, or stats for the next step in your workflow.",
-      ],
-      faqScenario: "Use it when you need fast calculations, random samples, or sequence generation inside the browser.",
-    },
-  },
-  "image-canvas": {
-    zh: {
-      metaAction: "图片处理、画布编辑和导出准备",
-      introLead: "适合素材整理、快速改图和交付前预处理。",
-      useCases: [
-        "在提交素材前快速处理 {keyword} 文件，确认尺寸、格式或裁切结果。",
-        "本地完成批量改图、拼图、旋转或占位图生成，减少上传风险。",
-        "把图像结果导出到下一步设计、文档或分享流程，缩短素材准备时间。",
-      ],
-      faqScenario: "当你需要做轻量图像编辑、尺寸整理、格式转换或画布处理时。",
-    },
-    en: {
-      metaAction: "edit images, adjust canvas output, and prepare exports locally",
-      introLead: "Useful for asset prep, quick edits, and browser-based image cleanup.",
-      useCases: [
-        "Process {keyword} assets before delivery and confirm sizing, format, or crop output.",
-        "Handle lightweight image updates locally instead of uploading files to a third-party editor.",
-        "Export results into the next design, docs, or sharing workflow with fewer prep steps.",
-      ],
-      faqScenario: "Use it when you need browser-based image conversion, resizing, cropping, or canvas work.",
-    },
-  },
-  "media-audio": {
-    zh: {
-      metaAction: "音视频转换、提取和媒体预处理",
-      introLead: "适合轻量媒体处理、快速试听和交付前准备。",
-      useCases: [
-        "在上传或分享前快速处理 {keyword} 素材，确认输出格式和可用性。",
-        "本地完成音频提取、页面预览或媒体导出，避免把文件交给陌生平台。",
-        "为内容制作、测试演示或内部协作准备轻量媒体结果。",
-      ],
-      faqScenario: "当你需要提取音频、转换媒体或在浏览器里快速检查输出结果时。",
-    },
-    en: {
-      metaAction: "convert media, extract audio, and prepare lightweight output",
-      introLead: "Useful for quick media handling, previews, and pre-delivery checks.",
-      useCases: [
-        "Process {keyword} assets before upload or sharing and verify the output format.",
-        "Extract audio, preview media, or export lightweight results locally in the browser.",
-        "Prepare quick assets for content production, demos, or internal collaboration without extra apps.",
-      ],
-      faqScenario: "Use it when you need a fast browser flow for media conversion, audio extraction, or preview checks.",
-    },
-  },
-  "network-debug": {
-    zh: {
-      metaAction: "网络调试、地址解析和请求字段检查",
-      introLead: "适合联调排错、报文整理和环境诊断。",
-      useCases: [
-        "在接口联调或排障前快速检查 {keyword} 结果，减少来回切换工具。",
-        "整理请求头、Cookie、IP 或地址信息，生成便于复制和分享的输出。",
-        "在本地浏览器里完成轻量诊断，帮助确认网络配置与调试上下文。",
-      ],
-      faqScenario: "当你需要检查请求信息、地址内容、IP 数据或网络字段格式时。",
-    },
-    en: {
-      metaAction: "inspect network data, parse addresses, and debug request fields",
-      introLead: "Useful for request debugging, environment checks, and payload inspection.",
-      useCases: [
-        "Inspect {keyword} output during API debugging without bouncing between multiple tools.",
-        "Format headers, cookies, IP details, or URL data into copyable debugging notes.",
-        "Run lightweight browser-based diagnostics to confirm networking context before deeper investigation.",
-      ],
-      faqScenario: "Use it when you need to inspect request data, URLs, IP details, or other network-facing values quickly.",
-    },
-  },
-  "color-design": {
-    zh: {
-      metaAction: "颜色换算、取值整理和视觉参数生成",
-      introLead: "适合设计协作、前端实现和样式调试。",
-      useCases: [
-        "快速得到 {keyword} 结果，方便在设计稿、样式表和组件实现之间同步。",
-        "转换色值、生成渐变或检查配色参数，减少手工推算误差。",
-        "为设计评审、主题配置或前端实现准备可直接复制的颜色输出。",
-      ],
-      faqScenario: "当你需要在设计、前端和品牌配色之间快速转换颜色表示时。",
-    },
-    en: {
-      metaAction: "convert color formats, inspect values, and generate design-ready output",
-      introLead: "Useful for design handoff, frontend implementation, and style debugging.",
-      useCases: [
-        "Generate {keyword} output to move faster between design files, stylesheets, and components.",
-        "Convert color values, build gradients, or inspect palette parameters without manual math.",
-        "Prepare copyable color output for reviews, theming work, or frontend delivery.",
-      ],
-      faqScenario: "Use it when you need fast color conversion, gradient generation, or design-to-code value checks.",
-    },
-  },
-};
-
-const COMMON_FAQ = {
-  zh: [
-    {
-      q: "{toolName} 会上传我的数据吗？",
-      a: "除非页面明确说明需要网络请求，当前处理逻辑默认只在浏览器本地运行。",
-    },
-    {
-      q: "什么时候适合使用 {toolName}？",
-      a: "{faqScenario}",
-    },
-    {
-      q: "{toolName} 还能和哪些工具一起用？",
-      a: "通常可以与同分类的格式化、转换、生成或校验工具串联使用，以减少来回切换。",
-    },
-  ],
-  en: [
-    {
-      q: "Does {toolName} upload my data?",
-      a: "Unless a page explicitly calls out a network request, the current workflow runs locally in your browser.",
-    },
-    {
-      q: "When should I use {toolName}?",
-      a: "{faqScenario}",
-    },
-    {
-      q: "What tools pair well with {toolName}?",
-      a: "It usually works well with nearby formatter, converter, generator, or validation tools in the same category.",
-    },
-  ],
-};
-
 const TOOL_SEO_OVERRIDES = {
   jwt: {
     zh: {
@@ -1395,26 +1141,636 @@ const TOOL_SEO_OVERRIDES = {
   },
 };
 
-function fillTemplate(template, values) {
-  return Object.entries(values).reduce(
-    (result, [key, value]) => result.replaceAll(`{${key}}`, value),
-    template,
-  );
-}
-
-function getKeywordTag(tool, language) {
-  const tags = tool.tags || [];
-  if (language === "en") {
-    return tags.find((tag) => /^[a-z0-9][a-z0-9 +/#.-]*$/i.test(tag)) || tool.name.en;
-  }
-  return tags.find((tag) => /[\u4e00-\u9fff]/.test(tag)) || tool.name.zh;
-}
-
 function getDefaultRelatedToolIds(tool) {
   return TOOL_DEFINITIONS
     .filter((candidate) => candidate.categoryId === tool.categoryId && candidate.id !== tool.id)
     .slice(0, 3)
     .map((candidate) => candidate.id);
+}
+
+const EDITOR_TOOL_IDS = new Set([
+  "json-editor",
+  "xml-editor",
+  "markdown",
+  "plantuml-editor",
+  "mermaid-editor",
+]);
+
+const DIFF_TOOL_IDS = new Set(["json-diff", "text-diff"]);
+
+const SORT_TOOL_IDS = new Set(["json-sort", "text-sort"]);
+
+const GENERATOR_TOOL_IDS = new Set([
+  "password",
+  "uuid",
+  "qrcode",
+  "random-generator",
+  "prime-generator",
+  "placeholder-image",
+  "text-to-image",
+  "gradient-generator",
+  "ip-generator",
+  "ua-generator",
+  "mac-generator",
+]);
+
+const CALCULATION_TOOL_IDS = new Set([
+  "basic-calculator",
+  "binary-calc",
+  "hex-calc",
+  "octal-calc",
+  "complement-calc",
+  "pi-calculator",
+  "gcd-lcm",
+  "bitwise",
+  "fibonacci",
+  "variance",
+]);
+
+const FILE_TOOL_IDS = new Set([
+  "image-base64",
+  "image-convert",
+  "image-compress",
+  "batch-image-compress",
+  "image-to-pdf",
+  "pdf-to-image",
+  "image-crop",
+  "nine-grid",
+  "text-to-image",
+  "image-resize",
+  "image-rotate",
+  "image-flip",
+  "placeholder-image",
+  "video-mp3",
+  "drawing-board",
+  "color-picker",
+  "markdown-to-pdf",
+  "markdown-to-word",
+  "word-to-pdf",
+]);
+
+const INSPECT_TOOL_IDS = new Set([
+  "jwt",
+  "regex",
+  "url-parser",
+  "ip-info",
+  "color-picker",
+]);
+
+const TEXT_PROCESSING_TOOL_IDS = new Set([
+  "text-reverse",
+  "text-shuffle",
+  "text-lines",
+  "text-dedup",
+  "word-count",
+  "case-convert",
+  "invisible-chars",
+]);
+
+const CODEC_TOOL_IDS = new Set([
+  "base64",
+  "base32",
+  "url",
+  "unicode",
+  "html-entity",
+  "ascii-converter",
+  "image-base64",
+]);
+
+const SECURITY_TOOL_IDS = new Set(["hash", "md5", "aes-des"]);
+
+const TOOL_KIND_SCENES = {
+  zh: {
+    convert: "跨系统格式转换、样例整理和结果导出",
+    codegen: "接口样例整理、类型生成和代码草稿准备",
+    editor: "临时编辑、结构修订和内容校对",
+    format: "联调前检查、可读化查看和结果复制",
+    diff: "差异排查、版本确认和回归比对",
+    sort: "顺序整理、字段清洗和统一输出",
+    generate: "测试数据准备、示例生成和临时交付",
+    calculate: "快速计算、手工校验和调试验证",
+    inspect: "字段核对、问题排查和结构查看",
+    text: "文本清洗、批量整理和结果核对",
+    file: "素材整理、结果预览和轻量交付",
+    security: "凭据处理、摘要校验和本地调试",
+    default: "浏览器内的临时处理、结果检查和下一步交付",
+  },
+  en: {
+    convert: "cross-system conversions, sample cleanup, and output handoff",
+    codegen: "API sample cleanup, type generation, and draft code prep",
+    editor: "quick edits, structure fixes, and content review",
+    format: "pre-handoff checks, readable output review, and quick copying",
+    diff: "difference checks, regression review, and change comparison",
+    sort: "ordering cleanup, field normalization, and tidy output",
+    generate: "test data prep, sample generation, and lightweight delivery",
+    calculate: "quick calculations, manual checks, and debugging verification",
+    inspect: "field inspection, issue triage, and structure review",
+    text: "text cleanup, batch processing, and output review",
+    file: "asset cleanup, preview checks, and lightweight delivery",
+    security: "credential handling, digest checks, and local debugging",
+    default: "quick browser-based processing, output checks, and the next workflow step",
+  },
+};
+
+const COLOR_PAIR_FORMATS = {
+  "rgb-hex": ["RGB", "HEX"],
+  "hex-hsv": ["HEX", "HSV"],
+  "rgb-hsv": ["RGB", "HSV"],
+  "rgb-cmyk": ["RGB", "CMYK"],
+  "hex-cmyk": ["HEX", "CMYK"],
+  "hsv-cmyk": ["HSV", "CMYK"],
+};
+
+function lowerFirst(value) {
+  if (!value) {
+    return value;
+  }
+  return value.charAt(0).toLowerCase() + value.slice(1);
+}
+
+function getToolKind(tool) {
+  if (tool.tags.includes("codegen") || tool.tags.includes("代码生成")) {
+    return "codegen";
+  }
+  if (getFormatPair(tool) || CODEC_TOOL_IDS.has(tool.id)) {
+    return "convert";
+  }
+  if (EDITOR_TOOL_IDS.has(tool.id)) {
+    return "editor";
+  }
+  if (DIFF_TOOL_IDS.has(tool.id)) {
+    return "diff";
+  }
+  if (SORT_TOOL_IDS.has(tool.id)) {
+    return "sort";
+  }
+  if (GENERATOR_TOOL_IDS.has(tool.id)) {
+    return "generate";
+  }
+  if (CALCULATION_TOOL_IDS.has(tool.id) || tool.id === "scientific-notation" || tool.id === "gray-code") {
+    return "calculate";
+  }
+  if (TEXT_PROCESSING_TOOL_IDS.has(tool.id)) {
+    return "text";
+  }
+  if (FILE_TOOL_IDS.has(tool.id)) {
+    return "file";
+  }
+  if (SECURITY_TOOL_IDS.has(tool.id)) {
+    return "security";
+  }
+  if (INSPECT_TOOL_IDS.has(tool.id)) {
+    return "inspect";
+  }
+  if (tool.id.includes("formatter") || tool.id === "json") {
+    return "format";
+  }
+  return "default";
+}
+
+function getFormatPair(tool) {
+  if (COLOR_PAIR_FORMATS[tool.id]) {
+    const [source, target] = COLOR_PAIR_FORMATS[tool.id];
+    return { source, target };
+  }
+
+  const name = tool.name.en;
+  if (name.includes(" to ")) {
+    const [source, target] = name.split(" to ").map((part) => part.trim());
+    if (source && target) {
+      return { source, target };
+    }
+  }
+
+  return null;
+}
+
+function buildToolSeoBlueprint(tool, language) {
+  const pair = getFormatPair(tool);
+  const kind = getToolKind(tool);
+  const toolName = tool.name[language];
+  const categoryName = DISPLAY_GROUP_BY_ID[tool.categoryId]?.name[language] || tool.categoryId;
+  const scene = TOOL_KIND_SCENES[language][kind] || TOOL_KIND_SCENES[language].default;
+
+  if (kind === "codegen" && pair) {
+    return language === "en"
+      ? {
+          kind,
+          focus: `turn ${pair.source} samples into ${pair.target} code, types, or model scaffolding`,
+          sourceLabel: `${pair.source} samples or payloads`,
+          resultLabel: `${pair.target} code output`,
+          scene,
+        }
+      : {
+          kind,
+          focus: `将 ${pair.source} 样例转换为 ${pair.target} 代码、类型或模型草稿`,
+          sourceLabel: `${pair.source} 样例或数据片段`,
+          resultLabel: `${pair.target} 代码结果`,
+          scene,
+        };
+  }
+
+  if (kind === "convert" && pair) {
+    const isBidirectional = tool.name.zh.includes("互转");
+    return language === "en"
+      ? {
+          kind,
+          focus: isBidirectional
+            ? `convert between ${pair.source} and ${pair.target} values and verify the result before reuse`
+            : `convert ${pair.source} input into ${pair.target} output and check the result before reuse`,
+          sourceLabel: isBidirectional
+            ? `${pair.source} or ${pair.target} values`
+            : `${pair.source} content or source files`,
+          resultLabel: isBidirectional ? `${pair.source}/${pair.target} output` : `${pair.target} output`,
+          scene,
+        }
+      : {
+          kind,
+          focus: isBidirectional
+            ? `完成 ${pair.source} 与 ${pair.target} 的互转，并在继续使用前检查结果`
+            : `完成 ${pair.source} 到 ${pair.target} 的转换，并在继续使用前检查结果`,
+          sourceLabel: isBidirectional ? `${pair.source} 或 ${pair.target} 数值` : `${pair.source} 内容或源文件`,
+          resultLabel: isBidirectional ? `${pair.source}/${pair.target} 结果` : `${pair.target} 结果`,
+          scene,
+        };
+  }
+
+  if (CODEC_TOOL_IDS.has(tool.id)) {
+    const formatName = tool.name.en.replace(/ (Converter|Codec|Decoder|Encoder)$/i, "");
+    return language === "en"
+      ? {
+          kind: "convert",
+          focus: `encode, decode, and review ${formatName} results without leaving the browser`,
+          sourceLabel: "text, links, or file snippets",
+          resultLabel: `${formatName} output`,
+          scene,
+        }
+      : {
+          kind: "convert",
+          focus: `在浏览器里完成 ${formatName} 编码、解码与结果检查`,
+          sourceLabel: "文本、链接或文件片段",
+          resultLabel: `${formatName} 结果`,
+          scene,
+        };
+  }
+
+  switch (kind) {
+    case "editor":
+      return language === "en"
+        ? {
+            kind,
+            focus: `edit content, adjust structure, and keep ${toolName} output organized in one workspace`,
+            sourceLabel: "draft content, structured text, or source snippets",
+            resultLabel: "cleaned and reusable output",
+            scene,
+          }
+        : {
+            kind,
+            focus: `在同一工作区里完成内容编辑、结构调整和 ${toolName} 结果整理`,
+            sourceLabel: "草稿内容、结构化文本或源片段",
+            resultLabel: "整理后的可复用结果",
+            scene,
+          };
+    case "diff":
+      return language === "en"
+        ? {
+            kind,
+            focus: `compare two inputs, inspect differences, and keep the changed output easy to review`,
+            sourceLabel: "two versions of the same content",
+            resultLabel: "highlighted differences and review notes",
+            scene,
+          }
+        : {
+            kind,
+            focus: "对比两份输入内容，查看差异并快速定位变化位置",
+            sourceLabel: "同一内容的两个版本",
+            resultLabel: "高亮差异与复核结果",
+            scene,
+          };
+    case "sort":
+      return language === "en"
+        ? {
+            kind,
+            focus: `sort items, normalize ordering, and keep ${toolName} output easier to reuse`,
+            sourceLabel: "lists, fields, or structured items",
+            resultLabel: "sorted output",
+            scene,
+          }
+        : {
+            kind,
+            focus: `整理顺序、统一排序规则，并输出更容易继续使用的 ${toolName} 结果`,
+            sourceLabel: "列表、字段或结构化项",
+            resultLabel: "排序后的结果",
+            scene,
+          };
+    case "generate":
+      return language === "en"
+        ? {
+            kind,
+            focus: "configure the rules, generate reusable results, and keep them ready for the next step",
+            sourceLabel: "rules, parameters, or quantity settings",
+            resultLabel: "generated output",
+            scene,
+          }
+        : {
+            kind,
+            focus: "配置规则、生成可复用的结果，并让输出可直接进入下一步流程",
+            sourceLabel: "规则、参数或数量设置",
+            resultLabel: "生成结果",
+            scene,
+          };
+    case "calculate":
+      return language === "en"
+        ? {
+            kind,
+            focus: `run quick calculations, validate numeric logic, and review computed output with ${toolName}`,
+            sourceLabel: "numbers, expressions, or calculation parameters",
+            resultLabel: "computed values and supporting output",
+            scene,
+          }
+        : {
+            kind,
+            focus: `使用 ${toolName} 完成快速计算、数值校验和结果查看`,
+            sourceLabel: "数值、表达式或计算参数",
+            resultLabel: "计算结果与辅助输出",
+            scene,
+          };
+    case "text":
+      return language === "en"
+        ? {
+            kind,
+            focus: `clean up text, transform the content, and keep the result ready to copy or reuse`,
+            sourceLabel: "multi-line text or raw content snippets",
+            resultLabel: "cleaned text output",
+            scene,
+          }
+        : {
+            kind,
+            focus: "清洗文本、调整内容形式，并让结果可直接复制或继续处理",
+            sourceLabel: "多行文本或待处理片段",
+            resultLabel: "整理后的文本结果",
+            scene,
+          };
+    case "file":
+      return language === "en"
+        ? {
+            kind,
+            focus: "process files, preview the result, and prepare exports in one workspace",
+            sourceLabel: "files or assets you want to process",
+            resultLabel: "processed files or preview-ready output",
+            scene,
+          }
+        : {
+            kind,
+            focus: "处理文件、预览结果并准备导出",
+            sourceLabel: "需要处理的文件或素材",
+            resultLabel: "处理后的文件或预览结果",
+            scene,
+          };
+    case "security":
+      return language === "en"
+        ? {
+            kind,
+            focus: `handle sensitive values locally, inspect security output, and keep the workflow easier to verify`,
+            sourceLabel: "tokens, strings, or security-related input",
+            resultLabel: "security output you can review locally",
+            scene,
+          }
+        : {
+            kind,
+            focus: "在本地处理敏感值、检查安全相关结果，并让调试过程更容易核对",
+            sourceLabel: "令牌、字符串或安全相关输入",
+            resultLabel: "可在本地核对的安全结果",
+            scene,
+          };
+    case "inspect":
+      return language === "en"
+        ? {
+            kind,
+            focus: `inspect input data, read key fields, and spot issues before moving to the next tool`,
+            sourceLabel: "raw input, URLs, text blocks, or field values",
+            resultLabel: "readable fields and inspection notes",
+            scene,
+          }
+        : {
+            kind,
+            focus: "查看输入内容、读取关键字段，并在进入下一步前先发现问题",
+            sourceLabel: "原始输入、URL、文本块或字段值",
+            resultLabel: "可读字段与检查结果",
+            scene,
+          };
+    case "format":
+      return language === "en"
+        ? {
+            kind,
+            focus: `format the input, improve readability, and review the output in one place`,
+            sourceLabel: "raw text or structured snippets",
+            resultLabel: "formatted output",
+            scene,
+          }
+        : {
+            kind,
+            focus: "整理输入内容、提升可读性，并在同一处检查输出结果",
+            sourceLabel: "原始文本或结构化片段",
+            resultLabel: "整理后的输出结果",
+            scene,
+          };
+    default:
+      return language === "en"
+        ? {
+            kind,
+            focus: `handle ${toolName} workflows directly in the browser and keep the result easy to verify`,
+            sourceLabel: `${categoryName} input`,
+            resultLabel: `${toolName} output`,
+            scene,
+          }
+        : {
+            kind,
+            focus: `在浏览器里直接处理 ${toolName} 工作流，并让结果更容易核对`,
+            sourceLabel: `${categoryName} 输入内容`,
+            resultLabel: `${toolName} 结果`,
+            scene,
+          };
+  }
+}
+
+function buildToolSteps(tool, language, blueprint) {
+  const toolName = tool.name[language];
+  const isFileFlow = FILE_TOOL_IDS.has(tool.id) || blueprint.kind === "file";
+
+  if (language === "en") {
+    if (blueprint.kind === "generate") {
+      return [
+        `Set the rules, options, or quantity you want ${toolName} to use.`,
+        `Run the main ${toolName} action and review the generated output immediately.`,
+        "Copy, download, or carry the result into the next tool in your workflow.",
+      ];
+    }
+
+    if (blueprint.kind === "calculate") {
+      return [
+        `Enter the numbers, expressions, or parameters you want ${toolName} to process.`,
+        `Run the calculation and review the output, supporting values, or intermediate results.`,
+        "Copy the result or continue into a related tool for the next debugging step.",
+      ];
+    }
+
+    if (blueprint.kind === "diff") {
+      return [
+        `Prepare the two versions you want ${toolName} to compare.`,
+        "Run the comparison and review the highlighted changes or mismatched fields.",
+        "Copy the review output or continue into a formatter, editor, or converter if needed.",
+      ];
+    }
+
+    if (isFileFlow) {
+      return [
+        `Prepare the files or assets you want ${toolName} to process.`,
+        "Adjust the main options, run the task, and preview the resulting output.",
+        "Download the result or continue into another tool for the next handoff step.",
+      ];
+    }
+
+    return [
+      `Prepare the ${blueprint.sourceLabel} you want ${toolName} to handle.`,
+      `Run the core ${toolName} action and review the ${lowerFirst(blueprint.resultLabel)}.`,
+      "Copy the result or continue into a related tool for the next step.",
+    ];
+  }
+
+  if (blueprint.kind === "generate") {
+    return [
+      `先设置 ${toolName} 需要使用的规则、选项或生成数量。`,
+      `执行 ${toolName} 的核心操作，并立即查看生成结果。`,
+      "复制、下载结果，或继续跳转到下一步需要的相关工具。",
+    ];
+  }
+
+  if (blueprint.kind === "calculate") {
+    return [
+      `输入需要通过 ${toolName} 处理的数值、表达式或参数。`,
+      "执行计算，并查看结果、辅助值或中间输出。",
+      "复制结果，或继续结合相关工具完成下一步调试。",
+    ];
+  }
+
+  if (blueprint.kind === "diff") {
+    return [
+      `准备需要通过 ${toolName} 对比的两份内容。`,
+      "执行对比，并查看高亮差异或不一致字段。",
+      "按需复制结果，或继续进入格式化、编辑和转换工具。",
+    ];
+  }
+
+  if (isFileFlow) {
+    return [
+      `准备需要通过 ${toolName} 处理的文件或素材。`,
+      "调整主要选项、执行处理，并预览结果输出。",
+      "下载结果，或继续跳转到下一个交付环节需要的工具。",
+    ];
+  }
+
+  return [
+    `准备需要交给 ${toolName} 处理的${blueprint.sourceLabel}。`,
+    `执行 ${toolName} 的核心操作，并检查${blueprint.resultLabel}。`,
+    "复制结果，或继续进入相关工具完成下一步处理。",
+  ];
+}
+
+function buildToolFaq(tool, language, blueprint) {
+  const toolName = tool.name[language];
+
+  if (language === "en") {
+    const common = {
+      q: `Does ${toolName} upload my data?`,
+      a: "Unless the page explicitly says a network request is required, the main workflow runs locally in your browser.",
+    };
+
+    if (blueprint.kind === "generate") {
+      return [
+        common,
+        {
+          q: `When should I use ${toolName}?`,
+          a: `Use it when you need ${lowerFirst(blueprint.resultLabel)} for ${blueprint.scene}.`,
+        },
+        {
+          q: `What should I set before using ${toolName}?`,
+          a: `Start with the ${lowerFirst(blueprint.sourceLabel)} that control the output so the generated result matches your current task.`,
+        },
+      ];
+    }
+
+    if (blueprint.kind === "calculate") {
+      return [
+        common,
+        {
+          q: `When is ${toolName} a good fit?`,
+          a: `It is a good fit when you need ${lowerFirst(blueprint.resultLabel)} for ${blueprint.scene}.`,
+        },
+        {
+          q: `What should I prepare before calculating with ${toolName}?`,
+          a: `Prepare the ${lowerFirst(blueprint.sourceLabel)} and confirm the units, bases, or assumptions before you compare the output.`,
+        },
+      ];
+    }
+
+    return [
+      common,
+      {
+        q: `When should I use ${toolName}?`,
+        a: `Use it when you need ${lowerFirst(blueprint.resultLabel)} for ${blueprint.scene}.`,
+      },
+      {
+        q: `What should I prepare before using ${toolName}?`,
+        a: `Usually you only need the ${lowerFirst(blueprint.sourceLabel)} and a clear idea of what output you want to verify or reuse next.`,
+      },
+    ];
+  }
+
+  const common = {
+    q: `${toolName} 会上传我的数据吗？`,
+    a: "除非页面明确说明需要网络请求，当前主要处理流程默认只在浏览器本地运行。",
+  };
+
+  if (blueprint.kind === "generate") {
+    return [
+      common,
+      {
+        q: `什么时候适合使用 ${toolName}？`,
+        a: `当你需要为${blueprint.scene}准备${blueprint.resultLabel}时，使用 ${toolName} 会更高效。`,
+      },
+      {
+        q: `使用 ${toolName} 前应该先设置什么？`,
+        a: `先确认会影响结果的${blueprint.sourceLabel}，这样生成出来的输出会更贴近当前任务。`,
+      },
+    ];
+  }
+
+  if (blueprint.kind === "calculate") {
+    return [
+      common,
+      {
+        q: `什么情况下适合用 ${toolName}？`,
+        a: `当你需要为${blueprint.scene}快速得到${blueprint.resultLabel}时，这个工具会更合适。`,
+      },
+      {
+        q: `用 ${toolName} 计算前要准备什么？`,
+        a: `先准备好${blueprint.sourceLabel}，并确认单位、进制或计算前提，再对照输出结果。`,
+      },
+    ];
+  }
+
+  return [
+    common,
+    {
+      q: `什么时候适合使用 ${toolName}？`,
+      a: `当你需要为${blueprint.scene}快速得到${blueprint.resultLabel}时，${toolName} 会比较合适。`,
+    },
+    {
+      q: `使用 ${toolName} 前需要准备什么？`,
+      a: `通常只需要准备好${blueprint.sourceLabel}，并明确下一步想检查、复制或继续使用的结果。`,
+    },
+  ];
 }
 
 function mergeSeoContent(base, override = {}) {
@@ -1431,50 +1787,39 @@ function mergeSeoContent(base, override = {}) {
 }
 
 function buildDefaultToolSeo(tool, language) {
-  const defaults = CATEGORY_SEO_DEFAULTS[tool.categoryId][language];
-  const categoryName = DISPLAY_GROUP_BY_ID[tool.categoryId]?.name[language] || tool.categoryId;
   const toolName = tool.name[language];
-  const keyword = getKeywordTag(tool, language);
+  const blueprint = buildToolSeoBlueprint(tool, language);
   const metaDescription =
     language === "en"
-      ? `${toolName} online tool to ${defaults.metaAction} directly in the browser, with local processing and quick copy-ready results.`
-      : `${toolName} 在线工具，适合在浏览器里完成${defaults.metaAction}，无需安装额外软件即可快速得到结果。`;
-  const values = {
-    categoryName,
-    faqScenario: defaults.faqScenario,
-    keyword,
-    toolName,
-  };
+      ? `${toolName} online tool to ${blueprint.focus}, with local processing and built-in output review.`
+      : `${toolName} 在线工具，适合在浏览器里${blueprint.focus}，无需安装额外软件即可直接检查结果。`;
 
   return {
     metaTitle: language === "en" ? `${toolName} Online` : `${toolName} 在线工具`,
     metaDescription,
     intro: [
       language === "en"
-        ? `${toolName} belongs to the ${categoryName} collection and ${defaults.introLead.toLowerCase()}`
-        : `${toolName} 属于 ${categoryName} 工具集合，${defaults.introLead}`,
+        ? `${toolName} helps you ${blueprint.focus} directly in the browser, which makes it useful for ${blueprint.scene}.`
+        : `${toolName} 适合在浏览器里${blueprint.focus}，更适合用于${blueprint.scene}。`,
       language === "en"
-        ? `When you need to handle ${keyword} content quickly, this page keeps the main input, processing, and output steps in one browser workspace.`
-        : `当你需要快速处理 ${keyword} 相关内容时，这个页面把主要的输入、处理和结果输出集中在同一工作区里。`,
+        ? `The page keeps ${lowerFirst(blueprint.sourceLabel)}, the main action, and ${lowerFirst(blueprint.resultLabel)} in one workspace so temporary tasks move faster.`
+        : `页面把${blueprint.sourceLabel}、核心处理步骤和${blueprint.resultLabel}放在同一工作区里，便于更快完成临时任务。`,
     ],
-    useCases: defaults.useCases.map((item) => fillTemplate(item, values)),
-    steps:
+    useCases:
       language === "en"
         ? [
-            `Prepare the content or file you want to process with ${toolName}.`,
-            `Run the core ${toolName} action and review the immediate output or stats.`,
-            "Copy, download, or continue into a related tool for the next step in your workflow.",
+            `Prepare ${lowerFirst(blueprint.sourceLabel)} and use ${toolName} to produce ${lowerFirst(blueprint.resultLabel)} for ${blueprint.scene}.`,
+            `Review the output before handoff so the next system, teammate, or workflow step receives a cleaner result.`,
+            `Keep the task inside one browser workspace, then continue into related tools if you need more formatting, conversion, or export work.`,
           ]
         : [
-            `准备需要通过 ${toolName} 处理的内容或文件。`,
-            `执行 ${toolName} 的核心操作，并查看即时输出与统计结果。`,
-            "复制、下载结果，或继续跳转到相关工具完成下一步流程。",
+            `准备好${blueprint.sourceLabel}，用 ${toolName} 生成适合${blueprint.scene}的${blueprint.resultLabel}。`,
+            `在交付前先检查输出结果，减少下一个系统、同事或流程环节继续返工的概率。`,
+            `把当前任务留在同一个浏览器工作区里完成，再按需进入相关工具做格式化、转换或导出。`,
           ],
-    faq: COMMON_FAQ[language].map((entry) => ({
-      q: fillTemplate(entry.q, values),
-      a: fillTemplate(entry.a, values),
-    })),
-    faqSchema: false,
+    steps: buildToolSteps(tool, language, blueprint),
+    faq: buildToolFaq(tool, language, blueprint),
+    faqSchema: true,
     relatedToolIds: getDefaultRelatedToolIds(tool),
   };
 }
