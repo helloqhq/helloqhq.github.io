@@ -1,4 +1,5 @@
 const BASE32_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+const MONGO_SPECIAL_TYPE = Symbol("mongoSpecialType");
 const XML_NODE_TYPES = {
   element: 1,
   text: 3,
@@ -48,6 +49,453 @@ export function readFileAsText(file) {
 
 export function safeJsonParse(input) {
   return JSON.parse(input);
+}
+
+function createMongoSpecialValue(type, args = []) {
+  return {
+    [MONGO_SPECIAL_TYPE]: type,
+    args,
+  };
+}
+
+function getMongoSpecialType(value) {
+  return value?.[MONGO_SPECIAL_TYPE] ?? null;
+}
+
+function isMongoIdentifierStart(char) {
+  return /[A-Za-z_$]/.test(char);
+}
+
+function isMongoIdentifierPart(char) {
+  return /[A-Za-z0-9_$]/.test(char);
+}
+
+function isMongoBareKey(key) {
+  return /^[A-Za-z_$][A-Za-z0-9_$]*$/.test(key);
+}
+
+function createMongoParseError(input, message, position) {
+  const meta = positionToLineColumn(input, position);
+  const error = new Error(`${message} (line ${meta.line}, column ${meta.column})`);
+  error.position = position;
+  error.line = meta.line;
+  error.column = meta.column;
+  return error;
+}
+
+function buildMongoConstructorValue(input, name, args, position) {
+  const expectedArgError = (detail) =>
+    createMongoParseError(input, `${name} ${detail}`, position);
+
+  switch (name) {
+    case "ObjectId":
+    case "ISODate":
+      if (args.length > 1) {
+        throw expectedArgError("accepts at most one argument.");
+      }
+      return createMongoSpecialValue(name, args);
+    case "NumberInt":
+    case "NumberLong":
+    case "NumberDouble":
+    case "NumberDecimal":
+    case "Decimal128":
+      if (args.length !== 1) {
+        throw expectedArgError("requires exactly one argument.");
+      }
+      return createMongoSpecialValue(name, args);
+    case "BinData":
+    case "Timestamp":
+      if (args.length !== 2) {
+        throw expectedArgError("requires exactly two arguments.");
+      }
+      return createMongoSpecialValue(name, args);
+    case "MinKey":
+    case "MaxKey":
+      if (args.length !== 0) {
+        throw expectedArgError("does not accept arguments.");
+      }
+      return createMongoSpecialValue(name, args);
+    default:
+      throw createMongoParseError(input, `Unsupported MongoDB constructor: ${name}`, position);
+  }
+}
+
+export function safeMongoParse(input) {
+  const source = String(input ?? "");
+  let index = 0;
+
+  function skipWhitespace() {
+    while (index < source.length && /\s/.test(source[index])) {
+      index += 1;
+    }
+  }
+
+  function throwError(message, position = index) {
+    throw createMongoParseError(source, message, position);
+  }
+
+  function parseString() {
+    const quote = source[index];
+    const start = index;
+    let result = "";
+    index += 1;
+
+    while (index < source.length) {
+      const char = source[index];
+      index += 1;
+
+      if (char === quote) {
+        return result;
+      }
+
+      if (char === "\\") {
+        if (index >= source.length) {
+          throwError("Unterminated string literal.", start);
+        }
+
+        const escape = source[index];
+        index += 1;
+
+        switch (escape) {
+          case '"':
+          case "'":
+          case "\\":
+          case "/":
+            result += escape;
+            break;
+          case "b":
+            result += "\b";
+            break;
+          case "f":
+            result += "\f";
+            break;
+          case "n":
+            result += "\n";
+            break;
+          case "r":
+            result += "\r";
+            break;
+          case "t":
+            result += "\t";
+            break;
+          case "u": {
+            const hex = source.slice(index, index + 4);
+            if (!/^[0-9A-Fa-f]{4}$/.test(hex)) {
+              throwError("Invalid unicode escape sequence.", index - 2);
+            }
+            result += String.fromCharCode(Number.parseInt(hex, 16));
+            index += 4;
+            break;
+          }
+          default:
+            result += escape;
+            break;
+        }
+
+        continue;
+      }
+
+      result += char;
+    }
+
+    throwError("Unterminated string literal.", start);
+  }
+
+  function parseNumber() {
+    const match = source.slice(index).match(/^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/);
+    if (!match) {
+      throwError("Invalid number literal.");
+    }
+    const raw = match[0];
+    index += raw.length;
+    return Number(raw);
+  }
+
+  function parseIdentifier() {
+    if (!isMongoIdentifierStart(source[index] || "")) {
+      throwError("Expected an identifier.");
+    }
+
+    const start = index;
+    index += 1;
+
+    while (index < source.length && isMongoIdentifierPart(source[index])) {
+      index += 1;
+    }
+
+    return source.slice(start, index);
+  }
+
+  function parseArray() {
+    const items = [];
+    index += 1;
+    skipWhitespace();
+
+    if (source[index] === "]") {
+      index += 1;
+      return items;
+    }
+
+    while (index < source.length) {
+      items.push(parseValue());
+      skipWhitespace();
+
+      if (source[index] === ",") {
+        index += 1;
+        skipWhitespace();
+        if (source[index] === "]") {
+          index += 1;
+          return items;
+        }
+        continue;
+      }
+
+      if (source[index] === "]") {
+        index += 1;
+        return items;
+      }
+
+      throwError('Expected "," or "]" in array.');
+    }
+
+    throwError("Unterminated array literal.");
+  }
+
+  function parseObject() {
+    const value = {};
+    index += 1;
+    skipWhitespace();
+
+    if (source[index] === "}") {
+      index += 1;
+      return value;
+    }
+
+    while (index < source.length) {
+      const key =
+        source[index] === '"' || source[index] === "'" ? parseString() : parseIdentifier();
+
+      skipWhitespace();
+      if (source[index] !== ":") {
+        throwError('Expected ":" after object key.');
+      }
+      index += 1;
+      skipWhitespace();
+      value[key] = parseValue();
+      skipWhitespace();
+
+      if (source[index] === ",") {
+        index += 1;
+        skipWhitespace();
+        if (source[index] === "}") {
+          index += 1;
+          return value;
+        }
+        continue;
+      }
+
+      if (source[index] === "}") {
+        index += 1;
+        return value;
+      }
+
+      throwError('Expected "," or "}" in object.');
+    }
+
+    throwError("Unterminated object literal.");
+  }
+
+  function parseConstructor(name, position) {
+    const args = [];
+    index += 1;
+    skipWhitespace();
+
+    if (source[index] === ")") {
+      index += 1;
+      return buildMongoConstructorValue(source, name, args, position);
+    }
+
+    while (index < source.length) {
+      skipWhitespace();
+      const argStart = index;
+      const value = parseValue();
+      args.push({
+        value,
+        raw: source.slice(argStart, index).trim(),
+      });
+      skipWhitespace();
+
+      if (source[index] === ",") {
+        index += 1;
+        skipWhitespace();
+        continue;
+      }
+
+      if (source[index] === ")") {
+        index += 1;
+        return buildMongoConstructorValue(source, name, args, position);
+      }
+
+      throwError(`Expected "," or ")" after ${name} arguments.`);
+    }
+
+    throwError(`Unterminated ${name} constructor.`, position);
+  }
+
+  function parseIdentifierValue() {
+    const position = index;
+    const name = parseIdentifier();
+
+    if (name === "true") {
+      return true;
+    }
+    if (name === "false") {
+      return false;
+    }
+    if (name === "null") {
+      return null;
+    }
+
+    skipWhitespace();
+    if (source[index] === "(") {
+      return parseConstructor(name, position);
+    }
+
+    throwError(`Unsupported MongoDB token: ${name}`, position);
+  }
+
+  function parseValue() {
+    skipWhitespace();
+
+    if (index >= source.length) {
+      throwError("Unexpected end of input.");
+    }
+
+    const char = source[index];
+
+    if (char === "{") {
+      return parseObject();
+    }
+    if (char === "[") {
+      return parseArray();
+    }
+    if (char === '"' || char === "'") {
+      return parseString();
+    }
+    if (char === "-" || /\d/.test(char)) {
+      return parseNumber();
+    }
+    if (isMongoIdentifierStart(char)) {
+      return parseIdentifierValue();
+    }
+
+    throwError(`Unexpected token "${char}".`);
+  }
+
+  const result = parseValue();
+  skipWhitespace();
+
+  if (index < source.length) {
+    throwError(`Unexpected trailing token "${source[index]}".`);
+  }
+
+  return result;
+}
+
+function formatMongoArgument(argument) {
+  if (!argument) {
+    return "";
+  }
+
+  const { value, raw } = argument;
+  const specialType = getMongoSpecialType(value);
+
+  if (specialType || Array.isArray(value) || (value && typeof value === "object")) {
+    return stringifyMongoValue(value, { spacing: 0, indentLevel: 0 });
+  }
+
+  if (typeof value === "string") {
+    return JSON.stringify(value);
+  }
+
+  if (typeof value === "number" || typeof value === "boolean" || value === null) {
+    return raw || String(value);
+  }
+
+  return raw;
+}
+
+function stringifyMongoValue(value, { spacing = 2, indentLevel = 0 } = {}) {
+  const specialType = getMongoSpecialType(value);
+  if (specialType) {
+    const args = value.args?.map((argument) => formatMongoArgument(argument)) ?? [];
+    return `${specialType}(${args.join(spacing <= 0 ? "," : ", ")})`;
+  }
+
+  if (Array.isArray(value)) {
+    if (!value.length) {
+      return "[]";
+    }
+
+    if (spacing <= 0) {
+      return `[${value
+        .map((item) => stringifyMongoValue(item, { spacing, indentLevel: indentLevel + 1 }))
+        .join(",")}]`;
+    }
+
+    const indent = " ".repeat(spacing * indentLevel);
+    const childIndent = " ".repeat(spacing * (indentLevel + 1));
+    return `[\n${value
+      .map(
+        (item) =>
+          `${childIndent}${stringifyMongoValue(item, { spacing, indentLevel: indentLevel + 1 })}`,
+      )
+      .join(",\n")}\n${indent}]`;
+  }
+
+  if (value && typeof value === "object") {
+    const entries = Object.entries(value);
+    if (!entries.length) {
+      return "{}";
+    }
+
+    if (spacing <= 0) {
+      return `{${entries
+        .map(
+          ([key, item]) =>
+            `${isMongoBareKey(key) ? key : JSON.stringify(key)}:${stringifyMongoValue(item, {
+              spacing,
+              indentLevel: indentLevel + 1,
+            })}`,
+        )
+        .join(",")}}`;
+    }
+
+    const indent = " ".repeat(spacing * indentLevel);
+    const childIndent = " ".repeat(spacing * (indentLevel + 1));
+    return `{\n${entries
+      .map(
+        ([key, item]) =>
+          `${childIndent}${isMongoBareKey(key) ? key : JSON.stringify(key)}: ${stringifyMongoValue(
+            item,
+            {
+              spacing,
+              indentLevel: indentLevel + 1,
+            },
+          )}`,
+      )
+      .join(",\n")}\n${indent}}`;
+  }
+
+  return JSON.stringify(value);
+}
+
+export function formatMongoData(input, spacing = 2) {
+  return stringifyMongoValue(safeMongoParse(input), { spacing, indentLevel: 0 });
+}
+
+export function minifyMongoData(input) {
+  return formatMongoData(input, 0);
 }
 
 export function sortJsonValue(value) {

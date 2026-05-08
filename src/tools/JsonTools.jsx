@@ -31,6 +31,7 @@ import {
   escapeJsonString,
   flattenJsonPaths,
   formatJson,
+  formatMongoData,
   formatJsonDiffValue,
   jsonToCsv,
   jsonToGo,
@@ -39,6 +40,7 @@ import {
   jsonToTypeScript,
   jsonToXml,
   jsonToYaml,
+  minifyMongoData,
   minifyJson,
   readFileAsText,
   safeJsonParse,
@@ -56,6 +58,23 @@ const SAMPLE_JSON = `{
 }`;
 
 const SAMPLE_JWT = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1dG9vbC1kZW1vIiwicm9sZSI6InRlc3RlciIsInNjb3BlIjpbInJlYWQ6cHJvZmlsZSIsImRlYnVnOnRva2VuIl0sImV4cCI6MTg5MzQ1NjAwMH0.signature-demo";
+
+const SAMPLE_MONGODB = `{
+  _id: ObjectId("64f0c8d2ab91c8f1e2c50123"),
+  profile: {
+    name: "U途工具",
+    createdAt: ISODate("2026-05-08T06:30:00.000Z"),
+    quota: NumberLong("9007199254740993"),
+    score: NumberDecimal("98.75"),
+    active: true
+  },
+  tags: ["mongodb", "formatter"],
+  binaryPreview: BinData(0, "SGVsbG8gTW9uZ29EQg=="),
+  checkpoint: Timestamp(1715153400, 1),
+  archivedAt: null,
+  floor: MinKey(),
+  ceiling: MaxKey()
+}`;
 
 const JSON_EDITOR_SAMPLE = `{
   "project": {
@@ -133,7 +152,13 @@ function getStoredJsonEditorDraft() {
 }
 
 function getInitialJsonToolInput(toolId) {
-  return toolId === "jwt" ? SAMPLE_JWT : SAMPLE_JSON;
+  if (toolId === "jwt") {
+    return SAMPLE_JWT;
+  }
+  if (toolId === "mongodb-formatter") {
+    return SAMPLE_MONGODB;
+  }
+  return SAMPLE_JSON;
 }
 
 function getInitialJsonEditorInput() {
@@ -1439,6 +1464,7 @@ export function JsonTools({ tool, language }) {
 
     const extensionMap = {
       json: "json",
+      "mongodb-formatter": "txt",
       "json-sort": "json",
       "json-xml": "xml",
       "json-csv": "csv",
@@ -1464,6 +1490,7 @@ export function JsonTools({ tool, language }) {
   }
 
   const isJwtTool = tool.id === "jwt";
+  const isMongoTool = tool.id === "mongodb-formatter";
 
   const actions = {
     json: [
@@ -1479,6 +1506,12 @@ export function JsonTools({ tool, language }) {
         "text-or-json",
       ],
       [t("Unicode 转中文", "Unicode to Text"), () => unicodeToText(input), "text-or-json"],
+    ],
+    "mongodb-formatter": [
+      [t("格式化", "Format"), () => formatMongoData(input, 2), "text"],
+      [t("视图", "View"), () => formatMongoData(input, 2), "text"],
+      [t("压缩", "Minify"), () => minifyMongoData(input), "text"],
+      [t("校验", "Validate"), () => formatMongoData(input, 2), "text"],
     ],
     "json-sort": [
       [
@@ -1515,6 +1548,8 @@ export function JsonTools({ tool, language }) {
           label={
             tool.id === "json"
               ? t("输入内容", "Input")
+              : isMongoTool
+                ? t("输入 MongoDB 文档", "Input MongoDB document")
               : tool.id === "jwt"
                 ? t("输入 JWT", "Input JWT")
                 : t("输入 JSON", "Input JSON")
@@ -1525,6 +1560,11 @@ export function JsonTools({ tool, language }) {
                   "粘贴完整 JWT 字符串，通常为 `header.payload.signature` 格式。当前工具只做解码展示，不校验签名。",
                   "Paste the full JWT string, usually in `header.payload.signature` format. This tool decodes for inspection only and does not verify signatures.",
                 )
+              : isMongoTool
+                ? t(
+                    "支持 ObjectId()、ISODate()、NumberLong()、BinData() 等常见 Mongo shell / BSON 片段。当前页面用于整理文档或结果片段，不执行查询脚本。",
+                    "Supports common Mongo shell / BSON snippets such as ObjectId(), ISODate(), NumberLong(), and BinData(). This page formats document or result fragments locally and does not execute query scripts.",
+                  )
               : undefined
           }
         >

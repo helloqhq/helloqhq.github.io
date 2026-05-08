@@ -51,6 +51,23 @@ const TOOL_DEFINITIONS = [
     tags: ["json", "formatter", "viewer", "格式化", "校验"],
   },
   {
+    id: "mongodb-formatter",
+    slug: "mongodb-formatter",
+    name: { zh: "MongoDB数据格式化", en: "MongoDB Formatter" },
+    categoryId: "data-json",
+    rendererId: "json",
+    tags: [
+      "mongodb",
+      "mongo",
+      "bson",
+      "objectid",
+      "isodate",
+      "formatter",
+      "格式化",
+      "校验",
+    ],
+  },
+  {
     id: "json-editor",
     slug: "json-editor",
     name: { zh: "JSON编辑器", en: "JSON Editor" },
@@ -857,6 +874,46 @@ const TOOL_SEO_OVERRIDES = {
         },
       ],
       relatedToolIds: ["json", "base64", "hash"],
+    },
+  },
+  "mongodb-formatter": {
+    zh: {
+      metaDescription:
+        "MongoDB 数据格式化在线工具，支持 ObjectId、ISODate、NumberLong、BinData 等 Mongo shell / BSON 语法的本地格式化、压缩与校验，适合整理查询结果和文档片段。",
+      intro: [
+        "MongoDB 数据格式化工具适合在浏览器里整理查询结果、示例文档和 BSON 片段，能识别常见 Mongo shell 类型写法，不必先手动改造成标准 JSON。",
+        "页面主要面向 ObjectId、ISODate、NumberInt/Long/Double、NumberDecimal、BinData、Timestamp、MinKey 和 MaxKey 等常见结构，方便在联调、排错和文档整理时快速得到更清晰的输出。",
+      ],
+      useCases: [
+        "整理 MongoDB 查询结果或导出的文档片段，让带有 BSON 类型的数据更易阅读、复制和沟通。",
+        "在接口联调或排错时快速检查 ObjectId、时间字段、长整型和二进制片段的写法是否正确。",
+        "把零散的 Mongo shell 文档内容统一格式，再继续交给 JSON 编辑器、对比工具或文档说明使用。",
+      ],
+      steps: [
+        "粘贴 MongoDB 文档、数组或结果片段，内容可包含 ObjectId、ISODate、NumberLong 等常见类型。",
+        "点击“格式化”或“压缩”，查看整理后的 MongoDB 可读输出；也可以用“校验”确认语法是否合法。",
+        "复制或下载结果，继续用于联调说明、数据核对或后续文档整理。",
+      ],
+      relatedToolIds: ["json", "json-editor", "json-diff"],
+    },
+    en: {
+      metaDescription:
+        "MongoDB Formatter online tool for locally formatting, minifying, and validating Mongo shell / BSON snippets such as ObjectId, ISODate, NumberLong, and BinData.",
+      intro: [
+        "MongoDB Formatter helps you clean up query results, sample documents, and BSON-heavy snippets directly in the browser without first rewriting them as strict JSON.",
+        "The page is built for common Mongo shell types such as ObjectId, ISODate, NumberInt/Long/Double, NumberDecimal, BinData, Timestamp, MinKey, and MaxKey so Mongo-specific payloads stay readable during debugging and docs work.",
+      ],
+      useCases: [
+        "Format MongoDB result snippets or exported documents so BSON-aware data is easier to read, copy, and review.",
+        "Check whether ObjectId, date fields, long integers, and binary payload markers are written correctly during API or data debugging.",
+        "Normalize Mongo shell document fragments before handing them off to JSON editing, diff review, or technical documentation workflows.",
+      ],
+      steps: [
+        "Paste a MongoDB document, array, or result snippet with Mongo shell types such as ObjectId or ISODate.",
+        "Run `Format` or `Minify` to review the cleaned MongoDB output, or use `Validate` to confirm the syntax is accepted.",
+        "Copy or download the result for debugging notes, payload review, or follow-up documentation work.",
+      ],
+      relatedToolIds: ["json", "json-editor", "json-diff"],
     },
   },
   "json-editor": {

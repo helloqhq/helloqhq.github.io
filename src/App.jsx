@@ -50,6 +50,7 @@ import {
   FileWarning,
   Lock,
   Cookie,
+  Database,
 } from "lucide-react";
 import { Logo } from "./components/Logo";
 import {
@@ -257,6 +258,7 @@ const HOME_BENEFITS = [
 
 const TOOL_ICONS = {
   json: FileJson,
+  "mongodb-formatter": Database,
   "json-editor": Pen,
   "xml-editor": FileCode,
   "json-sort": ArrowUpDown,
