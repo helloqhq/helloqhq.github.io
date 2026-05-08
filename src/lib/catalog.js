@@ -53,7 +53,7 @@ const TOOL_DEFINITIONS = [
   {
     id: "mongodb-formatter",
     slug: "mongodb-formatter",
-    name: { zh: "MongoDB数据格式化", en: "MongoDB Formatter" },
+    name: { zh: "Mongo数据格式化", en: "MongoDB Formatter" },
     categoryId: "data-json",
     rendererId: "json",
     tags: [
@@ -879,9 +879,9 @@ const TOOL_SEO_OVERRIDES = {
   "mongodb-formatter": {
     zh: {
       metaDescription:
-        "MongoDB 数据格式化在线工具，支持 ObjectId、ISODate、NumberLong、BinData 等 Mongo shell / BSON 语法的本地格式化、压缩与校验，适合整理查询结果和文档片段。",
+        "Mongo 数据格式化在线工具，支持 ObjectId、ISODate、NumberLong、BinData 等 Mongo shell / BSON 语法的本地格式化、压缩与校验，适合整理查询结果和文档片段。",
       intro: [
-        "MongoDB 数据格式化工具适合在浏览器里整理查询结果、示例文档和 BSON 片段，能识别常见 Mongo shell 类型写法，不必先手动改造成标准 JSON。",
+        "Mongo 数据格式化工具适合在浏览器里整理查询结果、示例文档和 BSON 片段，能识别常见 Mongo shell 类型写法，不必先手动改造成标准 JSON。",
         "页面主要面向 ObjectId、ISODate、NumberInt/Long/Double、NumberDecimal、BinData、Timestamp、MinKey 和 MaxKey 等常见结构，方便在联调、排错和文档整理时快速得到更清晰的输出。",
       ],
       useCases: [
