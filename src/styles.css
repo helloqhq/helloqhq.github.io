@@ -4156,6 +4156,11 @@ img {
   box-shadow: var(--shadow-soft);
 }
 
+.json-editor__panel--error {
+  border-color: #ffc9c9;
+  background: #fef2f2;
+}
+
 .json-editor__editor-status,
 .json-editor__panel-head {
   display: flex;
@@ -4290,6 +4295,10 @@ img {
   gap: 8px;
 }
 
+.json-editor__insert-actions--sidebar {
+  justify-content: flex-start;
+}
+
 .json-editor__editor-board {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -4298,6 +4307,18 @@ img {
   border-radius: var(--radius-sm);
   overflow: hidden;
   background: #f3f3f5;
+}
+
+.json-editor__editor-board--code {
+  display: block;
+}
+
+.json-editor__code-editor {
+  min-height: 520px;
+}
+
+.json-editor__code-editor .cm-editor {
+  height: 100%;
 }
 
 .json-editor__gutter {
@@ -4376,6 +4397,10 @@ img {
 .json-editor__textarea.textarea:focus {
   border-color: transparent;
   box-shadow: none;
+}
+
+.json-editor__panel--error .json-editor__message-detail {
+  color: #7f1d1d;
 }
 
 .json-editor__path-list {
@@ -6312,6 +6337,12 @@ img {
 
   .json-editor__textarea.textarea {
     min-height: 420px;
+  }
+
+  .json-editor__code-editor,
+  .json-editor__code-editor .cm-scroller,
+  .json-editor__code-editor .cm-content {
+    min-height: 420px !important;
   }
 
   .card--plantuml-tool .card__header,

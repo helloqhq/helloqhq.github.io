@@ -1,4 +1,9 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { indentWithTab } from "@codemirror/commands";
+import { json } from "@codemirror/lang-json";
+import { EditorSelection, EditorState } from "@codemirror/state";
+import { EditorView, keymap } from "@codemirror/view";
+import { basicSetup } from "codemirror";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeftRight,
   ArrowUpDown,
@@ -57,7 +62,8 @@ const SAMPLE_JSON = `{
   "features": ["json", "text", "image"]
 }`;
 
-const SAMPLE_JWT = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1dG9vbC1kZW1vIiwicm9sZSI6InRlc3RlciIsInNjb3BlIjpbInJlYWQ6cHJvZmlsZSIsImRlYnVnOnRva2VuIl0sImV4cCI6MTg5MzQ1NjAwMH0.signature-demo";
+const SAMPLE_JWT =
+  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1dG9vbC1kZW1vIiwicm9sZSI6InRlc3RlciIsInNjb3BlIjpbInJlYWQ6cHJvZmlsZSIsImRlYnVnOnRva2VuIl0sImV4cCI6MTg5MzQ1NjAwMH0.signature-demo";
 
 const SAMPLE_MONGODB = `{
   _id: ObjectId("64f0c8d2ab91c8f1e2c50123"),
@@ -128,7 +134,63 @@ const JSON_DIFF_RIGHT_SAMPLE = `{
 
 const CODEGEN_TOOL_IDS = ["json-java", "json-ts", "json-python", "json-go"];
 const MAX_PATH_RESULTS = 200;
-const JSON_INDENT_UNIT = "  ";
+const JSON_EDITOR_CODEMIRROR_THEME = EditorView.theme({
+  "&": {
+    height: "100%",
+    fontSize: "0.875rem",
+    backgroundColor: "transparent",
+  },
+  ".cm-scroller": {
+    minHeight: "520px",
+    overflow: "auto",
+    fontFamily: "var(--font-mono)",
+    lineHeight: "1.6",
+  },
+  ".cm-content": {
+    minHeight: "520px",
+    padding: "12px 14px",
+    caretColor: "var(--text)",
+  },
+  ".cm-line": {
+    padding: "0",
+  },
+  ".cm-focused": {
+    outline: "none",
+  },
+  ".cm-gutters": {
+    minWidth: "74px",
+    padding: "10px 0",
+    borderRight: "1px solid rgba(0, 0, 0, 0.08)",
+    backgroundColor: "#eef0f3",
+    color: "#99a1af",
+  },
+  ".cm-lineNumbers .cm-gutterElement": {
+    minWidth: "44px",
+    padding: "0 12px",
+  },
+  ".cm-foldGutter .cm-gutterElement": {
+    minWidth: "18px",
+    padding: "0 8px 0 0",
+  },
+  ".cm-activeLineGutter": {
+    backgroundColor: "rgba(37, 99, 235, 0.12)",
+    color: "#1447e6",
+  },
+  ".cm-foldPlaceholder": {
+    border: "1px solid #dbeafe",
+    borderRadius: "999px",
+    padding: "0 8px",
+    backgroundColor: "#ffffff",
+    color: "#1447e6",
+    fontFamily: "var(--font-sans)",
+  },
+  ".cm-cursor, .cm-dropCursor": {
+    borderLeftColor: "var(--text)",
+  },
+  ".cm-selectionBackground": {
+    backgroundColor: "rgba(37, 99, 235, 0.15)",
+  },
+});
 
 const EMPTY_DIFF_RESULT = () => ({
   rows: [],
@@ -191,29 +253,6 @@ function getLineColumnFromOffset(input, offset) {
   return { line, column };
 }
 
-function getLineStartOffset(input, targetLine) {
-  const safeLine = Math.max(1, Number(targetLine) || 1);
-  if (safeLine === 1) {
-    return 0;
-  }
-
-  let line = 1;
-  for (let index = 0; index < input.length; index += 1) {
-    if (input[index] === "\n") {
-      line += 1;
-      if (line === safeLine) {
-        return index + 1;
-      }
-    }
-  }
-
-  return input.length;
-}
-
-function getLeadingIndent(value) {
-  return value.match(/^[\t ]*/)?.[0] ?? "";
-}
-
 function JsonDiffWorkspace({ language }) {
   const toast = useToast();
   const t = (zh, en) => (language === "en" ? en : zh);
@@ -227,7 +266,10 @@ function JsonDiffWorkspace({ language }) {
   );
 
   const visibleRows = useMemo(
-    () => (showAll ? diffResult.rows : diffResult.rows.filter((row) => row.status !== "same")),
+    () =>
+      showAll
+        ? diffResult.rows
+        : diffResult.rows.filter((row) => row.status !== "same"),
     [diffResult.rows, showAll],
   );
 
@@ -263,21 +305,29 @@ function JsonDiffWorkspace({ language }) {
     setShowAll(false);
   }
 
-  function handleCompare(nextLeft = leftInput, nextRight = rightInput, nextMode = mode) {
+  function handleCompare(
+    nextLeft = leftInput,
+    nextRight = rightInput,
+    nextMode = mode,
+  ) {
     try {
       const result = buildJsonDiffResult(nextLeft, nextRight, nextMode);
       setDiffResult(result);
       setHasCompared(true);
       toast(t("JSON 对比完成", "JSON comparison completed"), "success");
     } catch (error) {
-      toast(error.message || t("请输入有效的 JSON", "Please enter valid JSON"), "error");
+      toast(
+        error.message || t("请输入有效的 JSON", "Please enter valid JSON"),
+        "error",
+      );
     }
   }
 
   function handleFormat(side) {
     try {
       const nextLeft = side === "left" ? formatJson(leftInput, 2) : leftInput;
-      const nextRight = side === "right" ? formatJson(rightInput, 2) : rightInput;
+      const nextRight =
+        side === "right" ? formatJson(rightInput, 2) : rightInput;
       setLeftInput(nextLeft);
       setRightInput(nextRight);
 
@@ -289,7 +339,10 @@ function JsonDiffWorkspace({ language }) {
 
       toast(t("JSON 已格式化", "JSON formatted"), "success");
     } catch (error) {
-      toast(error.message || t("JSON 格式化失败", "Unable to format JSON"), "error");
+      toast(
+        error.message || t("JSON 格式化失败", "Unable to format JSON"),
+        "error",
+      );
     }
   }
 
@@ -314,7 +367,9 @@ function JsonDiffWorkspace({ language }) {
     setRightInput(JSON_DIFF_RIGHT_SAMPLE);
     setShowAll(false);
     setHasCompared(true);
-    setDiffResult(buildJsonDiffResult(JSON_DIFF_LEFT_SAMPLE, JSON_DIFF_RIGHT_SAMPLE, mode));
+    setDiffResult(
+      buildJsonDiffResult(JSON_DIFF_LEFT_SAMPLE, JSON_DIFF_RIGHT_SAMPLE, mode),
+    );
     toast(t("已填充示例数据", "Example data loaded"), "success");
   }
 
@@ -366,7 +421,9 @@ function JsonDiffWorkspace({ language }) {
     <Card className="workspace-card--compact">
       <CardContent className="tool-seo tool-seo--compact json-diff">
         <section className="json-diff__mode-bar">
-          <span className="json-diff__mode-label">{t("对比模式：", "Compare Mode:")}</span>
+          <span className="json-diff__mode-label">
+            {t("对比模式：", "Compare Mode:")}
+          </span>
           <div className="json-diff__mode-switch">
             {Object.entries(modeMeta).map(([key, meta]) => {
               const ModeIcon = meta.icon;
@@ -395,8 +452,14 @@ function JsonDiffWorkspace({ language }) {
         <div className="json-diff__editors">
           <section className="json-diff__editor-panel">
             <div className="json-diff__editor-header">
-              <span className="json-diff__editor-title">{t("左侧 JSON", "Left JSON")}</span>
-              <Button variant="ghost" size="sm" onClick={() => handleFormat("left")}>
+              <span className="json-diff__editor-title">
+                {t("左侧 JSON", "Left JSON")}
+              </span>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => handleFormat("left")}
+              >
                 {t("格式化", "Format")}
               </Button>
             </div>
@@ -404,15 +467,26 @@ function JsonDiffWorkspace({ language }) {
               mono
               className="json-diff__textarea"
               value={leftInput}
-              onChange={(event) => handleInputChange("left", event.target.value)}
-              placeholder={t("请输入 JSON 数据...", "Please enter JSON data...")}
+              onChange={(event) =>
+                handleInputChange("left", event.target.value)
+              }
+              placeholder={t(
+                "请输入 JSON 数据...",
+                "Please enter JSON data...",
+              )}
             />
           </section>
 
           <section className="json-diff__editor-panel">
             <div className="json-diff__editor-header">
-              <span className="json-diff__editor-title">{t("右侧 JSON", "Right JSON")}</span>
-              <Button variant="ghost" size="sm" onClick={() => handleFormat("right")}>
+              <span className="json-diff__editor-title">
+                {t("右侧 JSON", "Right JSON")}
+              </span>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => handleFormat("right")}
+              >
                 {t("格式化", "Format")}
               </Button>
             </div>
@@ -420,14 +494,22 @@ function JsonDiffWorkspace({ language }) {
               mono
               className="json-diff__textarea"
               value={rightInput}
-              onChange={(event) => handleInputChange("right", event.target.value)}
-              placeholder={t("请输入 JSON 数据...", "Please enter JSON data...")}
+              onChange={(event) =>
+                handleInputChange("right", event.target.value)
+              }
+              placeholder={t(
+                "请输入 JSON 数据...",
+                "Please enter JSON data...",
+              )}
             />
           </section>
         </div>
 
         <div className="json-diff__toolbar">
-          <Button className="json-diff__compare-button" onClick={() => handleCompare()}>
+          <Button
+            className="json-diff__compare-button"
+            onClick={() => handleCompare()}
+          >
             <ActiveModeIcon size={16} />
             {modeMeta[mode].label}
           </Button>
@@ -489,7 +571,9 @@ function JsonDiffWorkspace({ language }) {
               disabled={!diffResult.counts.total}
             >
               {showAll ? <EyeOff size={16} /> : <Eye size={16} />}
-              {showAll ? t("隐藏相同项", "Hide Same") : t("显示全部", "Show All")}
+              {showAll
+                ? t("隐藏相同项", "Hide Same")
+                : t("显示全部", "Show All")}
             </Button>
             <Button
               variant="outline"
@@ -536,10 +620,16 @@ function JsonDiffWorkspace({ language }) {
                           <td className="json-diff__path-cell" title={row.path}>
                             {row.path}
                           </td>
-                          <td className="json-diff__value-cell json-diff__value-cell--old" title={leftValue}>
+                          <td
+                            className="json-diff__value-cell json-diff__value-cell--old"
+                            title={leftValue}
+                          >
                             {leftValue}
                           </td>
-                          <td className="json-diff__value-cell json-diff__value-cell--new" title={rightValue}>
+                          <td
+                            className="json-diff__value-cell json-diff__value-cell--new"
+                            title={rightValue}
+                          >
                             {rightValue}
                           </td>
                         </tr>
@@ -551,7 +641,10 @@ function JsonDiffWorkspace({ language }) {
             ) : (
               <div className="json-diff__empty">
                 {showAll
-                  ? t("当前没有可显示的对比结果。", "There are no comparison rows to display.")
+                  ? t(
+                      "当前没有可显示的对比结果。",
+                      "There are no comparison rows to display.",
+                    )
                   : t(
                       "未发现差异，点击“显示全部”查看相同项。",
                       "No differences found. Turn on Show All to inspect matching rows.",
@@ -576,71 +669,86 @@ function JsonEditorWorkspace({ language }) {
   const toast = useToast();
   const t = (zh, en) => (language === "en" ? en : zh);
   const fileInputRef = useRef(null);
-  const gutterRef = useRef(null);
-  const textareaRef = useRef(null);
-  const pendingEditorStateRef = useRef(null);
+  const editorHostRef = useRef(null);
+  const editorViewRef = useRef(null);
   const initialDraftRef = useRef(getStoredJsonEditorDraft());
-  const [input, setInput] = useState(() => initialDraftRef.current ?? JSON_EDITOR_SAMPLE);
+  const [input, setInput] = useState(
+    () => initialDraftRef.current ?? JSON_EDITOR_SAMPLE,
+  );
   const [analysis, setAnalysis] = useState(() =>
     analyzeJsonInput(initialDraftRef.current ?? JSON_EDITOR_SAMPLE),
   );
-  const [draftEnabled, setDraftEnabled] = useState(() => initialDraftRef.current !== null);
+  const [draftEnabled, setDraftEnabled] = useState(
+    () => initialDraftRef.current !== null,
+  );
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [pathQuery, setPathQuery] = useState("");
   const [selectedPath, setSelectedPath] = useState("$");
-  const [cursorMeta, setCursorMeta] = useState({ start: 0, end: 0, line: 1, column: 1 });
-  const [editorMetrics, setEditorMetrics] = useState({
-    lineHeight: 26,
-    paddingTop: 12,
-    scrollTop: 0,
+  const [cursorMeta, setCursorMeta] = useState({
+    start: 0,
+    end: 0,
+    line: 1,
+    column: 1,
   });
 
-  useLayoutEffect(() => {
-    const pending = pendingEditorStateRef.current;
-    const textarea = textareaRef.current;
-
-    if (!textarea) {
-      return;
+  useEffect(() => {
+    if (!editorHostRef.current || editorViewRef.current) {
+      return undefined;
     }
 
-    const styles = window.getComputedStyle(textarea);
-    const nextLineHeight = parseFloat(styles.lineHeight) || 26;
-    const nextPaddingTop = parseFloat(styles.paddingTop) || 12;
+    const view = new EditorView({
+      state: EditorState.create({
+        doc: input,
+        extensions: [
+          basicSetup,
+          keymap.of([indentWithTab]),
+          json(),
+          JSON_EDITOR_CODEMIRROR_THEME,
+          EditorView.contentAttributes.of({
+            "aria-label": language === "en" ? "JSON editor" : "JSON 编辑器",
+            spellcheck: "false",
+            autocorrect: "off",
+            autocapitalize: "off",
+          }),
+          EditorView.updateListener.of((update) => {
+            if (!update.docChanged && !update.selectionSet) {
+              return;
+            }
 
-    setEditorMetrics((current) =>
-      current.lineHeight === nextLineHeight && current.paddingTop === nextPaddingTop
-        ? current
-        : { ...current, lineHeight: nextLineHeight, paddingTop: nextPaddingTop },
-    );
+            const nextValue = update.state.doc.toString();
+            const selection = update.state.selection.main;
 
-    if (!pending) {
-      return;
-    }
+            if (update.docChanged) {
+              setInput(nextValue);
+              setDraftEnabled(true);
+              setIsAnalyzing(true);
+            }
 
-    if (pending.focus) {
-      textarea.focus();
-    }
-
-    textarea.setSelectionRange(pending.start, pending.end);
-
-    if (typeof pending.scrollTop === "number") {
-      textarea.scrollTop = pending.scrollTop;
-    }
-
-    if (typeof pending.scrollLeft === "number") {
-      textarea.scrollLeft = pending.scrollLeft;
-    }
-
-    setCursorMeta({
-      start: pending.start,
-      end: pending.end,
-      ...getLineColumnFromOffset(input, pending.start),
+            setCursorMeta({
+              start: selection.from,
+              end: selection.to,
+              ...getLineColumnFromOffset(nextValue, selection.from),
+            });
+          }),
+        ],
+      }),
+      parent: editorHostRef.current,
     });
 
-    syncEditorViewport(textarea.scrollTop);
+    editorViewRef.current = view;
 
-    pendingEditorStateRef.current = null;
-  }, [input]);
+    const selection = view.state.selection.main;
+    setCursorMeta({
+      start: selection.from,
+      end: selection.to,
+      ...getLineColumnFromOffset(view.state.doc.toString(), selection.from),
+    });
+
+    return () => {
+      view.destroy();
+      editorViewRef.current = null;
+    };
+  }, [input, language]);
 
   useEffect(() => {
     if (!isAnalyzing) {
@@ -671,7 +779,8 @@ function JsonEditorWorkspace({ language }) {
   }, [draftEnabled, input]);
 
   const pathNodes = useMemo(
-    () => (!isAnalyzing && analysis.valid ? flattenJsonPaths(analysis.parsed) : []),
+    () =>
+      !isAnalyzing && analysis.valid ? flattenJsonPaths(analysis.parsed) : [],
     [analysis, isAnalyzing],
   );
 
@@ -725,12 +834,6 @@ function JsonEditorWorkspace({ language }) {
     );
   }, [filteredNodes, pathNodes, selectedPath]);
 
-  const lineCount = input ? input.split(/\r?\n/).length : 1;
-  const lineNumbers = useMemo(
-    () => Array.from({ length: Math.max(1, lineCount) }, (_, index) => index + 1),
-    [lineCount],
-  );
-
   const canTransform = !isAnalyzing && analysis.valid;
   const validationState = !input.trim()
     ? "idle"
@@ -751,12 +854,24 @@ function JsonEditorWorkspace({ language }) {
 
   const validationMeta =
     validationState === "valid"
-      ? t("解析成功，可进行格式化、排序和路径检索。", "Parsed successfully. Formatting and path search are ready.")
+      ? t(
+          "解析成功，可进行格式化、排序和路径检索。",
+          "Parsed successfully. Formatting and path search are ready.",
+        )
       : validationState === "pending"
-        ? t("输入已变更，250ms 后自动重新校验。", "Input changed. Validation refreshes after 250ms.")
-      : validationState === "invalid"
-        ? t("当前文本不是有效 JSON，可继续编辑或手动校验。", "The current text is not valid JSON yet. Keep editing or run validation.")
-      : t("粘贴 JSON 后会自动解锁路径搜索和节点预览。", "Paste JSON to unlock path search and node preview.");
+        ? t(
+            "输入已变更，250ms 后自动重新校验。",
+            "Input changed. Validation refreshes after 250ms.",
+          )
+        : validationState === "invalid"
+          ? t(
+              "当前文本不是有效 JSON，可继续编辑或手动校验。",
+              "The current text is not valid JSON yet. Keep editing or run validation.",
+            )
+          : t(
+              "粘贴 JSON 后会自动解锁路径搜索和节点预览。",
+              "Paste JSON to unlock path search and node preview.",
+            );
 
   function syncCursorPosition(source, start = 0, end = start) {
     setCursorMeta({
@@ -766,212 +881,117 @@ function JsonEditorWorkspace({ language }) {
     });
   }
 
-  function updateEditorText(
-    nextValue,
-    { immediate = false, persist = true, restoreSelection = null } = {},
-  ) {
-    setInput(nextValue);
-    if (persist) {
-      setDraftEnabled(true);
+  function getEditorSelection() {
+    const view = editorViewRef.current;
+    if (view) {
+      const selection = view.state.selection.main;
+      return {
+        start: selection.from,
+        end: selection.to,
+        doc: view.state.doc.toString(),
+      };
     }
 
-    if (restoreSelection) {
-      pendingEditorStateRef.current = restoreSelection;
+    return {
+      start: cursorMeta.start,
+      end: cursorMeta.end,
+      doc: input,
+    };
+  }
+
+  function replaceDocument(
+    nextValue,
+    {
+      selectionStart = 0,
+      selectionEnd = selectionStart,
+      immediate = false,
+      focus = true,
+    } = {},
+  ) {
+    const safeSelectionStart = Math.max(
+      0,
+      Math.min(selectionStart, nextValue.length),
+    );
+    const safeSelectionEnd = Math.max(
+      0,
+      Math.min(selectionEnd, nextValue.length),
+    );
+    const view = editorViewRef.current;
+
+    if (view) {
+      view.dispatch({
+        changes: { from: 0, to: view.state.doc.length, insert: nextValue },
+        selection: EditorSelection.range(safeSelectionStart, safeSelectionEnd),
+        effects: EditorView.scrollIntoView(safeSelectionStart, { y: "center" }),
+      });
+
+      if (focus) {
+        view.focus();
+      }
+    } else {
+      setInput(nextValue);
+      syncCursorPosition(nextValue, safeSelectionStart, safeSelectionEnd);
+      if (!immediate) {
+        setIsAnalyzing(true);
+      }
     }
 
     if (immediate) {
       setAnalysis(analyzeJsonInput(nextValue));
       setIsAnalyzing(false);
+    }
+  }
+
+  function replaceSelection(
+    insert,
+    {
+      selectionStartOffset,
+      selectionEndOffset = selectionStartOffset,
+      focus = true,
+    } = {},
+  ) {
+    const { start, end, doc } = getEditorSelection();
+    const nextSelectionStart =
+      start +
+      (selectionStartOffset === undefined
+        ? insert.length
+        : selectionStartOffset);
+    const nextSelectionEnd =
+      start +
+      (selectionEndOffset === undefined
+        ? nextSelectionStart
+        : selectionEndOffset);
+    const view = editorViewRef.current;
+
+    if (view) {
+      view.dispatch({
+        changes: { from: start, to: end, insert },
+        selection: EditorSelection.range(nextSelectionStart, nextSelectionEnd),
+        effects: EditorView.scrollIntoView(nextSelectionStart, { y: "center" }),
+      });
+
+      if (focus) {
+        view.focus();
+      }
       return;
     }
 
-    setIsAnalyzing(true);
-  }
-
-  function syncEditorViewport(scrollTop) {
-    if (gutterRef.current) {
-      gutterRef.current.scrollTop = scrollTop;
-    }
-    setEditorMetrics((current) =>
-      current.scrollTop === scrollTop ? current : { ...current, scrollTop },
-    );
-  }
-
-  function handleEditorScroll(event) {
-    syncEditorViewport(event.target.scrollTop);
-  }
-
-  function handleSelectionChange(event) {
-    syncCursorPosition(
-      event.target.value,
-      event.target.selectionStart ?? 0,
-      event.target.selectionEnd ?? event.target.selectionStart ?? 0,
-    );
-  }
-
-  function jumpToOffset(offset) {
-    const textarea = textareaRef.current;
-    if (!textarea) {
-      return;
-    }
-
-    const safeOffset = Math.max(0, Math.min(Number(offset) || 0, input.length));
-    const { line } = getLineColumnFromOffset(input, safeOffset);
-    const lineHeight = parseFloat(window.getComputedStyle(textarea).lineHeight) || 24;
-    const targetScrollTop = Math.max(
-      0,
-      (line - 1) * lineHeight - textarea.clientHeight / 2 + lineHeight * 2,
-    );
-    textarea.focus();
-    textarea.setSelectionRange(safeOffset, safeOffset);
-    textarea.scrollTop = targetScrollTop;
-    textarea.scrollLeft = 0;
-    syncEditorViewport(textarea.scrollTop);
-    syncCursorPosition(input, safeOffset, safeOffset);
-  }
-
-  function jumpToLine(line) {
-    jumpToOffset(getLineStartOffset(input, line));
-  }
-
-  function buildRestoreSelection(start, end = start, focus = true) {
-    const textarea = textareaRef.current;
-
-    return {
-      start,
-      end,
-      scrollTop: textarea?.scrollTop ?? 0,
-      scrollLeft: textarea?.scrollLeft ?? 0,
-      focus,
-    };
-  }
-
-  function handleInputChange(event) {
-    const nextValue = event.target.value;
+    const nextValue = `${doc.slice(0, start)}${insert}${doc.slice(end)}`;
     setInput(nextValue);
     setDraftEnabled(true);
     setIsAnalyzing(true);
-    syncCursorPosition(
-      nextValue,
-      event.target.selectionStart ?? 0,
-      event.target.selectionEnd ?? event.target.selectionStart ?? 0,
-    );
-  }
-
-  function handleEditorKeyDown(event) {
-    if (event.key === "Enter") {
-      event.preventDefault();
-      handleSmartEnter();
-      return;
-    }
-
-    if (event.key === "Tab") {
-      event.preventDefault();
-      handleIndent(event.shiftKey);
-    }
-  }
-
-  function handleSmartEnter() {
-    const textarea = textareaRef.current;
-    if (!textarea) {
-      return;
-    }
-
-    const start = textarea.selectionStart ?? cursorMeta.start ?? 0;
-    const end = textarea.selectionEnd ?? start;
-    const before = input.slice(0, start);
-    const after = input.slice(end);
-    const currentLine = before.slice(before.lastIndexOf("\n") + 1);
-    const baseIndent = getLeadingIndent(currentLine);
-    const previousToken = before.trimEnd().slice(-1);
-    const nextToken = after.trimStart().charAt(0);
-    const shouldIncreaseIndent = previousToken === "{" || previousToken === "[";
-    const nextIndent = `${baseIndent}${shouldIncreaseIndent ? JSON_INDENT_UNIT : ""}`;
-    const closingIndent = nextToken === "}" || nextToken === "]" ? `\n${baseIndent}` : "";
-    const insertion = `\n${nextIndent}${closingIndent}`;
-    const nextValue = `${before}${insertion}${after}`;
-    const caretOffset = start + 1 + nextIndent.length;
-
-    updateEditorText(nextValue, {
-      restoreSelection: buildRestoreSelection(caretOffset, caretOffset),
-    });
-  }
-
-  function handleIndent(isOutdent) {
-    const textarea = textareaRef.current;
-    if (!textarea) {
-      return;
-    }
-
-    const start = textarea.selectionStart ?? cursorMeta.start ?? 0;
-    const end = textarea.selectionEnd ?? start;
-
-    if (start === end && !isOutdent) {
-      insertSnippet(JSON_INDENT_UNIT);
-      return;
-    }
-
-    if (start === end && isOutdent) {
-      const lineStart = input.lastIndexOf("\n", Math.max(0, start - 1)) + 1;
-      const prefix = input.slice(lineStart, start);
-      const removable = prefix.match(/[ \t]{1,2}$/)?.[0] ?? "";
-
-      if (!removable) {
-        return;
-      }
-
-      const removeStart = start - removable.length;
-      const nextValue = `${input.slice(0, removeStart)}${input.slice(start)}`;
-      updateEditorText(nextValue, {
-        restoreSelection: buildRestoreSelection(removeStart, removeStart),
-      });
-      return;
-    }
-
-    const lineStart = input.lastIndexOf("\n", Math.max(0, start - 1)) + 1;
-    const lineEndIndex = input.indexOf("\n", end);
-    const blockEnd = lineEndIndex === -1 ? input.length : lineEndIndex;
-    const selectedBlock = input.slice(lineStart, blockEnd);
-    const lines = selectedBlock.split("\n");
-
-    const nextLines = isOutdent
-      ? lines.map((line) => {
-          if (line.startsWith(JSON_INDENT_UNIT)) {
-            return line.slice(JSON_INDENT_UNIT.length);
-          }
-          if (line.startsWith(" ") || line.startsWith("\t")) {
-            return line.slice(1);
-          }
-          return line;
-        })
-      : lines.map((line) => `${JSON_INDENT_UNIT}${line}`);
-
-    const removedByLine = lines.map((line, index) => line.length - nextLines[index].length);
-    const nextBlock = nextLines.join("\n");
-    const nextValue = `${input.slice(0, lineStart)}${nextBlock}${input.slice(blockEnd)}`;
-    const startDelta = isOutdent ? removedByLine[0] || 0 : -JSON_INDENT_UNIT.length;
-    const totalRemoved = removedByLine.reduce((sum, value) => sum + value, 0);
-    const nextStart = isOutdent
-      ? Math.max(lineStart, start - startDelta)
-      : start + JSON_INDENT_UNIT.length;
-    const nextEnd = isOutdent
-      ? Math.max(nextStart, end - totalRemoved)
-      : end + JSON_INDENT_UNIT.length * lines.length;
-
-    updateEditorText(nextValue, {
-      restoreSelection: buildRestoreSelection(nextStart, nextEnd),
-    });
+    syncCursorPosition(nextValue, nextSelectionStart, nextSelectionEnd);
   }
 
   function handleTransform(action, successMessage) {
     try {
-      const textarea = textareaRef.current;
+      const { start, end } = getEditorSelection();
       const nextValue = action();
-      const selectionStart = Math.min(textarea?.selectionStart ?? 0, nextValue.length);
-      const selectionEnd = Math.min(textarea?.selectionEnd ?? selectionStart, nextValue.length);
-      updateEditorText(nextValue, {
+      setDraftEnabled(true);
+      replaceDocument(nextValue, {
         immediate: true,
-        restoreSelection: buildRestoreSelection(selectionStart, selectionEnd),
+        selectionStart: Math.min(start, nextValue.length),
+        selectionEnd: Math.min(end, nextValue.length),
       });
       toast(successMessage, "success");
     } catch (error) {
@@ -996,16 +1016,23 @@ function JsonEditorWorkspace({ language }) {
 
     const detail =
       result.line && result.column
-        ? t(`第 ${result.line} 行，第 ${result.column} 列`, `Line ${result.line}, column ${result.column}`)
+        ? t(
+            `第 ${result.line} 行，第 ${result.column} 列`,
+            `Line ${result.line}, column ${result.column}`,
+          )
         : result.message;
     if (result.position !== null) {
       jumpToOffset(result.position);
     }
-    toast(`${t("JSON 校验失败", "JSON validation failed")}: ${detail}`, "error");
+    toast(
+      `${t("JSON 校验失败", "JSON validation failed")}: ${detail}`,
+      "error",
+    );
   }
 
   function handleLoadExample() {
-    updateEditorText(JSON_EDITOR_SAMPLE, { immediate: true });
+    setDraftEnabled(true);
+    replaceDocument(JSON_EDITOR_SAMPLE, { immediate: true });
     setPathQuery("");
     setSelectedPath("$");
     syncCursorPosition(JSON_EDITOR_SAMPLE, 0, 0);
@@ -1014,7 +1041,9 @@ function JsonEditorWorkspace({ language }) {
 
   function handleCopyInput() {
     copyText(input)
-      .then(() => toast(t("已复制当前内容", "Current content copied"), "success"))
+      .then(() =>
+        toast(t("已复制当前内容", "Current content copied"), "success"),
+      )
       .catch(() => toast(t("复制失败", "Copy failed"), "error"));
   }
 
@@ -1030,7 +1059,7 @@ function JsonEditorWorkspace({ language }) {
     setDraftEnabled(false);
     setPathQuery("");
     setSelectedPath("$");
-    updateEditorText("", { immediate: true, persist: false });
+    replaceDocument("", { immediate: true, focus: false });
     syncCursorPosition("", 0, 0);
     toast(t("编辑器已清空", "Editor cleared"), "success");
   }
@@ -1045,7 +1074,8 @@ function JsonEditorWorkspace({ language }) {
 
     try {
       const fileText = await readFileAsText(file);
-      updateEditorText(fileText, { immediate: true });
+      setDraftEnabled(true);
+      replaceDocument(fileText, { immediate: true });
       setPathQuery("");
       setSelectedPath("$");
       syncCursorPosition(fileText, 0, 0);
@@ -1066,28 +1096,35 @@ function JsonEditorWorkspace({ language }) {
     event.preventDefault();
   }
 
-  function insertSnippet(snippet, { selectionStartOffset, selectionEndOffset = selectionStartOffset } = {}) {
-    const textarea = textareaRef.current;
-    const start = textarea?.selectionStart ?? cursorMeta.start ?? 0;
-    const end = textarea?.selectionEnd ?? start;
-    const nextValue = `${input.slice(0, start)}${snippet}${input.slice(end)}`;
-    const nextSelectionStart =
-      start + (selectionStartOffset === undefined ? snippet.length : selectionStartOffset);
-    const nextSelectionEnd =
-      start + (selectionEndOffset === undefined ? nextSelectionStart : selectionEndOffset);
-
-    updateEditorText(nextValue, {
-      restoreSelection: buildRestoreSelection(nextSelectionStart, nextSelectionEnd),
-    });
+  function insertSnippet(
+    snippet,
+    { selectionStartOffset, selectionEndOffset = selectionStartOffset } = {},
+  ) {
+    setDraftEnabled(true);
+    replaceSelection(snippet, { selectionStartOffset, selectionEndOffset });
   }
 
   function handleInsertKeyValue() {
-    const textarea = textareaRef.current;
-    const start = textarea?.selectionStart ?? cursorMeta.start ?? 0;
-    const end = textarea?.selectionEnd ?? start;
-    const selectedText = input.slice(start, end);
+    const { start, end, doc } = getEditorSelection();
+    const selectedText = doc.slice(start, end);
     const snippet = selectedText ? `"key": ${selectedText}` : `"key": ""`;
     insertSnippet(snippet, { selectionStartOffset: 1, selectionEndOffset: 4 });
+  }
+
+  function jumpToOffset(offset) {
+    const view = editorViewRef.current;
+    const doc = view ? view.state.doc.toString() : input;
+    const safeOffset = Math.max(0, Math.min(Number(offset) || 0, doc.length));
+
+    if (view) {
+      view.dispatch({
+        selection: EditorSelection.range(safeOffset, safeOffset),
+        effects: EditorView.scrollIntoView(safeOffset, { y: "center" }),
+      });
+      view.focus();
+    }
+
+    syncCursorPosition(doc, safeOffset, safeOffset);
   }
 
   const cursorLabel = t(
@@ -1097,16 +1134,48 @@ function JsonEditorWorkspace({ language }) {
 
   const errorLocationLabel =
     analysis.line && analysis.column
-      ? t(`第 ${analysis.line} 行，第 ${analysis.column} 列`, `Line ${analysis.line}, column ${analysis.column}`)
+      ? t(
+          `第 ${analysis.line} 行，第 ${analysis.column} 列`,
+          `Line ${analysis.line}, column ${analysis.column}`,
+        )
       : null;
-  const errorLine = validationState === "invalid" ? analysis.line : null;
-  const errorHighlightStyle =
-    errorLine && editorMetrics.lineHeight
-      ? {
-          top: `${editorMetrics.paddingTop + (errorLine - 1) * editorMetrics.lineHeight - editorMetrics.scrollTop}px`,
-          height: `${editorMetrics.lineHeight}px`,
-        }
-      : null;
+  const quickInsertActions = [
+    {
+      key: "key-value",
+      label: t("键值对", "Key/Value"),
+      action: handleInsertKeyValue,
+    },
+    {
+      key: "string",
+      label: t("字符串", "String"),
+      action: () => insertSnippet('""', { selectionStartOffset: 1 }),
+    },
+    {
+      key: "object",
+      label: t("对象", "Object"),
+      action: () => insertSnippet("{}", { selectionStartOffset: 1 }),
+    },
+    {
+      key: "array",
+      label: t("数组", "Array"),
+      action: () => insertSnippet("[]", { selectionStartOffset: 1 }),
+    },
+    {
+      key: "number",
+      label: t("数字", "Number"),
+      action: () => insertSnippet("0"),
+    },
+    {
+      key: "boolean",
+      label: t("布尔", "Boolean"),
+      action: () => insertSnippet("true"),
+    },
+    {
+      key: "null",
+      label: "null",
+      action: () => insertSnippet("null"),
+    },
+  ];
 
   return (
     <Card className="workspace-card--compact">
@@ -1121,7 +1190,10 @@ function JsonEditorWorkspace({ language }) {
 
         <div className="json-editor__toolbar">
           <div className="json-editor__toolbar-group">
-            <Button variant="outline" onClick={() => fileInputRef.current?.click()}>
+            <Button
+              variant="outline"
+              onClick={() => fileInputRef.current?.click()}
+            >
               {t("导入 JSON", "Import JSON")}
             </Button>
             <Button variant="outline" onClick={handleLoadExample}>
@@ -1133,7 +1205,10 @@ function JsonEditorWorkspace({ language }) {
               variant="outline"
               disabled={!canTransform}
               onClick={() =>
-                handleTransform(() => formatJson(input, 2), t("JSON 已格式化", "JSON formatted"))
+                handleTransform(
+                  () => formatJson(input, 2),
+                  t("JSON 已格式化", "JSON formatted"),
+                )
               }
             >
               {t("格式化", "Format")}
@@ -1142,7 +1217,10 @@ function JsonEditorWorkspace({ language }) {
               variant="outline"
               disabled={!canTransform}
               onClick={() =>
-                handleTransform(() => minifyJson(input), t("JSON 已压缩", "JSON minified"))
+                handleTransform(
+                  () => minifyJson(input),
+                  t("JSON 已压缩", "JSON minified"),
+                )
               }
             >
               {t("压缩", "Minify")}
@@ -1152,7 +1230,12 @@ function JsonEditorWorkspace({ language }) {
               disabled={!canTransform}
               onClick={() =>
                 handleTransform(
-                  () => JSON.stringify(sortJsonValue(safeJsonParse(input)), null, 2),
+                  () =>
+                    JSON.stringify(
+                      sortJsonValue(safeJsonParse(input)),
+                      null,
+                      2,
+                    ),
                   t("JSON 已按键排序", "JSON keys sorted"),
                 )
               }
@@ -1183,153 +1266,103 @@ function JsonEditorWorkspace({ language }) {
             <div className="json-editor__editor-shell">
               <div className="json-editor__editor-status">
                 <div className="json-editor__status-block">
-                  <span className={`json-editor__status-pill json-editor__status-pill--${validationState}`}>
+                  <span
+                    className={`json-editor__status-pill json-editor__status-pill--${validationState}`}
+                  >
                     {validationLabel}
                   </span>
-                  <span className="json-editor__status-meta">{validationMeta}</span>
+                  <span className="json-editor__status-meta">
+                    {validationMeta}
+                  </span>
                 </div>
                 <span className="json-editor__status-summary">
                   {t("草稿", "Draft")}:{" "}
-                  {draftEnabled ? t("已开启自动保存", "Auto-save on") : t("未保存示例", "Sample not persisted")}
+                  {draftEnabled
+                    ? t("已开启自动保存", "Auto-save on")
+                    : t("未保存示例", "Sample not persisted")}
                 </span>
               </div>
 
-              <div
-                className={`json-editor__message ${
-                  validationState === "invalid" ? "json-editor__message--error" : ""
-                }`.trim()}
-              >
-                <div className="json-editor__message-copy">
-                  <strong>
-                    {validationState === "invalid"
-                      ? t("错误定位", "Error Location")
-                      : t("编辑位置", "Cursor Position")}
-                  </strong>
-                  <span>
-                    {validationState === "invalid" && analysis.message
-                      ? analysis.message
-                      : t(
-                          "支持点击左侧行号跳转，或用下方快速插入按钮补全 key / value。",
-                          "Click line numbers to jump, or use the quick insert buttons below to add keys and values.",
-                        )}
-                  </span>
-                  <span className="json-editor__message-detail">
-                    {t("光标", "Cursor")}: {cursorLabel}
-                    {errorLocationLabel ? ` · ${t("错误", "Error")}: ${errorLocationLabel}` : ""}
-                  </span>
-                </div>
-                <div className="json-editor__message-actions">
-                  {analysis.position !== null ? (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onMouseDown={preventToolbarFocus}
-                      onClick={() => jumpToOffset(analysis.position)}
-                    >
-                      {t("定位到错误", "Jump to Error")}
-                    </Button>
-                  ) : null}
-                </div>
-              </div>
-
-              <div className="json-editor__insert-bar">
-                <span className="json-editor__insert-label">{t("快速插入", "Quick Insert")}</span>
-                <span className="json-editor__insert-hint">
-                  {t("Enter 自动缩进，Tab / Shift+Tab 调整对齐。", "Enter auto-indents, Tab / Shift+Tab adjusts alignment.")}
-                </span>
-                <div className="json-editor__insert-actions">
-                  <Button variant="ghost" size="sm" onMouseDown={preventToolbarFocus} onClick={handleInsertKeyValue}>
-                    {t("键值对", "Key/Value")}
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onMouseDown={preventToolbarFocus}
-                    onClick={() => insertSnippet('""', { selectionStartOffset: 1 })}
-                  >
-                    {t("字符串", "String")}
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onMouseDown={preventToolbarFocus}
-                    onClick={() => insertSnippet("{}", { selectionStartOffset: 1 })}
-                  >
-                    {t("对象", "Object")}
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onMouseDown={preventToolbarFocus}
-                    onClick={() => insertSnippet("[]", { selectionStartOffset: 1 })}
-                  >
-                    {t("数组", "Array")}
-                  </Button>
-                  <Button variant="ghost" size="sm" onMouseDown={preventToolbarFocus} onClick={() => insertSnippet("0")}>
-                    {t("数字", "Number")}
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onMouseDown={preventToolbarFocus}
-                    onClick={() => insertSnippet("true")}
-                  >
-                    {t("布尔", "Boolean")}
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onMouseDown={preventToolbarFocus}
-                    onClick={() => insertSnippet("null")}
-                  >
-                    null
-                  </Button>
-                </div>
-              </div>
-
-              <div className="json-editor__editor-board">
-                <div className="json-editor__gutter" ref={gutterRef}>
-                  {lineNumbers.map((line) => (
-                    <button
-                      key={line}
-                      type="button"
-                      className={`json-editor__line-number ${
-                        line === cursorMeta.line ? "json-editor__line-number--active" : ""
-                      } ${
-                        line === analysis.line ? "json-editor__line-number--error" : ""
-                      }`.trim()}
-                      onMouseDown={(event) => event.preventDefault()}
-                      onClick={() => jumpToLine(line)}
-                    >
-                      {line}
-                    </button>
-                  ))}
-                </div>
-                <div className="json-editor__editor-stage">
-                  {errorHighlightStyle ? (
-                    <div className="json-editor__error-highlight" style={errorHighlightStyle} aria-hidden="true" />
-                  ) : null}
-                  <Textarea
-                    ref={textareaRef}
-                    mono
-                    size="lg"
-                    className="json-editor__textarea"
-                    value={input}
-                    spellCheck={false}
-                    onChange={handleInputChange}
-                    onSelect={handleSelectionChange}
-                    onClick={handleSelectionChange}
-                    onKeyDown={handleEditorKeyDown}
-                    onKeyUp={handleSelectionChange}
-                    onScroll={handleEditorScroll}
-                    placeholder={t("在这里粘贴或编辑 JSON...", "Paste or edit JSON here...")}
-                  />
-                </div>
+              <div className="json-editor__editor-board json-editor__editor-board--code">
+                <div
+                  ref={editorHostRef}
+                  className="json-editor__code-editor"
+                  aria-label={t("JSON 编辑器", "JSON editor")}
+                />
               </div>
             </div>
           </section>
 
           <aside className="json-editor__sidebar">
+            <section
+              className={`json-editor__panel ${
+                validationState === "invalid" ? "json-editor__panel--error" : ""
+              }`.trim()}
+            >
+              <div className="json-editor__panel-head">
+                <h3>
+                  {validationState === "invalid"
+                    ? t("错误定位", "Error Location")
+                    : t("编辑位置", "Cursor Position")}
+                </h3>
+                <span>{cursorLabel}</span>
+              </div>
+              <div className="json-editor__message-copy">
+                <span>
+                  {validationState === "invalid" && analysis.message
+                    ? analysis.message
+                    : t(
+                        "左侧折叠箭头可收起对象和数组，校验失败后可直接跳转到错误位置。",
+                        "Use the fold controls in the editor gutter to collapse objects and arrays, and jump straight to validation errors.",
+                      )}
+                </span>
+                <span className="json-editor__message-detail">
+                  {t("光标", "Cursor")}: {cursorLabel}
+                  {errorLocationLabel
+                    ? ` · ${t("错误", "Error")}: ${errorLocationLabel}`
+                    : ""}
+                </span>
+              </div>
+              <div className="json-editor__message-actions">
+                {analysis.position !== null ? (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onMouseDown={preventToolbarFocus}
+                    onClick={() => jumpToOffset(analysis.position)}
+                  >
+                    {t("定位到错误", "Jump to Error")}
+                  </Button>
+                ) : null}
+              </div>
+            </section>
+
+            <section className="json-editor__panel">
+              <div className="json-editor__panel-head">
+                <h3>{t("快速插入", "Quick Insert")}</h3>
+                <span>{t("常用片段", "Ready snippets")}</span>
+              </div>
+              <span className="json-editor__insert-hint">
+                {t(
+                  "可在当前光标或选区位置插入常用 JSON 结构。Tab 缩进、Shift+Tab 反缩进由编辑器直接处理。",
+                  "Insert common JSON structures at the current cursor or selection. Tab indents and Shift+Tab outdents inside the editor.",
+                )}
+              </span>
+              <div className="json-editor__insert-actions json-editor__insert-actions--sidebar">
+                {quickInsertActions.map((item) => (
+                  <Button
+                    key={item.key}
+                    variant="ghost"
+                    size="sm"
+                    onMouseDown={preventToolbarFocus}
+                    onClick={item.action}
+                  >
+                    {item.label}
+                  </Button>
+                ))}
+              </div>
+            </section>
+
             <section className="json-editor__panel">
               <div className="json-editor__panel-head">
                 <h3>{t("路径搜索", "Path Search")}</h3>
@@ -1340,12 +1373,18 @@ function JsonEditorWorkspace({ language }) {
 
               <Field
                 label={t("筛选路径 / 键 / 值", "Filter path / key / value")}
-                hint={t("支持模糊匹配。点击结果会复制路径并更新右侧预览。", "Fuzzy match is supported. Clicking a result copies the path and updates the preview.")}
+                hint={t(
+                  "支持模糊匹配。点击结果会复制路径并更新右侧预览。",
+                  "Fuzzy match is supported. Clicking a result copies the path and updates the preview.",
+                )}
               >
                 <Input
                   value={pathQuery}
                   onChange={(event) => setPathQuery(event.target.value)}
-                  placeholder={t("例如 meta.locale 或 status", "For example meta.locale or status")}
+                  placeholder={t(
+                    "例如 meta.locale 或 status",
+                    "For example meta.locale or status",
+                  )}
                 />
               </Field>
 
@@ -1357,16 +1396,26 @@ function JsonEditorWorkspace({ language }) {
                         key={node.id}
                         type="button"
                         className={`json-editor__path-item ${
-                          selectedPath === node.path ? "json-editor__path-item--active" : ""
+                          selectedPath === node.path
+                            ? "json-editor__path-item--active"
+                            : ""
                         }`.trim()}
                         onClick={() => handleSelectNode(node)}
-                        style={{ paddingInlineStart: `${12 + node.depth * 12}px` }}
+                        style={{
+                          paddingInlineStart: `${12 + node.depth * 12}px`,
+                        }}
                       >
                         <span className="json-editor__path-line">
-                          <span className="json-editor__path-path">{node.path}</span>
-                          <span className="json-editor__path-type">{node.type}</span>
+                          <span className="json-editor__path-path">
+                            {node.path}
+                          </span>
+                          <span className="json-editor__path-type">
+                            {node.type}
+                          </span>
                         </span>
-                        <span className="json-editor__path-preview">{node.preview}</span>
+                        <span className="json-editor__path-preview">
+                          {node.preview}
+                        </span>
                       </button>
                     ))}
                   </div>
@@ -1377,7 +1426,10 @@ function JsonEditorWorkspace({ language }) {
                 )
               ) : (
                 <div className="json-editor__empty">
-                  {t("输入有效 JSON 后即可浏览路径结构。", "Enter valid JSON to browse the path structure.")}
+                  {t(
+                    "输入有效 JSON 后即可浏览路径结构。",
+                    "Enter valid JSON to browse the path structure.",
+                  )}
                 </div>
               )}
             </section>
@@ -1392,8 +1444,13 @@ function JsonEditorWorkspace({ language }) {
                 readOnly
                 size="lg"
                 className="json-editor__preview"
-                value={selectedNode ? formatPreviewValue(selectedNode.value) : ""}
-                placeholder={t("选择路径后查看节点内容。", "Select a path to preview the node value.")}
+                value={
+                  selectedNode ? formatPreviewValue(selectedNode.value) : ""
+                }
+                placeholder={t(
+                  "选择路径后查看节点内容。",
+                  "Select a path to preview the node value.",
+                )}
               />
             </section>
           </aside>
@@ -1433,8 +1490,10 @@ export function JsonTools({ tool, language }) {
                   return "text";
                 }
               })()
-          : outputKind;
-      setOutput(typeof value === "string" ? value : JSON.stringify(value, null, 2));
+            : outputKind;
+      setOutput(
+        typeof value === "string" ? value : JSON.stringify(value, null, 2),
+      );
       setLastOutputKind(nextOutputKind);
       toast(t("处理成功", "Completed"), "success");
     } catch (error) {
@@ -1476,8 +1535,16 @@ export function JsonTools({ tool, language }) {
       jwt: "json",
     };
     const extension =
-      tool.id === "json" ? (lastOutputKind === "json" ? "json" : "txt") : extensionMap[tool.id] || "txt";
-    downloadTextFile(`${tool.id}.${extension}`, output, "text/plain;charset=utf-8");
+      tool.id === "json"
+        ? lastOutputKind === "json"
+          ? "json"
+          : "txt"
+        : extensionMap[tool.id] || "txt";
+    downloadTextFile(
+      `${tool.id}.${extension}`,
+      output,
+      "text/plain;charset=utf-8",
+    );
     toast(t("文件已下载", "File downloaded"), "success");
   }
 
@@ -1505,7 +1572,11 @@ export function JsonTools({ tool, language }) {
         () => textToUnicode(input, { preserveAscii: true }),
         "text-or-json",
       ],
-      [t("Unicode 转中文", "Unicode to Text"), () => unicodeToText(input), "text-or-json"],
+      [
+        t("Unicode 转中文", "Unicode to Text"),
+        () => unicodeToText(input),
+        "text-or-json",
+      ],
     ],
     "mongodb-formatter": [
       [t("格式化", "Format"), () => formatMongoData(input, 2), "text"],
@@ -1520,16 +1591,58 @@ export function JsonTools({ tool, language }) {
         "json",
       ],
     ],
-    "json-xml": [[t("转换为 XML", "Convert to XML"), () => jsonToXml(safeJsonParse(input)), "text"]],
-    "json-csv": [[t("转换为 CSV", "Convert to CSV"), () => jsonToCsv(safeJsonParse(input)), "text"]],
-    "json-yaml": [[t("转换为 YAML", "Convert to YAML"), () => jsonToYaml(safeJsonParse(input)), "text"]],
-    "json-java": [[t("生成 Java", "Generate Java"), () => jsonToJava(typeName, safeJsonParse(input)), "text"]],
-    "json-ts": [
-      [t("生成 TypeScript", "Generate TypeScript"), () => jsonToTypeScript(typeName, safeJsonParse(input)), "text"],
+    "json-xml": [
+      [
+        t("转换为 XML", "Convert to XML"),
+        () => jsonToXml(safeJsonParse(input)),
+        "text",
+      ],
     ],
-    "json-python": [[t("生成 Python", "Generate Python"), () => jsonToPython(typeName, safeJsonParse(input)), "text"]],
-    "json-go": [[t("生成 Go", "Generate Go"), () => jsonToGo(typeName, safeJsonParse(input)), "text"]],
-    jwt: [[t("解析 JWT", "Decode JWT"), () => decodeJwt(input, language), "json"]],
+    "json-csv": [
+      [
+        t("转换为 CSV", "Convert to CSV"),
+        () => jsonToCsv(safeJsonParse(input)),
+        "text",
+      ],
+    ],
+    "json-yaml": [
+      [
+        t("转换为 YAML", "Convert to YAML"),
+        () => jsonToYaml(safeJsonParse(input)),
+        "text",
+      ],
+    ],
+    "json-java": [
+      [
+        t("生成 Java", "Generate Java"),
+        () => jsonToJava(typeName, safeJsonParse(input)),
+        "text",
+      ],
+    ],
+    "json-ts": [
+      [
+        t("生成 TypeScript", "Generate TypeScript"),
+        () => jsonToTypeScript(typeName, safeJsonParse(input)),
+        "text",
+      ],
+    ],
+    "json-python": [
+      [
+        t("生成 Python", "Generate Python"),
+        () => jsonToPython(typeName, safeJsonParse(input)),
+        "text",
+      ],
+    ],
+    "json-go": [
+      [
+        t("生成 Go", "Generate Go"),
+        () => jsonToGo(typeName, safeJsonParse(input)),
+        "text",
+      ],
+    ],
+    jwt: [
+      [t("解析 JWT", "Decode JWT"), () => decodeJwt(input, language), "json"],
+    ],
   };
 
   return (
@@ -1538,9 +1651,15 @@ export function JsonTools({ tool, language }) {
         {CODEGEN_TOOL_IDS.includes(tool.id) && (
           <Field
             label={t("类型名称", "Type name")}
-            hint={t("用于生成类名或接口名。", "Used as the generated type or class name.")}
+            hint={t(
+              "用于生成类名或接口名。",
+              "Used as the generated type or class name.",
+            )}
           >
-            <Input value={typeName} onChange={(event) => setTypeName(event.target.value)} />
+            <Input
+              value={typeName}
+              onChange={(event) => setTypeName(event.target.value)}
+            />
           </Field>
         )}
 
@@ -1550,9 +1669,9 @@ export function JsonTools({ tool, language }) {
               ? t("输入内容", "Input")
               : isMongoTool
                 ? t("输入 MongoDB 文档", "Input MongoDB document")
-              : tool.id === "jwt"
-                ? t("输入 JWT", "Input JWT")
-                : t("输入 JSON", "Input JSON")
+                : tool.id === "jwt"
+                  ? t("输入 JWT", "Input JWT")
+                  : t("输入 JSON", "Input JSON")
           }
           hint={
             isJwtTool
@@ -1565,10 +1684,15 @@ export function JsonTools({ tool, language }) {
                     "支持 ObjectId()、ISODate()、NumberLong()、BinData() 等常见 Mongo shell / BSON 片段。当前页面用于整理文档或结果片段，不执行查询脚本。",
                     "Supports common Mongo shell / BSON snippets such as ObjectId(), ISODate(), NumberLong(), and BinData(). This page formats document or result fragments locally and does not execute query scripts.",
                   )
-              : undefined
+                : undefined
           }
         >
-          <Textarea mono size="lg" value={input} onChange={(event) => setInput(event.target.value)} />
+          <Textarea
+            mono
+            size="lg"
+            value={input}
+            onChange={(event) => setInput(event.target.value)}
+          />
         </Field>
 
         <div className="button-row">
@@ -1593,7 +1717,13 @@ export function JsonTools({ tool, language }) {
         </div>
 
         <Field label={t("输出结果", "Output")}>
-          <Textarea mono size="lg" value={output} readOnly placeholder={t("等待处理结果", "Waiting for output")} />
+          <Textarea
+            mono
+            size="lg"
+            value={output}
+            readOnly
+            placeholder={t("等待处理结果", "Waiting for output")}
+          />
         </Field>
       </CardContent>
     </Card>
@@ -1602,7 +1732,8 @@ export function JsonTools({ tool, language }) {
 
 function parseJwtToken(token, t) {
   const normalizedToken = token.trim();
-  const invalidError = () => new Error(t("请输入有效的 JWT", "Enter a valid JWT"));
+  const invalidError = () =>
+    new Error(t("请输入有效的 JWT", "Enter a valid JWT"));
   const parts = normalizedToken.split(".");
 
   if (parts.length < 2 || !parts[0] || !parts[1]) {
@@ -1636,7 +1767,9 @@ function decodeJwt(token, language) {
     {
       header,
       payload,
-      expiredAt: payload.exp ? new Date(payload.exp * 1000).toLocaleString() : t("未提供", "Not provided"),
+      expiredAt: payload.exp
+        ? new Date(payload.exp * 1000).toLocaleString()
+        : t("未提供", "Not provided"),
     },
     null,
     2,
