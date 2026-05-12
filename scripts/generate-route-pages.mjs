@@ -31,6 +31,7 @@ const googleSiteVerification =
 const renderPaths = listAllPaths();
 const sitemapPaths = listAllPaths();
 const aliasPaths = listAliasPaths();
+const normalizedSiteUrl = siteUrl.replace(/\/+$/, "");
 
 function ensureDir(target) {
   mkdirSync(target, { recursive: true });
@@ -93,6 +94,13 @@ function createVerificationMeta(content) {
   return content
     ? `    <meta name="google-site-verification" content="${escapeHtml(content)}" />`
     : "";
+}
+
+function createAbsoluteUrl(path) {
+  if (path === "/") {
+    return normalizedSiteUrl;
+  }
+  return new URL(path, `${normalizedSiteUrl}/`).toString();
 }
 
 function renderTextBlocks(items = []) {
@@ -633,7 +641,7 @@ const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${sitemapPaths
   .map((path) => {
-    const absolute = new URL(path, siteUrl).toString();
+    const absolute = createAbsoluteUrl(path);
     return `  <url><loc>${escapeXml(absolute)}</loc></url>`;
   })
   .join("\n")}
