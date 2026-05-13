@@ -1,7 +1,13 @@
 import { indentWithTab } from "@codemirror/commands";
 import { json } from "@codemirror/lang-json";
-import { EditorSelection, EditorState } from "@codemirror/state";
-import { EditorView, keymap } from "@codemirror/view";
+import {
+  codeFolding,
+  foldEffect,
+  foldedRanges,
+  unfoldEffect,
+} from "@codemirror/language";
+import { EditorSelection, EditorState, RangeSetBuilder } from "@codemirror/state";
+import { EditorView, GutterMarker, ViewPlugin, gutter, keymap } from "@codemirror/view";
 import { basicSetup } from "codemirror";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -134,6 +140,156 @@ const JSON_DIFF_RIGHT_SAMPLE = `{
 
 const CODEGEN_TOOL_IDS = ["json-java", "json-ts", "json-python", "json-go"];
 const MAX_PATH_RESULTS = 200;
+const JSON_EDITOR_CODEMIRROR_SETUP = [...basicSetup.slice(0, 4), ...basicSetup.slice(5)];
+function getJsonEditorFoldRange(state, lineStart) {
+  const line = state.doc.lineAt(lineStart);
+  const trimmed = line.text.trimEnd();
+  const openChar = trimmed.at(-1);
+  if (openChar !== "{" && openChar !== "[") {
+    return null;
+  }
+
+  const closeChar = openChar === "{" ? "}" : "]";
+  const doc = state.doc.toString();
+  const openOffset = line.from + trimmed.length - 1;
+  let depth = 0;
+  let inString = false;
+  let escaped = false;
+
+  for (let index = openOffset; index < doc.length; index += 1) {
+    const char = doc[index];
+
+    if (inString) {
+      if (escaped) {
+        escaped = false;
+      } else if (char === "\\") {
+        escaped = true;
+      } else if (char === '"') {
+        inString = false;
+      }
+      continue;
+    }
+
+    if (char === '"') {
+      inString = true;
+      continue;
+    }
+
+    if (char === openChar) {
+      depth += 1;
+      continue;
+    }
+
+    if (char === closeChar) {
+      depth -= 1;
+      if (depth === 0) {
+        return openOffset + 1 < index
+          ? { from: openOffset + 1, to: index }
+          : null;
+      }
+    }
+  }
+
+  return null;
+}
+
+function getJsonEditorFoldedRange(state, lineStart) {
+  const line = state.doc.lineAt(lineStart);
+  let match = null;
+  foldedRanges(state).between(line.from, line.to, (from, to) => {
+    if (!match) {
+      match = { from, to };
+    }
+  });
+  return match;
+}
+
+class JsonEditorFoldMarker extends GutterMarker {
+  constructor(open) {
+    super();
+    this.open = open;
+  }
+
+  eq(other) {
+    return this.open === other.open;
+  }
+
+  toDOM() {
+    const span = document.createElement("span");
+    span.textContent = this.open ? "⌄" : "›";
+    return span;
+  }
+}
+
+const JSON_EDITOR_OPEN_FOLD_MARKER = new JsonEditorFoldMarker(true);
+const JSON_EDITOR_CLOSED_FOLD_MARKER = new JsonEditorFoldMarker(false);
+const JSON_EDITOR_FOLD_GUTTER_PLUGIN = ViewPlugin.fromClass(
+  class {
+    constructor(view) {
+      this.markers = this.buildMarkers(view);
+    }
+
+    update(update) {
+      if (
+        update.docChanged ||
+        update.viewportChanged ||
+        update.startState !== update.state
+      ) {
+        this.markers = this.buildMarkers(update.view);
+      }
+    }
+
+    buildMarkers(view) {
+      const builder = new RangeSetBuilder();
+
+      for (const block of view.viewportLineBlocks) {
+        const line = view.state.doc.lineAt(block.from);
+        const folded = getJsonEditorFoldedRange(view.state, line.from);
+        const foldable = getJsonEditorFoldRange(view.state, line.from);
+        const marker = folded
+          ? JSON_EDITOR_CLOSED_FOLD_MARKER
+          : foldable
+            ? JSON_EDITOR_OPEN_FOLD_MARKER
+            : null;
+
+        if (marker) {
+          builder.add(line.from, line.from, marker);
+        }
+      }
+
+      return builder.finish();
+    }
+  },
+);
+const JSON_EDITOR_FOLD_GUTTER = [
+  JSON_EDITOR_FOLD_GUTTER_PLUGIN,
+  gutter({
+    class: "cm-foldGutter",
+    markers(view) {
+      return view.plugin(JSON_EDITOR_FOLD_GUTTER_PLUGIN)?.markers;
+    },
+    initialSpacer() {
+      return JSON_EDITOR_CLOSED_FOLD_MARKER;
+    },
+    domEventHandlers: {
+      click: (view, line) => {
+        const folded = getJsonEditorFoldedRange(view.state, line.from);
+        if (folded) {
+          view.dispatch({ effects: unfoldEffect.of(folded) });
+          return true;
+        }
+
+        const range = getJsonEditorFoldRange(view.state, line.from);
+        if (range) {
+          view.dispatch({ effects: foldEffect.of(range) });
+          return true;
+        }
+
+        return false;
+      },
+    },
+  }),
+];
 const JSON_EDITOR_CODEMIRROR_THEME = EditorView.theme({
   "&": {
     height: "100%",
@@ -159,7 +315,7 @@ const JSON_EDITOR_CODEMIRROR_THEME = EditorView.theme({
   },
   ".cm-gutters": {
     minWidth: "74px",
-    padding: "10px 0",
+    padding: "0",
     borderRight: "1px solid rgba(0, 0, 0, 0.08)",
     backgroundColor: "#eef0f3",
     color: "#99a1af",
@@ -167,10 +323,16 @@ const JSON_EDITOR_CODEMIRROR_THEME = EditorView.theme({
   ".cm-lineNumbers .cm-gutterElement": {
     minWidth: "44px",
     padding: "0 12px",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "flex-end",
   },
   ".cm-foldGutter .cm-gutterElement": {
     minWidth: "18px",
-    padding: "0 8px 0 0",
+    padding: "0",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
   },
   ".cm-activeLineGutter": {
     backgroundColor: "rgba(37, 99, 235, 0.12)",
@@ -700,9 +862,11 @@ function JsonEditorWorkspace({ language }) {
       state: EditorState.create({
         doc: input,
         extensions: [
-          basicSetup,
+          JSON_EDITOR_CODEMIRROR_SETUP,
           keymap.of([indentWithTab]),
           json(),
+          codeFolding(),
+          JSON_EDITOR_FOLD_GUTTER,
           JSON_EDITOR_CODEMIRROR_THEME,
           EditorView.contentAttributes.of({
             "aria-label": language === "en" ? "JSON editor" : "JSON 编辑器",
@@ -779,9 +943,8 @@ function JsonEditorWorkspace({ language }) {
   }, [draftEnabled, input]);
 
   const pathNodes = useMemo(
-    () =>
-      !isAnalyzing && analysis.valid ? flattenJsonPaths(analysis.parsed) : [],
-    [analysis, isAnalyzing],
+    () => (analysis.valid ? flattenJsonPaths(analysis.parsed) : []),
+    [analysis],
   );
 
   const filteredNodes = useMemo(() => {
@@ -835,6 +998,7 @@ function JsonEditorWorkspace({ language }) {
   }, [filteredNodes, pathNodes, selectedPath]);
 
   const canTransform = !isAnalyzing && analysis.valid;
+  const canBrowsePaths = analysis.valid;
   const validationState = !input.trim()
     ? "idle"
     : isAnalyzing
@@ -1133,7 +1297,7 @@ function JsonEditorWorkspace({ language }) {
   );
 
   const errorLocationLabel =
-    analysis.line && analysis.column
+    validationState === "invalid" && analysis.line && analysis.column
       ? t(
           `第 ${analysis.line} 行，第 ${analysis.column} 列`,
           `Line ${analysis.line}, column ${analysis.column}`,
@@ -1324,7 +1488,7 @@ function JsonEditorWorkspace({ language }) {
                 </span>
               </div>
               <div className="json-editor__message-actions">
-                {analysis.position !== null ? (
+                {validationState === "invalid" && analysis.position !== null ? (
                   <Button
                     variant="outline"
                     size="sm"
@@ -1388,7 +1552,7 @@ function JsonEditorWorkspace({ language }) {
                 />
               </Field>
 
-              {canTransform ? (
+              {canBrowsePaths ? (
                 filteredNodes.length ? (
                   <div className="json-editor__path-list">
                     {filteredNodes.map((node) => (
