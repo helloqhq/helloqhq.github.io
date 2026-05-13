@@ -833,6 +833,7 @@ function JsonEditorWorkspace({ language }) {
   const fileInputRef = useRef(null);
   const editorHostRef = useRef(null);
   const editorViewRef = useRef(null);
+  const editorSelectionRef = useRef({ start: 0, end: 0 });
   const initialDraftRef = useRef(getStoredJsonEditorDraft());
   const [input, setInput] = useState(
     () => initialDraftRef.current ?? JSON_EDITOR_SAMPLE,
@@ -888,6 +889,10 @@ function JsonEditorWorkspace({ language }) {
               setIsAnalyzing(true);
             }
 
+            editorSelectionRef.current = {
+              start: selection.from,
+              end: selection.to,
+            };
             setCursorMeta({
               start: selection.from,
               end: selection.to,
@@ -902,6 +907,10 @@ function JsonEditorWorkspace({ language }) {
     editorViewRef.current = view;
 
     const selection = view.state.selection.main;
+    editorSelectionRef.current = {
+      start: selection.from,
+      end: selection.to,
+    };
     setCursorMeta({
       start: selection.from,
       end: selection.to,
@@ -912,7 +921,7 @@ function JsonEditorWorkspace({ language }) {
       view.destroy();
       editorViewRef.current = null;
     };
-  }, [input, language]);
+  }, [language]);
 
   useEffect(() => {
     if (!isAnalyzing) {
@@ -1038,6 +1047,7 @@ function JsonEditorWorkspace({ language }) {
             );
 
   function syncCursorPosition(source, start = 0, end = start) {
+    editorSelectionRef.current = { start, end };
     setCursorMeta({
       start,
       end,
@@ -1045,10 +1055,38 @@ function JsonEditorWorkspace({ language }) {
     });
   }
 
+  function restoreEditorFocus(view) {
+    if (!view) {
+      return;
+    }
+
+    view.focus();
+    if (typeof window !== "undefined") {
+      window.requestAnimationFrame(() => {
+        if (editorViewRef.current === view) {
+          view.focus();
+        }
+      });
+    }
+  }
+
+  function getEditorDocument() {
+    const view = editorViewRef.current;
+    return view ? view.state.doc.toString() : input;
+  }
+
   function getEditorSelection() {
     const view = editorViewRef.current;
     if (view) {
-      const selection = view.state.selection.main;
+      const editorHasFocus =
+        typeof document !== "undefined" &&
+        document.activeElement?.closest(".cm-editor");
+      const selection = editorHasFocus
+        ? view.state.selection.main
+        : {
+            from: editorSelectionRef.current.start,
+            to: editorSelectionRef.current.end,
+          };
       return {
         start: selection.from,
         end: selection.to,
@@ -1090,7 +1128,7 @@ function JsonEditorWorkspace({ language }) {
       });
 
       if (focus) {
-        view.focus();
+        restoreEditorFocus(view);
       }
     } else {
       setInput(nextValue);
@@ -1135,7 +1173,7 @@ function JsonEditorWorkspace({ language }) {
       });
 
       if (focus) {
-        view.focus();
+        restoreEditorFocus(view);
       }
       return;
     }
@@ -1149,8 +1187,8 @@ function JsonEditorWorkspace({ language }) {
 
   function handleTransform(action, successMessage) {
     try {
-      const { start, end } = getEditorSelection();
-      const nextValue = action();
+      const { start, end, doc } = getEditorSelection();
+      const nextValue = action(doc);
       setDraftEnabled(true);
       replaceDocument(nextValue, {
         immediate: true,
@@ -1164,11 +1202,12 @@ function JsonEditorWorkspace({ language }) {
   }
 
   function handleValidate() {
-    const result = analyzeJsonInput(input);
+    const currentValue = getEditorDocument();
+    const result = analyzeJsonInput(currentValue);
     setAnalysis(result);
     setIsAnalyzing(false);
 
-    if (!input.trim()) {
+    if (!currentValue.trim()) {
       toast(t("请输入 JSON 后再校验", "Enter JSON before validating"), "error");
       return;
     }
@@ -1204,7 +1243,7 @@ function JsonEditorWorkspace({ language }) {
   }
 
   function handleCopyInput() {
-    copyText(input)
+    copyText(getEditorDocument())
       .then(() =>
         toast(t("已复制当前内容", "Current content copied"), "success"),
       )
@@ -1212,7 +1251,11 @@ function JsonEditorWorkspace({ language }) {
   }
 
   function handleDownloadInput() {
-    downloadTextFile("json-editor.json", input, "text/plain;charset=utf-8");
+    downloadTextFile(
+      "json-editor.json",
+      getEditorDocument(),
+      "text/plain;charset=utf-8",
+    );
     toast(t("当前内容已下载", "Current content downloaded"), "success");
   }
 
@@ -1223,7 +1266,7 @@ function JsonEditorWorkspace({ language }) {
     setDraftEnabled(false);
     setPathQuery("");
     setSelectedPath("$");
-    replaceDocument("", { immediate: true, focus: false });
+    replaceDocument("", { immediate: true });
     syncCursorPosition("", 0, 0);
     toast(t("编辑器已清空", "Editor cleared"), "success");
   }
@@ -1356,11 +1399,18 @@ function JsonEditorWorkspace({ language }) {
           <div className="json-editor__toolbar-group">
             <Button
               variant="outline"
+              onPointerDown={preventToolbarFocus}
+              onMouseDown={preventToolbarFocus}
               onClick={() => fileInputRef.current?.click()}
             >
               {t("导入 JSON", "Import JSON")}
             </Button>
-            <Button variant="outline" onClick={handleLoadExample}>
+            <Button
+              variant="outline"
+              onPointerDown={preventToolbarFocus}
+              onMouseDown={preventToolbarFocus}
+              onClick={handleLoadExample}
+            >
               {t("加载示例", "Load Example")}
             </Button>
           </div>
@@ -1368,9 +1418,11 @@ function JsonEditorWorkspace({ language }) {
             <Button
               variant="outline"
               disabled={!canTransform}
+              onPointerDown={preventToolbarFocus}
+              onMouseDown={preventToolbarFocus}
               onClick={() =>
                 handleTransform(
-                  () => formatJson(input, 2),
+                  (currentValue) => formatJson(currentValue, 2),
                   t("JSON 已格式化", "JSON formatted"),
                 )
               }
@@ -1380,9 +1432,11 @@ function JsonEditorWorkspace({ language }) {
             <Button
               variant="outline"
               disabled={!canTransform}
+              onPointerDown={preventToolbarFocus}
+              onMouseDown={preventToolbarFocus}
               onClick={() =>
                 handleTransform(
-                  () => minifyJson(input),
+                  (currentValue) => minifyJson(currentValue),
                   t("JSON 已压缩", "JSON minified"),
                 )
               }
@@ -1392,11 +1446,13 @@ function JsonEditorWorkspace({ language }) {
             <Button
               variant="outline"
               disabled={!canTransform}
+              onPointerDown={preventToolbarFocus}
+              onMouseDown={preventToolbarFocus}
               onClick={() =>
                 handleTransform(
-                  () =>
+                  (currentValue) =>
                     JSON.stringify(
-                      sortJsonValue(safeJsonParse(input)),
+                      sortJsonValue(safeJsonParse(currentValue)),
                       null,
                       2,
                     ),
@@ -1406,19 +1462,39 @@ function JsonEditorWorkspace({ language }) {
             >
               {t("按键排序", "Sort Keys")}
             </Button>
-            <Button variant="outline" onClick={handleValidate}>
+            <Button
+              variant="outline"
+              onPointerDown={preventToolbarFocus}
+              onMouseDown={preventToolbarFocus}
+              onClick={handleValidate}
+            >
               {t("校验", "Validate")}
             </Button>
           </div>
           <div className="json-editor__toolbar-group">
-            <Button variant="outline" onClick={handleCopyInput}>
+            <Button
+              variant="outline"
+              onPointerDown={preventToolbarFocus}
+              onMouseDown={preventToolbarFocus}
+              onClick={handleCopyInput}
+            >
               <Copy size={16} />
               {t("复制全文", "Copy")}
             </Button>
-            <Button variant="outline" onClick={handleDownloadInput}>
+            <Button
+              variant="outline"
+              onPointerDown={preventToolbarFocus}
+              onMouseDown={preventToolbarFocus}
+              onClick={handleDownloadInput}
+            >
               {t("下载内容", "Download")}
             </Button>
-            <Button variant="outline" onClick={handleClear}>
+            <Button
+              variant="outline"
+              onPointerDown={preventToolbarFocus}
+              onMouseDown={preventToolbarFocus}
+              onClick={handleClear}
+            >
               <Trash2 size={16} />
               {t("清空", "Clear")}
             </Button>
@@ -1489,12 +1565,13 @@ function JsonEditorWorkspace({ language }) {
               </div>
               <div className="json-editor__message-actions">
                 {validationState === "invalid" && analysis.position !== null ? (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onMouseDown={preventToolbarFocus}
-                    onClick={() => jumpToOffset(analysis.position)}
-                  >
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onPointerDown={preventToolbarFocus}
+                      onMouseDown={preventToolbarFocus}
+                      onClick={() => jumpToOffset(analysis.position)}
+                    >
                     {t("定位到错误", "Jump to Error")}
                   </Button>
                 ) : null}
@@ -1518,6 +1595,7 @@ function JsonEditorWorkspace({ language }) {
                     key={item.key}
                     variant="ghost"
                     size="sm"
+                    onPointerDown={preventToolbarFocus}
                     onMouseDown={preventToolbarFocus}
                     onClick={item.action}
                   >
