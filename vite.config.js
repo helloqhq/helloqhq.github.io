@@ -41,6 +41,7 @@ function sanitizeBuildName(name, fallback = "asset") {
 
 export default defineConfig({
   plugins: [react()],
+  cacheDir: "node_modules/.vite_qhq",
   server: {
     host: "127.0.0.1",
   },

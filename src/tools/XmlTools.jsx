@@ -10,6 +10,7 @@ import {
 import { EditorSelection, EditorState, RangeSetBuilder } from "@codemirror/state";
 import { EditorView, GutterMarker, ViewPlugin, gutter, keymap } from "@codemirror/view";
 import { basicSetup } from "codemirror";
+import { xml } from "@codemirror/lang-xml";
 import {
   Button,
   Card,
@@ -316,6 +317,30 @@ const XML_EDITOR_CODEMIRROR_THEME = EditorView.theme({
   ".cm-selectionBackground": {
     backgroundColor: "rgba(37, 99, 235, 0.15)",
   },
+  ".tok-tag, .cm-tag": {
+    color: "#2563eb",
+  },
+  ".tok-tagName, .cm-tagName": {
+    color: "#1e40af",
+    fontWeight: "600",
+  },
+  ".tok-attributeName, .cm-attributeName": {
+    color: "#9333ea",
+  },
+  ".tok-attributeValue, .cm-attributeValue, .tok-string, .cm-string": {
+    color: "#16a34a",
+  },
+  ".tok-comment, .cm-comment": {
+    color: "#64748b",
+    fontStyle: "italic",
+  },
+  ".tok-meta, .cm-meta": {
+    color: "#0f766e",
+    fontWeight: "500",
+  },
+  ".tok-cdata, .cm-cdata": {
+    color: "#d97706",
+  },
 });
 
 function XmlEditorWorkspace({ tool, language }) {
@@ -345,6 +370,7 @@ function XmlEditorWorkspace({ tool, language }) {
       state: EditorState.create({
         doc: input,
         extensions: [
+          xml(),
           XML_EDITOR_CODEMIRROR_SETUP,
           keymap.of([indentWithTab]),
           codeFolding(),
