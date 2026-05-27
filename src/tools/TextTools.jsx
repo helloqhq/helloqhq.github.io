@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeftRight,
   ArrowUpDown,
@@ -59,6 +59,11 @@ import {
   textStats,
   textToAscii,
 } from "../lib/tool-utils";
+import { indentWithTab } from "@codemirror/commands";
+import { codeFolding } from "@codemirror/language";
+import { EditorSelection, EditorState, RangeSetBuilder } from "@codemirror/state";
+import { EditorView, ViewPlugin, Decoration, keymap } from "@codemirror/view";
+import { basicSetup } from "codemirror";
 import { MermaidWorkspace } from "./MermaidWorkspace";
 
 const MARKDOWN_SAMPLES = {
@@ -1408,6 +1413,153 @@ function InvisibleCharsWorkspace({ language }) {
   );
 }
 
+const PLANTUML_TOKEN_DECORATIONS = {
+  comment: Decoration.mark({ class: "cm-plantuml-comment" }),
+  string: Decoration.mark({ class: "cm-plantuml-string" }),
+  keyword: Decoration.mark({ class: "cm-plantuml-keyword" }),
+  meta: Decoration.mark({ class: "cm-plantuml-meta" }),
+  arrow: Decoration.mark({ class: "cm-plantuml-arrow" }),
+  type: Decoration.mark({ class: "cm-plantuml-type" }),
+};
+
+const PLANTUML_HIGHLIGHT_RULES = [
+  // 1. Multi-line comment: /' ... '/
+  { type: "comment", regex: /\/'[\s\S]*?'\//g },
+  // 2. Single-line comment: ' ...
+  { type: "comment", regex: /(?:^|\s)'.*$/gm },
+  // 3. String: "..."
+  { type: "string", regex: /"[^"\\]*(?:\\.[^"\\]*)*"/g },
+  // 4. Meta markers: @startuml, @enduml, etc.
+  { type: "meta", regex: /@(start|end)(uml|mindmap|gantt|wbs|json|yaml|salt|board|git|math|creole|latex)\b/gi },
+  // 5. Types
+  { type: "type", regex: /\b(actor|boundary|control|entity|database|collections|queue|participant|class|interface|usecase|state|object|component|node|cloud|package|folder|frame|archimate|card|rectangle|agent|artifact)\b/g },
+  // 6. Keywords
+  { type: "keyword", regex: /\b(as|autonumber|alt|else|opt|loop|par|break|critical|group|end|note|left|right|of|over|activate|deactivate|destroy|newpage|title|header|footer|legend|skinparam|show|hide|allowmixing)\b/g },
+  // 7. Arrows and Lines
+  { type: "arrow", regex: /(?:-+(?:[ox]|[vV]?)?>|<-+(?:[ox]|[vV]?)?|-[.#\\]+>|<[.#\\]+-|-[.#\\]+-|={2,}|[.:]{2,3})/g },
+];
+
+function buildPlantUmlDecorations(state) {
+  const builder = new RangeSetBuilder();
+  const text = state.doc.toString();
+  const matches = [];
+
+  for (const rule of PLANTUML_HIGHLIGHT_RULES) {
+    rule.regex.lastIndex = 0;
+    let match;
+    while ((match = rule.regex.exec(text)) !== null) {
+      const from = match.index;
+      const to = from + match[0].length;
+      if (to > from) {
+        matches.push({ from, to, type: rule.type });
+      }
+    }
+  }
+
+  matches.sort((a, b) => a.from - b.from || b.to - a.to);
+
+  let lastTo = 0;
+  for (const match of matches) {
+    if (match.from >= lastTo) {
+      builder.add(match.from, match.to, PLANTUML_TOKEN_DECORATIONS[match.type]);
+      lastTo = match.to;
+    }
+  }
+
+  return builder.finish();
+}
+
+const plantUmlHighlightPlugin = ViewPlugin.fromClass(
+  class {
+    constructor(view) {
+      this.decorations = buildPlantUmlDecorations(view.state);
+    }
+    update(update) {
+      if (update.docChanged || update.viewportChanged) {
+        this.decorations = buildPlantUmlDecorations(update.state);
+      }
+    }
+  },
+  {
+    decorations: (v) => v.decorations,
+  }
+);
+
+const PLANTUML_EDITOR_CODEMIRROR_THEME = EditorView.theme({
+  "&": {
+    height: "100%",
+    fontSize: "0.875rem",
+    backgroundColor: "#101828",
+    color: "#e5f7ee",
+  },
+  ".cm-scroller": {
+    minHeight: "488px",
+    overflow: "auto",
+    fontFamily: "var(--font-mono)",
+    lineHeight: "1.65",
+  },
+  ".cm-content": {
+    minHeight: "488px",
+    padding: "18px 16px",
+    caretColor: "#e5f7ee",
+  },
+  ".cm-focused": {
+    outline: "none",
+  },
+  "&.cm-focused": {
+    boxShadow: "inset 0 0 0 1px rgba(43, 127, 255, 0.28)",
+  },
+  ".cm-gutters": {
+    minWidth: "48px",
+    padding: "0",
+    borderRight: "1px solid rgba(255, 255, 255, 0.08)",
+    backgroundColor: "#0d131f",
+    color: "#4e5a70",
+  },
+  ".cm-lineNumbers .cm-gutterElement": {
+    padding: "0 8px",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "flex-end",
+  },
+  ".cm-activeLine": {
+    backgroundColor: "rgba(255, 255, 255, 0.03)",
+  },
+  ".cm-activeLineGutter": {
+    backgroundColor: "rgba(255, 255, 255, 0.06)",
+    color: "#e5f7ee",
+  },
+  ".cm-cursor, .cm-dropCursor": {
+    borderLeftColor: "#e5f7ee",
+  },
+  ".cm-selectionBackground": {
+    backgroundColor: "rgba(37, 99, 235, 0.3)",
+  },
+  ".cm-plantuml-comment": {
+    color: "#6b7280",
+    fontStyle: "italic",
+  },
+  ".cm-plantuml-string": {
+    color: "#34d399",
+  },
+  ".cm-plantuml-keyword": {
+    color: "#a78bfa",
+    fontWeight: "bold",
+  },
+  ".cm-plantuml-meta": {
+    color: "#f87171",
+    fontWeight: "bold",
+  },
+  ".cm-plantuml-arrow": {
+    color: "#60a5fa",
+    fontWeight: "bold",
+  },
+  ".cm-plantuml-type": {
+    color: "#2dd4bf",
+    fontWeight: "600",
+  },
+});
+
 function PlantUmlWorkspace({ language }) {
   const toast = useToast();
   const t = (zh, en) => (language === "en" ? en : zh);
@@ -1426,16 +1578,41 @@ function PlantUmlWorkspace({ language }) {
   const [previewError, setPreviewError] = useState("");
   const [outputFormat, setOutputFormat] = useState("svg");
 
-  useEffect(() => {
-    const fallbackTemplateId = templateMap.has(templateId) ? templateId : defaultTemplateId;
-    if (fallbackTemplateId !== templateId) {
-      setTemplateId(fallbackTemplateId);
-    }
+  const editorHostRef = useRef(null);
+  const editorViewRef = useRef(null);
+  const editorSelectionRef = useRef({ start: 0, end: 0 });
 
-    const nextTemplateSource = templateMap.get(fallbackTemplateId)?.source ?? "";
-    setSource((current) => (current === templateSourceRef.current ? nextTemplateSource : current));
-    templateSourceRef.current = nextTemplateSource;
-  }, [defaultTemplateId, templateId, templateMap]);
+  function replaceDocument(
+    nextValue,
+    { selectionStart = 0, selectionEnd = selectionStart, focus = true } = {},
+  ) {
+    const safeSelectionStart = Math.max(0, Math.min(selectionStart, nextValue.length));
+    const safeSelectionEnd = Math.max(0, Math.min(selectionEnd, nextValue.length));
+    const view = editorViewRef.current;
+
+    if (view) {
+      view.dispatch({
+        changes: { from: 0, to: view.state.doc.length, insert: nextValue },
+        selection: EditorSelection.range(safeSelectionStart, safeSelectionEnd),
+        effects: EditorView.scrollIntoView(safeSelectionStart, { y: "center" }),
+      });
+
+      if (focus) {
+        view.focus();
+        if (typeof window !== "undefined") {
+          window.requestAnimationFrame(() => {
+            if (editorViewRef.current === view) {
+              view.focus();
+            }
+          });
+        }
+      }
+    } else {
+      setSource(nextValue);
+    }
+  }
+
+  const refreshPreviewRef = useRef(null);
 
   const stats = useMemo(() => textStats(source), [source]);
   const analysis = useMemo(() => analyzePlantUmlSource(source), [source]);
@@ -1462,6 +1639,97 @@ function PlantUmlWorkspace({ language }) {
     },
     { label: t("行数", "Lines"), value: stats.lines },
   ];
+
+  const handleRefreshPreview = useCallback(() => {
+    if (!analysis.canPreview) {
+      toast(t("请先修正语法问题", "Fix syntax issues first"), "error");
+      return;
+    }
+
+    setRenderSource(analysis.sourceForPreview);
+    setPreviewNonce((current) => current + 1);
+    setPreviewState("loading");
+    setPreviewError("");
+  }, [analysis.canPreview, analysis.sourceForPreview, toast, t]);
+
+  useEffect(() => {
+    refreshPreviewRef.current = handleRefreshPreview;
+  }, [handleRefreshPreview]);
+
+  useEffect(() => {
+    if (!editorHostRef.current || editorViewRef.current) {
+      return undefined;
+    }
+
+    const view = new EditorView({
+      state: EditorState.create({
+        doc: source,
+        extensions: [
+          basicSetup,
+          keymap.of([
+            indentWithTab,
+            {
+              key: "Mod-Enter",
+              run: () => {
+                if (refreshPreviewRef.current) {
+                  refreshPreviewRef.current();
+                }
+                return true;
+              },
+            },
+          ]),
+          codeFolding(),
+          plantUmlHighlightPlugin,
+          PLANTUML_EDITOR_CODEMIRROR_THEME,
+          EditorView.contentAttributes.of({
+            "aria-label": language === "en" ? "PlantUML editor" : "PlantUML 编辑器",
+            spellcheck: "false",
+            autocorrect: "off",
+            autocapitalize: "off",
+          }),
+          EditorView.updateListener.of((update) => {
+            if (!update.docChanged && !update.selectionSet) {
+              return;
+            }
+
+            const nextValue = update.state.doc.toString();
+            const selection = update.state.selection.main;
+
+            if (update.docChanged) {
+              setSource(nextValue);
+            }
+
+            editorSelectionRef.current = {
+              start: selection.from,
+              end: selection.to,
+            };
+          }),
+        ],
+      }),
+      parent: editorHostRef.current,
+    });
+
+    editorViewRef.current = view;
+
+    return () => {
+      view.destroy();
+      editorViewRef.current = null;
+    };
+  }, [language]);
+
+  useEffect(() => {
+    const fallbackTemplateId = templateMap.has(templateId) ? templateId : defaultTemplateId;
+    if (fallbackTemplateId !== templateId) {
+      setTemplateId(fallbackTemplateId);
+    }
+
+    const nextTemplateSource = templateMap.get(fallbackTemplateId)?.source ?? "";
+    const currentDoc = editorViewRef.current ? editorViewRef.current.state.doc.toString() : source;
+    if (currentDoc === templateSourceRef.current) {
+      replaceDocument(nextTemplateSource);
+    }
+    templateSourceRef.current = nextTemplateSource;
+  }, [defaultTemplateId, templateId, templateMap]);
 
   useEffect(() => {
     if (!analysis.canPreview) {
@@ -1620,7 +1888,7 @@ function PlantUmlWorkspace({ language }) {
     }
 
     setTemplateId(nextTemplateId);
-    setSource(nextTemplate.source);
+    replaceDocument(nextTemplate.source);
     templateSourceRef.current = nextTemplate.source;
     setPreviewError("");
   }
@@ -1630,13 +1898,13 @@ function PlantUmlWorkspace({ language }) {
       return;
     }
 
-    setSource(activeTemplate.source);
+    replaceDocument(activeTemplate.source);
     templateSourceRef.current = activeTemplate.source;
     toast(t("已恢复当前模板", "Current template restored"), "success");
   }
 
   function handleClear() {
-    setSource("");
+    replaceDocument("");
     setRenderSource("");
     setPreviewState("idle");
     setPreviewError("");
@@ -1668,13 +1936,6 @@ function PlantUmlWorkspace({ language }) {
     window.open(previewUrl, "_blank", "noopener,noreferrer");
   }
 
-  function handleEditorKeyDown(event) {
-    if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
-      event.preventDefault();
-      handleRefreshPreview();
-    }
-  }
-
   function handleFormatChange(nextFormat) {
     const normalizedFormat = normalizePlantUmlOutputFormat(nextFormat);
     if (normalizedFormat === outputFormat) {
@@ -1688,17 +1949,7 @@ function PlantUmlWorkspace({ language }) {
     }
   }
 
-  function handleRefreshPreview() {
-    if (!analysis.canPreview) {
-      toast(t("请先修复语法问题", "Fix syntax issues first"), "error");
-      return;
-    }
 
-    setRenderSource(analysis.sourceForPreview);
-    setPreviewNonce((current) => current + 1);
-    setPreviewState("loading");
-    setPreviewError("");
-  }
 
   return (
     <Card className="card--plantuml-tool">
@@ -1809,18 +2060,7 @@ function PlantUmlWorkspace({ language }) {
               <span className="plantuml-tool__panel-meta">{t(`${stats.lines} 行`, `${stats.lines} lines`)}</span>
             </div>
 
-            <Textarea
-              mono
-              size="lg"
-              className="plantuml-tool__editor"
-              value={source}
-              onChange={(event) => setSource(event.target.value)}
-              onKeyDown={handleEditorKeyDown}
-              placeholder={t(
-                "输入 @startuml ... @enduml 图块源码",
-                "Enter a @startuml ... @enduml diagram block",
-              )}
-            />
+            <div className="plantuml-tool__editor-container" ref={editorHostRef} />
 
             <div className="plantuml-tool__panel-bottom">
               <div className="plantuml-tool__status">

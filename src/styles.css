@@ -2714,6 +2714,14 @@ img {
   font-size: 0.875rem;
   line-height: 1.6;
 }
+.plantuml-tool__editor-container {
+  flex: 1;
+  min-height: 488px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #101828;
+}
 
 .plantuml-tool__editor.textarea {
   flex: 1;
