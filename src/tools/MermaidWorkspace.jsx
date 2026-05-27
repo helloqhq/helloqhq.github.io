@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ChevronDown,
   Copy,
@@ -16,6 +16,12 @@ import {
   downloadTextFile,
   textStats,
 } from "../lib/tool-utils";
+import { indentWithTab } from "@codemirror/commands";
+import { codeFolding } from "@codemirror/language";
+import { EditorSelection, EditorState, RangeSetBuilder } from "@codemirror/state";
+import { EditorView, ViewPlugin, Decoration, keymap } from "@codemirror/view";
+import { basicSetup } from "codemirror";
+
 
 const MERMAID_TEMPLATES = {
   flowchart: {
@@ -255,6 +261,151 @@ function svgMarkupToPng(svgMarkup, scale = 2) {
   });
 }
 
+const MERMAID_TOKEN_DECORATIONS = {
+  comment: Decoration.mark({ class: "cm-mermaid-comment" }),
+  string: Decoration.mark({ class: "cm-mermaid-string" }),
+  keyword: Decoration.mark({ class: "cm-mermaid-keyword" }),
+  meta: Decoration.mark({ class: "cm-mermaid-meta" }),
+  arrow: Decoration.mark({ class: "cm-mermaid-arrow" }),
+  type: Decoration.mark({ class: "cm-mermaid-type" }),
+};
+
+const MERMAID_HIGHLIGHT_RULES = [
+  // 1. 注释: %% ...
+  { type: "comment", regex: /%%.*$/gm },
+  // 2. 双引号字符串: "[^"]*"
+  { type: "string", regex: /"[^"\\]*(?:\\.[^"\\]*)*"/g },
+  // 3. 头部定义（图表类型）
+  { type: "meta", regex: /\b(flowchart|graph|sequenceDiagram|classDiagram|stateDiagram-v2|stateDiagram|erDiagram|gantt|pie|gitGraph|journey|mindmap|timeline)\b/g },
+  // 4. 方向关键字: TD, BU, LR, RL, TB, BT
+  { type: "type", regex: /\b(TD|BU|LR|RL|TB|BT)\b/g },
+  // 5. 常用结构关键字
+  { type: "keyword", regex: /\b(actor|participant|as|box|end|loop|alt|else|opt|par|rect|critical|note|over|left|right|of|class|subgraph|direction|style|linkStyle|classDef|click)\b/g },
+  // 6. 连线和箭头
+  { type: "arrow", regex: /(?:--+>|---+|--+x|--+\)|-\.->|==+>|->>|-->>|->|-[.#\\]+>|<[.#\\]+-|-[.#\\]+-)/g },
+];
+
+function buildMermaidDecorations(state) {
+  const builder = new RangeSetBuilder();
+  const text = state.doc.toString();
+  const matches = [];
+
+  for (const rule of MERMAID_HIGHLIGHT_RULES) {
+    rule.regex.lastIndex = 0;
+    let match;
+    while ((match = rule.regex.exec(text)) !== null) {
+      const from = match.index;
+      const to = from + match[0].length;
+      if (to > from) {
+        matches.push({ from, to, type: rule.type });
+      }
+    }
+  }
+
+  matches.sort((a, b) => a.from - b.from || b.to - a.to);
+
+  let lastTo = 0;
+  for (const match of matches) {
+    if (match.from >= lastTo) {
+      builder.add(match.from, match.to, MERMAID_TOKEN_DECORATIONS[match.type]);
+      lastTo = match.to;
+    }
+  }
+
+  return builder.finish();
+}
+
+const mermaidHighlightPlugin = ViewPlugin.fromClass(
+  class {
+    constructor(view) {
+      this.decorations = buildMermaidDecorations(view.state);
+    }
+    update(update) {
+      if (update.docChanged || update.viewportChanged) {
+        this.decorations = buildMermaidDecorations(update.state);
+      }
+    }
+  },
+  {
+    decorations: (v) => v.decorations,
+  }
+);
+
+const MERMAID_EDITOR_CODEMIRROR_THEME = EditorView.theme({
+  "&": {
+    height: "100%",
+    fontSize: "0.875rem",
+    backgroundColor: "#101828",
+    color: "#d5f5e1",
+  },
+  ".cm-scroller": {
+    minHeight: "480px",
+    overflow: "auto",
+    fontFamily: "var(--font-mono)",
+    lineHeight: "1.625",
+  },
+  ".cm-content": {
+    minHeight: "480px",
+    padding: "16px",
+    caretColor: "#d5f5e1",
+  },
+  ".cm-focused": {
+    outline: "none",
+  },
+  "&.cm-focused": {
+    boxShadow: "inset 0 0 0 1px rgba(37, 99, 235, 0.28)",
+  },
+  ".cm-gutters": {
+    minWidth: "48px",
+    padding: "0",
+    borderRight: "1px solid rgba(255, 255, 255, 0.08)",
+    backgroundColor: "#0d131f",
+    color: "#4e5a70",
+  },
+  ".cm-lineNumbers .cm-gutterElement": {
+    padding: "0 8px",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "flex-end",
+  },
+  ".cm-activeLine": {
+    backgroundColor: "rgba(255, 255, 255, 0.03)",
+  },
+  ".cm-activeLineGutter": {
+    backgroundColor: "rgba(255, 255, 255, 0.06)",
+    color: "#d5f5e1",
+  },
+  ".cm-cursor, .cm-dropCursor": {
+    borderLeftColor: "#d5f5e1",
+  },
+  ".cm-selectionBackground": {
+    backgroundColor: "rgba(37, 99, 235, 0.3)",
+  },
+  ".cm-mermaid-comment": {
+    color: "#6b7280",
+    fontStyle: "italic",
+  },
+  ".cm-mermaid-string": {
+    color: "#34d399",
+  },
+  ".cm-mermaid-keyword": {
+    color: "#a78bfa",
+    fontWeight: "bold",
+  },
+  ".cm-mermaid-meta": {
+    color: "#f87171",
+    fontWeight: "bold",
+  },
+  ".cm-mermaid-arrow": {
+    color: "#60a5fa",
+    fontWeight: "bold",
+  },
+  ".cm-mermaid-type": {
+    color: "#2dd4bf",
+    fontWeight: "600",
+  },
+});
+
 export function MermaidWorkspace({ language, title }) {
   const toast = useToast();
   const t = (zh, en) => (language === "en" ? en : zh);
@@ -278,6 +429,40 @@ export function MermaidWorkspace({ language, title }) {
   );
   const lastRenderRequestRef = useRef(0);
 
+  const editorHostRef = useRef(null);
+  const editorViewRef = useRef(null);
+  const editorSelectionRef = useRef({ start: 0, end: 0 });
+
+  function replaceDocument(
+    nextValue,
+    { selectionStart = 0, selectionEnd = selectionStart, focus = true } = {},
+  ) {
+    const safeSelectionStart = Math.max(0, Math.min(selectionStart, nextValue.length));
+    const safeSelectionEnd = Math.max(0, Math.min(selectionEnd, nextValue.length));
+    const view = editorViewRef.current;
+
+    if (view) {
+      view.dispatch({
+        changes: { from: 0, to: view.state.doc.length, insert: nextValue },
+        selection: EditorSelection.range(safeSelectionStart, safeSelectionEnd),
+        effects: EditorView.scrollIntoView(safeSelectionStart, { y: "center" }),
+      });
+
+      if (focus) {
+        view.focus();
+        if (typeof window !== "undefined") {
+          window.requestAnimationFrame(() => {
+            if (editorViewRef.current === view) {
+              view.focus();
+            }
+          });
+        }
+      }
+    } else {
+      setSource(nextValue);
+    }
+  }
+
   useEffect(() => {
     const fallbackTemplateId = templateMap.has(templateId)
       ? templateId
@@ -288,7 +473,10 @@ export function MermaidWorkspace({ language, title }) {
     }
 
     const nextTemplateSource = templateMap.get(fallbackTemplateId)?.source ?? "";
-    setSource((current) => (current === activeTemplateSourceRef.current ? nextTemplateSource : current));
+    const currentDoc = editorViewRef.current ? editorViewRef.current.state.doc.toString() : source;
+    if (currentDoc === activeTemplateSourceRef.current) {
+      replaceDocument(nextTemplateSource);
+    }
     activeTemplateSourceRef.current = nextTemplateSource;
   }, [templateId, templateMap]);
 
@@ -306,8 +494,9 @@ export function MermaidWorkspace({ language, title }) {
             ? t("已同步", "Synced")
             : t("未渲染", "Not rendered");
 
-  async function renderDiagram(nextSource = source) {
-    const normalizedSource = String(nextSource ?? "").trim();
+  async function renderDiagram(nextSource) {
+    const currentDoc = editorViewRef.current ? editorViewRef.current.state.doc.toString() : source;
+    const normalizedSource = String(nextSource ?? currentDoc).trim();
 
     if (!normalizedSource) {
       setPreviewState("idle");
@@ -332,7 +521,7 @@ export function MermaidWorkspace({ language, title }) {
       }
 
       setRenderedSvg(normalizeMermaidSvg(svg));
-      setRenderedSource(nextSource);
+      setRenderedSource(nextSource ?? currentDoc);
       setPreviewState("ready");
     } catch (error) {
       if (lastRenderRequestRef.current !== requestId) {
@@ -343,6 +532,72 @@ export function MermaidWorkspace({ language, title }) {
       setPreviewError(extractMermaidErrorMessage(error, language));
     }
   }
+
+  const renderDiagramRef = useRef(null);
+  useEffect(() => {
+    renderDiagramRef.current = renderDiagram;
+  }, [renderDiagram]);
+
+  useEffect(() => {
+    if (!editorHostRef.current || editorViewRef.current) {
+      return undefined;
+    }
+
+    const view = new EditorView({
+      state: EditorState.create({
+        doc: source,
+        extensions: [
+          basicSetup,
+          keymap.of([
+            indentWithTab,
+            {
+              key: "Mod-Enter",
+              run: () => {
+                if (renderDiagramRef.current) {
+                  void renderDiagramRef.current();
+                }
+                return true;
+              },
+            },
+          ]),
+          codeFolding(),
+          mermaidHighlightPlugin,
+          MERMAID_EDITOR_CODEMIRROR_THEME,
+          EditorView.contentAttributes.of({
+            "aria-label": language === "en" ? "Mermaid editor" : "Mermaid 编辑器",
+            spellcheck: "false",
+            autocorrect: "off",
+            autocapitalize: "off",
+          }),
+          EditorView.updateListener.of((update) => {
+            if (!update.docChanged && !update.selectionSet) {
+              return;
+            }
+
+            const nextValue = update.state.doc.toString();
+            const selection = update.state.selection.main;
+
+            if (update.docChanged) {
+              setSource(nextValue);
+            }
+
+            editorSelectionRef.current = {
+              start: selection.from,
+              end: selection.to,
+            };
+          }),
+        ],
+      }),
+      parent: editorHostRef.current,
+    });
+
+    editorViewRef.current = view;
+
+    return () => {
+      view.destroy();
+      editorViewRef.current = null;
+    };
+  }, [language]);
 
   useEffect(() => {
     if (!source.trim()) {
@@ -368,15 +623,8 @@ export function MermaidWorkspace({ language, title }) {
     }
 
     setTemplateId(nextTemplateId);
-    setSource(nextTemplate.source);
+    replaceDocument(nextTemplate.source);
     activeTemplateSourceRef.current = nextTemplate.source;
-  }
-
-  function handleEditorKeyDown(event) {
-    if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
-      event.preventDefault();
-      void renderDiagram();
-    }
   }
 
   function handleCopySource() {
@@ -420,7 +668,7 @@ export function MermaidWorkspace({ language, title }) {
   }
 
   function handleClear() {
-    setSource("");
+    replaceDocument("");
     setRenderedSource("");
     setRenderedSvg("");
     setPreviewState("idle");
@@ -537,14 +785,7 @@ export function MermaidWorkspace({ language, title }) {
             <span className="mermaid-tool__panel-label">{t("Mermaid Code", "Mermaid Code")}</span>
             <span className="mermaid-tool__panel-meta">{t(`${stats.lines} 行`, `${stats.lines} lines`)}</span>
           </div>
-          <textarea
-            className="mermaid-tool__editor"
-            value={source}
-            onChange={(event) => setSource(event.target.value)}
-            onKeyDown={handleEditorKeyDown}
-            spellCheck="false"
-            placeholder={t("在这里输入 Mermaid 代码...", "Enter Mermaid code here...")}
-          />
+          <div ref={editorHostRef} className="mermaid-tool__editor-host" />
         </article>
 
         <article className="mermaid-tool__panel">

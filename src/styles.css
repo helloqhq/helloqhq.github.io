@@ -3210,6 +3210,15 @@ img {
   color: #dc2626;
 }
 
+.mermaid-tool__editor-host {
+  flex: 1;
+  min-height: 480px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #101828;
+}
+
 .mermaid-tool__editor {
   flex: 1;
   min-height: 480px;
@@ -3562,6 +3571,7 @@ img {
     min-height: auto;
   }
 
+  .mermaid-tool__editor-host,
   .mermaid-tool__editor,
   .mermaid-tool__preview-stage {
     min-height: 360px;
