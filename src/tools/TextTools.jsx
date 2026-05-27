@@ -60,10 +60,12 @@ import {
   textToAscii,
 } from "../lib/tool-utils";
 import { indentWithTab } from "@codemirror/commands";
-import { codeFolding } from "@codemirror/language";
+import { codeFolding, HighlightStyle, syntaxHighlighting } from "@codemirror/language";
 import { EditorSelection, EditorState, RangeSetBuilder } from "@codemirror/state";
 import { EditorView, ViewPlugin, Decoration, keymap } from "@codemirror/view";
 import { basicSetup } from "codemirror";
+import { markdown as markdownLang } from "@codemirror/lang-markdown";
+import { tags } from "@lezer/highlight";
 import { MermaidWorkspace } from "./MermaidWorkspace";
 
 const MARKDOWN_SAMPLES = {
@@ -116,6 +118,93 @@ function hello() {
 
 [Link example](https://utool.top/)`,
 };
+
+// ─── Markdown 编辑器 CodeMirror 高亮主题 ───────────────────────────────────
+
+const MARKDOWN_EDITOR_HIGHLIGHT_STYLE = HighlightStyle.define([
+  // 标题
+  { tag: tags.heading1, color: "#f87171", fontWeight: "700", fontSize: "1.08em" },
+  { tag: tags.heading2, color: "#fb923c", fontWeight: "700" },
+  { tag: tags.heading3, color: "#fbbf24", fontWeight: "700" },
+  { tag: tags.heading4, color: "#facc15", fontWeight: "600" },
+  { tag: tags.heading5, color: "#a3e635", fontWeight: "600" },
+  { tag: tags.heading6, color: "#4ade80", fontWeight: "600" },
+  // 强调
+  { tag: tags.strong, color: "#f0f4ff", fontWeight: "700" },
+  { tag: tags.emphasis, color: "#a78bfa", fontStyle: "italic" },
+  { tag: tags.strikethrough, color: "#6b7280", textDecoration: "line-through" },
+  // 代码
+  { tag: tags.monospace, color: "#34d399", fontFamily: "var(--font-mono)", fontSize: "0.9em" },
+  // 链接
+  { tag: tags.link, color: "#93c5fd" },
+  { tag: tags.url, color: "#60a5fa" },
+  // 列表 & 引用
+  { tag: tags.list, color: "#c4b5fd" },
+  { tag: tags.quote, color: "#9ca3af", fontStyle: "italic" },
+  // 分隔线 & meta
+  { tag: tags.contentSeparator, color: "#4b5563" },
+  { tag: tags.meta, color: "#6b7280" },
+  { tag: tags.processingInstruction, color: "#6b7280" },
+  // 属性 & 其他
+  { tag: tags.labelName, color: "#60a5fa" },
+  { tag: tags.invalid, color: "#f87171" },
+]);
+
+const MARKDOWN_EDITOR_CODEMIRROR_THEME = EditorView.theme({
+  "&": {
+    height: "100%",
+    fontSize: "0.875rem",
+    backgroundColor: "#101828",
+    color: "#d1d5db",
+  },
+  ".cm-scroller": {
+    minHeight: "360px",
+    overflow: "auto",
+    fontFamily: "var(--font-mono)",
+    lineHeight: "1.7",
+  },
+  ".cm-content": {
+    minHeight: "360px",
+    padding: "16px 20px",
+    caretColor: "#e5f7ee",
+  },
+  ".cm-focused": {
+    outline: "none",
+  },
+  "&.cm-focused": {
+    boxShadow: "inset 0 0 0 1px rgba(43, 127, 255, 0.28)",
+  },
+  ".cm-gutters": {
+    minWidth: "44px",
+    padding: "0",
+    borderRight: "1px solid rgba(255,255,255,0.07)",
+    backgroundColor: "#0d131f",
+    color: "#4e5a70",
+  },
+  ".cm-lineNumbers .cm-gutterElement": {
+    padding: "0 8px",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "flex-end",
+  },
+  ".cm-activeLine": {
+    backgroundColor: "rgba(255,255,255,0.03)",
+  },
+  ".cm-activeLineGutter": {
+    backgroundColor: "rgba(255,255,255,0.06)",
+    color: "#d1d5db",
+  },
+  ".cm-cursor, .cm-dropCursor": {
+    borderLeftColor: "#e5f7ee",
+  },
+  ".cm-selectionBackground": {
+    backgroundColor: "rgba(37,99,235,0.28)",
+  },
+  ".cm-matchingBracket": {
+    backgroundColor: "rgba(196,181,253,0.15)",
+    outline: "1px solid rgba(196,181,253,0.4)",
+  },
+});
 
 const PLANTUML_TEMPLATE_LIBRARY = {
   sequence: {
@@ -2194,18 +2283,66 @@ export function TextTools({ tool, language }) {
   const [wordPdfLoaded, setWordPdfLoaded] = useState(false);
   const [wordPdfDragging, setWordPdfDragging] = useState(false);
   const markdownSeedRef = useRef(initialMarkdown);
-  const markdownEditorRef = useRef(null);
+  const markdownEditorHostRef = useRef(null);
+  const markdownCmViewRef = useRef(null);
   const wordPdfInputRef = useRef(null);
 
   useEffect(() => {
     const nextSample = MARKDOWN_SAMPLES[language] ?? MARKDOWN_SAMPLES.zh;
-    setMarkdown((current) => (current === markdownSeedRef.current ? nextSample : current));
+    if (markdown === markdownSeedRef.current) {
+      replaceMarkdownDocument(nextSample);
+    }
     markdownSeedRef.current = nextSample;
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [language]);
 
   const stats = useMemo(() => textStats(input), [input]);
   const previewHtml = useMemo(() => parseMarkdown(markdown), [markdown]);
   const wordPdfStats = useMemo(() => textStats(wordPdfText), [wordPdfText]);
+
+  // ─── CodeMirror 初始化（Markdown 编辑器）─────────────────────────────────
+  useEffect(() => {
+    if (!markdownEditorHostRef.current || markdownCmViewRef.current) {
+      return undefined;
+    }
+
+    const view = new EditorView({
+      state: EditorState.create({
+        doc: markdownSeedRef.current,
+        extensions: [
+          basicSetup,
+          keymap.of([indentWithTab]),
+          markdownLang(),
+          syntaxHighlighting(MARKDOWN_EDITOR_HIGHLIGHT_STYLE),
+          MARKDOWN_EDITOR_CODEMIRROR_THEME,
+          EditorView.contentAttributes.of({
+            "aria-label": language === "en" ? "Markdown editor" : "Markdown 编辑器",
+            spellcheck: "true",
+            autocorrect: "off",
+            autocapitalize: "off",
+          }),
+          EditorView.updateListener.of((update) => {
+            if (!update.docChanged) {
+              return;
+            }
+            const nextValue = update.state.doc.toString();
+            markdownSeedRef.current = nextValue;
+            setMarkdown(nextValue);
+          }),
+        ],
+      }),
+      parent: markdownEditorHostRef.current,
+    });
+
+    markdownCmViewRef.current = view;
+
+    return () => {
+      view.destroy();
+      markdownCmViewRef.current = null;
+    };
+  // 语言切换或模式切换时重建/同步编辑器实例
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [language, markdownMode]);
 
   const markdownModes = [
     { id: "edit", label: t("编辑", "Edit") },
@@ -2215,32 +2352,58 @@ export function TextTools({ tool, language }) {
 
   const focusMarkdownEditor = (selectionStart, selectionEnd) => {
     window.requestAnimationFrame(() => {
-      const textarea = markdownEditorRef.current;
-      if (!textarea) {
+      const view = markdownCmViewRef.current;
+      if (!view) {
         return;
       }
-
-      textarea.focus();
-      textarea.setSelectionRange(selectionStart, selectionEnd);
+      const docLength = view.state.doc.length;
+      const safeStart = Math.max(0, Math.min(selectionStart, docLength));
+      const safeEnd = Math.max(0, Math.min(selectionEnd, docLength));
+      view.dispatch({
+        selection: EditorSelection.range(safeStart, safeEnd),
+        effects: EditorView.scrollIntoView(safeStart, { y: "nearest" }),
+      });
+      view.focus();
     });
   };
 
-  const updateMarkdownSelection = (transformer) => {
-    const textarea = markdownEditorRef.current;
-    if (!textarea) {
-      return;
+  function replaceMarkdownDocument(nextValue, selectionStart = 0, selectionEnd = 0) {
+    markdownSeedRef.current = nextValue;
+    const view = markdownCmViewRef.current;
+    if (view) {
+      const docLength = view.state.doc.length;
+      view.dispatch({
+        changes: { from: 0, to: docLength, insert: nextValue },
+        selection: EditorSelection.range(
+          Math.min(selectionStart, nextValue.length),
+          Math.min(selectionEnd, nextValue.length),
+        ),
+      });
+      view.focus();
     }
+    setMarkdown(nextValue);
+  }
 
-    const start = textarea.selectionStart ?? markdown.length;
-    const end = textarea.selectionEnd ?? markdown.length;
-    const result = transformer(markdown, start, end);
+  const updateMarkdownSelection = (transformer) => {
+    const view = markdownCmViewRef.current;
+    const currentValue = view ? view.state.doc.toString() : markdown;
+    const sel = view ? view.state.selection.main : { from: currentValue.length, to: currentValue.length };
+    const start = sel.from;
+    const end = sel.to;
+    const result = transformer(currentValue, start, end);
 
     if (!result) {
       return;
     }
 
+    if (view) {
+      view.dispatch({
+        changes: { from: 0, to: view.state.doc.length, insert: result.value },
+        selection: EditorSelection.range(result.selectionStart, result.selectionEnd),
+      });
+      view.focus();
+    }
     setMarkdown(result.value);
-    focusMarkdownEditor(result.selectionStart, result.selectionEnd);
   };
 
   const wrapMarkdownSelection = (before, after, placeholder) => {
@@ -2518,14 +2681,13 @@ export function TextTools({ tool, language }) {
   function restoreMarkdownSample() {
     const sample = MARKDOWN_SAMPLES[language] ?? MARKDOWN_SAMPLES.zh;
     markdownSeedRef.current = sample;
-    setMarkdown(sample);
+    replaceMarkdownDocument(sample);
     toast(t("已恢复示例内容", "Example restored"), "success");
   }
 
   function clearMarkdownEditor() {
-    setMarkdown("");
+    replaceMarkdownDocument("");
     toast(t("已清空 Markdown", "Markdown cleared"), "success");
-    focusMarkdownEditor(0, 0);
   }
 
   function resetWordPdfState() {
@@ -2906,14 +3068,10 @@ export function TextTools({ tool, language }) {
                     );
                   })}
                 </div>
-                <Textarea
-                  ref={markdownEditorRef}
-                  className="markdown-tool__textarea"
-                  mono
-                  size="lg"
-                  value={markdown}
-                  placeholder={t("输入 Markdown 文本...", "Enter Markdown text...")}
-                  onChange={(event) => setMarkdown(event.target.value)}
+                <div
+                  ref={markdownEditorHostRef}
+                  className="markdown-tool__cm-host"
+                  aria-label={t("Markdown 编辑器", "Markdown editor")}
                 />
               </div>
             ) : null}
