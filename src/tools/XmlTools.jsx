@@ -1,5 +1,15 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Copy, Trash2 } from "lucide-react";
+import { indentWithTab } from "@codemirror/commands";
+import {
+  codeFolding,
+  foldEffect,
+  foldedRanges,
+  unfoldEffect,
+} from "@codemirror/language";
+import { EditorSelection, EditorState, RangeSetBuilder } from "@codemirror/state";
+import { EditorView, GutterMarker, ViewPlugin, gutter, keymap } from "@codemirror/view";
+import { basicSetup } from "codemirror";
 import {
   Button,
   Card,
@@ -61,32 +71,260 @@ function getLineColumnFromOffset(input, offset) {
   return { line, column };
 }
 
-function getLineStartOffset(input, targetLine) {
-  const safeLine = Math.max(1, Number(targetLine) || 1);
-  if (safeLine === 1) {
-    return 0;
-  }
+const XML_TAG_REGEX = /<(\/)?([A-Za-z0-9_\-.:]+)(?:\s+[^>]*?)?(\/)?>|<!--[\s\S]*?-->|<!\[CDATA\[[\s\S]*?\]\]>|<\?xml[\s\S]*?\?>/g;
 
-  let line = 1;
-  for (let index = 0; index < input.length; index += 1) {
-    if (input[index] === "\n") {
-      line += 1;
-      if (line === safeLine) {
-        return index + 1;
+function getXmlEditorFoldRange(state, lineStart) {
+  const line = state.doc.lineAt(lineStart);
+  const text = line.text;
+
+  const lineStack = [];
+  let match;
+  XML_TAG_REGEX.lastIndex = 0;
+
+  while ((match = XML_TAG_REGEX.exec(text)) !== null) {
+    const isCommentOrCdataOrDecl = match[0].startsWith("<!--") || match[0].startsWith("<![CDATA[") || match[0].startsWith("<?xml");
+    if (isCommentOrCdataOrDecl) {
+      continue;
+    }
+
+    const isEnd = !!match[1];
+    const tagName = match[2];
+    const isSelfClosing = !!match[3];
+
+    if (isSelfClosing) {
+      continue;
+    }
+
+    if (!isEnd) {
+      lineStack.push({
+        name: tagName,
+        start: match.index,
+        end: match.index + match[0].length,
+      });
+    } else {
+      if (lineStack.length > 0 && lineStack[lineStack.length - 1].name === tagName) {
+        lineStack.pop();
       }
     }
   }
 
-  return input.length;
+  if (lineStack.length === 0) {
+    return null;
+  }
+
+  const targetTag = lineStack[0];
+  const openOffset = line.from + targetTag.end;
+  const targetTagName = targetTag.name;
+
+  const docText = state.doc.toString();
+  const stack = [targetTagName];
+  XML_TAG_REGEX.lastIndex = openOffset;
+
+  while ((match = XML_TAG_REGEX.exec(docText)) !== null) {
+    const isCommentOrCdataOrDecl = match[0].startsWith("<!--") || match[0].startsWith("<![CDATA[") || match[0].startsWith("<?xml");
+    if (isCommentOrCdataOrDecl) {
+      continue;
+    }
+
+    const isEnd = !!match[1];
+    const tagName = match[2];
+    const isSelfClosing = !!match[3];
+
+    if (isSelfClosing) {
+      continue;
+    }
+
+    if (!isEnd) {
+      stack.push(tagName);
+    } else {
+      if (stack.length > 0 && stack[stack.length - 1] === tagName) {
+        stack.pop();
+        if (stack.length === 0) {
+          const closeOffset = match.index;
+          return openOffset < closeOffset
+            ? { from: openOffset, to: closeOffset }
+            : null;
+        }
+      }
+    }
+  }
+
+  return null;
 }
+
+function getXmlEditorFoldedRange(state, lineStart) {
+  const line = state.doc.lineAt(lineStart);
+  let match = null;
+  foldedRanges(state).between(line.from, line.to, (from, to) => {
+    if (!match) {
+      match = { from, to };
+    }
+  });
+  return match;
+}
+
+class XmlEditorFoldMarker extends GutterMarker {
+  constructor(open) {
+    super();
+    this.open = open;
+  }
+
+  eq(other) {
+    return this.open === other.open;
+  }
+
+  toDOM() {
+    const span = document.createElement("span");
+    span.textContent = this.open ? "⌄" : "›";
+    return span;
+  }
+}
+
+const XML_EDITOR_OPEN_FOLD_MARKER = new XmlEditorFoldMarker(true);
+const XML_EDITOR_CLOSED_FOLD_MARKER = new XmlEditorFoldMarker(false);
+
+const XML_EDITOR_FOLD_GUTTER_PLUGIN = ViewPlugin.fromClass(
+  class {
+    constructor(view) {
+      this.markers = this.buildMarkers(view);
+    }
+
+    update(update) {
+      if (
+        update.docChanged ||
+        update.viewportChanged ||
+        update.startState !== update.state
+      ) {
+        this.markers = this.buildMarkers(update.view);
+      }
+    }
+
+    buildMarkers(view) {
+      const builder = new RangeSetBuilder();
+
+      for (const block of view.viewportLineBlocks) {
+        const line = view.state.doc.lineAt(block.from);
+        const folded = getXmlEditorFoldedRange(view.state, line.from);
+        const foldable = getXmlEditorFoldRange(view.state, line.from);
+        const marker = folded
+          ? XML_EDITOR_CLOSED_FOLD_MARKER
+          : foldable
+            ? XML_EDITOR_OPEN_FOLD_MARKER
+            : null;
+
+        if (marker) {
+          builder.add(line.from, line.from, marker);
+        }
+      }
+
+      return builder.finish();
+    }
+  },
+);
+
+const XML_EDITOR_FOLD_GUTTER = [
+  XML_EDITOR_FOLD_GUTTER_PLUGIN,
+  gutter({
+    class: "cm-foldGutter",
+    markers(view) {
+      return view.plugin(XML_EDITOR_FOLD_GUTTER_PLUGIN)?.markers;
+    },
+    initialSpacer() {
+      return XML_EDITOR_CLOSED_FOLD_MARKER;
+    },
+    domEventHandlers: {
+      click: (view, line) => {
+        const folded = getXmlEditorFoldedRange(view.state, line.from);
+        if (folded) {
+          view.dispatch({ effects: unfoldEffect.of(folded) });
+          return true;
+        }
+
+        const range = getXmlEditorFoldRange(view.state, line.from);
+        if (range) {
+          view.dispatch({ effects: foldEffect.of(range) });
+          return true;
+        }
+
+        return false;
+      },
+    },
+  }),
+];
+
+const XML_EDITOR_CODEMIRROR_SETUP = [...basicSetup.slice(0, 4), ...basicSetup.slice(5)];
+
+const XML_EDITOR_CODEMIRROR_THEME = EditorView.theme({
+  "&": {
+    height: "100%",
+    fontSize: "0.875rem",
+    backgroundColor: "transparent",
+  },
+  ".cm-scroller": {
+    minHeight: "520px",
+    overflow: "auto",
+    fontFamily: "var(--font-mono)",
+    lineHeight: "1.6",
+  },
+  ".cm-content": {
+    minHeight: "520px",
+    padding: "12px 14px",
+    caretColor: "var(--text)",
+  },
+  ".cm-line": {
+    padding: "0",
+  },
+  ".cm-focused": {
+    outline: "none",
+  },
+  ".cm-gutters": {
+    minWidth: "74px",
+    padding: "0",
+    borderRight: "1px solid rgba(0, 0, 0, 0.08)",
+    backgroundColor: "#eef0f3",
+    color: "#99a1af",
+  },
+  ".cm-lineNumbers .cm-gutterElement": {
+    minWidth: "44px",
+    padding: "0 12px",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "flex-end",
+  },
+  ".cm-foldGutter .cm-gutterElement": {
+    minWidth: "18px",
+    padding: "0",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  ".cm-activeLineGutter": {
+    backgroundColor: "rgba(37, 99, 235, 0.12)",
+    color: "#1447e6",
+  },
+  ".cm-foldPlaceholder": {
+    border: "1px solid #dbeafe",
+    borderRadius: "999px",
+    padding: "0 8px",
+    backgroundColor: "#ffffff",
+    color: "#1447e6",
+    fontFamily: "var(--font-sans)",
+  },
+  ".cm-cursor, .cm-dropCursor": {
+    borderLeftColor: "var(--text)",
+  },
+  ".cm-selectionBackground": {
+    backgroundColor: "rgba(37, 99, 235, 0.15)",
+  },
+});
 
 function XmlEditorWorkspace({ tool, language }) {
   const toast = useToast();
   const t = (zh, en) => (language === "en" ? en : zh);
   const fileInputRef = useRef(null);
-  const gutterRef = useRef(null);
-  const textareaRef = useRef(null);
-  const pendingEditorStateRef = useRef(null);
+  const editorHostRef = useRef(null);
+  const editorViewRef = useRef(null);
+  const editorSelectionRef = useRef({ start: 0, end: 0 });
   const initialDraftRef = useRef(getStoredXmlEditorDraft());
   const [input, setInput] = useState(() => initialDraftRef.current ?? XML_EDITOR_SAMPLE);
   const [analysis, setAnalysis] = useState(() =>
@@ -97,57 +335,74 @@ function XmlEditorWorkspace({ tool, language }) {
   const [pathQuery, setPathQuery] = useState("");
   const [selectedPath, setSelectedPath] = useState("/toolbox");
   const [cursorMeta, setCursorMeta] = useState({ start: 0, end: 0, line: 1, column: 1 });
-  const [editorMetrics, setEditorMetrics] = useState({
-    lineHeight: 26,
-    paddingTop: 12,
-    scrollTop: 0,
-  });
 
-  useLayoutEffect(() => {
-    const pending = pendingEditorStateRef.current;
-    const textarea = textareaRef.current;
-
-    if (!textarea) {
-      return;
+  useEffect(() => {
+    if (!editorHostRef.current || editorViewRef.current) {
+      return undefined;
     }
 
-    const styles = window.getComputedStyle(textarea);
-    const nextLineHeight = parseFloat(styles.lineHeight) || 26;
-    const nextPaddingTop = parseFloat(styles.paddingTop) || 12;
+    const view = new EditorView({
+      state: EditorState.create({
+        doc: input,
+        extensions: [
+          XML_EDITOR_CODEMIRROR_SETUP,
+          keymap.of([indentWithTab]),
+          codeFolding(),
+          XML_EDITOR_FOLD_GUTTER,
+          XML_EDITOR_CODEMIRROR_THEME,
+          EditorView.contentAttributes.of({
+            "aria-label": language === "en" ? "XML editor" : "XML 编辑器",
+            spellcheck: "false",
+            autocorrect: "off",
+            autocapitalize: "off",
+          }),
+          EditorView.updateListener.of((update) => {
+            if (!update.docChanged && !update.selectionSet) {
+              return;
+            }
 
-    setEditorMetrics((current) =>
-      current.lineHeight === nextLineHeight && current.paddingTop === nextPaddingTop
-        ? current
-        : { ...current, lineHeight: nextLineHeight, paddingTop: nextPaddingTop },
-    );
+            const nextValue = update.state.doc.toString();
+            const selection = update.state.selection.main;
 
-    if (!pending) {
-      return;
-    }
+            if (update.docChanged) {
+              setInput(nextValue);
+              setDraftEnabled(true);
+              setIsAnalyzing(true);
+            }
 
-    if (pending.focus) {
-      textarea.focus();
-    }
-
-    textarea.setSelectionRange(pending.start, pending.end);
-
-    if (typeof pending.scrollTop === "number") {
-      textarea.scrollTop = pending.scrollTop;
-    }
-
-    if (typeof pending.scrollLeft === "number") {
-      textarea.scrollLeft = pending.scrollLeft;
-    }
-
-    setCursorMeta({
-      start: pending.start,
-      end: pending.end,
-      ...getLineColumnFromOffset(input, pending.start),
+            editorSelectionRef.current = {
+              start: selection.from,
+              end: selection.to,
+            };
+            setCursorMeta({
+              start: selection.from,
+              end: selection.to,
+              ...getLineColumnFromOffset(nextValue, selection.from),
+            });
+          }),
+        ],
+      }),
+      parent: editorHostRef.current,
     });
 
-    syncEditorViewport(textarea.scrollTop);
-    pendingEditorStateRef.current = null;
-  }, [input]);
+    editorViewRef.current = view;
+
+    const selection = view.state.selection.main;
+    editorSelectionRef.current = {
+      start: selection.from,
+      end: selection.to,
+    };
+    setCursorMeta({
+      start: selection.from,
+      end: selection.to,
+      ...getLineColumnFromOffset(view.state.doc.toString(), selection.from),
+    });
+
+    return () => {
+      view.destroy();
+      editorViewRef.current = null;
+    };
+  }, [language]);
 
   useEffect(() => {
     if (!isAnalyzing) {
@@ -234,10 +489,6 @@ function XmlEditorWorkspace({ tool, language }) {
   }, [filteredNodes, pathNodes, selectedPath]);
 
   const lineCount = input ? input.split(/\r?\n/).length : 1;
-  const lineNumbers = useMemo(
-    () => Array.from({ length: Math.max(1, lineCount) }, (_, index) => index + 1),
-    [lineCount],
-  );
   const canTransform = !isAnalyzing && analysis.valid;
   const elementCount = pathNodes.filter((node) => node.type === "element").length;
   const attributeCount = pathNodes.filter((node) => node.type === "attribute").length;
@@ -267,7 +518,7 @@ function XmlEditorWorkspace({ tool, language }) {
   const statsItems = useMemo(
     () => [
       { label: t("字符", "Chars"), value: input.length },
-      { label: t("行数", "Lines"), value: input ? input.split(/\r?\n/).length : 0 },
+      { label: t("行数", "Lines"), value: lineCount },
       {
         label: t("根节点", "Root"),
         value: canTransform ? analysis.parsed.documentElement?.tagName || "--" : "--",
@@ -276,7 +527,7 @@ function XmlEditorWorkspace({ tool, language }) {
       { label: t("属性", "Attributes"), value: attributeCount },
       { label: t("状态", "Status"), value: validationLabel },
     ],
-    [analysis.parsed, attributeCount, canTransform, elementCount, input, t, validationLabel],
+    [analysis.parsed, attributeCount, canTransform, elementCount, input, t, validationLabel, lineCount],
   );
 
   function syncCursorPosition(source, start = 0, end = start) {
@@ -287,174 +538,129 @@ function XmlEditorWorkspace({ tool, language }) {
     });
   }
 
-  function buildRestoreSelection(start, end = start, focus = true) {
-    const textarea = textareaRef.current;
+  function restoreEditorFocus(view) {
+    if (!view) {
+      return;
+    }
+
+    view.focus();
+    if (typeof window !== "undefined") {
+      window.requestAnimationFrame(() => {
+        if (editorViewRef.current === view) {
+          view.focus();
+        }
+      });
+    }
+  }
+
+  function getEditorDocument() {
+    const view = editorViewRef.current;
+    return view ? view.state.doc.toString() : input;
+  }
+
+  function getEditorSelection() {
+    const view = editorViewRef.current;
+    if (view) {
+      const editorHasFocus =
+        typeof document !== "undefined" &&
+        document.activeElement?.closest(".cm-editor");
+      const selection = editorHasFocus
+        ? view.state.selection.main
+        : {
+            from: editorSelectionRef.current.start,
+            to: editorSelectionRef.current.end,
+          };
+      return {
+        start: selection.from,
+        end: selection.to,
+        doc: view.state.doc.toString(),
+      };
+    }
 
     return {
-      start,
-      end,
-      scrollTop: textarea?.scrollTop ?? 0,
-      scrollLeft: textarea?.scrollLeft ?? 0,
-      focus,
+      start: cursorMeta.start,
+      end: cursorMeta.end,
+      doc: input,
     };
   }
 
-  function updateEditorText(
+  function replaceDocument(
     nextValue,
-    { immediate = false, persist = true, restoreSelection = null } = {},
+    {
+      selectionStart = 0,
+      selectionEnd = selectionStart,
+      immediate = false,
+      focus = true,
+    } = {},
   ) {
-    setInput(nextValue);
-    if (persist) {
-      setDraftEnabled(true);
-    }
+    const safeSelectionStart = Math.max(
+      0,
+      Math.min(selectionStart, nextValue.length),
+    );
+    const safeSelectionEnd = Math.max(
+      0,
+      Math.min(selectionEnd, nextValue.length),
+    );
+    const view = editorViewRef.current;
 
-    if (restoreSelection) {
-      pendingEditorStateRef.current = restoreSelection;
+    if (view) {
+      view.dispatch({
+        changes: { from: 0, to: view.state.doc.length, insert: nextValue },
+        selection: EditorSelection.range(safeSelectionStart, safeSelectionEnd),
+        effects: EditorView.scrollIntoView(safeSelectionStart, { y: "center" }),
+      });
+
+      if (focus) {
+        restoreEditorFocus(view);
+      }
+    } else {
+      setInput(nextValue);
+      syncCursorPosition(nextValue, safeSelectionStart, safeSelectionEnd);
+      if (!immediate) {
+        setIsAnalyzing(true);
+      }
     }
 
     if (immediate) {
       setAnalysis(analyzeXmlInput(nextValue));
       setIsAnalyzing(false);
-      return;
     }
-
-    setIsAnalyzing(true);
-  }
-
-  function syncEditorViewport(scrollTop) {
-    if (gutterRef.current) {
-      gutterRef.current.scrollTop = scrollTop;
-    }
-
-    setEditorMetrics((current) =>
-      current.scrollTop === scrollTop ? current : { ...current, scrollTop },
-    );
-  }
-
-  function handleSelectionChange(event) {
-    syncCursorPosition(
-      event.target.value,
-      event.target.selectionStart ?? 0,
-      event.target.selectionEnd ?? event.target.selectionStart ?? 0,
-    );
-  }
-
-  function handleEditorScroll(event) {
-    syncEditorViewport(event.target.scrollTop);
   }
 
   function jumpToOffset(offset) {
-    const textarea = textareaRef.current;
-    if (!textarea) {
+    const view = editorViewRef.current;
+    if (!view) {
       return;
     }
 
-    const safeOffset = Math.max(0, Math.min(Number(offset) || 0, input.length));
-    const { line } = getLineColumnFromOffset(input, safeOffset);
-    const lineHeight = parseFloat(window.getComputedStyle(textarea).lineHeight) || 24;
-    const targetScrollTop = Math.max(
-      0,
-      (line - 1) * lineHeight - textarea.clientHeight / 2 + lineHeight * 2,
-    );
-
-    textarea.focus();
-    textarea.setSelectionRange(safeOffset, safeOffset);
-    textarea.scrollTop = targetScrollTop;
-    textarea.scrollLeft = 0;
-    syncEditorViewport(textarea.scrollTop);
-    syncCursorPosition(input, safeOffset, safeOffset);
-  }
-
-  function jumpToLine(line) {
-    jumpToOffset(getLineStartOffset(input, line));
-  }
-
-  function handleIndent(isOutdent) {
-    const textarea = textareaRef.current;
-    if (!textarea) {
-      return;
-    }
-
-    const start = textarea.selectionStart ?? cursorMeta.start ?? 0;
-    const end = textarea.selectionEnd ?? start;
-
-    if (start === end && !isOutdent) {
-      const nextValue = `${input.slice(0, start)}${XML_INDENT_UNIT}${input.slice(end)}`;
-      const nextCursor = start + XML_INDENT_UNIT.length;
-      updateEditorText(nextValue, {
-        restoreSelection: buildRestoreSelection(nextCursor, nextCursor),
-      });
-      return;
-    }
-
-    if (start === end && isOutdent) {
-      const lineStart = input.lastIndexOf("\n", Math.max(0, start - 1)) + 1;
-      const prefix = input.slice(lineStart, start);
-      const removable = prefix.match(/[ \t]{1,2}$/)?.[0] ?? "";
-
-      if (!removable) {
-        return;
-      }
-
-      const removeStart = start - removable.length;
-      const nextValue = `${input.slice(0, removeStart)}${input.slice(start)}`;
-      updateEditorText(nextValue, {
-        restoreSelection: buildRestoreSelection(removeStart, removeStart),
-      });
-      return;
-    }
-
-    const lineStart = input.lastIndexOf("\n", Math.max(0, start - 1)) + 1;
-    const lineEndIndex = input.indexOf("\n", end);
-    const blockEnd = lineEndIndex === -1 ? input.length : lineEndIndex;
-    const selectedBlock = input.slice(lineStart, blockEnd);
-    const lines = selectedBlock.split("\n");
-
-    const nextLines = isOutdent
-      ? lines.map((line) => {
-          if (line.startsWith(XML_INDENT_UNIT)) {
-            return line.slice(XML_INDENT_UNIT.length);
-          }
-          if (line.startsWith(" ") || line.startsWith("\t")) {
-            return line.slice(1);
-          }
-          return line;
-        })
-      : lines.map((line) => `${XML_INDENT_UNIT}${line}`);
-
-    const removedByLine = lines.map((line, index) => line.length - nextLines[index].length);
-    const nextBlock = nextLines.join("\n");
-    const nextValue = `${input.slice(0, lineStart)}${nextBlock}${input.slice(blockEnd)}`;
-    const startDelta = isOutdent ? removedByLine[0] || 0 : -XML_INDENT_UNIT.length;
-    const totalRemoved = removedByLine.reduce((sum, value) => sum + value, 0);
-    const nextStart = isOutdent
-      ? Math.max(lineStart, start - startDelta)
-      : start + XML_INDENT_UNIT.length;
-    const nextEnd = isOutdent
-      ? Math.max(nextStart, end - totalRemoved)
-      : end + XML_INDENT_UNIT.length * lines.length;
-
-    updateEditorText(nextValue, {
-      restoreSelection: buildRestoreSelection(nextStart, nextEnd),
+    const safeOffset = Math.max(0, Math.min(Number(offset) || 0, view.state.doc.length));
+    
+    view.dispatch({
+      selection: EditorSelection.single(safeOffset),
+      effects: EditorView.scrollIntoView(safeOffset, { y: "center" }),
     });
-  }
+    
+    restoreEditorFocus(view);
 
-  function handleEditorKeyDown(event) {
-    if (event.key === "Tab") {
-      event.preventDefault();
-      handleIndent(event.shiftKey);
-    }
+    const docStr = view.state.doc.toString();
+    setCursorMeta({
+      start: safeOffset,
+      end: safeOffset,
+      ...getLineColumnFromOffset(docStr, safeOffset),
+    });
   }
 
   function handleTransform(action, successMessage) {
     try {
-      const textarea = textareaRef.current;
       const nextValue = action();
-      const selectionStart = Math.min(textarea?.selectionStart ?? 0, nextValue.length);
-      const selectionEnd = Math.min(textarea?.selectionEnd ?? selectionStart, nextValue.length);
-      updateEditorText(nextValue, {
+      const { start, end } = getEditorSelection();
+      const nextSelectionStart = Math.min(start, nextValue.length);
+      const nextSelectionEnd = Math.min(end, nextValue.length);
+      
+      replaceDocument(nextValue, {
+        selectionStart: nextSelectionStart,
+        selectionEnd: nextSelectionEnd,
         immediate: true,
-        restoreSelection: buildRestoreSelection(selectionStart, selectionEnd),
       });
       toast(successMessage, "success");
     } catch (error) {
@@ -463,11 +669,12 @@ function XmlEditorWorkspace({ tool, language }) {
   }
 
   function handleValidate() {
-    const result = analyzeXmlInput(input);
+    const docStr = getEditorDocument();
+    const result = analyzeXmlInput(docStr);
     setAnalysis(result);
     setIsAnalyzing(false);
 
-    if (!input.trim()) {
+    if (!docStr.trim()) {
       toast(t("请输入 XML 后再校验", "Enter XML before validating"), "error");
       return;
     }
@@ -488,21 +695,22 @@ function XmlEditorWorkspace({ tool, language }) {
   }
 
   function handleLoadExample() {
-    updateEditorText(XML_EDITOR_SAMPLE, { immediate: true });
+    replaceDocument(XML_EDITOR_SAMPLE, { immediate: true });
     setPathQuery("");
     setSelectedPath("/toolbox");
-    syncCursorPosition(XML_EDITOR_SAMPLE, 0, 0);
     toast(t("已加载示例 XML", "Example XML loaded"), "success");
   }
 
   function handleCopyInput() {
-    copyText(input)
+    const docStr = getEditorDocument();
+    copyText(docStr)
       .then(() => toast(t("已复制当前内容", "Current content copied"), "success"))
       .catch(() => toast(t("复制失败", "Copy failed"), "error"));
   }
 
   function handleDownloadInput() {
-    downloadTextFile("xml-editor.xml", input, "application/xml;charset=utf-8");
+    const docStr = getEditorDocument();
+    downloadTextFile("xml-editor.xml", docStr, "application/xml;charset=utf-8");
     toast(t("当前内容已下载", "Current content downloaded"), "success");
   }
 
@@ -514,8 +722,7 @@ function XmlEditorWorkspace({ tool, language }) {
     setDraftEnabled(false);
     setPathQuery("");
     setSelectedPath(null);
-    updateEditorText("", { immediate: true, persist: false });
-    syncCursorPosition("", 0, 0);
+    replaceDocument("", { immediate: true });
     toast(t("编辑器已清空", "Editor cleared"), "success");
   }
 
@@ -529,10 +736,9 @@ function XmlEditorWorkspace({ tool, language }) {
 
     try {
       const fileText = await readFileAsText(file);
-      updateEditorText(fileText, { immediate: true });
+      replaceDocument(fileText, { immediate: true });
       setPathQuery("");
       setSelectedPath(null);
-      syncCursorPosition(fileText, 0, 0);
       toast(t("XML 文件已导入", "XML file imported"), "success");
     } catch (error) {
       toast(error.message || t("文件读取失败", "Unable to read file"), "error");
@@ -553,14 +759,6 @@ function XmlEditorWorkspace({ tool, language }) {
   const errorLocationLabel =
     analysis.line && analysis.column
       ? t(`第 ${analysis.line} 行，第 ${analysis.column} 列`, `Line ${analysis.line}, column ${analysis.column}`)
-      : null;
-  const errorLine = validationState === "invalid" ? analysis.line : null;
-  const errorHighlightStyle =
-    errorLine && editorMetrics.lineHeight
-      ? {
-          top: `${editorMetrics.paddingTop + (errorLine - 1) * editorMetrics.lineHeight - editorMetrics.scrollTop}px`,
-          height: `${editorMetrics.lineHeight}px`,
-        }
       : null;
 
   return (
@@ -587,14 +785,14 @@ function XmlEditorWorkspace({ tool, language }) {
             <Button
               variant="outline"
               disabled={!canTransform}
-              onClick={() => handleTransform(() => formatXml(input, XML_INDENT_UNIT), t("XML 已格式化", "XML formatted"))}
+              onClick={() => handleTransform(() => formatXml(getEditorDocument(), XML_INDENT_UNIT), t("XML 已格式化", "XML formatted"))}
             >
               {t("格式化", "Format")}
             </Button>
             <Button
               variant="outline"
               disabled={!canTransform}
-              onClick={() => handleTransform(() => minifyXml(input), t("XML 已压缩", "XML minified"))}
+              onClick={() => handleTransform(() => minifyXml(getEditorDocument()), t("XML 已压缩", "XML minified"))}
             >
               {t("压缩", "Minify")}
             </Button>
@@ -648,8 +846,8 @@ function XmlEditorWorkspace({ tool, language }) {
                     {validationState === "invalid" && analysis.message
                       ? analysis.message
                       : t(
-                          "支持点击左侧行号跳转，输入有效 XML 后右侧会自动显示节点结构。",
-                          "Click line numbers to jump. Once the XML is valid, the node structure appears on the right.",
+                          "支持在编辑器中折叠展开 XML 节点，输入有效 XML 后右侧会自动显示节点结构。",
+                          "Support folding/unfolding XML nodes in the editor. Once the XML is valid, the node structure appears on the right.",
                         )}
                   </span>
                   <span className="json-editor__message-detail">
@@ -667,53 +865,7 @@ function XmlEditorWorkspace({ tool, language }) {
               </div>
 
               <div className="json-editor__editor-board">
-                <div className="json-editor__gutter" ref={gutterRef}>
-                  {lineNumbers.map((line) => (
-                    <button
-                      key={line}
-                      type="button"
-                      className={`json-editor__line-number ${
-                        line === cursorMeta.line ? "json-editor__line-number--active" : ""
-                      } ${
-                        line === analysis.line ? "json-editor__line-number--error" : ""
-                      }`.trim()}
-                      onMouseDown={(event) => event.preventDefault()}
-                      onClick={() => jumpToLine(line)}
-                    >
-                      {line}
-                    </button>
-                  ))}
-                </div>
-                <div className="json-editor__editor-stage">
-                  {errorHighlightStyle ? (
-                    <div className="json-editor__error-highlight" style={errorHighlightStyle} aria-hidden="true" />
-                  ) : null}
-                  <Textarea
-                    ref={textareaRef}
-                    mono
-                    size="lg"
-                    className="json-editor__textarea"
-                    value={input}
-                    spellCheck={false}
-                    onChange={(event) => {
-                      const nextValue = event.target.value;
-                      setInput(nextValue);
-                      setDraftEnabled(true);
-                      setIsAnalyzing(true);
-                      syncCursorPosition(
-                        nextValue,
-                        event.target.selectionStart ?? 0,
-                        event.target.selectionEnd ?? event.target.selectionStart ?? 0,
-                      );
-                    }}
-                    onSelect={handleSelectionChange}
-                    onClick={handleSelectionChange}
-                    onKeyDown={handleEditorKeyDown}
-                    onKeyUp={handleSelectionChange}
-                    onScroll={handleEditorScroll}
-                    placeholder={t("在这里粘贴或编辑 XML...", "Paste or edit XML here...")}
-                  />
-                </div>
+                <div className="json-editor__editor-stage cm-editor-container" ref={editorHostRef} />
               </div>
             </div>
           </section>
