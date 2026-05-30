@@ -708,6 +708,14 @@ const TOOL_DEFINITIONS = [
     tags: ["url", "parser", "query", "解析"],
   },
   {
+    id: "url-query-formatter",
+    slug: "url-query-formatter",
+    name: { zh: "URL GET参数格式化", en: "URL Query Formatter" },
+    categoryId: "network-debug",
+    rendererId: "network",
+    tags: ["url", "query", "get", "params", "formatter", "参数", "格式化", "解析"],
+  },
+  {
     id: "cookie-formatter",
     slug: "cookie-formatter",
     name: { zh: "Cookie格式化", en: "Cookie Formatter" },
@@ -1194,6 +1202,48 @@ const TOOL_SEO_OVERRIDES = {
     en: {
       metaDescription: "IP Info online tool for checking current network context, address details, and quick debugging metadata in the browser.",
       relatedToolIds: ["ip-generator", "url-parser", "header-formatter"],
+    },
+  },
+  "url-query-formatter": {
+    zh: {
+      metaDescription:
+        "URL GET 参数格式化在线工具，支持粘贴完整 URL 或 query string，本地解析、解码、统计重复参数并输出可复制结果。",
+      intro: [
+        "URL GET 参数格式化工具用于把完整 URL、? 开头的查询串或裸 query string 整理成可读表格和结构化 JSON。",
+        "它会保留重复参数，显示原始值与解码值，并提供紧凑 query string 输出，适合接口联调、埋点排查和跳转链接核对。",
+      ],
+      useCases: [
+        "整理带有大量 GET 参数的接口地址，快速确认参数名、参数值和重复项。",
+        "排查跳转链接、回调地址或埋点 URL 中的百分号编码内容是否符合预期。",
+        "把临时 query string 转成结构化结果，再继续复制、对比或写入调试记录。",
+      ],
+      steps: [
+        "粘贴完整 URL、? 开头的查询串，或直接粘贴 a=1&b=2 形式的 GET 参数。",
+        "点击“格式化”查看参数表格、重复项统计和结构化 JSON 输出。",
+        "按需使用“压缩输出”生成紧凑 query string，或复制当前结果进入下一步调试。",
+      ],
+      faqSchema: false,
+      relatedToolIds: ["url-parser", "url", "header-formatter"],
+    },
+    en: {
+      metaDescription:
+        "URL Query Formatter online tool for parsing full URLs or query strings locally, decoding values, counting repeated parameters, and copying clean output.",
+      intro: [
+        "URL Query Formatter turns a full URL, a leading-question-mark query, or a raw query string into a readable table and structured JSON.",
+        "It preserves repeated parameters, shows raw and decoded values, and can emit a compact query string for API debugging, tracking checks, and redirect review.",
+      ],
+      useCases: [
+        "Clean up API URLs with many GET parameters and verify names, values, and repeated entries quickly.",
+        "Inspect redirect links, callback URLs, or tracking URLs to confirm percent-encoded content is correct.",
+        "Turn temporary query strings into structured output before copying, comparing, or adding them to debug notes.",
+      ],
+      steps: [
+        "Paste a full URL, a query string that starts with ?, or raw GET parameters such as a=1&b=2.",
+        "Click Format to inspect the parameter table, duplicate counts, and structured JSON output.",
+        "Use Compact when you need a tight query string, or copy the current result for the next debugging step.",
+      ],
+      faqSchema: false,
+      relatedToolIds: ["url-parser", "url", "header-formatter"],
     },
   },
 };

@@ -4582,6 +4582,25 @@ img {
   width: 200px;
 }
 
+.url-query-format__table-shell {
+  min-height: 280px;
+  height: 380px;
+}
+
+.url-query-format__table {
+  min-width: 760px;
+}
+
+.url-query-format__table th:first-child,
+.url-query-format__table td:first-child {
+  width: 64px;
+}
+
+.url-query-format__table th:nth-child(2),
+.url-query-format__table td:nth-child(2) {
+  width: 220px;
+}
+
 .header-formatter__table tbody tr:nth-child(even) {
   background: rgba(15, 23, 42, 0.02);
 }

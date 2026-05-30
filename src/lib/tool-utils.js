@@ -2636,6 +2636,135 @@ export function parseUrlDetails(input) {
   };
 }
 
+function decodeQueryComponent(value) {
+  const normalized = String(value).replace(/\+/g, " ");
+  try {
+    return {
+      value: decodeURIComponent(normalized),
+      error: "",
+    };
+  } catch {
+    return {
+      value: normalized,
+      error: "Invalid percent-encoding",
+    };
+  }
+}
+
+function extractQueryString(input) {
+  const source = String(input ?? "").trim();
+  if (!source) {
+    throw new Error("Enter a URL or GET query string.");
+  }
+
+  if (source.startsWith("?")) {
+    return {
+      sourceType: "query",
+      query: source.slice(1).split("#")[0],
+    };
+  }
+
+  const questionIndex = source.indexOf("?");
+  const equalsIndex = source.indexOf("=");
+  const looksLikeUrl =
+    /^[a-z][a-z\d+.-]*:\/\//i.test(source) ||
+    source.startsWith("//") ||
+    source.startsWith("/") ||
+    (questionIndex >= 0 && (equalsIndex < 0 || questionIndex < equalsIndex));
+
+  if (looksLikeUrl) {
+    try {
+      const url = new URL(source, "https://utool.local");
+      return {
+        sourceType: "url",
+        query: url.search.startsWith("?") ? url.search.slice(1) : url.search,
+      };
+    } catch {
+      const hashIndex = source.indexOf("#", questionIndex + 1);
+      return {
+        sourceType: "url",
+        query: source.slice(questionIndex + 1, hashIndex >= 0 ? hashIndex : undefined),
+      };
+    }
+  }
+
+  const withoutHash = source.split("#")[0];
+  return {
+    sourceType: "query",
+    query: withoutHash.startsWith("?") ? withoutHash.slice(1) : withoutHash,
+  };
+}
+
+function encodeQueryComponent(value) {
+  return encodeURIComponent(value).replace(/%20/g, "+");
+}
+
+export function formatUrlQueryInput(input) {
+  const { sourceType, query } = extractQueryString(input);
+  const segments = query.split("&").filter((segment) => segment.length > 0);
+
+  if (!segments.length) {
+    throw new Error("No GET parameters were found.");
+  }
+
+  const params = segments.map((segment, index) => {
+    const separator = segment.indexOf("=");
+    const rawName = separator >= 0 ? segment.slice(0, separator) : segment;
+    const rawValue = separator >= 0 ? segment.slice(separator + 1) : "";
+    const decodedName = decodeQueryComponent(rawName);
+    const decodedValue = decodeQueryComponent(rawValue);
+
+    return {
+      index: index + 1,
+      name: decodedName.value,
+      value: decodedValue.value,
+      rawName,
+      rawValue,
+      hasValue: separator >= 0,
+      decodedName: decodedName.value !== rawName ? decodedName.value : "",
+      decodedValue: decodedValue.value !== rawValue ? decodedValue.value : "",
+      decodeError: decodedName.error || decodedValue.error,
+    };
+  });
+
+  const uniqueNames = new Set(params.map((item) => item.name));
+  const duplicateCount = params.length - uniqueNames.size;
+  const decodedCount = params.filter((item) => item.decodedName || item.decodedValue).length;
+  const compact = params
+    .map((item) => {
+      const name = encodeQueryComponent(item.name);
+      return item.hasValue ? `${name}=${encodeQueryComponent(item.value)}` : name;
+    })
+    .join("&");
+
+  return {
+    type: "url-query",
+    sourceType,
+    count: params.length,
+    uniqueCount: uniqueNames.size,
+    duplicateCount,
+    decodedCount,
+    errorCount: params.filter((item) => item.decodeError).length,
+    params,
+    pretty: JSON.stringify(
+      {
+        type: "url-query",
+        sourceType,
+        count: params.length,
+        uniqueCount: uniqueNames.size,
+        duplicateCount,
+        params: params.map(({ decodeError, ...item }) => ({
+          ...item,
+          decodeError: decodeError || undefined,
+        })),
+      },
+      null,
+      2,
+    ),
+    compact,
+  };
+}
+
 const SET_COOKIE_ATTRIBUTES = new Set([
   "expires",
   "max-age",

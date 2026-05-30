@@ -14,6 +14,7 @@ import {
   copyText,
   formatCookieInput,
   formatHeaderInput,
+  formatUrlQueryInput,
   parseUrlDetails,
   randomIPv4,
   randomIPv6,
@@ -27,6 +28,8 @@ const USER_AGENTS = [
 ];
 
 const DEFAULT_URL_INPUT = "https://utool.top/tools/json/?mode=pretty#result";
+const QUERY_SAMPLE =
+  "https://utool.top/search?keyword=URL%20%E5%8F%82%E6%95%B0&page=1&page=2&redirect=https%3A%2F%2Futool.top%2Ftools%2Fjson%2F";
 const COOKIE_SAMPLE = `Set-Cookie: session_id=abc123; Path=/; HttpOnly; Secure; SameSite=Lax
 Set-Cookie: redirect=https%3A%2F%2Futool.top%2Ftools%2Fjson%2F; Max-Age=1200; Path=/`;
 const HEADER_SAMPLE = `POST /api/session HTTP/1.1
@@ -45,6 +48,9 @@ function getInitialInput(toolId) {
   if (toolId === "header-formatter") {
     return HEADER_SAMPLE;
   }
+  if (toolId === "url-query-formatter") {
+    return QUERY_SAMPLE;
+  }
   return DEFAULT_URL_INPUT;
 }
 
@@ -53,11 +59,13 @@ export function NetworkTools({ tool, language }) {
   const t = (zh, en) => (language === "en" ? en : zh);
   const isCookieTool = tool.id === "cookie-formatter";
   const isHeaderTool = tool.id === "header-formatter";
-  const isFormatterTool = isCookieTool || isHeaderTool;
+  const isQueryTool = tool.id === "url-query-formatter";
+  const isFormatterTool = isCookieTool || isHeaderTool || isQueryTool;
   const [input, setInput] = useState(() => getInitialInput(tool.id));
   const [output, setOutput] = useState("");
   const [cookieSummary, setCookieSummary] = useState(null);
   const [headerSummary, setHeaderSummary] = useState(null);
+  const [querySummary, setQuerySummary] = useState(null);
   const [cookieOutputMode, setCookieOutputMode] = useState("pretty");
   const browser = useMemo(() => browserInfo(), []);
 
@@ -66,6 +74,7 @@ export function NetworkTools({ tool, language }) {
     setOutput("");
     setCookieSummary(null);
     setHeaderSummary(null);
+    setQuerySummary(null);
     setCookieOutputMode("pretty");
   }, [tool.id]);
 
@@ -74,6 +83,7 @@ export function NetworkTools({ tool, language }) {
     setOutput("");
     setCookieSummary(null);
     setHeaderSummary(null);
+    setQuerySummary(null);
     setCookieOutputMode("pretty");
   }
 
@@ -82,6 +92,7 @@ export function NetworkTools({ tool, language }) {
     setOutput("");
     setCookieSummary(null);
     setHeaderSummary(null);
+    setQuerySummary(null);
     setCookieOutputMode("pretty");
   }
 
@@ -90,34 +101,48 @@ export function NetworkTools({ tool, language }) {
       if (tool.id === "ip-generator") {
         setCookieSummary(null);
         setHeaderSummary(null);
+        setQuerySummary(null);
         setOutput(JSON.stringify({ ipv4: randomIPv4(), ipv6: randomIPv6() }, null, 2));
       } else if (tool.id === "ua-generator") {
         setCookieSummary(null);
         setHeaderSummary(null);
+        setQuerySummary(null);
         setOutput(USER_AGENTS[Math.floor(Math.random() * USER_AGENTS.length)]);
       } else if (tool.id === "mac-generator") {
         setCookieSummary(null);
         setHeaderSummary(null);
+        setQuerySummary(null);
         setOutput(randomMacAddress());
       } else if (tool.id === "url-parser") {
         setCookieSummary(null);
         setHeaderSummary(null);
+        setQuerySummary(null);
         setOutput(JSON.stringify(parseUrlDetails(input), null, 2));
+      } else if (tool.id === "url-query-formatter") {
+        const result = formatUrlQueryInput(input);
+        setCookieSummary(null);
+        setHeaderSummary(null);
+        setQuerySummary(result);
+        setCookieOutputMode(mode === "compact" ? "compact" : "pretty");
+        setOutput(mode === "compact" ? result.compact : result.pretty);
       } else if (tool.id === "cookie-formatter") {
         const result = formatCookieInput(input);
         setCookieSummary(result);
         setHeaderSummary(null);
+        setQuerySummary(null);
         setCookieOutputMode(mode === "compact" ? "compact" : "pretty");
         setOutput(mode === "compact" ? result.compact : result.pretty);
       } else if (tool.id === "header-formatter") {
         const result = formatHeaderInput(input);
         setCookieSummary(null);
         setHeaderSummary(result);
+        setQuerySummary(null);
         setCookieOutputMode("pretty");
         setOutput(result.compact);
       } else if (tool.id === "ip-info") {
         setCookieSummary(null);
         setHeaderSummary(null);
+        setQuerySummary(null);
         setOutput(JSON.stringify(browser, null, 2));
       }
       toast(t("处理成功", "Completed"), "success");
@@ -132,6 +157,24 @@ export function NetworkTools({ tool, language }) {
         {tool.id === "url-parser" ? (
           <Field label="URL">
             <Input mono value={input} onChange={(event) => setInput(event.target.value)} />
+          </Field>
+        ) : null}
+
+        {tool.id === "url-query-formatter" ? (
+          <Field
+            label={t("URL 或 GET 参数", "URL or GET query")}
+            hint={t(
+              "支持完整 URL、? 开头的查询串，以及 a=1&b=2 形式的裸 GET 参数。",
+              "Supports full URLs, leading-question-mark queries, and raw GET parameters such as a=1&b=2.",
+            )}
+          >
+            <Textarea
+              mono
+              size="lg"
+              value={input}
+              onChange={(event) => setInput(event.target.value)}
+              placeholder={t("请输入 URL 或 GET 参数", "Paste a URL or GET query string")}
+            />
           </Field>
         ) : null}
 
@@ -227,13 +270,32 @@ export function NetworkTools({ tool, language }) {
           />
         ) : null}
 
-        {isCookieTool && cookieSummary ? (
+        {querySummary ? (
+          <StatGrid
+            items={[
+              {
+                label: t("输入类型", "Input type"),
+                value: querySummary.sourceType === "url" ? "URL" : t("查询串", "Query"),
+              },
+              { label: t("参数数量", "Parameters"), value: String(querySummary.count) },
+              { label: t("字段种类", "Unique names"), value: String(querySummary.uniqueCount) },
+              { label: t("重复项", "Duplicates"), value: String(querySummary.duplicateCount) },
+            ]}
+          />
+        ) : null}
+
+        {(isCookieTool && cookieSummary) || (isQueryTool && querySummary) ? (
           <div className="subtle-note">
             {cookieOutputMode === "compact"
-              ? t(
-                  "当前结果以表格展示，复制按钮输出紧凑 Header 文本。",
-                  "Results are shown as a table. The copy button currently exports the compact header text.",
-                )
+              ? isQueryTool
+                ? t(
+                    "当前结果以表格展示，复制按钮输出紧凑 query string。",
+                    "Results are shown as a table. The copy button currently exports the compact query string.",
+                  )
+                : t(
+                    "当前结果以表格展示，复制按钮输出紧凑 Header 文本。",
+                    "Results are shown as a table. The copy button currently exports the compact header text.",
+                  )
               : t(
                   "当前结果以表格展示，复制按钮输出结构化 JSON。",
                   "Results are shown as a table. The copy button currently exports structured JSON.",
@@ -249,7 +311,7 @@ export function NetworkTools({ tool, language }) {
                 ? t("格式化", "Format")
                 : t("解析 / 查看", "Analyze")}
           </Button>
-          {isCookieTool ? (
+          {isCookieTool || isQueryTool ? (
             <Button variant="outline" onClick={() => run("compact")}>
               {t("压缩输出", "Compact")}
             </Button>
@@ -299,6 +361,15 @@ export function NetworkTools({ tool, language }) {
             {t(
               "Header 结果会规范化常见字段名大小写，保留重复 Header，并在检测到百分号编码时补充 decodedValue 字段。",
               "Header output normalizes common field-name casing, preserves duplicate headers, and adds decodedValue when percent-encoded content is detected.",
+            )}
+          </div>
+        ) : null}
+
+        {tool.id === "url-query-formatter" ? (
+          <div className="subtle-note">
+            {t(
+              "GET 参数会按输入顺序展示，重复参数会保留；检测到百分号编码或 + 空格时，会额外显示解码值。",
+              "GET parameters preserve input order and repeated names. Percent-encoded values and plus-space sequences are also shown as decoded values.",
             )}
           </div>
         ) : null}
@@ -413,6 +484,67 @@ export function NetworkTools({ tool, language }) {
               </div>
             </div>
           </Field>
+        ) : null}
+
+        {tool.id === "url-query-formatter" ? (
+          <>
+            <Field
+              label={t("结果", "Result")}
+              hint={t(
+                "表格会保留参数顺序、原始值和解码值，方便核对重复参数。",
+                "The table preserves parameter order, raw values, and decoded values for checking duplicates.",
+              )}
+            >
+              <div className="json-diff__table-shell url-query-format__table-shell">
+                <div className="json-diff__table-scroll">
+                  {querySummary?.params?.length ? (
+                    <table className="json-diff__table url-query-format__table">
+                      <thead>
+                        <tr>
+                          <th>{t("#", "#")}</th>
+                          <th>{t("参数", "Name")}</th>
+                          <th>{t("原始值", "Raw value")}</th>
+                          <th>{t("解码值", "Decoded value")}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {querySummary.params.map((item) => (
+                          <tr key={`${item.index}-${item.rawName}`}>
+                            <td className="header-formatter__index-cell">{item.index}</td>
+                            <td className="header-formatter__name-cell" title={item.name}>
+                              {item.name || <span className="header-formatter__empty-value">""</span>}
+                            </td>
+                            <td className="header-formatter__value-cell" title={item.rawValue}>
+                              {item.hasValue
+                                ? item.rawValue || <span className="header-formatter__empty-value">""</span>
+                                : "-"}
+                            </td>
+                            <td
+                              className={`header-formatter__value-cell ${
+                                item.decodedValue || item.decodedName || item.decodeError
+                                  ? ""
+                                  : "header-formatter__value-cell--empty"
+                              }`.trim()}
+                              title={item.decodeError || item.decodedValue || item.decodedName || ""}
+                            >
+                              {item.decodeError || item.decodedValue || item.decodedName || t("无", "None")}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  ) : (
+                    <div className="json-diff__empty">
+                      {t("粘贴 URL 或 GET 参数后点击“格式化”开始查看表格。", "Paste a URL or GET query and click Format to view the table.")}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </Field>
+            <Field label={t("当前输出", "Current output")}>
+              <Textarea mono size="lg" value={output} readOnly placeholder={t("等待处理结果", "Waiting for output")} />
+            </Field>
+          </>
         ) : null}
 
         {!isFormatterTool ? (

@@ -338,6 +338,7 @@ const TOOL_ICONS = {
   "ua-generator": Globe,
   "mac-generator": Network,
   "url-parser": Link,
+  "url-query-formatter": Link,
   "cookie-formatter": Cookie,
   "header-formatter": FileText,
   "ip-info": Globe,
