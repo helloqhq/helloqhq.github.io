@@ -214,7 +214,7 @@
 
 .home-section__header p {
   color: var(--text-muted);
-  max-width: 60ch;
+  max-width: min(100%, 46rem);
   line-height: 1.7;
 }
 
@@ -1171,7 +1171,7 @@ img {
 }
 
 .card--markdown-tool .card__description {
-  max-width: 60ch;
+  max-width: min(100%, 46rem);
   font-size: 0.9375rem;
 }
 
@@ -1898,7 +1898,7 @@ img {
 .consent-banner__copy {
   display: grid;
   gap: 6px;
-  max-width: 60ch;
+  max-width: min(100%, 44rem);
 }
 
 .consent-banner__copy h2,
@@ -2518,11 +2518,11 @@ img {
 .plantuml-tool__hero-copy {
   display: grid;
   gap: 0;
-  max-width: 60ch;
+  max-width: min(100%, 46rem);
 }
 
 .plantuml-tool__hero-description {
-  max-width: 62ch;
+  max-width: min(100%, 46rem);
   font-size: 0.95rem;
   line-height: 1.7;
 }
