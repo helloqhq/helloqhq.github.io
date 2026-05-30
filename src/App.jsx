@@ -671,12 +671,6 @@ function HomePage({ language, onNavigate }) {
               "A free browser-first toolbox covering JSON handling, encoding, text cleanup, security utilities, image editing, media tasks, network debugging, and color workflows.",
             )}
           </p>
-          <p className="home-hero__subcopy">
-            {t(
-              "首页用于快速发现工具，具体处理页则保留独立 URL、标题说明和结构化数据，兼顾真实使用效率与搜索可见性。",
-              "The homepage is built for discovery, while individual tool pages keep their own URLs, descriptive copy, and structured data for both usability and search visibility.",
-            )}
-          </p>
           <div className="home-hero__benefits" role="list" aria-label={t("首页特性", "Homepage highlights")}>
             {HOME_BENEFITS.map((item) => {
               const Icon = item.icon;
@@ -796,8 +790,8 @@ function HomePage({ language, onNavigate }) {
             <h2 id="home-support-links">{t("辅助页面", "Support pages")}</h2>
             <p>
               {t(
-                "隐私协议、免责声明与联系页面继续保留独立入口，便于搜索引擎抓取与用户快速访问。",
-                "Policy and contact pages keep their own entry points for search crawlers and direct user access.",
+                "查看隐私说明、免责声明，或把问题和工具建议发给我们。",
+                "Review privacy details, read the disclaimer, or send us questions and tool suggestions.",
               )}
             </p>
           </div>
@@ -827,15 +821,6 @@ function HomePage({ language, onNavigate }) {
             </InternalLink>
           </div>
         </div>
-      </section>
-
-      <section className="home-seo-note" aria-label={t("首页说明", "Homepage note")}>
-        <p>
-          {t(
-            `U途工具是一款免费开源的开发者工具集合，目前提供 ${ALL_TOOLS.length}+ 款浏览器内可运行的实用工具，覆盖 JSON、Base64、正则表达式、时间戳、哈希、UUID、二维码、图片裁剪、颜色转换等常见场景。所有工具页继续保留独立 URL、标题说明与站内关联链接，首页则聚焦发现与导航，不牺牲既有 SEO 入口。`,
-            `UTool is a free browser-based collection of ${ALL_TOOLS.length}+ utilities covering JSON, Base64, regex, timestamps, hashes, UUIDs, QR codes, image editing, and color workflows. Individual tool pages keep their own URLs, descriptive copy, and internal links, while the homepage focuses on discovery without sacrificing existing SEO entry points.`,
-          )}
-        </p>
       </section>
     </div>
   );
@@ -912,8 +897,8 @@ function ToolSeoContent({ tool, language, onNavigate }) {
             </p>
             <ul>
               <li>{t("可以直接复制、下载结果，或继续跳转到相关工具。", "You can copy, download, or continue into related tools directly.")}</li>
-              <li>{t("页面保留独立 URL，便于收藏、分享和重新访问。", "Each tool keeps its own URL so it is easier to bookmark, share, and revisit.")}</li>
-              <li>{t("中英文页面都可访问，并通过规范化链接互相关联。", "Both Chinese and English versions are available and connected through canonical language links.")}</li>
+              <li>{t("可以收藏当前页面，方便下次直接回来使用。", "You can bookmark this page and return to it directly next time.")}</li>
+              <li>{t("需要时可以切换中英文界面。", "You can switch between Chinese and English when needed.")}</li>
             </ul>
           </section>
 

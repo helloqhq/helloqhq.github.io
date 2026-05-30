@@ -139,13 +139,6 @@
   line-height: 1.78;
 }
 
-.home-hero__subcopy {
-  max-width: 48rem;
-  color: var(--text-muted);
-  font-size: 0.9375rem;
-  line-height: 1.8;
-}
-
 .home-hero__benefits {
   display: flex;
   flex-wrap: wrap;
@@ -469,17 +462,6 @@
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(249, 250, 251, 0.96)),
     var(--surface);
-}
-
-.home-seo-note {
-  padding: 0 10px 2px;
-}
-
-.home-seo-note p {
-  color: var(--text-faint);
-  font-size: 0.8125rem;
-  line-height: 1.82;
-  text-align: center;
 }
 
 .tool-index {

@@ -175,8 +175,8 @@ function createHomeStaticContent(language) {
   const browseLabel = language === "en" ? "Browse tool pages" : "浏览工具页面";
   const intro =
     language === "en"
-      ? `UTool currently offers ${ALL_TOOLS.length}+ browser-based utilities for JSON, text, image, media, network, math, and color workflows. The links below expose each tool page directly so search engines and visitors can discover the full site structure without relying on client-side rendering.`
-      : `U途工具目前提供 ${ALL_TOOLS.length}+ 款浏览器内可用工具，覆盖 JSON、文本、图片、音视频、网络、数学和颜色处理场景。下面的链接直接暴露每个工具页面，便于搜索引擎与访问者在不依赖前端渲染的情况下发现完整站点结构。`;
+      ? `UTool currently offers ${ALL_TOOLS.length}+ browser-based utilities for JSON, text, image, media, network, math, and color workflows. Pick a category below and open the tool that matches your current task.`
+      : `U途工具目前提供 ${ALL_TOOLS.length}+ 款浏览器内可用工具，覆盖 JSON、文本、图片、音视频、网络、数学和颜色处理场景。可以从下方分类进入，选择当前任务需要的工具。`;
 
   return `    <div id="seo-static" data-static-content="true">
       <main class="seo-static-shell">
