@@ -1716,19 +1716,6 @@ function PlantUmlWorkspace({ language }) {
           "SVG 更适合检查连线细节，也更适合嵌入文档。",
           "SVG is better for inspecting connections and embedding in docs.",
         );
-  const heroStats = [
-    {
-      label: t("图类型", "Diagram"),
-      value: analysis.diagramType ? analysis.diagramType.toUpperCase() : "—",
-    },
-    {
-      label: t("图块范围", "Block"),
-      value:
-        analysis.startLine && analysis.endLine ? `${analysis.startLine}-${analysis.endLine}` : "—",
-    },
-    { label: t("行数", "Lines"), value: stats.lines },
-  ];
-
   const handleRefreshPreview = useCallback(() => {
     if (!analysis.canPreview) {
       toast(t("请先修正语法问题", "Fix syntax issues first"), "error");
@@ -2042,34 +2029,6 @@ function PlantUmlWorkspace({ language }) {
 
   return (
     <Card className="card--plantuml-tool">
-      <CardHeader className="plantuml-tool__hero">
-        <div className="plantuml-tool__hero-head">
-          <div className="plantuml-tool__hero-copy">
-            <CardDescription className="plantuml-tool__hero-description">
-              {t(
-                "在浏览器中编辑 PlantUML 源码，先做基础语法检查，再通过官方 PlantUML Web Server 生成 SVG / PNG 预览。",
-                "Edit PlantUML source in the browser, run basic syntax checks first, then generate SVG or PNG previews through the official PlantUML Web Server.",
-              )}
-            </CardDescription>
-          </div>
-
-          <div className="plantuml-tool__hero-stats">
-            {heroStats.map((item) => (
-              <div className="plantuml-tool__hero-stat" key={item.label}>
-                <span>{item.label}</span>
-                <strong>{item.value}</strong>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="plantuml-tool__badges">
-          <Badge tone="success">{t("基础语法检查", "Basic syntax checks")}</Badge>
-          <Badge tone="default">SVG / PNG {t("预览", "Preview")}</Badge>
-          <Badge tone="warning">{t("预览需联网", "Preview uses network")}</Badge>
-        </div>
-      </CardHeader>
-
       <CardContent className="tool-seo plantuml-tool">
         <div className="plantuml-tool__toolbar">
           <div className="plantuml-tool__toolbar-group">

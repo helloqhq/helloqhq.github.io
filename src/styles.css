@@ -2500,17 +2500,8 @@ img {
   box-shadow: 0 20px 48px rgba(15, 23, 42, 0.06);
 }
 
-.card--plantuml-tool .card__header {
-  gap: 20px;
-  padding: 28px 28px 24px;
-  border-bottom: 1px solid rgba(15, 23, 42, 0.06);
-  background:
-    radial-gradient(circle at top right, rgba(43, 127, 255, 0.12), transparent 26%),
-    linear-gradient(180deg, #ffffff, #fbfcff);
-}
-
 .card--plantuml-tool .card__content {
-  padding: 24px 28px 28px;
+  padding: 20px 28px 28px;
 }
 
 .plantuml-tool {
@@ -2518,82 +2509,34 @@ img {
   gap: 20px;
 }
 
-.plantuml-tool__hero {
-  gap: 20px;
-}
-
-.plantuml-tool__hero-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 24px;
-}
-
-.plantuml-tool__hero-copy {
-  display: grid;
-  gap: 0;
-  max-width: min(100%, 46rem);
-}
-
-.plantuml-tool__hero-description {
-  max-width: min(100%, 46rem);
-  font-size: 0.95rem;
-  line-height: 1.7;
-}
-
-.plantuml-tool__hero-stats {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(92px, 1fr));
-  gap: 10px;
-  min-width: 310px;
-}
-
-.plantuml-tool__badges {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.plantuml-tool__hero-stat {
-  display: grid;
-  gap: 6px;
-  padding: 12px 14px;
-  border-radius: 12px;
-  border: 1px solid rgba(15, 23, 42, 0.08);
-  background: rgba(249, 250, 251, 0.92);
-}
-
-.plantuml-tool__hero-stat span {
-  color: #667085;
-  font-size: 0.75rem;
-}
-
-.plantuml-tool__hero-stat strong {
-  color: #101828;
-  font-size: 1rem;
-  font-weight: 600;
-}
-
 .plantuml-tool__toolbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  flex-wrap: wrap;
 }
 
 .plantuml-tool__toolbar-group {
   display: flex;
   align-items: center;
   gap: 8px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+
+.plantuml-tool__toolbar-group:first-child {
+  flex: 1 1 420px;
 }
 
 .plantuml-tool__toolbar-group--end {
+  flex: 0 0 auto;
   margin-left: auto;
 }
 
 .plantuml-tool__template-select.input {
-  min-width: 156px;
+  flex: 0 1 220px;
+  min-width: 168px;
   background: #ffffff;
   border-color: rgba(15, 23, 42, 0.1);
   box-shadow: none;
@@ -2634,9 +2577,11 @@ img {
 }
 
 .plantuml-tool__render-button.button {
+  flex: 0 0 auto;
   min-height: 36px;
   padding: 0 14px;
   border-radius: 10px;
+  white-space: nowrap;
 }
 
 .plantuml-tool__shortcut {
@@ -3508,21 +3453,24 @@ img {
 }
 
 @media (max-width: 640px) {
-  .card--plantuml-tool .card__header,
   .card--plantuml-tool .card__content {
     padding-left: 16px;
     padding-right: 16px;
   }
 
-  .plantuml-tool__hero-stats {
-    grid-template-columns: 1fr;
-  }
-
   .plantuml-tool__toolbar-group {
     width: 100%;
+    flex-wrap: wrap;
   }
 
-  .plantuml-tool__template-select.input,
+  .plantuml-tool__toolbar-group:first-child {
+    flex: 0 1 auto;
+  }
+
+  .plantuml-tool__template-select.input {
+    flex: 1 1 180px;
+  }
+
   .plantuml-tool__render-button.button {
     width: 100%;
   }
@@ -6477,20 +6425,23 @@ img {
     min-height: 420px !important;
   }
 
-  .card--plantuml-tool .card__header,
   .card--plantuml-tool .card__content {
     padding-left: 20px;
     padding-right: 20px;
   }
 
-  .plantuml-tool__hero-head,
   .plantuml-tool__toolbar {
     flex-direction: column;
     align-items: stretch;
   }
 
-  .plantuml-tool__hero-stats {
-    min-width: 0;
+  .plantuml-tool__toolbar-group {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .plantuml-tool__toolbar-group:first-child {
+    flex: 0 1 auto;
   }
 
   .plantuml-tool__toolbar-group--end {
