@@ -959,7 +959,9 @@ function MainContent({ route, language, onNavigate, immersiveMode }) {
   if (route.type === "tool") {
     return (
       <div className="tool-workspace">
-        <ToolRenderer key={route.tool.id} tool={route.tool} language={language} />
+        <section className="tool-workspace__primary" aria-label={route.tool.name[language]}>
+          <ToolRenderer key={route.tool.id} tool={route.tool} language={language} />
+        </section>
         {!immersiveMode ? (
           <ToolSeoContent tool={route.tool} language={language} onNavigate={onNavigate} />
         ) : null}

@@ -59,6 +59,16 @@
   gap: 22px;
 }
 
+.tool-workspace__primary {
+  display: flex;
+  flex-direction: column;
+  min-height: max(520px, calc(100svh - 136px));
+}
+
+.tool-workspace__primary > .card {
+  flex: 1;
+}
+
 .home-page {
   display: grid;
   gap: 22px;
@@ -636,6 +646,10 @@
 
   .tool-workspace {
     gap: 18px;
+  }
+
+  .tool-workspace__primary {
+    min-height: calc(100svh - 128px);
   }
 
   .tool-index {
