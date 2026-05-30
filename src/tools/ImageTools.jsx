@@ -2561,16 +2561,17 @@ export function ImageTools({ tool, language }) {
                 </Field>
               ) : null}
 
-              {fileInfo ? (
-                <section className="image-compress-tool__compare" aria-label={t("压缩前后对比", "Compression comparison")}>
+              <section className="image-compress-tool__compare" aria-label={t("压缩前后对比", "Compression comparison")}>
                   <article className="image-compress-tool__card image-compress-tool__card--before">
                     <div className="image-compress-tool__card-head">
                       <div className="image-compress-tool__card-copy">
                         <div className="image-compress-tool__card-title">{t("压缩前", "Before compression")}</div>
                         <div className="image-compress-tool__card-meta">
-                          {`${(fileInfo.type || getMimeTypeFromDataUrl(imageData) || "image")
-                            .replace("image/", "")
-                            .toUpperCase()} · ${fileInfo.width} × ${fileInfo.height} · ${formatBytes(fileInfo.size)}`}
+                          {fileInfo
+                            ? `${(fileInfo.type || getMimeTypeFromDataUrl(imageData) || "image")
+                              .replace("image/", "")
+                              .toUpperCase()} · ${fileInfo.width} × ${fileInfo.height} · ${formatBytes(fileInfo.size)}`
+                            : t("上传图片后会显示原图格式、尺寸和体积。", "Upload an image to show its format, dimensions, and file size.")}
                         </div>
                       </div>
                       <Badge>{t("原图", "Original")}</Badge>
@@ -2592,13 +2593,26 @@ export function ImageTools({ tool, language }) {
                       }
                       disabled={!imageData}
                     >
-                      {imageData ? <img src={imageData} alt={t("压缩前预览", "Before compression preview")} /> : null}
-                      <span className="image-compress-tool__preview-hint">{t("点击查看大图", "Click to enlarge")}</span>
+                      {imageData ? (
+                        <>
+                          <img src={imageData} alt={t("压缩前预览", "Before compression preview")} />
+                          <span className="image-compress-tool__preview-hint">{t("点击查看大图", "Click to enlarge")}</span>
+                        </>
+                      ) : (
+                        <div className="image-compress-tool__preview-empty">
+                          <strong>{t("原图预览", "Original preview")}</strong>
+                          <p>{t("选择本地图片后，这里会展示压缩前的原图。", "Choose a local image to preview the original here before compression.")}</p>
+                        </div>
+                      )}
                     </button>
 
                     <div className="image-compress-tool__card-status">
                       <span className="image-compress-tool__card-status-label">{t("当前状态", "Current status")}</span>
-                      <strong>{t("保持原始格式与体积，用于对照。", "Keeps the original format and size for reference.")}</strong>
+                      <strong>
+                        {fileInfo
+                          ? t("保持原始格式与体积，用于对照。", "Keeps the original format and size for reference.")
+                          : t("等待上传图片。", "Waiting for an image upload.")}
+                      </strong>
                     </div>
 
                     <div className="button-row image-compress-tool__card-actions">
@@ -2644,7 +2658,7 @@ export function ImageTools({ tool, language }) {
                           ? setImagePreview({
                               src: resultData,
                               title: t("压缩后预览", "After compression preview"),
-                              meta: `${selectedCompressionFormat.extension.toUpperCase()} · ${fileInfo.width} × ${fileInfo.height} · ${formatBytes(compressedSize)}`,
+                              meta: `${selectedCompressionFormat.extension.toUpperCase()} · ${fileInfo?.width || "-"} × ${fileInfo?.height || "-"} · ${formatBytes(compressedSize)}`,
                             })
                           : undefined
                       }
@@ -2691,7 +2705,7 @@ export function ImageTools({ tool, language }) {
                               setImagePreview({
                                 src: resultData,
                                 title: t("压缩后预览", "After compression preview"),
-                                meta: `${selectedCompressionFormat.extension.toUpperCase()} · ${fileInfo.width} × ${fileInfo.height} · ${formatBytes(compressedSize)}`,
+                                meta: `${selectedCompressionFormat.extension.toUpperCase()} · ${fileInfo?.width || "-"} × ${fileInfo?.height || "-"} · ${formatBytes(compressedSize)}`,
                               })
                             }
                           >
@@ -2702,7 +2716,6 @@ export function ImageTools({ tool, language }) {
                     </div>
                   </article>
                 </section>
-              ) : null}
 
               <p className="helper-text">
                 {t(
