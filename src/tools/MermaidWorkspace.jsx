@@ -3,8 +3,10 @@ import {
   ChevronDown,
   Copy,
   Download,
+  Maximize2,
   Play,
   Trash2,
+  X,
   ZoomIn,
   ZoomOut,
 } from "lucide-react";
@@ -205,6 +207,61 @@ function normalizeMermaidSvg(svg) {
   } catch {
     return withNamespace.replace(/max-width:\s*[^;"']+;?/g, "");
   }
+}
+
+function parseSvgLength(value) {
+  const match = String(value ?? "").match(/^([0-9.]+)/);
+  if (!match) {
+    return null;
+  }
+
+  const number = Number(match[1]);
+  return Number.isFinite(number) && number > 0 ? number : null;
+}
+
+function getMermaidSvgSize(svgMarkup) {
+  if (!svgMarkup || typeof DOMParser === "undefined") {
+    return null;
+  }
+
+  try {
+    const document = new DOMParser().parseFromString(svgMarkup, "image/svg+xml");
+    const svgElement = document.documentElement;
+
+    if (svgElement?.tagName?.toLowerCase() !== "svg") {
+      return null;
+    }
+
+    const width = parseSvgLength(svgElement.getAttribute("width"));
+    const height = parseSvgLength(svgElement.getAttribute("height"));
+
+    if (width && height) {
+      return { width, height };
+    }
+
+    const viewBox = svgElement.getAttribute("viewBox");
+    if (!viewBox) {
+      return null;
+    }
+
+    const [, , viewBoxWidth, viewBoxHeight] = viewBox
+      .trim()
+      .split(/[\s,]+/)
+      .map((value) => Number(value));
+
+    if (
+      Number.isFinite(viewBoxWidth) &&
+      viewBoxWidth > 0 &&
+      Number.isFinite(viewBoxHeight) &&
+      viewBoxHeight > 0
+    ) {
+      return { width: viewBoxWidth, height: viewBoxHeight };
+    }
+  } catch {
+    return null;
+  }
+
+  return null;
 }
 
 function extractMermaidErrorMessage(error, language) {
@@ -424,6 +481,7 @@ export function MermaidWorkspace({ language, title }) {
   const [previewError, setPreviewError] = useState("");
   const [zoom, setZoom] = useState(100);
   const [exportFormat, setExportFormat] = useState(MERMAID_DEFAULT_EXPORT_FORMAT);
+  const [isFullscreenPreviewOpen, setIsFullscreenPreviewOpen] = useState(false);
   const activeTemplateSourceRef = useRef(
     templateMap.get(MERMAID_DEFAULT_TEMPLATE_ID)?.source ?? "",
   );
@@ -481,6 +539,20 @@ export function MermaidWorkspace({ language, title }) {
   }, [templateId, templateMap]);
 
   const stats = useMemo(() => textStats(source), [source]);
+  const renderedSvgSize = useMemo(() => getMermaidSvgSize(renderedSvg), [renderedSvg]);
+  const previewDiagramClassName = `mermaid-tool__preview-diagram ${
+    renderedSvgSize ? "mermaid-tool__preview-diagram--sized" : ""
+  }`.trim();
+  const diagramStyle = useMemo(() => {
+    if (!renderedSvgSize) {
+      return { transform: `scale(${zoom / 100})` };
+    }
+
+    return {
+      width: `${Math.round(renderedSvgSize.width * (zoom / 100))}px`,
+      height: `${Math.round(renderedSvgSize.height * (zoom / 100))}px`,
+    };
+  }, [renderedSvgSize, zoom]);
   const isPreviewDirty = Boolean(renderedSource) && renderedSource !== source;
   const hasRenderedPreview = Boolean(renderedSvg);
   const previewMeta =
@@ -615,6 +687,33 @@ export function MermaidWorkspace({ language, title }) {
     return () => window.clearTimeout(timer);
   }, [source]);
 
+  useEffect(() => {
+    if (!isFullscreenPreviewOpen) {
+      return undefined;
+    }
+
+    function handleKeyDown(event) {
+      if (event.key === "Escape") {
+        setIsFullscreenPreviewOpen(false);
+      }
+    }
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isFullscreenPreviewOpen]);
+
+  useEffect(() => {
+    if (!renderedSvg) {
+      setIsFullscreenPreviewOpen(false);
+    }
+  }, [renderedSvg]);
+
   function handleTemplateChange(event) {
     const nextTemplateId = event.target.value;
     const nextTemplate = templateMap.get(nextTemplateId);
@@ -673,6 +772,7 @@ export function MermaidWorkspace({ language, title }) {
     setRenderedSvg("");
     setPreviewState("idle");
     setPreviewError("");
+    setIsFullscreenPreviewOpen(false);
   }
 
   function handleZoom(direction) {
@@ -791,13 +891,25 @@ export function MermaidWorkspace({ language, title }) {
         <article className="mermaid-tool__panel">
           <div className="mermaid-tool__panel-top">
             <span className="mermaid-tool__panel-label">{t("Preview", "Preview")}</span>
-            <span
-              className={`mermaid-tool__panel-meta ${
-                previewState === "error" ? "mermaid-tool__panel-meta--error" : ""
-              }`.trim()}
-            >
-              {previewMeta}
-            </span>
+            <div className="mermaid-tool__panel-actions">
+              <span
+                className={`mermaid-tool__panel-meta ${
+                  previewState === "error" ? "mermaid-tool__panel-meta--error" : ""
+                }`.trim()}
+              >
+                {previewMeta}
+              </span>
+              <button
+                type="button"
+                className="mermaid-tool__preview-action"
+                onClick={() => setIsFullscreenPreviewOpen(true)}
+                disabled={!hasRenderedPreview}
+                aria-label={t("全屏预览图形", "Open fullscreen preview")}
+                title={t("全屏预览图形", "Open fullscreen preview")}
+              >
+                <Maximize2 size={14} />
+              </button>
+            </div>
           </div>
           <div className="mermaid-tool__preview-stage">
             {!source.trim() ? (
@@ -816,8 +928,8 @@ export function MermaidWorkspace({ language, title }) {
                   }`.trim()}
                 >
                   <div
-                    className="mermaid-tool__preview-diagram"
-                    style={{ transform: `scale(${zoom / 100})` }}
+                    className={previewDiagramClassName}
+                    style={diagramStyle}
                     dangerouslySetInnerHTML={{ __html: renderedSvg }}
                   />
                 </div>
@@ -860,6 +972,66 @@ export function MermaidWorkspace({ language, title }) {
           </div>
         </article>
       </section>
+
+      {isFullscreenPreviewOpen && hasRenderedPreview ? (
+        <div
+          className="mermaid-tool__fullscreen"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="mermaid-fullscreen-title"
+          onClick={() => setIsFullscreenPreviewOpen(false)}
+        >
+          <div className="mermaid-tool__fullscreen-panel" onClick={(event) => event.stopPropagation()}>
+            <div className="mermaid-tool__fullscreen-bar">
+              <div className="mermaid-tool__fullscreen-title">
+                <span id="mermaid-fullscreen-title">{t("全屏预览", "Fullscreen preview")}</span>
+                <small>{previewMeta}</small>
+              </div>
+              <div className="mermaid-tool__fullscreen-controls">
+                <div className="mermaid-tool__zoom mermaid-tool__zoom--fullscreen">
+                  <button
+                    type="button"
+                    className="mermaid-tool__zoom-button"
+                    onClick={() => handleZoom(-1)}
+                    aria-label={t("缩小预览", "Zoom out")}
+                    disabled={zoom === MERMAID_ZOOM_LEVELS[0]}
+                  >
+                    <ZoomOut size={14} />
+                  </button>
+                  <span className="mermaid-tool__zoom-value">{`${zoom}%`}</span>
+                  <button
+                    type="button"
+                    className="mermaid-tool__zoom-button"
+                    onClick={() => handleZoom(1)}
+                    aria-label={t("放大预览", "Zoom in")}
+                    disabled={zoom === MERMAID_ZOOM_LEVELS[MERMAID_ZOOM_LEVELS.length - 1]}
+                  >
+                    <ZoomIn size={14} />
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  className="mermaid-tool__fullscreen-close"
+                  onClick={() => setIsFullscreenPreviewOpen(false)}
+                  aria-label={t("关闭全屏预览", "Close fullscreen preview")}
+                  title={t("关闭全屏预览", "Close fullscreen preview")}
+                >
+                  <X size={18} />
+                </button>
+              </div>
+            </div>
+            <div className="mermaid-tool__fullscreen-stage">
+              <div className="mermaid-tool__fullscreen-surface">
+                <div
+                  className={`${previewDiagramClassName} mermaid-tool__preview-diagram--fullscreen`}
+                  style={diagramStyle}
+                  dangerouslySetInnerHTML={{ __html: renderedSvg }}
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      ) : null}
 
       <section className="mermaid-tool__reference">
         <h2 className="mermaid-tool__reference-title">{t("Quick Reference", "Quick Reference")}</h2>
