@@ -767,6 +767,21 @@ function TextDiffWorkspace({ language, title }) {
       .catch(() => toast(t("复制失败", "Copy failed"), "error"));
   }
 
+  function handleCopyIntersection() {
+    const intersection = diffResult.rows
+      .filter((row) => row.status === "same")
+      .map((row) => row.left ?? row.right ?? "")
+      .join("\n");
+
+    if (!diffResult.counts.same) {
+      return;
+    }
+
+    copyText(intersection)
+      .then(() => toast(t("交集已复制", "Intersection copied"), "success"))
+      .catch(() => toast(t("复制失败", "Copy failed"), "error"));
+  }
+
   const ActiveModeIcon = modeMeta[mode].icon;
 
   return (
@@ -888,6 +903,15 @@ function TextDiffWorkspace({ language, title }) {
             >
               {showAll ? <EyeOff size={16} /> : <Eye size={16} />}
               {showAll ? t("隐藏相同行", "Hide Same") : t("显示全部", "Show All")}
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleCopyIntersection}
+              disabled={!diffResult.counts.same}
+            >
+              <Copy size={16} />
+              {t("复制交集", "Copy Intersection")}
             </Button>
             <Button
               variant="outline"
