@@ -2698,6 +2698,12 @@ img {
   justify-content: flex-start;
 }
 
+.plantuml-tool__preview-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .plantuml-tool__copy-link.button {
   min-height: auto;
   padding: 0;
@@ -2707,6 +2713,34 @@ img {
 .plantuml-tool__copy-link.button:hover {
   background: transparent;
   color: var(--accent-strong);
+}
+
+.plantuml-tool__preview-action {
+  display: inline-flex;
+  width: 28px;
+  height: 28px;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #6a7282;
+  cursor: pointer;
+  transition:
+    background 0.18s ease,
+    color 0.18s ease;
+}
+
+.plantuml-tool__preview-action:hover:not(:disabled),
+.plantuml-tool__preview-action:focus-visible {
+  outline: none;
+  background: #ffffff;
+  color: #101828;
+}
+
+.plantuml-tool__preview-action:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
 }
 
 .plantuml-tool__preview-stage {
@@ -2762,6 +2796,170 @@ img {
 .plantuml-tool__preview-image--loading {
   opacity: 0.32;
   transform: scale(0.995);
+}
+
+.plantuml-tool__fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  padding: 18px;
+  background: rgba(15, 23, 42, 0.72);
+  backdrop-filter: blur(8px);
+}
+
+.plantuml-tool__fullscreen-panel {
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+  grid-template-rows: auto minmax(0, 1fr);
+  overflow: hidden;
+  border-radius: 14px;
+  border: 1px solid rgba(226, 232, 240, 0.22);
+  background: #ffffff;
+  box-shadow: 0 24px 80px rgba(15, 23, 42, 0.28);
+}
+
+.plantuml-tool__fullscreen-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 14px;
+  border-bottom: 1px solid #e5e7eb;
+  background: #f9fafb;
+}
+
+.plantuml-tool__fullscreen-title {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+
+.plantuml-tool__fullscreen-title span {
+  color: #111827;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.plantuml-tool__fullscreen-title small {
+  display: block;
+  max-width: 72ch;
+  overflow: hidden;
+  color: #6a7282;
+  font-size: 0.75rem;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.plantuml-tool__fullscreen-controls {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.plantuml-tool__zoom {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 30px;
+  padding: 2px;
+  border-radius: 8px;
+  background: #eef2f7;
+}
+
+.plantuml-tool__zoom-button,
+.plantuml-tool__fullscreen-control,
+.plantuml-tool__fullscreen-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  color: #4a5565;
+  cursor: pointer;
+  transition:
+    background 0.18s ease,
+    color 0.18s ease,
+    opacity 0.18s ease;
+}
+
+.plantuml-tool__zoom-button {
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  background: transparent;
+}
+
+.plantuml-tool__zoom-value {
+  min-width: 42px;
+  color: #4a5565;
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+.plantuml-tool__fullscreen-control,
+.plantuml-tool__fullscreen-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+.plantuml-tool__zoom-button:hover:not(:disabled),
+.plantuml-tool__zoom-button:focus-visible,
+.plantuml-tool__fullscreen-control:hover:not(:disabled),
+.plantuml-tool__fullscreen-control:focus-visible,
+.plantuml-tool__fullscreen-close:hover,
+.plantuml-tool__fullscreen-close:focus-visible {
+  outline: none;
+  background: #ffffff;
+  color: #111827;
+}
+
+.plantuml-tool__fullscreen-control:hover:not(:disabled),
+.plantuml-tool__fullscreen-control:focus-visible,
+.plantuml-tool__fullscreen-close:hover,
+.plantuml-tool__fullscreen-close:focus-visible {
+  background: #f3f4f6;
+}
+
+.plantuml-tool__zoom-button:disabled,
+.plantuml-tool__fullscreen-control:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.plantuml-tool__fullscreen-stage {
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  background:
+    linear-gradient(180deg, rgba(248, 250, 252, 0.98), rgba(255, 255, 255, 0.98)),
+    linear-gradient(45deg, rgba(226, 232, 240, 0.35) 25%, transparent 25%, transparent 75%, rgba(226, 232, 240, 0.35) 75%),
+    linear-gradient(45deg, rgba(226, 232, 240, 0.35) 25%, transparent 25%, transparent 75%, rgba(226, 232, 240, 0.35) 75%);
+  background-size: auto, 24px 24px, 24px 24px;
+  background-position: 0 0, 0 0, 12px 12px;
+}
+
+.plantuml-tool__fullscreen-surface {
+  display: flex;
+  width: max-content;
+  min-width: 100%;
+  min-height: 100%;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+}
+
+.plantuml-tool__fullscreen-image {
+  display: block;
+  flex: 0 0 auto;
+  max-width: none;
+  height: auto;
+  background: #ffffff;
 }
 
 .plantuml-tool__preview-note {
@@ -3630,6 +3828,32 @@ img {
 
   .plantuml-tool__copy-link.button {
     justify-content: flex-start;
+  }
+
+  .plantuml-tool__fullscreen {
+    padding: 0;
+  }
+
+  .plantuml-tool__fullscreen-panel {
+    border-radius: 0;
+  }
+
+  .plantuml-tool__fullscreen-bar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .plantuml-tool__fullscreen-title small {
+    max-width: none;
+    white-space: normal;
+  }
+
+  .plantuml-tool__fullscreen-controls {
+    justify-content: space-between;
+  }
+
+  .plantuml-tool__fullscreen-surface {
+    padding: 20px;
   }
 
   .mermaid-tool__toolbar-group {
@@ -6639,6 +6863,36 @@ img {
   .plantuml-tool__editor.textarea,
   .plantuml-tool__preview-stage {
     min-height: 340px;
+  }
+
+  .plantuml-tool__preview-actions {
+    justify-content: space-between;
+  }
+
+  .plantuml-tool__fullscreen {
+    padding: 0;
+  }
+
+  .plantuml-tool__fullscreen-panel {
+    border-radius: 0;
+  }
+
+  .plantuml-tool__fullscreen-bar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .plantuml-tool__fullscreen-title small {
+    max-width: none;
+    white-space: normal;
+  }
+
+  .plantuml-tool__fullscreen-controls {
+    justify-content: space-between;
+  }
+
+  .plantuml-tool__fullscreen-surface {
+    padding: 20px;
   }
 
   .text-dedup__header .button {

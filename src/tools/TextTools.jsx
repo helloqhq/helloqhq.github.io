@@ -16,14 +16,19 @@ import {
   Link2,
   List,
   ListOrdered,
+  Maximize2,
   Minus,
   Play,
   Quote,
+  RotateCcw,
   SquareCheck,
   SquareCode,
   Strikethrough,
   Table,
   Trash2,
+  X,
+  ZoomIn,
+  ZoomOut,
 } from "lucide-react";
 import {
   Badge,
@@ -343,6 +348,7 @@ charlie@example.com`;
 const WORD_PDF_ACCEPT = ".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 const WORD_PDF_MIME = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 const PLANTUML_SERVER_BASE_URL = "https://www.plantuml.com/plantuml";
+const PLANTUML_ZOOM_LEVELS = [50, 75, 100, 125, 150, 200, 300];
 
 const WORD_PDF_PRINT_CSS = `
   @page { margin: 14mm; }
@@ -445,6 +451,16 @@ function normalizePlantUmlOutputFormat(format) {
 
 function buildPlantUmlPreviewUrl(source, format = "svg") {
   return `${PLANTUML_SERVER_BASE_URL}/${normalizePlantUmlOutputFormat(format)}/~h${encodeTextAsHex(source)}`;
+}
+
+function getNextPlantUmlZoomValue(currentZoom, direction) {
+  const currentIndex = PLANTUML_ZOOM_LEVELS.indexOf(currentZoom);
+  const safeIndex = currentIndex === -1 ? PLANTUML_ZOOM_LEVELS.indexOf(100) : currentIndex;
+  const nextIndex = Math.min(
+    PLANTUML_ZOOM_LEVELS.length - 1,
+    Math.max(0, safeIndex + direction),
+  );
+  return PLANTUML_ZOOM_LEVELS[nextIndex];
 }
 
 function getPlantUmlTemplates(language) {
@@ -1666,6 +1682,8 @@ function PlantUmlWorkspace({ language }) {
   const [previewState, setPreviewState] = useState("idle");
   const [previewError, setPreviewError] = useState("");
   const [outputFormat, setOutputFormat] = useState("svg");
+  const [previewZoom, setPreviewZoom] = useState(100);
+  const [isFullscreenPreviewOpen, setIsFullscreenPreviewOpen] = useState(false);
 
   const editorHostRef = useRef(null);
   const editorViewRef = useRef(null);
@@ -1832,6 +1850,13 @@ function PlantUmlWorkspace({ language }) {
     }
     return `${buildPlantUmlPreviewUrl(renderSource, outputFormat)}?v=${previewNonce}`;
   }, [outputFormat, renderSource, previewNonce]);
+  const hasPreviewImage = Boolean(previewUrl) && analysis.status === "valid" && previewState !== "error";
+  const previewZoomStyle = useMemo(
+    () => ({
+      zoom: previewZoom / 100,
+    }),
+    [previewZoom],
+  );
 
   const validationMeta = useMemo(() => {
     if (analysis.status === "idle") {
@@ -1956,6 +1981,33 @@ function PlantUmlWorkspace({ language }) {
     };
   }, [analysis.status, previewError, previewState, language]);
 
+  useEffect(() => {
+    if (!isFullscreenPreviewOpen) {
+      return undefined;
+    }
+
+    function handleKeyDown(event) {
+      if (event.key === "Escape") {
+        setIsFullscreenPreviewOpen(false);
+      }
+    }
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isFullscreenPreviewOpen]);
+
+  useEffect(() => {
+    if (isFullscreenPreviewOpen && !hasPreviewImage) {
+      setIsFullscreenPreviewOpen(false);
+    }
+  }, [hasPreviewImage, isFullscreenPreviewOpen]);
+
   function handleTemplateChange(event) {
     const nextTemplateId = event.target.value;
     const nextTemplate = templateMap.get(nextTemplateId);
@@ -1984,6 +2036,7 @@ function PlantUmlWorkspace({ language }) {
     setRenderSource("");
     setPreviewState("idle");
     setPreviewError("");
+    setIsFullscreenPreviewOpen(false);
   }
 
   function handleCopySource() {
@@ -2025,7 +2078,19 @@ function PlantUmlWorkspace({ language }) {
     }
   }
 
+  function handleOpenFullscreenPreview() {
+    if (!hasPreviewImage) {
+      toast(t("请等待预览图加载完成", "Wait for the preview image to finish loading"), "error");
+      return;
+    }
 
+    setPreviewZoom(100);
+    setIsFullscreenPreviewOpen(true);
+  }
+
+  function handlePreviewZoom(direction) {
+    setPreviewZoom((current) => getNextPlantUmlZoomValue(current, direction));
+  }
 
   return (
     <Card className="card--plantuml-tool">
@@ -2131,16 +2196,28 @@ function PlantUmlWorkspace({ language }) {
           <section className="plantuml-tool__panel-card plantuml-tool__panel-card--preview">
             <div className="plantuml-tool__panel-top">
               <span className="plantuml-tool__panel-label">{t("Preview", "Preview")}</span>
-              <Button
-                variant="ghost"
-                size="sm"
-                className="plantuml-tool__copy-link"
-                onClick={handleCopyPreviewUrl}
-                disabled={!previewUrl}
-              >
-                <Link2 size={14} />
-                {t("复制 URL", "Copy URL")}
-              </Button>
+              <div className="plantuml-tool__preview-actions">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="plantuml-tool__copy-link"
+                  onClick={handleCopyPreviewUrl}
+                  disabled={!previewUrl}
+                >
+                  <Link2 size={14} />
+                  {t("复制 URL", "Copy URL")}
+                </Button>
+                <button
+                  type="button"
+                  className="plantuml-tool__preview-action"
+                  onClick={handleOpenFullscreenPreview}
+                  disabled={!hasPreviewImage}
+                  aria-label={t("全屏预览图形", "Open fullscreen preview")}
+                  title={t("全屏预览图形", "Open fullscreen preview")}
+                >
+                  <Maximize2 size={14} />
+                </button>
+              </div>
             </div>
 
             <div className="plantuml-tool__preview-stage">
@@ -2218,6 +2295,77 @@ function PlantUmlWorkspace({ language }) {
             ))}
           </div>
         </section>
+
+        {isFullscreenPreviewOpen && hasPreviewImage ? (
+          <div
+            className="plantuml-tool__fullscreen"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="plantuml-fullscreen-title"
+            onClick={() => setIsFullscreenPreviewOpen(false)}
+          >
+            <div className="plantuml-tool__fullscreen-panel" onClick={(event) => event.stopPropagation()}>
+              <div className="plantuml-tool__fullscreen-bar">
+                <div className="plantuml-tool__fullscreen-title">
+                  <span id="plantuml-fullscreen-title">{t("全屏预览", "Fullscreen preview")}</span>
+                  <small>{previewMeta.detail}</small>
+                </div>
+                <div className="plantuml-tool__fullscreen-controls">
+                  <div className="plantuml-tool__zoom" aria-label={t("预览缩放", "Preview zoom")}>
+                    <button
+                      type="button"
+                      className="plantuml-tool__zoom-button"
+                      onClick={() => handlePreviewZoom(-1)}
+                      disabled={previewZoom === PLANTUML_ZOOM_LEVELS[0]}
+                      aria-label={t("缩小预览", "Zoom out")}
+                    >
+                      <ZoomOut size={14} />
+                    </button>
+                    <span className="plantuml-tool__zoom-value">{`${previewZoom}%`}</span>
+                    <button
+                      type="button"
+                      className="plantuml-tool__zoom-button"
+                      onClick={() => handlePreviewZoom(1)}
+                      disabled={previewZoom === PLANTUML_ZOOM_LEVELS[PLANTUML_ZOOM_LEVELS.length - 1]}
+                      aria-label={t("放大预览", "Zoom in")}
+                    >
+                      <ZoomIn size={14} />
+                    </button>
+                  </div>
+                  <button
+                    type="button"
+                    className="plantuml-tool__fullscreen-control"
+                    onClick={() => setPreviewZoom(100)}
+                    disabled={previewZoom === 100}
+                    aria-label={t("重置缩放", "Reset zoom")}
+                    title={t("重置缩放", "Reset zoom")}
+                  >
+                    <RotateCcw size={15} />
+                  </button>
+                  <button
+                    type="button"
+                    className="plantuml-tool__fullscreen-close"
+                    onClick={() => setIsFullscreenPreviewOpen(false)}
+                    aria-label={t("关闭全屏预览", "Close fullscreen preview")}
+                    title={t("关闭全屏预览", "Close fullscreen preview")}
+                  >
+                    <X size={18} />
+                  </button>
+                </div>
+              </div>
+              <div className="plantuml-tool__fullscreen-stage">
+                <div className="plantuml-tool__fullscreen-surface">
+                  <img
+                    className="plantuml-tool__fullscreen-image"
+                    src={previewUrl}
+                    alt={t("PlantUML 图全屏预览", "Fullscreen PlantUML diagram preview")}
+                    style={previewZoomStyle}
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        ) : null}
       </CardContent>
     </Card>
   );
