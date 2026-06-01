@@ -933,17 +933,30 @@ function buildXmlElementPreview(element) {
 }
 
 export function jsonToXml(value, rootName = "root") {
-  function convert(node, name) {
+  function convert(node, name, depth = 0) {
+    const indent = "  ".repeat(depth);
+
     if (Array.isArray(node)) {
-      return node.map((item) => convert(item, name)).join("");
+      return node
+        .map((item) => convert(item, name, depth))
+        .filter(Boolean)
+        .join("\n");
     }
+
     if (node && typeof node === "object") {
       const children = Object.entries(node)
-        .map(([key, child]) => convert(child, key))
-        .join("");
-      return `<${name}>${children}</${name}>`;
+        .map(([key, child]) => convert(child, key, depth + 1))
+        .filter(Boolean)
+        .join("\n");
+
+      if (!children) {
+        return `${indent}<${name}></${name}>`;
+      }
+
+      return `${indent}<${name}>\n${children}\n${indent}</${name}>`;
     }
-    return `<${name}>${xmlEscape(node ?? "")}</${name}>`;
+
+    return `${indent}<${name}>${xmlEscape(node ?? "")}</${name}>`;
   }
 
   return `<?xml version="1.0" encoding="UTF-8"?>\n${convert(value, rootName)}`;
