@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 import { DEFAULT_SITE_URL } from "../src/lib/site.js";
 
 const INDEXNOW_KEY =
-  process.env.INDEXNOW_KEY || "ec3eb52b8b3290aff9a4efd88e91a5b3";
+  process.env.INDEXNOW_KEY || "9ab3844e7aa243b78de7820e7c9762bb";
 const INDEXNOW_ENDPOINT =
   process.env.INDEXNOW_ENDPOINT || "https://api.indexnow.org/indexnow";
 const MAX_URLS_PER_REQUEST = 10000;

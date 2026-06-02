@@ -68,14 +68,14 @@ dist/
 - 各工具页面，例如 `dist/tools/json-formatter/index.html`
 - 静态资源 `dist/assets/*`
 - SEO 文件 `dist/robots.txt`、`dist/sitemap.xml`
-- IndexNow 验证文件 `dist/ec3eb52b8b3290aff9a4efd88e91a5b3.txt`
+- IndexNow 验证文件 `dist/9ab3844e7aa243b78de7820e7c9762bb.txt`
 
 ## IndexNow
 
 项目已按 IndexNow 要求集成主动推送能力：
 
-- API key: `ec3eb52b8b3290aff9a4efd88e91a5b3`
-- key 文件: `/ec3eb52b8b3290aff9a4efd88e91a5b3.txt`
+- API key: `9ab3844e7aa243b78de7820e7c9762bb`
+- key 文件: `/9ab3844e7aa243b78de7820e7c9762bb.txt`
 - URL 来源: 构建后的 `dist/sitemap.xml`，如果不存在则读取 `public/sitemap.xml`
 - 提交接口: `https://api.indexnow.org/indexnow`
 
