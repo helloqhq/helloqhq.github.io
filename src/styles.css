@@ -1416,6 +1416,33 @@ img {
   gap: 8px;
 }
 
+.tool-workspace__primary .button--primary,
+.tool-workspace__primary .button--secondary,
+.tool-workspace__primary .button--outline,
+.tool-workspace__primary .button--ghost {
+  border-color: var(--border);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: none;
+}
+
+.tool-workspace__primary .button--primary:hover:not(:disabled),
+.tool-workspace__primary .button--secondary:hover:not(:disabled),
+.tool-workspace__primary .button--outline:hover:not(:disabled),
+.tool-workspace__primary .button--ghost:hover:not(:disabled) {
+  border-color: var(--border-strong);
+  background: var(--surface-accent);
+  color: var(--text);
+  box-shadow: none;
+}
+
+.tool-workspace__primary .button--primary:active:not(:disabled),
+.tool-workspace__primary .button--secondary:active:not(:disabled),
+.tool-workspace__primary .button--outline:active:not(:disabled),
+.tool-workspace__primary .button--ghost:active:not(:disabled) {
+  background: var(--surface-muted);
+}
+
 .two-column,
 .three-column,
 .quad-grid {
@@ -2587,7 +2614,7 @@ img {
 .plantuml-tool__shortcut {
   margin-left: 4px;
   padding-left: 8px;
-  border-left: 1px solid rgba(255, 255, 255, 0.22);
+  border-left: 1px solid rgba(17, 24, 39, 0.16);
   font-size: 0.72rem;
   opacity: 0.72;
 }
@@ -3215,7 +3242,7 @@ img {
 
 .mermaid-tool__shortcut {
   padding-left: 8px;
-  border-left: 1px solid rgba(255, 255, 255, 0.18);
+  border-left: 1px solid rgba(17, 24, 39, 0.16);
   font-size: 0.72rem;
   opacity: 0.78;
 }
@@ -4203,13 +4230,15 @@ img {
 }
 
 .json-diff__mode-button.button {
-  border-color: transparent;
-  color: #4a5565;
-  box-shadow: none;
+  border-color: var(--border);
+  background: var(--surface);
+  color: var(--text);
 }
 
 .json-diff__mode-button.button:hover {
-  background: rgba(226, 232, 240, 0.8);
+  border-color: var(--border-strong);
+  background: var(--surface-accent);
+  color: var(--text);
 }
 
 .json-diff__mode-button--active.button,
@@ -6507,7 +6536,9 @@ img {
 }
 
 .password-tool__generate.button--primary:hover {
-  background: #0f1020;
+  border-color: var(--border-strong);
+  background: var(--surface-accent);
+  color: var(--text);
 }
 
 .password-result__group {
@@ -6550,7 +6581,9 @@ img {
 }
 
 .password-result__copy.button--outline:hover {
-  background: #f8f8fa;
+  border-color: var(--border-strong);
+  background: var(--surface-accent);
+  color: var(--text);
 }
 
 .tool-workspace__primary > .card,
