@@ -68,6 +68,39 @@ dist/
 - 各工具页面，例如 `dist/tools/json-formatter/index.html`
 - 静态资源 `dist/assets/*`
 - SEO 文件 `dist/robots.txt`、`dist/sitemap.xml`
+- IndexNow 验证文件 `dist/ec3eb52b8b3290aff9a4efd88e91a5b3.txt`
+
+## IndexNow
+
+项目已按 IndexNow 要求集成主动推送能力：
+
+- API key: `ec3eb52b8b3290aff9a4efd88e91a5b3`
+- key 文件: `/ec3eb52b8b3290aff9a4efd88e91a5b3.txt`
+- URL 来源: 构建后的 `dist/sitemap.xml`，如果不存在则读取 `public/sitemap.xml`
+- 提交接口: `https://api.indexnow.org/indexnow`
+
+部署完成并确认 key 文件已可通过正式域名访问后，再提交 URL：
+
+```bash
+SITE_URL=https://utool.top npm run indexnow:submit
+```
+
+提交前可以先检查请求内容，不会真实调用 IndexNow：
+
+```bash
+SITE_URL=https://utool.top npm run indexnow:dry-run
+```
+
+如果需要换 key，必须同时更新：
+
+- `public/<key>.txt`
+- `scripts/submit-indexnow.mjs` 中的默认 `INDEXNOW_KEY`
+
+也可以临时通过环境变量覆盖：
+
+```bash
+INDEXNOW_KEY=your-key SITE_URL=https://utool.top npm run indexnow:submit
+```
 
 ## 本地预览生产包
 
@@ -121,6 +154,12 @@ SITE_URL=https://your-domain.com npm run build
 ```
 
 然后把 `dist/` 下文件同步到服务器站点目录即可。
+
+如果本次部署包含页面新增、更新或删除，线上文件同步完成后执行：
+
+```bash
+SITE_URL=https://your-domain.com npm run indexnow:submit
+```
 
 ### 方案二：部署到静态托管平台
 
