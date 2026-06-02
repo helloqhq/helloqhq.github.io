@@ -152,7 +152,9 @@ export function MathTools({ tool, language }) {
           </>
         ) : null}
 
-        <Button onClick={run}>{t("运行", "Run")}</Button>
+        <div className="button-row math-tool__actions">
+          <Button onClick={run}>{t("运行", "Run")}</Button>
+        </div>
         {output ? (
           <Field label={t("结果", "Result")}>
             <Textarea value={output} readOnly />

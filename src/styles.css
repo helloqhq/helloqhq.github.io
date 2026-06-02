@@ -2313,8 +2313,10 @@ img {
 }
 
 .fibonacci-tool__submit.button {
-  width: 100%;
+  align-self: start;
+  justify-self: start;
   min-height: 36px;
+  padding: 0 16px;
   border-radius: 8px;
 }
 
@@ -5072,6 +5074,11 @@ img {
   flex-wrap: wrap;
 }
 
+.math-tool__actions,
+.text-dedup__header .button-row {
+  align-self: flex-start;
+}
+
 .text-dedup__input.textarea {
   min-height: 232px;
   background: #f3f3f5;
@@ -5163,6 +5170,11 @@ img {
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
+}
+
+.text-dedup__panel-head .button {
+  align-self: flex-start;
+  flex: 0 0 auto;
 }
 
 .text-dedup__panel-title,
@@ -6967,8 +6979,12 @@ img {
     padding: 20px;
   }
 
+  .text-dedup__header .button-row {
+    width: 100%;
+  }
+
   .text-dedup__header .button {
-    flex: 1 1 calc(50% - 4px);
+    flex: 0 0 auto;
   }
 
   .invisible-chars__editor-bar {
