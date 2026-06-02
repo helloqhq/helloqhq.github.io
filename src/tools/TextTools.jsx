@@ -1127,7 +1127,6 @@ function TextDedupWorkspace({ language, title }) {
                   <span className="text-dedup__option-title">{option.label}</span>
                   {active ? <SquareCheck size={16} /> : null}
                 </span>
-                <span className="text-dedup__option-note">{option.note}</span>
               </button>
             );
           })}
