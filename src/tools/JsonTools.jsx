@@ -13,6 +13,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeftRight,
   ArrowUpDown,
+  ChevronDown,
+  ChevronRight,
   Copy,
   Eye,
   EyeOff,
@@ -847,6 +849,7 @@ function JsonEditorWorkspace({ language }) {
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [pathQuery, setPathQuery] = useState("");
   const [selectedPath, setSelectedPath] = useState("$");
+  const [quickInsertExpanded, setQuickInsertExpanded] = useState(false);
   const [cursorMeta, setCursorMeta] = useState({
     start: 0,
     end: 0,
@@ -1515,13 +1518,41 @@ function JsonEditorWorkspace({ language }) {
                     {validationMeta}
                   </span>
                 </div>
-                <span className="json-editor__status-summary">
-                  {t("草稿", "Draft")}:{" "}
-                  {draftEnabled
-                    ? t("已开启自动保存", "Auto-save on")
-                    : t("未保存示例", "Sample not persisted")}
-                </span>
+                <div className="json-editor__status-side">
+                  <span className="json-editor__status-summary">
+                    {t("光标", "Cursor")}: {cursorLabel}
+                  </span>
+                  <span className="json-editor__status-summary">
+                    {t("草稿", "Draft")}:{" "}
+                    {draftEnabled
+                      ? t("已开启自动保存", "Auto-save on")
+                      : t("未保存示例", "Sample not persisted")}
+                  </span>
+                </div>
               </div>
+              {validationState === "invalid" ? (
+                <div className="json-editor__inline-message json-editor__inline-message--error">
+                  <div className="json-editor__message-copy">
+                    <span>{analysis.message}</span>
+                    {errorLocationLabel ? (
+                      <span className="json-editor__message-detail">
+                        {t("错误", "Error")}: {errorLocationLabel}
+                      </span>
+                    ) : null}
+                  </div>
+                  {analysis.position !== null ? (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onPointerDown={preventToolbarFocus}
+                      onMouseDown={preventToolbarFocus}
+                      onClick={() => jumpToOffset(analysis.position)}
+                    >
+                      {t("定位到错误", "Jump to Error")}
+                    </Button>
+                  ) : null}
+                </div>
+              ) : null}
 
               <div className="json-editor__editor-board json-editor__editor-board--code">
                 <div
@@ -1534,75 +1565,56 @@ function JsonEditorWorkspace({ language }) {
           </section>
 
           <aside className="json-editor__sidebar">
-            <section
-              className={`json-editor__panel ${
-                validationState === "invalid" ? "json-editor__panel--error" : ""
-              }`.trim()}
-            >
-              <div className="json-editor__panel-head">
-                <h3>
-                  {validationState === "invalid"
-                    ? t("错误定位", "Error Location")
-                    : t("编辑位置", "Cursor Position")}
-                </h3>
-                <span>{cursorLabel}</span>
-              </div>
-              <div className="json-editor__message-copy">
-                <span>
-                  {validationState === "invalid" && analysis.message
-                    ? analysis.message
-                    : t(
-                        "左侧折叠箭头可收起对象和数组，校验失败后可直接跳转到错误位置。",
-                        "Use the fold controls in the editor gutter to collapse objects and arrays, and jump straight to validation errors.",
-                      )}
-                </span>
-                <span className="json-editor__message-detail">
-                  {t("光标", "Cursor")}: {cursorLabel}
-                  {errorLocationLabel
-                    ? ` · ${t("错误", "Error")}: ${errorLocationLabel}`
-                    : ""}
-                </span>
-              </div>
-              <div className="json-editor__message-actions">
-                {validationState === "invalid" && analysis.position !== null ? (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onPointerDown={preventToolbarFocus}
-                      onMouseDown={preventToolbarFocus}
-                      onClick={() => jumpToOffset(analysis.position)}
-                    >
-                    {t("定位到错误", "Jump to Error")}
-                  </Button>
-                ) : null}
-              </div>
-            </section>
-
             <section className="json-editor__panel">
               <div className="json-editor__panel-head">
                 <h3>{t("快速插入", "Quick Insert")}</h3>
-                <span>{t("常用片段", "Ready snippets")}</span>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="json-editor__collapse-toggle"
+                  aria-expanded={quickInsertExpanded}
+                  aria-controls="json-editor-quick-insert"
+                  onPointerDown={preventToolbarFocus}
+                  onMouseDown={preventToolbarFocus}
+                  onClick={() => setQuickInsertExpanded((expanded) => !expanded)}
+                >
+                  {quickInsertExpanded ? (
+                    <ChevronDown size={16} />
+                  ) : (
+                    <ChevronRight size={16} />
+                  )}
+                  {quickInsertExpanded
+                    ? t("收起", "Collapse")
+                    : t("展开", "Expand")}
+                </Button>
               </div>
-              <span className="json-editor__insert-hint">
-                {t(
-                  "可在当前光标或选区位置插入常用 JSON 结构。Tab 缩进、Shift+Tab 反缩进由编辑器直接处理。",
-                  "Insert common JSON structures at the current cursor or selection. Tab indents and Shift+Tab outdents inside the editor.",
-                )}
-              </span>
-              <div className="json-editor__insert-actions json-editor__insert-actions--sidebar">
-                {quickInsertActions.map((item) => (
-                  <Button
-                    key={item.key}
-                    variant="ghost"
-                    size="sm"
-                    onPointerDown={preventToolbarFocus}
-                    onMouseDown={preventToolbarFocus}
-                    onClick={item.action}
-                  >
-                    {item.label}
-                  </Button>
-                ))}
-              </div>
+              {quickInsertExpanded ? (
+                <div
+                  id="json-editor-quick-insert"
+                  className="json-editor__collapsible-content"
+                >
+                  <span className="json-editor__insert-hint">
+                    {t(
+                      "可在当前光标或选区位置插入常用 JSON 结构。Tab 缩进、Shift+Tab 反缩进由编辑器直接处理。",
+                      "Insert common JSON structures at the current cursor or selection. Tab indents and Shift+Tab outdents inside the editor.",
+                    )}
+                  </span>
+                  <div className="json-editor__insert-actions json-editor__insert-actions--sidebar">
+                    {quickInsertActions.map((item) => (
+                      <Button
+                        key={item.key}
+                        variant="ghost"
+                        size="sm"
+                        onPointerDown={preventToolbarFocus}
+                        onMouseDown={preventToolbarFocus}
+                        onClick={item.action}
+                      >
+                        {item.label}
+                      </Button>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
             </section>
 
             <section className="json-editor__panel">

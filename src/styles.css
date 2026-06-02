@@ -4533,6 +4533,13 @@ img {
   gap: 6px;
 }
 
+.json-editor__status-side {
+  display: grid;
+  gap: 4px;
+  justify-items: end;
+  text-align: right;
+}
+
 .json-editor__panel-head h3 {
   margin: 0;
   font-size: 1rem;
@@ -4591,6 +4598,22 @@ img {
 }
 
 .json-editor__message--error {
+  border-color: #ffc9c9;
+  background: #fef2f2;
+}
+
+.json-editor__inline-message {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: #f9fafb;
+}
+
+.json-editor__inline-message--error {
   border-color: #ffc9c9;
   background: #fef2f2;
 }
@@ -4656,6 +4679,16 @@ img {
 
 .json-editor__insert-actions--sidebar {
   justify-content: flex-start;
+}
+
+.json-editor__collapse-toggle.button {
+  min-height: 32px;
+  padding-inline: 8px;
+}
+
+.json-editor__collapsible-content {
+  display: grid;
+  gap: 12px;
 }
 
 .json-editor__editor-board {
@@ -6792,11 +6825,17 @@ img {
   .json-editor__toolbar-group,
   .json-editor__editor-status,
   .json-editor__message,
+  .json-editor__inline-message,
   .json-editor__insert-bar,
   .json-editor__panel-head,
   .json-editor__path-line {
     flex-direction: column;
     align-items: stretch;
+  }
+
+  .json-editor__status-side {
+    justify-items: start;
+    text-align: left;
   }
 
   .json-editor__insert-hint {
