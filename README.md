@@ -77,9 +77,10 @@ dist/
 - API key: `9ab3844e7aa243b78de7820e7c9762bb`
 - key 文件: `/9ab3844e7aa243b78de7820e7c9762bb.txt`
 - URL 来源: 构建后的 `dist/sitemap.xml`，如果不存在则读取 `public/sitemap.xml`
+- 变更判断: 基于页面 HTML 内容 hash，对比 `.indexnow-manifest.json`
 - 提交接口: `https://api.indexnow.org/indexnow`
 
-部署完成并确认 key 文件已可通过正式域名访问后，再提交 URL：
+部署完成并确认 key 文件已可通过正式域名访问后，再提交 URL。首次运行没有 manifest 时会提交 sitemap 中的全部 URL；提交成功后会写入 `.indexnow-manifest.json`，后续只提交新增、内容变化或从 sitemap 中移除的 URL：
 
 ```bash
 SITE_URL=https://utool.top npm run indexnow:submit
@@ -89,6 +90,12 @@ SITE_URL=https://utool.top npm run indexnow:submit
 
 ```bash
 SITE_URL=https://utool.top npm run indexnow:dry-run
+```
+
+如果 CI/CD 每次使用全新工作区，需要缓存或回传 `.indexnow-manifest.json`，否则脚本无法知道上次提交时的页面 hash，会按首次运行处理。也可以指定 manifest 路径：
+
+```bash
+SITE_URL=https://utool.top npm run indexnow:submit -- --manifest=/path/to/.indexnow-manifest.json
 ```
 
 如果需要换 key，必须同时更新：
