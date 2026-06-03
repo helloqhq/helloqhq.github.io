@@ -1,5 +1,6 @@
 import {
   ALL_TOOLS,
+  CATEGORY_BY_ID,
   PAGES,
   TOOL_BY_ID,
   TOOL_BY_SLUG,
@@ -17,6 +18,48 @@ import {
 } from "./site.js";
 
 const ENGLISH_PATH_PREFIX = "/en";
+
+const PAGE_TITLE_DETAILS = {
+  privacy: {
+    zh: "浏览器本地工具站的数据处理、Cookie同意、统计分析、第三方资源与隐私保护说明",
+    en: "Local Processing and Data Protection",
+  },
+  disclaimer: {
+    zh: "浏览器在线工具站的适用范围、使用风险、服务可用性、安全合规与责任边界说明",
+    en: "Usage Scope, Risk and Liability",
+  },
+  contact: {
+    zh: "浏览器在线工具站的问题反馈、新工具需求、功能建议、错误报告与合作沟通入口",
+    en: "Feedback, Requests and Issue Reports",
+  },
+};
+
+function buildToolTitle(route, language, siteName) {
+  const toolName = route.tool.name[language];
+  const categoryName =
+    CATEGORY_BY_ID[route.tool.categoryId]?.name?.[language] ||
+    (language === "en" ? "Developer" : "常用工具");
+
+  if (language === "en") {
+    const title = `${toolName} Online Tool for ${categoryName} | ${siteName}`;
+    return [...title].length >= 50
+      ? title
+      : `${toolName} Online Tool for Browser-Based ${categoryName} | ${siteName}`;
+  }
+
+  const workflowName = `${categoryName}${/[A-Za-z0-9]$/.test(categoryName) ? " " : ""}工作流`;
+  const title = `${toolName}在线工具 - 无需安装软件的浏览器本地${workflowName}处理、高效结果检查与日常开发调试 | ${siteName}`;
+  return [...title].length <= 65
+    ? title
+    : `${toolName}在线工具 - 无需安装软件的浏览器本地${workflowName}处理与结果检查 | ${siteName}`;
+}
+
+function buildPageTitle(page, language, siteName) {
+  const detail = PAGE_TITLE_DETAILS[page.id]?.[language];
+  return detail
+    ? `${page.title[language]} - ${detail} | ${siteName}`
+    : `${page.title[language]} - ${siteName}`;
+}
 
 function normalizePath(pathname) {
   if (!pathname || pathname === "/") {
@@ -262,14 +305,13 @@ export function buildMeta(route, language = route?.language || DEFAULT_LANGUAGE)
 
   if (route.type === "tool") {
     const seo = getToolSeo(route.tool, language);
-    const titleBase = seo?.metaTitle || route.tool.name[language];
     const description = getToolDescription(route.tool, language);
     const canonicalPath = buildPathForTool(route.tool.id, language);
     const canonicalUrl = toAbsoluteUrl(canonicalPath);
     const isAlias = route.isAlias;
 
     return {
-      title: titleBase.includes(siteName) ? titleBase : `${titleBase} - ${siteName}`,
+      title: buildToolTitle(route, language, siteName),
       description,
       canonicalPath,
       canonicalUrl,
@@ -286,7 +328,7 @@ export function buildMeta(route, language = route?.language || DEFAULT_LANGUAGE)
     const canonicalPath = buildPathForPage(route.page.id, language);
     const canonicalUrl = toAbsoluteUrl(canonicalPath);
     return {
-      title: `${route.page.title[language]} - ${siteName}`,
+      title: buildPageTitle(route.page, language, siteName),
       description: route.page.description[language],
       canonicalPath,
       canonicalUrl,
@@ -322,8 +364,8 @@ export function buildMeta(route, language = route?.language || DEFAULT_LANGUAGE)
   return {
     title:
       language === "en"
-        ? `${SITE_NAME_EN} | Browser-Based Developer Toolbox`
-        : `${SITE_NAME} | 开发者浏览器工具箱`,
+        ? `${SITE_NAME_EN} - JSON, Image, Media, Network and Color Browser Tools`
+        : `${SITE_NAME} - JSON格式化、图片处理、音视频转换、网络调试与开发者浏览器本地在线工具箱，无需安装即可使用`,
     description: SITE_DESCRIPTION[language],
     canonicalPath,
     canonicalUrl,
