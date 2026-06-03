@@ -924,6 +924,18 @@ const TOOL_SEO_OVERRIDES = {
       relatedToolIds: ["json", "json-editor", "json-diff"],
     },
   },
+  json: {
+    zh: {
+      metaDescription:
+        "JSON 格式化在线工具，支持在浏览器本地格式化、压缩、校验和整理 JSON 数据，帮助开发者快速查看层级结构、定位语法错误、复制清晰结果，并继续衔接 JSON 编辑、对比、排序或代码生成等常见接口联调工作，适合整理 API 返回、配置片段和测试样例，页面说明覆盖输入、校验、复制和后续处理路径。",
+      relatedToolIds: ["json-editor", "json-diff", "json-sort"],
+    },
+    en: {
+      metaDescription:
+        "JSON Formatter online tool for formatting, minifying, validating, and reviewing JSON data locally in the browser, with quick handoff into editing, diff, sort, and code generation workflows.",
+      relatedToolIds: ["json-editor", "json-diff", "json-sort"],
+    },
+  },
   "json-editor": {
     zh: {
       metaDescription: "JSON 编辑器在线工具，支持路径定位、结构校验、格式整理和字段编辑，适合接口联调与样例修订。",
@@ -964,7 +976,8 @@ const TOOL_SEO_OVERRIDES = {
   },
   "xml-editor": {
     zh: {
-      metaDescription: "XML 编辑器在线工具，支持浏览器内格式化、压缩、语法校验和节点路径查看，适合接口样例与配置文件整理。",
+      metaDescription:
+        "XML 编辑器在线工具，支持在浏览器内格式化、压缩、语法校验、节点路径查看和文件导入导出，适合整理接口请求响应、配置片段、文档示例和调试样本，让 XML 结构更易阅读、核对、复制与交付，也便于快速发现标签闭合、属性书写和层级嵌套问题，页面说明覆盖输入、验证、路径查看和导出流程，减少临时编辑成本。",
       intro: [
         "XML 编辑器提供一个轻量文本工作区，用来直接修改 XML 内容、检查语法结构，并查看元素与属性路径。",
         "它适合接口样例修订、配置文件整理和排查格式错误这类需要快速编辑、即时验证的浏览器内场景。",
@@ -1116,7 +1129,8 @@ const TOOL_SEO_OVERRIDES = {
   },
   "markdown-to-pdf": {
     zh: {
-      metaDescription: "Markdown 转 PDF 在线工具，支持浏览器内编辑、预览和打印导出，适合文档交付与排版确认。",
+      metaDescription:
+        "Markdown 转 PDF 在线工具，支持在浏览器内编辑 Markdown、实时预览排版效果，并通过打印流程导出 PDF，适合技术文档、说明书、会议记录和交付材料的快速整理、样式确认与本地转换，可在导出前检查标题、列表、代码块和正文层级是否清晰，页面说明覆盖输入、预览、打印和导出流程，减少交付前反复调整。",
       relatedToolIds: ["markdown-to-word", "markdown", "word-to-pdf"],
     },
     en: {
@@ -1146,7 +1160,8 @@ const TOOL_SEO_OVERRIDES = {
   },
   "video-mp3": {
     zh: {
-      metaDescription: "视频转 MP3 在线工具，支持在浏览器本地提取音频并下载结果，适合轻量音频拆分与快速试听。",
+      metaDescription:
+        "视频转 MP3 在线工具，支持在浏览器本地从视频文件中提取音频、预览处理结果并下载 MP3，适合课程录屏、会议素材、短视频配音和临时音频拆分场景，无需安装额外转换软件，便于在保护素材隐私的同时获得可复用音频文件，页面说明覆盖输入方式、转换用途与下载结果，也适合剪辑、听写和资料归档前的轻量音频准备。",
       relatedToolIds: ["word-to-pdf", "pdf-to-image", "placeholder-image"],
     },
     en: {
@@ -1202,6 +1217,42 @@ const TOOL_SEO_OVERRIDES = {
     en: {
       metaDescription: "IP Info online tool for checking current network context, address details, and quick debugging metadata in the browser.",
       relatedToolIds: ["ip-generator", "url-parser", "header-formatter"],
+    },
+  },
+  "hex-calc": {
+    zh: {
+      metaDescription:
+        "十六进制计算器在线工具，支持在浏览器里进行 HEX 数值加减乘除、位运算、进制转换和结果核对，适合调试地址偏移、颜色数值、协议字段、嵌入式数据和开发过程中的十六进制快速计算，也能配合二进制计算和进制转换工具继续检查结果，页面说明覆盖输入、计算和结果复核流程，适合临时核对多种进制结果，效率更高。",
+      relatedToolIds: ["binary-calc", "base-convert", "bitwise"],
+    },
+    en: {
+      metaDescription:
+        "Hex Calculator online tool for browser-based hexadecimal arithmetic, bitwise checks, base conversion, and result review during address, protocol, color, or embedded data debugging.",
+      relatedToolIds: ["binary-calc", "base-convert", "bitwise"],
+    },
+  },
+  "color-picker": {
+    zh: {
+      metaDescription:
+        "图片取色器在线工具，支持在浏览器本地上传图片、点击像素取色、查看 HEX/RGB/HSL 等颜色值并复制结果，适合设计稿还原、网页配色、素材整理和前端开发中的颜色校准，帮助快速从截图、图标或参考图中提取可复用色值，页面说明覆盖上传、取样、格式读取和复制流程，适合设计与开发色值交接，减少手动比对。",
+      relatedToolIds: ["color", "rgb-hex", "image-crop"],
+    },
+    en: {
+      metaDescription:
+        "Image Color Picker online tool for uploading an image locally, sampling pixels, reading HEX, RGB, and HSL values, and copying colors for design and frontend workflows.",
+      relatedToolIds: ["color", "rgb-hex", "image-crop"],
+    },
+  },
+  "rgb-hex": {
+    zh: {
+      metaDescription:
+        "RGB 与 HEX 互转在线工具，支持在浏览器中输入 RGB、HEX 或颜色值并即时转换、预览和复制结果，适合前端样式调试、设计稿标注、品牌色整理和网页配色核对，也便于把设计工具、CSS 代码和图片取色结果统一成可交付的颜色格式，页面说明覆盖输入格式、预览效果和复制方式，适合统一不同来源的颜色表达。",
+      relatedToolIds: ["color", "color-picker", "hex-hsv"],
+    },
+    en: {
+      metaDescription:
+        "RGB to HEX Converter online tool for converting, previewing, and copying color values in the browser during frontend styling, design handoff, and palette review work.",
+      relatedToolIds: ["color", "color-picker", "hex-hsv"],
     },
   },
   "url-query-formatter": {

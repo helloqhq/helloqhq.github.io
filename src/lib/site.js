@@ -7,8 +7,8 @@ export const DEFAULT_SITE_URL =
   "https://utool.top";
 
 export const SITE_DESCRIPTION = {
-  zh: "U途工具提供面向开发者的浏览器本地工具箱，覆盖 JSON、文本、图片、音视频、网络、数学和颜色处理场景。",
-  en: "UTool is a browser-based toolbox for developers covering JSON, text, image, media, network, math, and color workflows.",
+  zh: "U途工具是面向开发者和内容团队的浏览器本地工具箱，提供 JSON 格式化、编码转换、文本处理、图片编辑、音视频转换、网络调试、数学计算和颜色设计等常用在线工具，适合在不安装软件的情况下完成临时处理、结果检查和交付前整理，首页可直接进入各分类，提高日常联调效率，适合收藏为在线工具入口并反复使用。",
+  en: "UTool is a browser-based toolbox for developers and content teams, covering JSON formatting, encoding, text cleanup, image editing, media conversion, network debugging, math utilities, and color workflows without extra installs.",
 };
 
 export const GOOGLE_SITE_VERIFICATION =
