@@ -5182,6 +5182,11 @@ img {
   background: linear-gradient(180deg, #ffffff 0%, #fafbfd 100%);
 }
 
+.text-dedup__panel--output {
+  align-content: start;
+  gap: 6px;
+}
+
 .text-dedup__panel--secondary {
   background: linear-gradient(180deg, #fcfdff 0%, #f7f9fc 100%);
 }

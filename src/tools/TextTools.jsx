@@ -1146,13 +1146,10 @@ function TextDedupWorkspace({ language, title }) {
         </div>
 
         <div className="text-dedup__results">
-          <section className="text-dedup__panel">
+          <section className="text-dedup__panel text-dedup__panel--output">
             <div className="text-dedup__panel-head">
               <div>
                 <div className="text-dedup__panel-title">{t("去重结果", "Deduplicated output")}</div>
-                <div className="helper-text">
-                  {t(`${result.stats.outputLines} 行保留`, `${result.stats.outputLines} lines kept`)}
-                </div>
               </div>
               <Button
                 variant="secondary"
