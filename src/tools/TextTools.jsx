@@ -1132,22 +1132,18 @@ function TextDedupWorkspace({ language, title }) {
           })}
         </section>
 
-        <div className="subtle-note">
-          {t(
-            "默认只移除完全相同的重复行；开启上面的规则后，可以把大小写变化、首尾空格差异和空白行也一起纳入处理。",
-            "By default only exact duplicate lines are removed. Turn on the rules above when case changes, trailing spaces, or empty lines should be merged too.",
-          )}
+        <div className="text-dedup__stats">
+          <StatGrid
+            compact
+            items={[
+              { label: t("输入行数", "Input lines"), value: result.stats.inputLines },
+              { label: t("保留行数", "Kept lines"), value: result.stats.outputLines },
+              { label: t("移除重复", "Removed duplicates"), value: result.stats.duplicateLines },
+              { label: t("重复项数", "Duplicate groups"), value: result.stats.duplicateGroups },
+              { label: t("移除空行", "Empty lines removed"), value: result.stats.removedEmptyLines },
+            ]}
+          />
         </div>
-
-        <StatGrid
-          items={[
-            { label: t("输入行数", "Input lines"), value: result.stats.inputLines },
-            { label: t("保留行数", "Kept lines"), value: result.stats.outputLines },
-            { label: t("移除重复", "Removed duplicates"), value: result.stats.duplicateLines },
-            { label: t("重复项数", "Duplicate groups"), value: result.stats.duplicateGroups },
-            { label: t("移除空行", "Empty lines removed"), value: result.stats.removedEmptyLines },
-          ]}
-        />
 
         <div className="text-dedup__results">
           <section className="text-dedup__panel">
