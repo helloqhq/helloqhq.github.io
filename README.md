@@ -66,9 +66,34 @@ dist/
 - 首页 `dist/index.html`
 - 各静态页面，例如 `dist/privacy-policy/index.html`
 - 各工具页面，例如 `dist/tools/json-formatter/index.html`
+- OAuth 本地回调桥接页 `dist/oauth/callback/index.html`
 - 静态资源 `dist/assets/*`
 - SEO 文件 `dist/robots.txt`、`dist/sitemap.xml`
 - IndexNow 验证文件 `dist/9ab3844e7aa243b78de7820e7c9762bb.txt`
+
+## OAuth 本地回调桥接路由
+
+部分平台要求 OAuth callback URL 必须是 HTTPS 地址。项目提供了一个静态桥接页，用线上 HTTPS 域名接收平台回调，再把浏览器重定向到本机服务：
+
+```text
+https://utool.top/oauth/callback/?platform=x&code=...&state=...
+```
+
+会跳转到：
+
+```text
+http://127.0.0.1:8080/api/oauth/x/callback?platform=x&code=...&state=...
+```
+
+其中 `platform` 对应本地接口路径中的平台名。桥接页会原样保留查询参数，适合在平台后台配置为 OAuth callback URL。
+
+如果静态托管或 CDN 已配置 fallback/rewrite，让 `/oauth/callback/x/` 也能命中 `oauth/callback/index.html`，也可以使用路径形式：
+
+```text
+https://utool.top/oauth/callback/x/?code=...&state=...
+```
+
+没有额外 rewrite 配置时，推荐使用 `?platform=x` 形式。
 
 ## IndexNow
 
@@ -263,5 +288,6 @@ npm run preview
 - `package.json`: 构建和开发脚本
 - `vite.config.js`: Vite 多页面构建入口配置
 - `scripts/generate-route-pages.mjs`: 静态页面、站点地图、robots 文件生成逻辑
+- `oauth/callback/index.html`: OAuth HTTPS 到本机 callback 的静态桥接页
 - `src/lib/site.js`: 默认站点信息与默认域名
 - `src/lib/seo.js`: 路由与 SEO 元数据生成逻辑
