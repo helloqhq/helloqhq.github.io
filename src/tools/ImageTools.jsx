@@ -48,6 +48,14 @@ const EXPORT_FORMATS = [
   },
 ];
 
+const PLACEHOLDER_SVG_EXPORT_FORMAT = {
+  mime: "image/svg+xml",
+  extension: "svg",
+  label: { zh: "SVG（可缩放）", en: "SVG (Scalable)" },
+  supportsAlpha: true,
+  supportsQuality: false,
+};
+
 const FALLBACK_EXPORT_MIME = "image/png";
 const DEFAULT_IMAGE_PDF_FILENAME = "images-to-pdf.pdf";
 const DEFAULT_BATCH_IMAGE_ZIP_FILENAME = "compressed-images.zip";
@@ -605,6 +613,30 @@ function getResultDownloadName(tool, resultData, sourceName, explicitName) {
   return buildDownloadName(baseName, extension);
 }
 
+function escapeSvgText(value) {
+  return String(value).replace(/[&<>"']/g, (character) => {
+    switch (character) {
+      case "&":
+        return "&amp;";
+      case "<":
+        return "&lt;";
+      case ">":
+        return "&gt;";
+      case '"':
+        return "&quot;";
+      case "'":
+        return "&apos;";
+      default:
+        return character;
+    }
+  });
+}
+
+function createPlaceholderSvg(width, height, label, colors) {
+  const fontSize = Math.max(24, width / 10);
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><rect width="100%" height="100%" fill="${colors.bg}"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="${colors.fg}" font-family="Arial, sans-serif" font-size="${fontSize}">${escapeSvgText(label)}</text></svg>`;
+}
+
 function resetBatchCompressItemState(item) {
   return {
     ...item,
@@ -639,6 +671,8 @@ export function ImageTools({ tool, language }) {
   const [convertMime, setConvertMime] = useState(FALLBACK_EXPORT_MIME);
   const [convertQuality, setConvertQuality] = useState(92);
   const [convertBackground, setConvertBackground] = useState("#FFFFFF");
+  const [placeholderMime, setPlaceholderMime] = useState(PLACEHOLDER_SVG_EXPORT_FORMAT.mime);
+  const [placeholderQuality, setPlaceholderQuality] = useState(92);
   const [compressMime, setCompressMime] = useState("image/webp");
   const [compressQuality, setCompressQuality] = useState(82);
   const [compressBackground, setCompressBackground] = useState("#FFFFFF");
@@ -681,6 +715,12 @@ export function ImageTools({ tool, language }) {
 
   const selectedExportFormat =
     exportFormats.find((format) => format.mime === convertMime) || exportFormats[0] || EXPORT_FORMATS[0];
+  const placeholderExportFormats = useMemo(
+    () => [PLACEHOLDER_SVG_EXPORT_FORMAT, ...exportFormats],
+    [exportFormats],
+  );
+  const selectedPlaceholderFormat =
+    placeholderExportFormats.find((format) => format.mime === placeholderMime) || PLACEHOLDER_SVG_EXPORT_FORMAT;
   const selectedCompressionFormat =
     exportFormats.find((format) => format.mime === compressMime) ||
     exportFormats.find((format) => format.supportsQuality) ||
@@ -1546,8 +1586,33 @@ export function ImageTools({ tool, language }) {
         );
         setResultFilename("");
       } else if (tool.id === "placeholder-image") {
-        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${size.width}" height="${size.height}" viewBox="0 0 ${size.width} ${size.height}"><rect width="100%" height="100%" fill="${colors.bg}"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="${colors.fg}" font-family="Arial, sans-serif" font-size="${Math.max(24, size.width / 10)}">${text || `${size.width}×${size.height}`}</text></svg>`;
-        setResultData(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`);
+        const label = text || `${size.width}×${size.height}`;
+        if (selectedPlaceholderFormat.mime === PLACEHOLDER_SVG_EXPORT_FORMAT.mime) {
+          const svg = createPlaceholderSvg(size.width, size.height, label, colors);
+          setResultData(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`);
+        } else {
+          const quality = clampQuality(placeholderQuality) / 100;
+          setResultData(
+            await createCanvasResult(
+              size.width,
+              size.height,
+              (ctx, canvas) => {
+                ctx.fillStyle = colors.bg;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.fillStyle = colors.fg;
+                ctx.font = `${Math.max(24, canvas.width / 10)}px Arial, sans-serif`;
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.fillText(label, canvas.width / 2, canvas.height / 2);
+              },
+              {
+                mimeType: selectedPlaceholderFormat.mime,
+                quality,
+                supportsQuality: selectedPlaceholderFormat.supportsQuality,
+              },
+            ),
+          );
+        }
         setResultFilename("");
       } else if (tool.id === "nine-grid") {
         const image = await loadImage(imageData);
@@ -2788,6 +2853,46 @@ export function ImageTools({ tool, language }) {
                 <Input type="color" value={colors.fg} onChange={(event) => setColors((current) => ({ ...current, fg: event.target.value }))} />
               </Field>
             </div>
+            {tool.id === "placeholder-image" ? (
+              <>
+                <div className="two-column">
+                  <Field
+                    label={t("输出格式", "Output format")}
+                    hint={t("可选择 SVG 或当前浏览器支持导出的位图格式", "Choose SVG or any bitmap format this browser can export")}
+                  >
+                    <Select value={selectedPlaceholderFormat.mime} onChange={(event) => setPlaceholderMime(event.target.value)}>
+                      {placeholderExportFormats.map((format) => (
+                        <option key={format.mime} value={format.mime}>
+                          {format.label[language]}
+                        </option>
+                      ))}
+                    </Select>
+                  </Field>
+
+                  {selectedPlaceholderFormat.supportsQuality ? (
+                    <Field
+                      label={t("压缩质量", "Compression quality")}
+                      hint={t("1 到 100，越高越清晰，体积也通常更大", "1 to 100. Higher values are usually clearer and larger.")}
+                    >
+                      <Input
+                        type="number"
+                        min="1"
+                        max="100"
+                        value={placeholderQuality}
+                        onChange={(event) => setPlaceholderQuality(clampQuality(Number(event.target.value)))}
+                      />
+                    </Field>
+                  ) : null}
+                </div>
+
+                <p className="helper-text">
+                  {t(
+                    `当前可导出：${placeholderExportFormats.map((format) => format.label.zh).join(" / ")}。`,
+                    `Available exports: ${placeholderExportFormats.map((format) => format.label.en).join(" / ")}.`,
+                  )}
+                </p>
+              </>
+            ) : null}
           </>
         ) : null}
 
