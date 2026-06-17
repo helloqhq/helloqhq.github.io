@@ -357,6 +357,21 @@ export function safeMongoParse(input) {
     }
 
     skipWhitespace();
+    if (name === "new") {
+      const constructorPosition = index;
+      if (!isMongoIdentifierStart(source[index] || "")) {
+        throwError("Expected MongoDB constructor after new.", constructorPosition);
+      }
+
+      const constructorName = parseIdentifier();
+      skipWhitespace();
+      if (source[index] !== "(") {
+        throwError(`Expected "(" after ${constructorName}.`, constructorPosition);
+      }
+
+      return parseConstructor(constructorName, constructorPosition);
+    }
+
     if (source[index] === "(") {
       return parseConstructor(name, position);
     }
