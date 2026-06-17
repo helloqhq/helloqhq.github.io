@@ -61,6 +61,18 @@ function calculateWithOperator(previousValue, currentValue, operation) {
   return currentValue;
 }
 
+function normalizePastedNumber(value) {
+  const normalized = value.replace(/[\s,]+/g, "");
+  if (!/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(normalized)) {
+    return "";
+  }
+  return normalized;
+}
+
+function isEditableElement(element) {
+  return Boolean(element?.closest?.("input, textarea, [contenteditable='true']"));
+}
+
 export function CalculationTools({ tool, language }) {
   const toast = useToast();
   const t = (zh, en) => (language === "en" ? en : zh);
@@ -121,6 +133,16 @@ export function CalculationTools({ tool, language }) {
     if (!next) {
       setNewNumber(true);
     }
+  }
+
+  function calculatorPaste(value) {
+    const normalized = normalizePastedNumber(value);
+    if (!normalized) {
+      toast(t("剪贴板中没有可粘贴的数字", "No pasteable number found in the clipboard"), "error");
+      return;
+    }
+    setDisplay(normalized);
+    setNewNumber(false);
   }
 
   function calculatorCommitOperation(nextOperation) {
@@ -246,8 +268,24 @@ export function CalculationTools({ tool, language }) {
       }
     }
 
+    function handlePaste(event) {
+      if (isEditableElement(event.target)) {
+        return;
+      }
+      const text = event.clipboardData?.getData("text/plain") || "";
+      if (!text) {
+        return;
+      }
+      event.preventDefault();
+      calculatorPaste(text);
+    }
+
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    window.addEventListener("paste", handlePaste);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("paste", handlePaste);
+    };
   }, [display, newNumber, pendingOperation, previousValue, tool.id]);
 
   function run() {
@@ -367,8 +405,8 @@ export function CalculationTools({ tool, language }) {
 
           <div className="calculator-shortcuts">
             {t(
-              "键盘支持：0-9、.+-*/%、Enter、Esc、Backspace。",
-              "Keyboard: 0-9, . + - * / %, Enter, Esc, Backspace.",
+              "键盘支持：0-9、.+-*/%、Enter、Esc、Backspace、Ctrl/Cmd+V 粘贴数字。",
+              "Keyboard: 0-9, . + - * / %, Enter, Esc, Backspace, Ctrl/Cmd+V to paste numbers.",
             )}
           </div>
         </CardContent>
