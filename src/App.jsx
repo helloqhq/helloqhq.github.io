@@ -150,6 +150,7 @@ const LazyFibonacciTool = lazyNamed(
 );
 const LazyMediaTools = lazyNamed(() => import("./tools/MediaTools"), "MediaTools");
 const LazyXmlTools = lazyNamed(() => import("./tools/XmlTools"), "XmlTools");
+const LazyPhpEditorTool = lazyNamed(() => import("./tools/PhpEditorTool"), "PhpEditorTool");
 
 const HOME_TOOL_BLURBS = {
   json: {
@@ -261,6 +262,7 @@ const TOOL_ICONS = {
   "mongodb-formatter": Database,
   "json-editor": Pen,
   "xml-editor": FileCode,
+  "php-editor": FileCode,
   "json-sort": ArrowUpDown,
   "json-diff": GitCompare,
   "json-xml": FileCode,
@@ -551,6 +553,8 @@ function ToolRenderer({ tool, language }) {
       Renderer = LazyJsonTools;
     } else if (rendererId === "xml") {
       Renderer = LazyXmlTools;
+    } else if (rendererId === "php") {
+      Renderer = LazyPhpEditorTool;
     } else if (rendererId === "encoding") {
       Renderer = LazyEncodingTools;
     } else if (rendererId === "text") {

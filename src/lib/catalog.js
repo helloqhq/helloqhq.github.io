@@ -348,6 +348,14 @@ const TOOL_DEFINITIONS = [
     tags: ["markdown", "editor", "preview", "md"],
   },
   {
+    id: "php-editor",
+    slug: "php-editor",
+    name: { zh: "PHP代码编辑器", en: "PHP Code Editor" },
+    categoryId: "text-docs",
+    rendererId: "php",
+    tags: ["php", "editor", "formatter", "代码", "编辑器", "格式化"],
+  },
+  {
     id: "plantuml-editor",
     slug: "plantuml-editor",
     name: { zh: "PlantUML编辑器", en: "PlantUML Editor" },
@@ -818,6 +826,56 @@ const DISPLAY_GROUP_BY_ID = Object.fromEntries(
 );
 
 const TOOL_SEO_OVERRIDES = {
+  "php-editor": {
+    zh: {
+      metaDescription: "PHP 在线代码编辑器，支持语法高亮、代码折叠、查找替换、一键与快捷键格式化，以及 PHP 文件导入下载。代码仅在浏览器本地处理，无需安装软件。",
+      intro: [
+        "在浏览器里新建或导入 PHP 文件，使用语法高亮、行号、代码折叠和查找替换完成编辑，再下载到本地。",
+        "纯 PHP 文件可一键格式化，或在编辑器内按 Shift + Alt + F（macOS 为 Shift + Option + F）。所有编辑与格式化均在浏览器本地完成，代码不会上传，也不会执行。",
+      ],
+      useCases: [
+        "临时修改 PHP 文件、配置片段或文档示例，无需启动 IDE。",
+        "整理纯 PHP 代码的缩进、空格和换行，并通过撤销恢复格式化前的内容。",
+        "编辑 PHP 与 HTML 混合文件并导出；混合文件暂不支持一键格式化。",
+      ],
+      steps: [
+        "新建 PHP 文件、粘贴代码或导入本地 .php 文件。",
+        "修改内容，按需使用查找替换、代码折叠和格式化。格式化失败时原文会保留。",
+        "调整文件名，复制代码或下载 UTF-8 编码的 .php 文件。允许偏好存储后，可在当前浏览器恢复草稿。",
+      ],
+      faq: [
+        { q: "PHP 代码会上传或执行吗？", a: "不会。文件编辑和格式化均在当前浏览器内完成，不调用后端执行或格式化接口。" },
+        { q: "格式化支持哪些文件？", a: "支持带 PHP 标签的纯 PHP 文件，默认 4 空格缩进、目标行宽 100 列。PHP 与 HTML 混合文件可以编辑，但不进行格式化。" },
+        { q: "如何恢复格式化前的代码？", a: "在编辑器内使用撤销快捷键 Ctrl + Z，macOS 为 Command + Z。格式化作为一次操作进入撤销历史。" },
+      ],
+      faqSchema: false,
+      relatedToolIds: ["json-editor", "xml-editor", "markdown"],
+    },
+    en: {
+      metaDescription: "Edit PHP files locally with syntax highlighting, folding, find and replace, one-click formatting, keyboard shortcuts, and file import and download. No code uploads or execution.",
+      intro: [
+        "Create or import a PHP file in your browser, edit with syntax highlighting, line numbers, folding, and find and replace, then download the result.",
+        "Format pure PHP with one click or Shift + Alt + F (Shift + Option + F on macOS). Editing and formatting happen locally; code is never uploaded or executed.",
+      ],
+      useCases: [
+        "Make quick changes to PHP files, configuration snippets, or documentation examples without opening an IDE.",
+        "Clean up indentation, spacing, and line breaks in pure PHP, with a single undo to restore the original.",
+        "Edit and export mixed PHP and HTML files; one-click formatting is limited to pure PHP.",
+      ],
+      steps: [
+        "Create a file, paste code, or import a local .php file.",
+        "Edit, search, fold, and format as needed. Failed formatting leaves the original code intact.",
+        "Rename, copy, or download the UTF-8 .php file. Allow preference storage to restore drafts in this browser.",
+      ],
+      faq: [
+        { q: "Is my PHP code uploaded or executed?", a: "No. Editing and formatting happen in your browser without backend execution or formatting requests." },
+        { q: "Which files can be formatted?", a: "Pure PHP files with PHP tags, using four-space indentation and a target line width of 100. Mixed PHP and HTML files can be edited but are not formatted." },
+        { q: "How do I undo formatting?", a: "Press Ctrl + Z in the editor, or Command + Z on macOS. Formatting is recorded as a single undoable edit." },
+      ],
+      faqSchema: false,
+      relatedToolIds: ["json-editor", "xml-editor", "markdown"],
+    },
+  },
   jwt: {
     zh: {
       metaDescription: "JWT 解析在线工具，支持本地解码 header 与 payload、查看声明字段和过期时间，适合认证联调与 token 排查。",
@@ -1309,6 +1367,7 @@ function getDefaultRelatedToolIds(tool) {
 const EDITOR_TOOL_IDS = new Set([
   "json-editor",
   "xml-editor",
+  "php-editor",
   "markdown",
   "plantuml-editor",
   "mermaid-editor",

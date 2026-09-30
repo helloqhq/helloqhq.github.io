@@ -36,6 +36,7 @@ export const STORAGE_KEYS = {
   immersive: "online-toolbox.immersive",
   jsonEditorDraft: "online-toolbox.json-editor-draft",
   xmlEditorDraft: "online-toolbox.xml-editor-draft",
+  phpEditorDraft: "online-toolbox.php-editor-draft",
 };
 
 export const STORAGE_KEY_CATEGORIES = {
@@ -44,4 +45,5 @@ export const STORAGE_KEY_CATEGORIES = {
   [STORAGE_KEYS.immersive]: "preferences",
   [STORAGE_KEYS.jsonEditorDraft]: "preferences",
   [STORAGE_KEYS.xmlEditorDraft]: "preferences",
+  [STORAGE_KEYS.phpEditorDraft]: "preferences",
 };
