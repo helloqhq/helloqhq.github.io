@@ -150,6 +150,24 @@ npm run preview -- --host 0.0.0.0 --port 4173
 
 这是一个纯静态站点，部署时只需要发布 `dist/` 目录。
 
+### 本项目编译与发布流程
+
+源码仓库为 `/Users/Shared/figma/utool-src-codex`，发布仓库为 `/Users/Shared/figma/utool-build`。先执行 `npm run build`，编译成功后将 `dist/` 内容复制到发布仓库，再提交并推送到 `origin/master`：
+
+```bash
+cd /Users/Shared/figma/utool-src-codex && \
+npm run build && \
+cp -R /Users/Shared/figma/utool-src-codex/dist/* /Users/Shared/figma/utool-build/ && \
+cd /Users/Shared/figma/utool-build/ && \
+git add . && \
+git commit -m "发布：简述本次改动" && \
+git push origin master
+```
+
+将提交说明替换为本次实际发布内容。`git commit` 使用 `-m` 参数；复制步骤保留发布目录中已有的其他文件。此流程同时记录在项目记忆 `AGENTS.md` 中，用户要求发布时按此执行。
+
+### 其他部署目标
+
 适合的部署目标包括：
 
 - Nginx
@@ -291,3 +309,4 @@ npm run preview
 - `oauth/callback/index.html`: OAuth HTTPS 到本机 callback 的静态桥接页
 - `src/lib/site.js`: 默认站点信息与默认域名
 - `src/lib/seo.js`: 路由与 SEO 元数据生成逻辑
+- `AGENTS.md`: 项目记忆与编译发布流程
