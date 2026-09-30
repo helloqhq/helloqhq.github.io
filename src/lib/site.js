@@ -37,6 +37,7 @@ export const STORAGE_KEYS = {
   jsonEditorDraft: "online-toolbox.json-editor-draft",
   xmlEditorDraft: "online-toolbox.xml-editor-draft",
   phpEditorDraft: "online-toolbox.php-editor-draft",
+  shellEditorDraft: "online-toolbox.shell-editor-draft",
 };
 
 export const STORAGE_KEY_CATEGORIES = {
@@ -46,4 +47,5 @@ export const STORAGE_KEY_CATEGORIES = {
   [STORAGE_KEYS.jsonEditorDraft]: "preferences",
   [STORAGE_KEYS.xmlEditorDraft]: "preferences",
   [STORAGE_KEYS.phpEditorDraft]: "preferences",
+  [STORAGE_KEYS.shellEditorDraft]: "preferences",
 };

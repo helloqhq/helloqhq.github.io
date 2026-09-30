@@ -13,6 +13,7 @@ import { formatPhpCode } from "../lib/php-format";
 import { STORAGE_KEYS } from "../lib/site";
 import { copyText, downloadTextFile, readFileAsText } from "../lib/tool-utils";
 import { phpSyntaxHints } from "./php-syntax-hints";
+import { CHINESE_PHRASES, EDITOR_THEME } from "./code-editor-config";
 import "./php-editor.css";
 
 const PHP_SAMPLE = `<?php
@@ -30,24 +31,6 @@ foreach ($people as $person) {
 }
 `;
 
-const CHINESE_PHRASES = {
-  "Find": "查找",
-  "Replace": "替换",
-  "next": "下一个",
-  "previous": "上一个",
-  "all": "全部",
-  "match case": "区分大小写",
-  "regexp": "正则表达式",
-  "by word": "全词匹配",
-  "replace": "替换",
-  "replace all": "全部替换",
-  "close": "关闭",
-  "Fold line": "折叠代码",
-  "Unfold line": "展开代码",
-  "Go to line": "跳转到行",
-  "go": "跳转",
-};
-
 function readDraft() {
   try {
     const draft = JSON.parse(readStorageItem(STORAGE_KEYS.phpEditorDraft));
@@ -57,17 +40,6 @@ function readDraft() {
   }
   return { code: PHP_SAMPLE, filename: "index.php" };
 }
-
-const EDITOR_THEME = EditorView.theme({
-  "&": { height: "100%", fontSize: "14px", backgroundColor: "#fff" },
-  ".cm-scroller": { overflow: "auto", fontFamily: "var(--font-mono)", lineHeight: "1.75" },
-  ".cm-content": { padding: "18px 0", minHeight: "100%" },
-  ".cm-line": { padding: "0 18px" },
-  ".cm-gutters": { backgroundColor: "#f8fafc", color: "#94a3b8", borderRight: "1px solid #eef0f3" },
-  ".cm-lineNumbers .cm-gutterElement": { padding: "0 12px 0 16px" },
-  ".cm-activeLine, .cm-activeLineGutter": { backgroundColor: "#f1f5f9" },
-  "&.cm-focused": { outline: "none" },
-});
 
 export function PhpEditorTool({ language }) {
   const t = (zh, en) => (language === "en" ? en : zh);
@@ -133,7 +105,7 @@ export function PhpEditorTool({ language }) {
     editorRef.current?.dispatch({
       effects: languageConfig.reconfigure([
         EditorState.phrases.of(language === "en" ? {} : CHINESE_PHRASES),
-        EditorView.contentAttributes.of({ "aria-label": t("PHP 代码编辑器", "PHP code editor") }),
+        EditorView.contentAttributes.of({ "aria-label": t("Php编辑器", "PHP editor") }),
       ]),
     });
   }, [language, languageConfig]);

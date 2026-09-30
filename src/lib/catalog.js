@@ -350,10 +350,18 @@ const TOOL_DEFINITIONS = [
   {
     id: "php-editor",
     slug: "php-editor",
-    name: { zh: "PHP代码编辑器", en: "PHP Code Editor" },
+    name: { zh: "Php编辑器", en: "PHP Editor" },
     categoryId: "text-docs",
     rendererId: "php",
     tags: ["php", "editor", "formatter", "代码", "编辑器", "格式化"],
+  },
+  {
+    id: "shell-editor",
+    slug: "shell-editor",
+    name: { zh: "Shell编辑器", en: "Shell Editor" },
+    categoryId: "text-docs",
+    rendererId: "shell",
+    tags: ["shell", "bash", "sh", "zsh", "editor", "脚本", "编辑器"],
   },
   {
     id: "plantuml-editor",
@@ -826,6 +834,56 @@ const DISPLAY_GROUP_BY_ID = Object.fromEntries(
 );
 
 const TOOL_SEO_OVERRIDES = {
+  "shell-editor": {
+    zh: {
+      metaDescription: "Shell 在线编辑器，支持 Bash、sh、zsh 脚本语法高亮、行号、查找替换、撤销，以及文件导入下载。脚本仅在浏览器本地编辑，不上传、不执行。",
+      intro: [
+        "在浏览器里新建、粘贴或导入 Shell 脚本，使用语法高亮、行号和查找替换完成编辑，再复制或下载到本地。",
+        "支持 .sh、.bash 和 .zsh 文件，默认使用 4 空格缩进。所有编辑均在浏览器本地完成，脚本不会上传，也不会执行。",
+      ],
+      useCases: [
+        "临时修改 Bash、sh 或 zsh 脚本，无需打开本地 IDE。",
+        "整理运维命令、部署脚本或文档示例，通过查找替换批量修改内容。",
+        "导入已有脚本，修改后以 UTF-8 编码下载并在自己的环境中使用。",
+      ],
+      steps: [
+        "新建 Shell 文件、粘贴脚本，或导入本地 .sh、.bash、.zsh 文件。",
+        "编辑内容，使用 Tab 缩进、Ctrl/Cmd + F 查找替换、Ctrl/Cmd + Z 撤销。",
+        "调整文件名，复制脚本或下载文件。允许偏好存储后，可在当前浏览器恢复草稿。",
+      ],
+      faq: [
+        { q: "Shell 脚本会上传或执行吗？", a: "不会。编辑、导入和下载均在当前浏览器内完成，不调用后端执行接口。" },
+        { q: "支持哪些脚本文件？", a: "支持导入和下载 .sh、.bash 和 .zsh 文件。编辑器提供 Shell 语法高亮，不校验不同 Shell 的运行兼容性。" },
+        { q: "可以保存草稿吗？", a: "允许偏好存储后，脚本内容和文件名会保存在当前浏览器中。Shell 与 PHP 编辑器使用独立草稿。" },
+      ],
+      faqSchema: false,
+      relatedToolIds: ["php-editor", "text-diff", "markdown"],
+    },
+    en: {
+      metaDescription: "Edit Shell, Bash, sh, and zsh scripts locally with syntax highlighting, line numbers, find and replace, undo, file import, and download. No uploads or execution.",
+      intro: [
+        "Create, paste, or import a Shell script in your browser, edit with syntax highlighting, line numbers, and find and replace, then copy or download the result.",
+        "Supports .sh, .bash, and .zsh files with four-space indentation. Editing happens locally; scripts are never uploaded or executed.",
+      ],
+      useCases: [
+        "Make quick changes to Bash, sh, or zsh scripts without opening a local IDE.",
+        "Edit deployment scripts, operations commands, or documentation examples with find and replace.",
+        "Import an existing script, make changes, and download a UTF-8 file for your own environment.",
+      ],
+      steps: [
+        "Create a Shell file, paste a script, or import a local .sh, .bash, or .zsh file.",
+        "Edit with Tab indentation, Ctrl/Cmd + F for find and replace, and Ctrl/Cmd + Z to undo.",
+        "Rename, copy, or download the script. Allow preference storage to restore drafts in this browser.",
+      ],
+      faq: [
+        { q: "Are my Shell scripts uploaded or executed?", a: "No. Editing, importing, and downloading happen locally without backend execution requests." },
+        { q: "Which script files are supported?", a: "Import and download .sh, .bash, and .zsh files. The editor provides Shell syntax highlighting without checking runtime compatibility across shells." },
+        { q: "Can I save a draft?", a: "Allow preference storage to save the script and filename in this browser. Shell and PHP editors keep separate drafts." },
+      ],
+      faqSchema: false,
+      relatedToolIds: ["php-editor", "text-diff", "markdown"],
+    },
+  },
   "php-editor": {
     zh: {
       metaDescription: "PHP 在线代码编辑器，支持语法高亮、代码折叠、查找替换、一键与快捷键格式化，以及 PHP 文件导入下载。代码仅在浏览器本地处理，无需安装软件。",
@@ -1368,6 +1426,7 @@ const EDITOR_TOOL_IDS = new Set([
   "json-editor",
   "xml-editor",
   "php-editor",
+  "shell-editor",
   "markdown",
   "plantuml-editor",
   "mermaid-editor",

@@ -151,6 +151,7 @@ const LazyFibonacciTool = lazyNamed(
 const LazyMediaTools = lazyNamed(() => import("./tools/MediaTools"), "MediaTools");
 const LazyXmlTools = lazyNamed(() => import("./tools/XmlTools"), "XmlTools");
 const LazyPhpEditorTool = lazyNamed(() => import("./tools/PhpEditorTool"), "PhpEditorTool");
+const LazyShellEditorTool = lazyNamed(() => import("./tools/ShellEditorTool"), "ShellEditorTool");
 
 const HOME_TOOL_BLURBS = {
   json: {
@@ -263,6 +264,7 @@ const TOOL_ICONS = {
   "json-editor": Pen,
   "xml-editor": FileCode,
   "php-editor": FileCode,
+  "shell-editor": FileCode,
   "json-sort": ArrowUpDown,
   "json-diff": GitCompare,
   "json-xml": FileCode,
@@ -555,6 +557,8 @@ function ToolRenderer({ tool, language }) {
       Renderer = LazyXmlTools;
     } else if (rendererId === "php") {
       Renderer = LazyPhpEditorTool;
+    } else if (rendererId === "shell") {
+      Renderer = LazyShellEditorTool;
     } else if (rendererId === "encoding") {
       Renderer = LazyEncodingTools;
     } else if (rendererId === "text") {
