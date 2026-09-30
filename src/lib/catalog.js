@@ -1,3 +1,5 @@
+import { PRIORITY_TOOL_SEO, PRIORITY_CONTENT_REVIEWED_AT } from "./priority-seo.js";
+
 const DISPLAY_GROUPS = [
   {
     id: "data-json",
@@ -1953,102 +1955,6 @@ function buildToolSteps(tool, language, blueprint) {
   ];
 }
 
-function buildToolFaq(tool, language, blueprint) {
-  const toolName = tool.name[language];
-
-  if (language === "en") {
-    const common = {
-      q: `Does ${toolName} upload my data?`,
-      a: "Unless the page explicitly says a network request is required, the main workflow runs locally in your browser.",
-    };
-
-    if (blueprint.kind === "generate") {
-      return [
-        common,
-        {
-          q: `When should I use ${toolName}?`,
-          a: `Use it when you need ${lowerFirst(blueprint.resultLabel)} for ${blueprint.scene}.`,
-        },
-        {
-          q: `What should I set before using ${toolName}?`,
-          a: `Start with the ${lowerFirst(blueprint.sourceLabel)} that control the output so the generated result matches your current task.`,
-        },
-      ];
-    }
-
-    if (blueprint.kind === "calculate") {
-      return [
-        common,
-        {
-          q: `When is ${toolName} a good fit?`,
-          a: `It is a good fit when you need ${lowerFirst(blueprint.resultLabel)} for ${blueprint.scene}.`,
-        },
-        {
-          q: `What should I prepare before calculating with ${toolName}?`,
-          a: `Prepare the ${lowerFirst(blueprint.sourceLabel)} and confirm the units, bases, or assumptions before you compare the output.`,
-        },
-      ];
-    }
-
-    return [
-      common,
-      {
-        q: `When should I use ${toolName}?`,
-        a: `Use it when you need ${lowerFirst(blueprint.resultLabel)} for ${blueprint.scene}.`,
-      },
-      {
-        q: `What should I prepare before using ${toolName}?`,
-        a: `Usually you only need the ${lowerFirst(blueprint.sourceLabel)} and a clear idea of what output you want to verify or reuse next.`,
-      },
-    ];
-  }
-
-  const common = {
-    q: `${toolName} 会上传我的数据吗？`,
-    a: "除非页面明确说明需要网络请求，当前主要处理流程默认只在浏览器本地运行。",
-  };
-
-  if (blueprint.kind === "generate") {
-    return [
-      common,
-      {
-        q: `什么时候适合使用 ${toolName}？`,
-        a: `当你需要为${blueprint.scene}准备${blueprint.resultLabel}时，使用 ${toolName} 会更高效。`,
-      },
-      {
-        q: `使用 ${toolName} 前应该先设置什么？`,
-        a: `先确认会影响结果的${blueprint.sourceLabel}，这样生成出来的输出会更贴近当前任务。`,
-      },
-    ];
-  }
-
-  if (blueprint.kind === "calculate") {
-    return [
-      common,
-      {
-        q: `什么情况下适合用 ${toolName}？`,
-        a: `当你需要为${blueprint.scene}快速得到${blueprint.resultLabel}时，这个工具会更合适。`,
-      },
-      {
-        q: `用 ${toolName} 计算前要准备什么？`,
-        a: `先准备好${blueprint.sourceLabel}，并确认单位、进制或计算前提，再对照输出结果。`,
-      },
-    ];
-  }
-
-  return [
-    common,
-    {
-      q: `什么时候适合使用 ${toolName}？`,
-      a: `当你需要为${blueprint.scene}快速得到${blueprint.resultLabel}时，${toolName} 会比较合适。`,
-    },
-    {
-      q: `使用 ${toolName} 前需要准备什么？`,
-      a: `通常只需要准备好${blueprint.sourceLabel}，并明确下一步想检查、复制或继续使用的结果。`,
-    },
-  ];
-}
-
 function mergeSeoContent(base, override = {}) {
   return {
     ...base,
@@ -2067,43 +1973,33 @@ function buildDefaultToolSeo(tool, language) {
   const blueprint = buildToolSeoBlueprint(tool, language);
   const metaDescription =
     language === "en"
-      ? `${toolName} online tool to ${blueprint.focus}, with local processing and built-in output review.`
-      : `${toolName} 在线工具，适合在浏览器里${blueprint.focus}，无需安装额外软件即可直接检查结果。`;
+      ? `${toolName}: ${blueprint.focus}.`
+      : `${toolName}：${blueprint.focus.replace(/^在浏览器里/, "")}。`;
 
   return {
     metaTitle: language === "en" ? `${toolName} Online` : `${toolName} 在线工具`,
     metaDescription,
-    intro: [
-      language === "en"
-        ? `${toolName} helps you ${blueprint.focus} directly in the browser, which makes it useful for ${blueprint.scene}.`
-        : `${toolName} 适合在浏览器里${blueprint.focus}，更适合用于${blueprint.scene}。`,
-      language === "en"
-        ? `The page keeps ${lowerFirst(blueprint.sourceLabel)}, the main action, and ${lowerFirst(blueprint.resultLabel)} in one workspace so temporary tasks move faster.`
-        : `页面把${blueprint.sourceLabel}、核心处理步骤和${blueprint.resultLabel}放在同一工作区里，便于更快完成临时任务。`,
-    ],
+    intro: [metaDescription],
     useCases:
       language === "en"
         ? [
             `Prepare ${lowerFirst(blueprint.sourceLabel)} and use ${toolName} to produce ${lowerFirst(blueprint.resultLabel)} for ${blueprint.scene}.`,
-            `Review the output before handoff so the next system, teammate, or workflow step receives a cleaner result.`,
-            `Keep the task inside one browser workspace, then continue into related tools if you need more formatting, conversion, or export work.`,
           ]
         : [
             `准备好${blueprint.sourceLabel}，用 ${toolName} 生成适合${blueprint.scene}的${blueprint.resultLabel}。`,
-            `在交付前先检查输出结果，减少下一个系统、同事或流程环节继续返工的概率。`,
-            `把当前任务留在同一个浏览器工作区里完成，再按需进入相关工具做格式化、转换或导出。`,
           ],
     steps: buildToolSteps(tool, language, blueprint),
-    faq: buildToolFaq(tool, language, blueprint),
-    faqSchema: true,
+    faq: [],
+    faqSchema: false,
     relatedToolIds: getDefaultRelatedToolIds(tool),
+    reviewedAt: PRIORITY_TOOL_SEO[tool.id] ? PRIORITY_CONTENT_REVIEWED_AT : null,
   };
 }
 
 function buildToolSeo(tool) {
   return {
-    zh: mergeSeoContent(buildDefaultToolSeo(tool, "zh"), TOOL_SEO_OVERRIDES[tool.id]?.zh),
-    en: mergeSeoContent(buildDefaultToolSeo(tool, "en"), TOOL_SEO_OVERRIDES[tool.id]?.en),
+    zh: mergeSeoContent(mergeSeoContent(buildDefaultToolSeo(tool, "zh"), TOOL_SEO_OVERRIDES[tool.id]?.zh), PRIORITY_TOOL_SEO[tool.id]?.zh),
+    en: mergeSeoContent(mergeSeoContent(buildDefaultToolSeo(tool, "en"), TOOL_SEO_OVERRIDES[tool.id]?.en), PRIORITY_TOOL_SEO[tool.id]?.en),
   };
 }
 

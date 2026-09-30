@@ -1,3 +1,4 @@
+import { FEATURED_TOOL_IDS, HOME_IDENTITY } from "../src/lib/priority-seo.js";
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import {
@@ -20,6 +21,7 @@ import {
   SITE_DESCRIPTION,
   SITE_NAME,
   SITE_NAME_EN,
+  SOCIAL_IMAGE_PATH,
 } from "../src/lib/site.js";
 
 const cwd = process.cwd();
@@ -38,6 +40,7 @@ function ensureDir(target) {
 }
 
 function writeTextFile(target, content) {
+  content = content.replace(/^[\t ]+$/gm, "");
   try {
     if (readFileSync(target, "utf8") === content) {
       return;
@@ -185,6 +188,11 @@ function createHomeStaticContent(language) {
           <h1>${escapeHtml(siteName)}</h1>
           <p>${escapeHtml(SITE_DESCRIPTION[language])}</p>
           <p>${escapeHtml(intro)}</p>
+          <p>${escapeHtml(HOME_IDENTITY[language])}</p>
+        </section>
+        <section class="seo-static-card">
+          <h2>${escapeHtml(language === "en" ? "Featured tools" : "重点工具")}</h2>
+${renderLinkList(FEATURED_TOOL_IDS.map((id) => ({href: buildPathForTool(id, language), label: TOOL_BY_ID[id].name[language]})))}
         </section>
         <section class="seo-static-card">
           <h2>${escapeHtml(browseLabel)}</h2>
@@ -234,6 +242,7 @@ function createToolStaticContent(route, language, description) {
             <p class="seo-static-kicker">${escapeHtml(category?.name[language] || "")}</p>
             <h1>${escapeHtml(tool.name[language])}</h1>
             <p>${escapeHtml(description)}</p>
+            ${seo.reviewedAt ? `<p>${language === "en" ? "Content reviewed: " : "内容核对："}<time datetime="${seo.reviewedAt}">${seo.reviewedAt}</time></p>` : ""}
           </header>
           <section class="seo-static-card">
             <h2>${escapeHtml(language === "en" ? "About this tool" : "工具介绍")}</h2>
@@ -247,17 +256,11 @@ ${renderList(seo?.useCases || [])}
             <h2>${escapeHtml(language === "en" ? "How to use it" : "使用步骤")}</h2>
 ${renderList(seo?.steps || [], "ol")}
           </section>
-          <section class="seo-static-card">
-            <h2>${escapeHtml(language === "en" ? "FAQ" : "常见问题")}</h2>
-${(seo?.faq || [])
-  .map(
-    (entry) => `            <article class="seo-static-faq">
-              <h3>${escapeHtml(entry.q)}</h3>
-              <p>${escapeHtml(entry.a)}</p>
-            </article>`,
-  )
-  .join("\n")}
-          </section>
+          ${(seo.examples || []).map((example) => `<section class="seo-static-card"><h2>${escapeHtml(example.title)}</h2>${example.input !== undefined ? `<h3>${language === "en" ? "Input" : "输入"}</h3><pre><code>${escapeHtml(example.input)}</code></pre>` : ""}${example.output !== undefined ? `<h3>${language === "en" ? "Output" : "输出"}</h3><pre><code>${escapeHtml(example.output)}</code></pre>` : ""}<p>${escapeHtml(example.explanation)}</p></section>`).join("\n")}
+          ${seo.limits?.length ? `<section class="seo-static-card"><h2>${language === "en" ? "Scope and limits" : "能力范围与限制"}</h2>${renderList(seo.limits)}</section>` : ""}
+          ${seo.processingNote ? `<section class="seo-static-card"><h2>${language === "en" ? "Data processing" : "数据处理说明"}</h2><p>${escapeHtml(seo.processingNote)}</p></section>` : ""}
+          ${seo.faq?.length ? `<section class="seo-static-card"><h2>${language === "en" ? "FAQ" : "常见问题"}</h2>${seo.faq.map((entry) => `<article class="seo-static-faq"><h3>${escapeHtml(entry.q)}</h3><p>${escapeHtml(entry.a)}</p></article>`).join("\n")}</section>` : ""}
+          ${seo.references?.length ? `<section class="seo-static-card"><h2>${language === "en" ? "Technical references" : "技术参考"}</h2>${renderLinkList(seo.references.map(({href,label}) => ({href,label})))}</section>` : ""}
           ${
             relatedTools.length
               ? `          <section class="seo-static-card">
@@ -532,6 +535,11 @@ function createTemplate({
     <meta property="og:type" content="${escapeHtml(ogType || "website")}" />
     <meta property="og:url" content="${escapeHtml(canonicalUrl)}" />
     <meta property="og:site_name" content="${escapeHtml(language === "en" ? "UTool" : "U途工具")}" />
+    <meta property="og:image" content="${escapeHtml(createAbsoluteUrl(SOCIAL_IMAGE_PATH))}" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="UTool – Free online developer tools" />
+    <meta name="twitter:image" content="${escapeHtml(createAbsoluteUrl(SOCIAL_IMAGE_PATH))}" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="${escapeHtml(title)}" />
     <meta name="twitter:description" content="${escapeHtml(description)}" />

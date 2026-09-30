@@ -1,3 +1,4 @@
+import { trackToolEvent } from "../lib/analytics.js";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Copy, Trash2 } from "lucide-react";
 import { indentWithTab } from "@codemirror/commands";
@@ -676,7 +677,8 @@ function XmlEditorWorkspace({ tool, language }) {
     });
   }
 
-  function handleTransform(action, successMessage) {
+  function handleTransform(action, successMessage, operation = "format") {
+    trackToolEvent("tool_start", "xml-editor", language, operation, "xml");
     try {
       const nextValue = action();
       const { start, end } = getEditorSelection();
@@ -688,28 +690,34 @@ function XmlEditorWorkspace({ tool, language }) {
         selectionEnd: nextSelectionEnd,
         immediate: true,
       });
+      trackToolEvent("tool_success", "xml-editor", language, operation, "xml");
       toast(successMessage, "success");
     } catch (error) {
+      trackToolEvent("tool_error", "xml-editor", language, operation, "xml", "invalid_input");
       toast(error.message || t("处理失败", "Action failed"), "error");
     }
   }
 
   function handleValidate() {
+    trackToolEvent("tool_start", "xml-editor", language, "validate", "xml");
     const docStr = getEditorDocument();
     const result = analyzeXmlInput(docStr);
     setAnalysis(result);
     setIsAnalyzing(false);
 
     if (!docStr.trim()) {
+      trackToolEvent("tool_error", "xml-editor", language, "validate", "xml", "invalid_input");
       toast(t("请输入 XML 后再校验", "Enter XML before validating"), "error");
       return;
     }
 
     if (result.valid) {
+      trackToolEvent("tool_success", "xml-editor", language, "validate", "xml");
       toast(t("XML 校验通过", "XML is valid"), "success");
       return;
     }
 
+    trackToolEvent("tool_error", "xml-editor", language, "validate", "xml", "invalid_input");
     const detail =
       result.line && result.column
         ? t(`第 ${result.line} 行，第 ${result.column} 列`, `Line ${result.line}, column ${result.column}`)
@@ -730,13 +738,14 @@ function XmlEditorWorkspace({ tool, language }) {
   function handleCopyInput() {
     const docStr = getEditorDocument();
     copyText(docStr)
-      .then(() => toast(t("已复制当前内容", "Current content copied"), "success"))
-      .catch(() => toast(t("复制失败", "Copy failed"), "error"));
+      .then(() => { trackToolEvent("result_copy", "xml-editor", language, "copy", "xml"); toast(t("已复制当前内容", "Current content copied"), "success"); })
+      .catch(() => { trackToolEvent("tool_error", "xml-editor", language, "copy", "xml", "copy_failed"); toast(t("复制失败", "Copy failed"), "error"); });
   }
 
   function handleDownloadInput() {
     const docStr = getEditorDocument();
     downloadTextFile("xml-editor.xml", docStr, "application/xml;charset=utf-8");
+    trackToolEvent("result_download", "xml-editor", language, "download", "xml");
     toast(t("当前内容已下载", "Current content downloaded"), "success");
   }
 
@@ -818,7 +827,7 @@ function XmlEditorWorkspace({ tool, language }) {
             <Button
               variant="outline"
               disabled={!canTransform}
-              onClick={() => handleTransform(() => minifyXml(getEditorDocument()), t("XML 已压缩", "XML minified"))}
+              onClick={() => handleTransform(() => minifyXml(getEditorDocument()), t("XML 已压缩", "XML minified"), "minify")}
             >
               {t("压缩", "Minify")}
             </Button>

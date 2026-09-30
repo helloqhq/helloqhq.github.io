@@ -1,3 +1,4 @@
+import { trackToolEvent } from "../lib/analytics.js";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeftRight,
@@ -1704,6 +1705,7 @@ function PlantUmlWorkspace({ language }) {
   const editorHostRef = useRef(null);
   const editorViewRef = useRef(null);
   const editorSelectionRef = useRef({ start: 0, end: 0 });
+  const trackedPreviewUrlRef = useRef("");
 
   function replaceDocument(
     nextValue,
@@ -1866,6 +1868,12 @@ function PlantUmlWorkspace({ language }) {
     }
     return `${buildPlantUmlPreviewUrl(renderSource, outputFormat)}?v=${previewNonce}`;
   }, [outputFormat, renderSource, previewNonce]);
+  useEffect(() => {
+    if (previewUrl && analysis.status === "valid" && previewUrl !== trackedPreviewUrlRef.current) {
+      trackedPreviewUrlRef.current = previewUrl;
+      trackToolEvent("tool_start", "plantuml-editor", language, "preview", outputFormat);
+    }
+  }, [previewUrl, analysis.status, language, outputFormat]);
   const hasPreviewImage = Boolean(previewUrl) && analysis.status === "valid" && previewState !== "error";
   const previewZoomStyle = useMemo(
     () => ({
@@ -2057,8 +2065,8 @@ function PlantUmlWorkspace({ language }) {
 
   function handleCopySource() {
     copyText(source)
-      .then(() => toast(t("已复制 PlantUML 源码", "PlantUML source copied"), "success"))
-      .catch(() => toast(t("复制失败", "Copy failed"), "error"));
+      .then(() => { trackToolEvent("result_copy", "plantuml-editor", language, "copy", "source"); toast(t("已复制 PlantUML 源码", "PlantUML source copied"), "success"); })
+      .catch(() => { trackToolEvent("tool_error", "plantuml-editor", language, "copy", "text", "copy_failed"); toast(t("复制失败", "Copy failed"), "error"); });
   }
 
   function handleCopyPreviewUrl() {
@@ -2068,8 +2076,8 @@ function PlantUmlWorkspace({ language }) {
     }
 
     copyText(previewUrl)
-      .then(() => toast(t("已复制预览地址", "Preview URL copied"), "success"))
-      .catch(() => toast(t("复制失败", "Copy failed"), "error"));
+      .then(() => { trackToolEvent("result_copy", "plantuml-editor", language, "copy", "preview_url"); toast(t("已复制预览地址", "Preview URL copied"), "success"); })
+      .catch(() => { trackToolEvent("tool_error", "plantuml-editor", language, "copy", "text", "copy_failed"); toast(t("复制失败", "Copy failed"), "error"); });
   }
 
   function handleOpenPreview() {
@@ -2266,10 +2274,12 @@ function PlantUmlWorkspace({ language }) {
                       src={previewUrl}
                       alt={t("PlantUML 图预览", "PlantUML diagram preview")}
                       onLoad={() => {
+                        trackToolEvent("preview_loaded", "plantuml-editor", language, "preview", outputFormat);
                         setPreviewState("ready");
                         setPreviewError("");
                       }}
                       onError={() => {
+                        trackToolEvent("tool_error", "plantuml-editor", language, "preview", outputFormat, "render_failed");
                         setPreviewState("error");
                         setPreviewError(
                           t(

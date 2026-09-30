@@ -1,4 +1,6 @@
-import { Suspense, lazy, useEffect, useMemo, useState } from "react";
+import { FEATURED_TOOL_IDS, HOME_IDENTITY } from "./lib/priority-seo.js";
+import { updateAnalyticsPage } from "./lib/analytics.js";
+import { Suspense, lazy, useEffect, useLayoutEffect, useMemo, useState } from "react";
 import {
   Search,
   PanelLeftClose,
@@ -86,16 +88,7 @@ import {
 } from "./lib/consent";
 
 const HOME_TOOL_ID = "json";
-const HOME_FEATURED_TOOL_IDS = [
-  "json",
-  "base64",
-  "timestamp",
-  "regex",
-  "password",
-  "image-resize",
-  "uuid",
-  "url-parser",
-];
+const HOME_FEATURED_TOOL_IDS = FEATURED_TOOL_IDS;
 
 const CATEGORY_ICONS = {
   "data-json": FileJson,
@@ -236,7 +229,7 @@ const HOME_BENEFITS = [
     id: "local",
     icon: Shield,
     title: { zh: "隐私优先", en: "Privacy-first" },
-    text: { zh: "默认浏览器本地处理", en: "Runs locally in your browser" },
+    text: { zh: "工具页说明本地与外部处理", en: "Processing details on each tool page" },
   },
   {
     id: "workflow",
@@ -675,8 +668,8 @@ function HomePage({ language, onNavigate }) {
           <h1>{t("在线开发者工具箱", "Browser Toolbox for Developers")}</h1>
           <p className="home-hero__lead">
             {t(
-              "免费、纯前端的开发者实用工具集合，覆盖 JSON 处理、编码转换、文本工具、加密安全、图片编辑、音视频处理、网络调试与颜色设计。",
-              "A free browser-first toolbox covering JSON handling, encoding, text cleanup, security utilities, image editing, media tasks, network debugging, and color workflows.",
+              "在浏览器中格式化 MongoDB 和 JSON、编辑 XML、生成 User Agent 样例、处理图片与编码。进入独立工具页，查看示例和实际处理方式。",
+              "Format MongoDB and JSON, edit XML, generate User-Agent samples, and work with images and encoding in your browser. Each tool page explains its workflow, examples and limits.",
             )}
           </p>
           <div className="home-hero__benefits" role="list" aria-label={t("首页特性", "Homepage highlights")}>
@@ -775,7 +768,7 @@ function HomePage({ language, onNavigate }) {
                 </div>
                 <p>{HOME_CATEGORY_SUMMARIES[category.id]?.[language]}</p>
                 <div className="home-link-list">
-                  {category.tools.slice(0, 3).map((tool) => (
+                  {category.tools.map((tool) => (
                     <InternalLink
                       className="home-inline-link"
                       key={tool.id}
@@ -795,6 +788,7 @@ function HomePage({ language, onNavigate }) {
       <section className="home-section home-section--support" aria-labelledby="home-support-links">
         <div className="home-section__header">
           <div>
+            <p>{HOME_IDENTITY[language]}</p>
             <h2 id="home-support-links">{t("辅助页面", "Support pages")}</h2>
             <p>
               {t(
@@ -857,6 +851,7 @@ function ToolSeoContent({ tool, language, onNavigate }) {
         <span className="tool-breadcrumbs__separator">/</span>
         <span>{tool.name[language]}</span>
       </nav>
+      {seo.reviewedAt ? <p className="tool-content-reviewed">{t("内容核对：", "Content reviewed: ")}<time dateTime={seo.reviewedAt}>{seo.reviewedAt}</time></p> : null}
       <div className="tool-index__layout">
         <div className="tool-index__main">
           <ArticleSection title={t("工具介绍", "About this tool")}>
@@ -881,7 +876,21 @@ function ToolSeoContent({ tool, language, onNavigate }) {
             </ol>
           </ArticleSection>
 
-          <section className="article-section article-section--faq">
+          {seo.examples?.length ? (
+            <ArticleSection title={t("可复现示例", "Worked examples")}>
+              {seo.examples.map((example) => (
+                <article className="tool-example" key={example.title}>
+                  <h3>{example.title}</h3>
+                  {example.input !== undefined ? <><h4>{t("输入", "Input")}</h4><pre><code>{example.input}</code></pre></> : null}
+                  {example.output !== undefined ? <><h4>{t("输出", "Output")}</h4><pre><code>{example.output}</code></pre></> : null}
+                  <p>{example.explanation}</p>
+                </article>
+              ))}
+            </ArticleSection>
+          ) : null}
+          {seo.limits?.length ? <ArticleSection title={t("能力范围与限制", "Scope and limits")}><ul>{seo.limits.map((item) => <li key={item}>{item}</li>)}</ul></ArticleSection> : null}
+
+          {seo.faq.length ? <section className="article-section article-section--faq">
             <h2>{t("常见问题", "FAQ")}</h2>
             <div className="tool-faq-list">
               {seo.faq.map((entry) => (
@@ -891,24 +900,16 @@ function ToolSeoContent({ tool, language, onNavigate }) {
                 </article>
               ))}
             </div>
-          </section>
+          </section> : null}
         </div>
 
         <aside className="tool-index__side">
           <section className="tool-index__panel tool-index__panel--note">
-            <h2>{t("本地处理说明", "Local processing note")}</h2>
-            <p>
-              {t(
-                "当前页面默认以浏览器本地处理为主，适合临时调试、样例整理和交付前检查。若某个功能需要外部能力，界面会单独说明。",
-                "This page is designed to run locally in the browser for most workflows, which is useful for debugging, sample cleanup, and pre-handoff checks. If a feature needs an external capability, the UI will call that out explicitly.",
-              )}
-            </p>
-            <ul>
-              <li>{t("可以直接复制、下载结果，或继续跳转到相关工具。", "You can copy, download, or continue into related tools directly.")}</li>
-              <li>{t("可以收藏当前页面，方便下次直接回来使用。", "You can bookmark this page and return to it directly next time.")}</li>
-              <li>{t("需要时可以切换中英文界面。", "You can switch between Chinese and English when needed.")}</li>
-            </ul>
+            <h2>{t("数据处理说明", "Data processing")}</h2>
+            <p>{seo.processingNote || t("请查看工具界面的处理与网络说明；偏好保存和统计由 Cookie 设置控制。", "Check the tool interface for processing and network details. Preference storage and analytics are controlled through Cookie settings.")}</p>
           </section>
+
+          {seo.references?.length ? <section className="tool-index__panel"><h2>{t("技术参考", "Technical references")}</h2><ul>{seo.references.map((reference) => <li key={reference.href}><a href={reference.href} target="_blank" rel="noopener noreferrer">{reference.label}</a></li>)}</ul></section> : null}
 
           {relatedTools.length ? (
             <section className="tool-index__panel tool-index__panel--related">
@@ -1013,6 +1014,10 @@ function AppInner() {
   });
   const [consentModalOpen, setConsentModalOpen] = useState(false);
 
+  useLayoutEffect(() => {
+    document.querySelectorAll('[data-static-content="true"]').forEach((node) => node.remove());
+  }, []);
+
   useEffect(() => {
     function syncRoute(pathname) {
       const nextRoute = resolveRoute(pathname);
@@ -1048,7 +1053,8 @@ function AppInner() {
     } else if (route.type === "home") {
       setOpenCategory(defaultHomeTool.categoryId);
     }
-    applyMeta(route, language);
+    const meta = applyMeta(route, language);
+    updateAnalyticsPage(meta, language);
   }, [defaultHomeTool.categoryId, route, language]);
 
   useEffect(() => {

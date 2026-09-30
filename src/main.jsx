@@ -10,7 +10,3 @@ root.render(
     <App />
   </React.StrictMode>,
 );
-
-window.requestAnimationFrame(() => {
-  document.querySelectorAll('[data-static-content="true"]').forEach((node) => node.remove());
-});

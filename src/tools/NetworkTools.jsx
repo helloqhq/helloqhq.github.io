@@ -1,3 +1,4 @@
+import { trackToolEvent } from "../lib/analytics.js";
 import { useEffect, useMemo, useState } from "react";
 import {
   Button,
@@ -23,7 +24,7 @@ import {
 
 const USER_AGENTS = [
   "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_3) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/132.0.0.0 Safari/537.36",
-  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Edge/132.0.0.0 Safari/537.36",
+  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Edg/132.0.0.0 Safari/537.36",
   "Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.2 Mobile/15E148 Safari/604.1",
 ];
 
@@ -97,6 +98,7 @@ export function NetworkTools({ tool, language }) {
   }
 
   function run(mode = "pretty") {
+    trackToolEvent("tool_start", tool.id, language, "generate", "user_agent");
     try {
       if (tool.id === "ip-generator") {
         setCookieSummary(null);
@@ -108,6 +110,7 @@ export function NetworkTools({ tool, language }) {
         setHeaderSummary(null);
         setQuerySummary(null);
         setOutput(USER_AGENTS[Math.floor(Math.random() * USER_AGENTS.length)]);
+        trackToolEvent("tool_success", tool.id, language, "generate", "user_agent");
       } else if (tool.id === "mac-generator") {
         setCookieSummary(null);
         setHeaderSummary(null);
@@ -329,8 +332,8 @@ export function NetworkTools({ tool, language }) {
               variant="secondary"
               onClick={() =>
                 copyText(isHeaderTool ? headerSummary?.compact || output : output)
-                  .then(() => toast(t("已复制", "Copied"), "success"))
-                  .catch(() => toast(t("复制失败", "Copy failed"), "error"))
+                  .then(() => { trackToolEvent("result_copy", tool.id, language, "copy", "user_agent"); toast(t("已复制", "Copied"), "success"); })
+                  .catch(() => { trackToolEvent("tool_error", tool.id, language, "copy", "user_agent", "copy_failed"); toast(t("复制失败", "Copy failed"), "error"); })
               }
             >
               {t("复制结果", "Copy result")}

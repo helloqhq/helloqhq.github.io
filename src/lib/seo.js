@@ -1,6 +1,5 @@
 import {
   ALL_TOOLS,
-  CATEGORY_BY_ID,
   PAGES,
   TOOL_BY_ID,
   TOOL_BY_SLUG,
@@ -15,51 +14,39 @@ import {
   SITE_DESCRIPTION,
   SITE_NAME,
   SITE_NAME_EN,
+  SOCIAL_IMAGE_PATH,
 } from "./site.js";
 
 const ENGLISH_PATH_PREFIX = "/en";
 
-const PAGE_TITLE_DETAILS = {
-  privacy: {
-    zh: "浏览器本地工具站的数据处理、Cookie同意、统计分析、第三方资源与隐私保护说明",
-    en: "Local Processing and Data Protection",
-  },
-  disclaimer: {
-    zh: "浏览器在线工具站的适用范围、使用风险、服务可用性、安全合规与责任边界说明",
-    en: "Usage Scope, Risk and Liability",
-  },
-  contact: {
-    zh: "浏览器在线工具站的问题反馈、新工具需求、功能建议、错误报告与合作沟通入口",
-    en: "Feedback, Requests and Issue Reports",
-  },
-};
-
 function buildToolTitle(route, language, siteName) {
-  const toolName = route.tool.name[language];
-  const categoryName =
-    CATEGORY_BY_ID[route.tool.categoryId]?.name?.[language] ||
-    (language === "en" ? "Developer" : "常用工具");
-
-  if (language === "en") {
-    const title = `${toolName} Online Tool for ${categoryName} | ${siteName}`;
-    return [...title].length >= 50
-      ? title
-      : `${toolName} Online Tool for Browser-Based ${categoryName} | ${siteName}`;
-  }
-
-  const workflowName = `${categoryName}${/[A-Za-z0-9]$/.test(categoryName) ? " " : ""}工作流`;
-  const title = `${toolName}在线工具 - 无需安装软件的浏览器本地${workflowName}处理、高效结果检查与日常开发调试 | ${siteName}`;
-  return [...title].length <= 65
-    ? title
-    : `${toolName}在线工具 - 无需安装软件的浏览器本地${workflowName}处理与结果检查 | ${siteName}`;
+  return `${getToolSeo(route.tool, language).metaTitle} | ${siteName}`;
 }
 
 function buildPageTitle(page, language, siteName) {
-  const detail = PAGE_TITLE_DETAILS[page.id]?.[language];
-  return detail
-    ? `${page.title[language]} - ${detail} | ${siteName}`
-    : `${page.title[language]} - ${siteName}`;
+  return `${page.title[language]} | ${siteName}`;
 }
+
+function buildWebsiteSchema(language) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": `${DEFAULT_SITE_URL.replace(/\/+$/, "")}/#website`,
+    name: language === "en" ? SITE_NAME_EN : SITE_NAME,
+    alternateName: language === "en" ? SITE_NAME : SITE_NAME_EN,
+    url: toAbsoluteUrl("/"),
+    inLanguage: ["zh-CN", "en"],
+  };
+}
+
+const APPLICATION_CATEGORIES = {
+  "image-canvas": "MultimediaApplication",
+  "media-audio": "MultimediaApplication",
+  "color-design": "DesignApplication",
+  "math-random": "EducationalApplication",
+  numeric: "UtilitiesApplication",
+  "text-docs": "UtilitiesApplication",
+};
 
 function normalizePath(pathname) {
   if (!pathname || pathname === "/") {
@@ -147,10 +134,12 @@ function buildToolSchemas(route, language, canonicalUrl, description) {
     {
       "@context": "https://schema.org",
       "@type": "SoftwareApplication",
+      "@id": `${canonicalUrl}#application`,
       name: route.tool.name[language],
       description,
       url: canonicalUrl,
-      applicationCategory: "DeveloperApplication",
+      applicationCategory: APPLICATION_CATEGORIES[route.tool.categoryId] || "DeveloperApplication",
+      isPartOf: { "@id": buildWebsiteSchema(language)["@id"] },
       operatingSystem: "Any",
       inLanguage: language === "en" ? "en" : "zh-CN",
       isAccessibleForFree: true,
@@ -162,6 +151,17 @@ function buildToolSchemas(route, language, canonicalUrl, description) {
     },
   ];
 
+  blocks.push(buildWebsiteSchema(language), {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "@id": `${canonicalUrl}#page`,
+    url: canonicalUrl,
+    name: seo.metaTitle,
+    description,
+    inLanguage: language === "en" ? "en" : "zh-CN",
+    isPartOf: { "@id": buildWebsiteSchema(language)["@id"] },
+    mainEntity: { "@id": `${canonicalUrl}#application` },
+  });
   const breadcrumb = buildBreadcrumbSchema(route, language, canonicalUrl);
   if (breadcrumb) {
     blocks.push(breadcrumb);
@@ -188,20 +188,19 @@ function buildToolSchemas(route, language, canonicalUrl, description) {
 }
 
 function buildPageSchemas(route, language, canonicalUrl, description) {
-  const siteName = language === "en" ? SITE_NAME_EN : SITE_NAME;
-  const blocks = [
-    {
+  const blocks = [buildWebsiteSchema(language)];
+  if (route.type !== "home") {
+    blocks.push({
       "@context": "https://schema.org",
-      "@type": route.type === "home" ? "WebSite" : "WebPage",
-      name:
-        route.type === "home"
-          ? siteName
-          : route.page.title[language],
+      "@type": "WebPage",
+      "@id": `${canonicalUrl}#page`,
+      name: route.page.title[language],
       description,
       url: canonicalUrl,
       inLanguage: language === "en" ? "en" : "zh-CN",
-    },
-  ];
+      isPartOf: { "@id": buildWebsiteSchema(language)["@id"] },
+    });
+  }
 
   const breadcrumb = buildBreadcrumbSchema(route, language, canonicalUrl);
   if (breadcrumb) {
@@ -364,8 +363,8 @@ export function buildMeta(route, language = route?.language || DEFAULT_LANGUAGE)
   return {
     title:
       language === "en"
-        ? `${SITE_NAME_EN} - JSON, Image, Media, Network and Color Browser Tools`
-        : `${SITE_NAME} - JSON格式化、图片处理、音视频转换、网络调试与开发者浏览器本地在线工具箱，无需安装即可使用`,
+        ? `${SITE_NAME_EN} – Free Online Developer Tools`
+        : `${SITE_NAME} – 免费在线开发者工具箱`,
     description: SITE_DESCRIPTION[language],
     canonicalPath,
     canonicalUrl,
@@ -429,10 +428,7 @@ function replaceManagedHeadElements(kind, items, createElement, fallbackSelector
 
 export function applyMeta(route, language = DEFAULT_LANGUAGE) {
   const meta = buildMeta(route, language);
-  const canonicalUrl = new URL(
-    meta.canonicalPath || route.canonicalPath || route.pathname || "/",
-    typeof window !== "undefined" ? window.location.origin : DEFAULT_SITE_URL,
-  ).toString();
+  const canonicalUrl = meta.canonicalUrl;
 
   document.documentElement.lang = language === "en" ? "en" : "zh-CN";
   document.title = meta.title;
@@ -444,6 +440,11 @@ export function applyMeta(route, language = DEFAULT_LANGUAGE) {
   upsertMeta("og:description", meta.description, "property");
   upsertMeta("og:url", canonicalUrl, "property");
   upsertMeta("og:site_name", language === "en" ? SITE_NAME_EN : SITE_NAME, "property");
+  upsertMeta("og:image", toAbsoluteUrl(SOCIAL_IMAGE_PATH), "property");
+  upsertMeta("og:image:width", "1200", "property");
+  upsertMeta("og:image:height", "630", "property");
+  upsertMeta("og:image:alt", "UTool – Free online developer tools", "property");
+  upsertMeta("twitter:image", toAbsoluteUrl(SOCIAL_IMAGE_PATH));
   upsertMeta("twitter:card", "summary_large_image");
   upsertMeta("twitter:title", meta.title);
   upsertMeta("twitter:description", meta.description);

@@ -1,3 +1,4 @@
+import { trackToolEvent } from "../lib/analytics.js";
 import { useMemo, useState } from "react";
 import {
   Button,
@@ -17,6 +18,7 @@ import {
   randomNumbers,
   generatePrimes,
   variance,
+  copyText,
 } from "../lib/tool-utils";
 
 export function MathTools({ tool, language }) {
@@ -43,9 +45,15 @@ export function MathTools({ tool, language }) {
   }, [listText, tool.id]);
 
   function run() {
+    trackToolEvent("tool_start", tool.id, language, "round", "number");
     try {
       if (tool.id === "pi-calculator") {
-        setOutput(Number(Math.PI).toFixed(Number(count)));
+        const precision = Number(count);
+        if (count === "" || !Number.isInteger(precision) || precision < 0 || precision > 15) {
+          throw new Error(t("请输入 0–15 的整数小数位数", "Enter an integer from 0 to 15 for decimal places"));
+        }
+        setOutput(Math.PI.toFixed(precision));
+        trackToolEvent("tool_success", tool.id, language, "round", "number");
       }
       if (tool.id === "gcd-lcm") {
         setOutput(
@@ -88,6 +96,7 @@ export function MathTools({ tool, language }) {
       }
       toast(t("计算完成", "Calculated"), "success");
     } catch (error) {
+      trackToolEvent("tool_error", tool.id, language, "round", "number", "invalid_input");
       toast(error.message || t("计算失败", "Calculation failed"), "error");
     }
   }
@@ -107,8 +116,8 @@ export function MathTools({ tool, language }) {
         )}
 
         {(tool.id === "pi-calculator" || tool.id === "random-generator") && (
-          <Field label={t("数量 / 精度", "Count / precision")}>
-            <Input type="number" value={count} onChange={(event) => setCount(Number(event.target.value))} />
+          <Field label={tool.id === "pi-calculator" ? t("小数位数（0–15）", "Decimal places (0–15)") : t("数量 / 精度", "Count / precision")}>
+            <Input type="number" min={tool.id === "pi-calculator" ? 0 : undefined} max={tool.id === "pi-calculator" ? 15 : undefined} step="1" value={count} onChange={(event) => setCount(tool.id === "pi-calculator" ? event.target.value : Number(event.target.value))} />
           </Field>
         )}
 
@@ -154,6 +163,13 @@ export function MathTools({ tool, language }) {
 
         <div className="button-row math-tool__actions">
           <Button onClick={run}>{t("运行", "Run")}</Button>
+          {tool.id === "pi-calculator" && output ? <Button variant="outline" onClick={() => copyText(output).then(() => {
+            trackToolEvent("result_copy", tool.id, language, "copy", "number");
+            toast(t("已复制结果", "Copied"), "success");
+          }).catch(() => {
+            trackToolEvent("tool_error", tool.id, language, "copy", "number", "copy_failed");
+            toast(t("复制失败", "Copy failed"), "error");
+          })}>{t("复制结果", "Copy result")}</Button> : null}
         </div>
         {output ? (
           <Field label={t("结果", "Result")}>

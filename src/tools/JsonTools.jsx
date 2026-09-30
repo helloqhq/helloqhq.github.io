@@ -1,3 +1,4 @@
+import { trackToolEvent } from "../lib/analytics.js";
 import { indentWithTab } from "@codemirror/commands";
 import { json } from "@codemirror/lang-json";
 import {
@@ -1723,7 +1724,8 @@ export function JsonTools({ tool, language }) {
 
   const t = (zh, en) => (language === "en" ? en : zh);
 
-  function run(action, outputKind = "text") {
+  function run(action, outputKind = "text", operation = "format") {
+    trackToolEvent("tool_start", tool.id, language, operation, "bson");
     try {
       const value = action();
       const nextOutputKind =
@@ -1749,16 +1751,18 @@ export function JsonTools({ tool, language }) {
         typeof value === "string" ? value : JSON.stringify(value, null, 2),
       );
       setLastOutputKind(nextOutputKind);
+      trackToolEvent("tool_success", tool.id, language, operation, "bson");
       toast(t("处理成功", "Completed"), "success");
     } catch (error) {
+      trackToolEvent("tool_error", tool.id, language, operation, "bson", "invalid_input");
       toast(error.message || t("处理失败", "Action failed"), "error");
     }
   }
 
   function handleCopy() {
     copyText(output)
-      .then(() => toast(t("已复制结果", "Copied"), "success"))
-      .catch(() => toast(t("复制失败", "Copy failed"), "error"));
+      .then(() => { trackToolEvent("result_copy", tool.id, language, "copy", "bson"); toast(t("已复制结果", "Copied"), "success"); })
+      .catch(() => { trackToolEvent("tool_error", tool.id, language, "copy", "bson", "copy_failed"); toast(t("复制失败", "Copy failed"), "error"); });
   }
 
   function handleClear() {
@@ -1799,6 +1803,7 @@ export function JsonTools({ tool, language }) {
       output,
       "text/plain;charset=utf-8",
     );
+    trackToolEvent("result_download", tool.id, language, "download", "bson");
     toast(t("文件已下载", "File downloaded"), "success");
   }
 
@@ -1833,10 +1838,10 @@ export function JsonTools({ tool, language }) {
       ],
     ],
     "mongodb-formatter": [
-      [t("格式化", "Format"), () => formatMongoData(input, 2), "text"],
+      [t("格式化", "Format"), () => formatMongoData(input, 2), "text", "format"],
       [t("视图", "View"), () => formatMongoData(input, 2), "text"],
-      [t("压缩", "Minify"), () => minifyMongoData(input), "text"],
-      [t("校验", "Validate"), () => formatMongoData(input, 2), "text"],
+      [t("压缩", "Minify"), () => minifyMongoData(input), "text", "minify"],
+      [t("校验", "Validate"), () => formatMongoData(input, 2), "text", "validate"],
     ],
     "json-sort": [
       [
@@ -1950,8 +1955,8 @@ export function JsonTools({ tool, language }) {
         </Field>
 
         <div className="button-row">
-          {(actions[tool.id] || []).map(([label, action, outputKind]) => (
-            <Button key={label} onClick={() => run(action, outputKind)}>
+          {(actions[tool.id] || []).map(([label, action, outputKind, operation]) => (
+            <Button key={label} onClick={() => run(action, outputKind, operation)}>
               {label}
             </Button>
           ))}

@@ -7,9 +7,11 @@ export const DEFAULT_SITE_URL =
   "https://utool.top";
 
 export const SITE_DESCRIPTION = {
-  zh: "U途工具是面向开发者和内容团队的浏览器本地工具箱，提供 JSON 格式化、编码转换、文本处理、图片编辑、音视频转换、网络调试、数学计算和颜色设计等常用在线工具，适合在不安装软件的情况下完成临时处理、结果检查和交付前整理，首页可直接进入各分类，提高日常联调效率，适合收藏为在线工具入口并反复使用。",
-  en: "UTool is a browser-based toolbox for developers and content teams, covering JSON formatting, encoding, text cleanup, image editing, media conversion, network debugging, math utilities, and color workflows without extra installs.",
+  zh: "U途工具（UTool）提供 MongoDB 格式化、XML 编辑、User Agent 样例、圆周率、图片和编码等免费在线工具。按任务浏览独立工具页，查看示例与处理边界。",
+  en: "UTool offers free browser tools for MongoDB formatting, XML editing, User-Agent samples, pi, images and encoding. Browse dedicated tools with examples and limits.",
 };
+
+export const SOCIAL_IMAGE_PATH = "/utool-social.png";
 
 export const GOOGLE_SITE_VERIFICATION =
   (typeof import.meta !== "undefined" &&
@@ -22,6 +24,10 @@ export const GOOGLE_ANALYTICS_ID =
     import.meta.env &&
     import.meta.env.VITE_GOOGLE_ANALYTICS_ID) ||
   "G-Q6WD33L36W";
+
+// Verified destination for GA property 472059059; the Google tag above is linked.
+export const GOOGLE_ANALYTICS_DESTINATION_ID =
+  import.meta.env?.VITE_GOOGLE_ANALYTICS_DESTINATION_ID || "G-B6SJ9R9D2J";
 
 export const DEFAULT_LANGUAGE = "zh";
 

@@ -7147,3 +7147,12 @@ img {
     grid-template-columns: 1fr;
   }
 }
+
+/* Keep worked examples readable without horizontal page overflow. */
+.tool-example { margin: 0; min-width: 0; }
+.tool-example h3 { margin: 0 0 10px; color: var(--text); font-size: 15px; }
+.tool-example h4 { margin: 12px 0 8px; font-size: 13px; }
+.tool-example pre { margin: 0; padding: 16px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-muted, #f5f7fa); white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; line-height: 1.7; }
+.tool-index__panel li { margin: 8px 0; overflow-wrap: anywhere; }
+
+.tool-content-reviewed { margin: 0 0 16px; color: var(--text-muted, #64748b); font-size: 12px; }

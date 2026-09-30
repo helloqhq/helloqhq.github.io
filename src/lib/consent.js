@@ -1,8 +1,10 @@
 import {
   GOOGLE_ANALYTICS_ID,
+  GOOGLE_ANALYTICS_DESTINATION_ID,
   STORAGE_KEYS,
   STORAGE_KEY_CATEGORIES,
-} from "./site";
+} from "./site.js";
+import { analyticsPageParameters, setAnalyticsAllowed } from "./analytics.js";
 
 const CONSENT_VERSION = 1;
 const ANALYTICS_SCRIPT_ID = "utool-google-analytics";
@@ -16,6 +18,7 @@ const CONSENT_DEFAULTS = Object.freeze({
 });
 
 let analyticsConfigured = false;
+let analyticsWasAllowed = false;
 
 function normalizeConsentState(raw = {}) {
   return {
@@ -73,6 +76,9 @@ function ensureAnalyticsScript() {
   if (typeof document === "undefined" || !GOOGLE_ANALYTICS_ID) {
     return;
   }
+
+  // Local verification queues events without sending test traffic to GA.
+  if (["localhost", "127.0.0.1", "[::1]"].includes(window.location.hostname)) return;
 
   if (!document.getElementById(ANALYTICS_SCRIPT_ID)) {
     const script = document.createElement("script");
@@ -194,8 +200,12 @@ export function syncAnalyticsConsent(consentState) {
 
   const allowed = hasConsentForCategory(consentState, "analytics");
   window[`ga-disable-${GOOGLE_ANALYTICS_ID}`] = !allowed;
+  window[`ga-disable-${GOOGLE_ANALYTICS_DESTINATION_ID}`] = !allowed;
 
   if (!allowed) {
+    setAnalyticsAllowed(false);
+    analyticsWasAllowed = false;
+    if (analyticsConfigured) window.gtag("consent", "update", { analytics_storage: "denied" });
     clearAnalyticsCookies();
     return;
   }
@@ -208,12 +218,20 @@ export function syncAnalyticsConsent(consentState) {
     };
 
   ensureAnalyticsScript();
+  setAnalyticsAllowed(true);
+  window.gtag("consent", "update", { analytics_storage: "granted", ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied" });
 
   if (!analyticsConfigured) {
     window.gtag("js", new Date());
     window.gtag("config", GOOGLE_ANALYTICS_ID, {
       anonymize_ip: true,
+      ...analyticsPageParameters(),
     });
     analyticsConfigured = true;
+  } else if (!analyticsWasAllowed) {
+    // A return to consent does not reload gtag's initial configuration.
+    window.gtag("config", GOOGLE_ANALYTICS_ID, { ...analyticsPageParameters(), send_page_view: false });
+    window.gtag("event", "page_view", analyticsPageParameters());
   }
+  analyticsWasAllowed = true;
 }
