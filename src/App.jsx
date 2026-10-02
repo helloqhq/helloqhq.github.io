@@ -136,6 +136,7 @@ const LazyCalculationTools = lazyNamed(
 const LazyImageTools = lazyNamed(() => import("./tools/ImageTools"), "ImageTools");
 const LazyMathTools = lazyNamed(() => import("./tools/MathTools"), "MathTools");
 const LazyNetworkTools = lazyNamed(() => import("./tools/NetworkTools"), "NetworkTools");
+const LazyIpValidatorTool = lazyNamed(() => import("./tools/IpValidatorTool"), "IpValidatorTool");
 const LazyColorTools = lazyNamed(() => import("./tools/ColorTools"), "ColorTools");
 const LazyFibonacciTool = lazyNamed(
   () => import("./tools/FibonacciTool"),
@@ -332,6 +333,7 @@ const TOOL_ICONS = {
   fibonacci: TrendingUp,
   variance: Calculator,
   "ip-generator": Network,
+  "ip-validator": SquareCheck,
   "ua-generator": Globe,
   "mac-generator": Network,
   "url-parser": Link,
@@ -540,6 +542,8 @@ function ToolRenderer({ tool, language }) {
 
   if (tool.id === "fibonacci") {
     Renderer = LazyFibonacciTool;
+  } else if (tool.id === "ip-validator") {
+    Renderer = LazyIpValidatorTool;
   }
 
   if (!Renderer) {

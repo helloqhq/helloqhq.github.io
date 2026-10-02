@@ -694,6 +694,14 @@ const TOOL_DEFINITIONS = [
     tags: ["color picker", "取色", "image"],
   },
   {
+    id: "ip-validator",
+    slug: "ip-validator",
+    name: { zh: "IP地址合法性检测", en: "IP Address Validator" },
+    categoryId: "network-debug",
+    rendererId: "network",
+    tags: ["ip", "ipv4", "ipv6", "validator", "validate", "地址", "合法性", "校验", "检测"],
+  },
+  {
     id: "ip-generator",
     slug: "ip-generator",
     name: { zh: "IP地址生成器", en: "IP Generator" },
@@ -836,6 +844,42 @@ const DISPLAY_GROUP_BY_ID = Object.fromEntries(
 );
 
 const TOOL_SEO_OVERRIDES = {
+  "ip-validator": {
+    zh: {
+      metaTitle: "IPv4 / IPv6 地址合法性检测在线工具",
+      metaDescription: "纯前端 IP 地址合法性检测工具，支持单条与批量 IPv4、IPv6 格式校验，显示地址类型、错误原因和统计，可复制结果。输入在浏览器本地处理，无需上传。",
+      intro: [
+        "粘贴一个 IP 地址，或每行一个批量输入 IPv4 与 IPv6 地址，查看格式是否合法、地址类型和具体错误原因。所有校验均在浏览器本地完成，输入不会上传。",
+        "IPv4 采用四段 0–255 的十进制写法，多位数字不允许前导零。IPv6 支持完整格式、一次 :: 压缩、大小写十六进制及 IPv4 嵌入形式。格式合法不代表地址已分配或能够连接。",
+      ],
+      useCases: ["检查配置文件、日志或文档中的 IP 地址格式。", "批量核对 IPv4 与 IPv6 地址列表，定位原始行号和错误原因。"],
+      steps: ["输入纯 IP 地址，每行一条；首尾空白和空行会自动忽略，重复条目保留。", "点击检测，查看总条数、合法与不合法数量，以及每行的结果和说明。", "复制检测结果，或修改输入后重新检测。"],
+      faq: [
+        { q: "支持 CIDR、端口和接口标识吗？", a: "仅接受纯 IP 地址。192.168.1.1/24、192.168.1.1:80、[::1]、fe80::1%eth0 和完整 URL 会提示移除扩展部分。" },
+        { q: "私有地址、回环地址和特殊用途地址是否合法？", a: "只要格式正确就合法。此工具不判断公网归属、地址分配状态或网络连通性。" },
+        { q: "IPv6 必须采用最短的小写形式吗？", a: "不需要。大写、前导零和未压缩写法均可合法；:: 最多出现一次且必须代替至少一组零。IPv4 嵌入尾部占两组。" },
+      ],
+      faqSchema: false,
+      relatedToolIds: ["ip-generator", "url-parser", "header-formatter"],
+    },
+    en: {
+      metaTitle: "IPv4 / IPv6 Address Validator Online",
+      metaDescription: "Validate single or batch IPv4 and IPv6 addresses locally in your browser. See address types, error details, counts, and copy results without uploading input.",
+      intro: [
+        "Paste one IP address or a mixed IPv4 and IPv6 list, one address per line, to check format, address type, and error details. Validation runs locally without uploading input.",
+        "IPv4 requires four decimal octets from 0 to 255 without leading zeros. IPv6 accepts full notation, one :: compression, uppercase or lowercase hexadecimal, and embedded IPv4 tails. Valid format does not imply allocation or connectivity.",
+      ],
+      useCases: ["Check IP address syntax in configuration files, logs, or documentation.", "Review mixed IPv4 and IPv6 lists with original line numbers and error explanations."],
+      steps: ["Enter bare IP addresses, one per line. Blank lines and surrounding whitespace are ignored; duplicates are retained.", "Select Validate to see totals, valid and invalid counts, and results for each line.", "Copy the results or edit the input and validate again."],
+      faq: [
+        { q: "Are CIDR prefixes, ports, and zone identifiers supported?", a: "Only bare IP addresses are accepted. Inputs such as 192.168.1.1/24, 192.168.1.1:80, [::1], fe80::1%eth0, and URLs receive a prompt to remove the extra components." },
+        { q: "Are private, loopback, and special-purpose addresses valid?", a: "Yes, when their format is correct. This tool does not check public routing, allocation, or network connectivity." },
+        { q: "Must IPv6 use the shortest lowercase notation?", a: "No. Uppercase, leading zeros, and uncompressed forms can be valid. At most one :: is allowed and must replace at least one zero group. An embedded IPv4 tail counts as two groups." },
+      ],
+      faqSchema: false,
+      relatedToolIds: ["ip-generator", "url-parser", "header-formatter"],
+    },
+  },
   "shell-editor": {
     zh: {
       metaDescription: "Shell 在线编辑器，支持 Bash、sh、zsh 脚本语法高亮、行号、查找替换、撤销，以及文件导入下载。脚本仅在浏览器本地编辑，不上传、不执行。",
