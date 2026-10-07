@@ -2105,6 +2105,15 @@ export const PAGES = {
       en: "Read the disclaimer, usage scope and liability notes for UTool.",
     },
   },
+  friends: {
+    id: "friends",
+    slug: "friends",
+    title: { zh: "友情链接", en: "Friend Links" },
+    description: {
+      zh: "浏览 U途工具精选的开发、效率与 AI 相关网站，查看本站链接资料和免费友情链接申请方式。",
+      en: "Explore websites for development, productivity and AI, and find UTool's website details and free link application guidelines.",
+    },
+  },
   contact: {
     id: "contact",
     slug: "contact-us",

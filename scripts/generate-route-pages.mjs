@@ -11,6 +11,7 @@ import {
   resolveRoute,
 } from "../src/lib/seo.js";
 import { ALL_TOOLS, CATEGORIES, TOOL_BY_ID, getToolSeo } from "../src/lib/catalog.js";
+import { FRIEND_LINKS, getFriendsContent } from "../src/lib/friends.js";
 import {
   CONTACT_CONTENT,
   DISCLAIMER_CONTENT,
@@ -158,6 +159,10 @@ function renderFooterLinks(language) {
     {
       href: buildPathForPage("contact", language),
       label: language === "en" ? "Contact Us" : "联系我们",
+    },
+    {
+      href: buildPathForPage("friends", language),
+      label: language === "en" ? "Friend Links" : "友情链接",
     },
   ];
 
@@ -326,7 +331,46 @@ ${renderFooterLinks(language)}
     </div>`;
 }
 
+function createFriendsStaticContent(route, language) {
+  const content = getFriendsContent(language);
+  return `    <div id="seo-static" data-static-content="true">
+      <main class="seo-static-shell">
+        <section class="seo-static-hero">
+          <h1>${escapeHtml(route.page.title[language])}</h1>
+          <p>${escapeHtml(content.intro)}</p>
+        </section>
+        <section class="seo-static-card">
+          <h2>${escapeHtml(content.directoryTitle)}</h2>
+${FRIEND_LINKS.map((friend) => `          <article class="seo-static-contact">
+            <h3><a href="${escapeHtml(friend.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(friend.name[language])}</a></h3>
+            <p>${escapeHtml(friend.domain)}</p>
+            <p>${escapeHtml(friend.description[language])}</p>
+          </article>`).join("\n")}
+        </section>
+        <section class="seo-static-card">
+          <h2>${escapeHtml(content.applicationTitle)}</h2>
+          <p>${escapeHtml(content.applicationIntro)}</p>
+          <ul>${content.criteria.map((criterion) => `<li>${escapeHtml(criterion)}</li>`).join("")}</ul>
+        </section>
+        <section class="seo-static-card">
+          <h2>${escapeHtml(content.detailsTitle)}</h2>
+          <dl>
+            <dt>${escapeHtml(content.labels.name)}</dt><dd>${escapeHtml(content.siteName)}</dd>
+            <dt>${escapeHtml(content.labels.url)}</dt><dd><a href="${escapeHtml(content.siteUrl)}">${escapeHtml(content.siteUrl)}</a></dd>
+            <dt>${escapeHtml(content.labels.description)}</dt><dd>${escapeHtml(content.siteDescription)}</dd>
+          </dl>
+          <p>${escapeHtml(content.contactText)} <a href="${escapeHtml(content.email.href)}">${escapeHtml(content.email.label)}</a></p>
+          <p><a href="${escapeHtml(content.email.href)}">${escapeHtml(content.contactLabel)}</a></p>
+        </section>
+${renderFooterLinks(language)}
+      </main>
+    </div>`;
+}
+
 function createPageStaticContent(route, language) {
+  if (route.page.id === "friends") {
+    return createFriendsStaticContent(route, language);
+  }
   if (route.page.id === "privacy") {
     return `    <div id="seo-static" data-static-content="true">
       <main class="seo-static-shell">

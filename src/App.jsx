@@ -69,6 +69,7 @@ import {
 import { ToastProvider } from "./components/toast";
 import { CATEGORIES, CATEGORY_BY_ID, ALL_TOOLS, TOOL_BY_ID } from "./lib/catalog";
 import { CONTACT_CONTENT, DISCLAIMER_CONTENT, PRIVACY_CONTENT } from "./lib/legal";
+import { FRIEND_LINKS, getFriendsContent } from "./lib/friends";
 import {
   applyMeta,
   buildPathForPage,
@@ -107,6 +108,7 @@ const PAGE_ICONS = {
   privacy: Lock,
   disclaimer: FileWarning,
   contact: Mail,
+  friends: Link,
 };
 
 function lazyNamed(factory, exportName) {
@@ -618,6 +620,42 @@ function LegalPage({ title, description, sections }) {
   );
 }
 
+function FriendsPage({ language }) {
+  const content = getFriendsContent(language);
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>{content.directoryTitle}</CardTitle>
+        <CardDescription>{content.intro}</CardDescription>
+      </CardHeader>
+      <CardContent className="tool-seo friends-page">
+        <div className="friends-grid">
+          {FRIEND_LINKS.map((friend) => (
+            <article className="friend-card" key={friend.url}>
+              <h3><a href={friend.url} target="_blank" rel="noopener noreferrer">{friend.name[language]} <span aria-hidden="true">↗</span></a></h3>
+              <span className="friend-card__domain">{friend.domain}</span>
+              <p>{friend.description[language]}</p>
+            </article>
+          ))}
+        </div>
+        <ArticleSection title={content.applicationTitle}>
+          <p>{content.applicationIntro}</p>
+          <ul>{content.criteria.map((criterion) => <li key={criterion}>{criterion}</li>)}</ul>
+        </ArticleSection>
+        <ArticleSection title={content.detailsTitle}>
+          <dl className="friends-details">
+            <div><dt>{content.labels.name}</dt><dd>{content.siteName}</dd></div>
+            <div><dt>{content.labels.url}</dt><dd><a href={content.siteUrl}>{content.siteUrl}</a></dd></div>
+            <div><dt>{content.labels.description}</dt><dd>{content.siteDescription}</dd></div>
+          </dl>
+          <p>{content.contactText} <a href={content.email.href}>{content.email.label}</a></p>
+          <a className="friends-apply" href={content.email.href}>{content.contactLabel} <Mail size={16} aria-hidden="true" /></a>
+        </ArticleSection>
+      </CardContent>
+    </Card>
+  );
+}
+
 function ContactPage({ language }) {
   const content = CONTACT_CONTENT[language];
   return (
@@ -966,6 +1004,9 @@ function MainContent({ route, language, onNavigate, immersiveMode }) {
     }
     if (route.page.id === "contact") {
       return <ContactPage language={language} />;
+    }
+    if (route.page.id === "friends") {
+      return <FriendsPage language={language} />;
     }
   }
 
@@ -1444,6 +1485,10 @@ function AppInner() {
               <span className="site-footer__separator">|</span>
               <InternalLink onNavigate={navigate} to={buildPathForPage("contact", language)}>
                 {language === "en" ? "Contact Us" : "联系我们"}
+              </InternalLink>
+              <span className="site-footer__separator">|</span>
+              <InternalLink onNavigate={navigate} to={buildPathForPage("friends", language)}>
+                {language === "en" ? "Friend Links" : "友情链接"}
               </InternalLink>
             </div>
             <div className="site-footer__meta">
