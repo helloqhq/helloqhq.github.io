@@ -1,4 +1,209 @@
 export const LOCAL_TOOL_SEO = {
+  "table-json": {
+    zh: {
+      metaTitle: "Excel/CSV转JSON - 本地表格转换与工作表预览",
+      metaDescription:
+        "在浏览器本地将 Excel、CSV 和粘贴表格转为 JSON，支持 XLSX 工作表选择、表头设置、字符串保留、类型转换、预览、复制与下载，文件不上传。",
+      intro: [
+        "粘贴从 Excel 复制的表格，或导入 UTF-8 CSV、XLSX 文件，选择工作表和表头行，将数据转换为 JSON 对象数组。数据仅在浏览器本地处理。",
+      ],
+      useCases: [
+        "将配置表、业务表格或测试样本整理为接口使用的 JSON 数据。",
+        "保留带前导零的编号和长编号，避免自动类型转换改变数据。",
+      ],
+      steps: [
+        "粘贴带表头的数据，或导入一个 CSV / XLSX 文件；XLSX 可选择工作表。",
+        "设置表头所在行、分隔符与类型选项，然后点击转换为 JSON。默认将所有值保留为字符串。",
+        "检查源数据预览与结果，复制或下载 JSON。表头必须非空且唯一。",
+      ],
+      faq: [
+        {
+          q: "支持多大的表格？",
+          a: "每次最多 10 MiB、10,000 行、200 列和 200,000 个单元格。CSV 使用 UTF-8。超过限制会明确报错，不会静默截断。",
+        },
+        {
+          q: "公式和日期如何转换？",
+          a: "读取 XLSX 已有的单元格显示值及公式缓存结果，不重新计算公式。日期保留显示文本；原文件已丢失的数字精度无法恢复。",
+        },
+        {
+          q: "与 JSON 转 CSV 有什么区别？",
+          a: "本工具将表格导入为 JSON 对象数组；已有 JSON 转 CSV 用于反方向导出。空行跳过，缺少的单元格补为空字符串。",
+        },
+      ],
+      relatedToolIds: ["json-csv", "json", "json-ts"],
+      faqSchema: false,
+    },
+    en: {
+      metaTitle: "Excel / CSV to JSON - Local Spreadsheet Converter",
+      metaDescription:
+        "Convert Excel, UTF-8 CSV and pasted tables to JSON locally. Select XLSX worksheets and header rows, preserve strings, optionally convert types, preview, copy and download.",
+      intro: [
+        "Paste cells copied from Excel or import a UTF-8 CSV or XLSX file. Select a worksheet and header row to generate a JSON array of objects. Processing stays in your browser.",
+      ],
+      useCases: [
+        "Prepare configuration tables, business data or test fixtures for JSON-based APIs.",
+        "Keep leading zeros and long identifiers intact instead of silently coercing them to numbers.",
+      ],
+      steps: [
+        "Paste data with column headers or import a CSV / XLSX file. Select a worksheet for XLSX.",
+        "Choose the header row, delimiter and type settings, then convert. All values remain strings by default.",
+        "Review the source preview and result, then copy or download JSON. Column names must be nonempty and unique.",
+      ],
+      faq: [
+        {
+          q: "What are the size limits?",
+          a: "Up to 10 MiB, 10,000 rows, 200 columns and 200,000 cells per run. CSV uses UTF-8. Oversized tables report an error instead of silently truncating data.",
+        },
+        {
+          q: "How are formulas and dates handled?",
+          a: "XLSX uses existing formatted cell values and cached formula results without recalculation. Dates remain display text. Precision already lost in Excel cannot be recovered.",
+        },
+        {
+          q: "How does this differ from JSON to CSV?",
+          a: "This tool imports tables into a JSON array of objects. JSON to CSV exports in the opposite direction. Blank rows are skipped and missing cells become empty strings.",
+        },
+      ],
+      relatedToolIds: ["json-csv", "json", "json-ts"],
+      faqSchema: false,
+    },
+  },
+  "javascript-formatter": {
+    zh: {
+      metaTitle: "JavaScript格式化与压缩 - 本地JS美化工具",
+      metaDescription:
+        "纯前端 JavaScript 格式化与压缩工具，支持缩进设置、ES Module 模式、局部变量名压缩、语法错误提示、复制与下载，代码不上传不执行。",
+      intro: [
+        "将 JavaScript 代码整理为便于阅读的缩进格式，或通过语法解析压缩代码。可选择缩进、脚本模式和局部变量重命名；代码不会上传或执行。",
+      ],
+      useCases: [
+        "阅读压缩脚本、整理文档或代码评审中的 JavaScript 片段。",
+        "在保留字符串、正则及模板内容的前提下压缩脚本。",
+      ],
+      steps: [
+        "粘贴 JavaScript，按需设置缩进与压缩模式。",
+        "点击格式化或压缩；处理失败时查看语法诊断，原输入会保留。",
+        "复制结果或下载 .js 文件。单次最多处理 200,000 个字符，可取消。",
+      ],
+      faq: [
+        {
+          q: "格式化会执行代码吗？",
+          a: "不会。处理在本地 Worker 中解析文本，不调用运行或上传服务。",
+        },
+        {
+          q: "压缩会改变变量名吗？",
+          a: "默认不重命名变量；勾选后缩短可重命名的局部名称，保留函数名、类名及对象属性名。ES Module 模式允许顶层优化，应仅用于模块代码。许可注释会保留。",
+        },
+        {
+          q: "支持 TypeScript 或 JSX 吗？",
+          a: "首版面向 JavaScript，不保证 TypeScript 或 JSX 处理。解析通过也不代表代码在实际环境中能够正确运行。",
+        },
+      ],
+      relatedToolIds: ["json", "sql-formatter", "text-diff"],
+      faqSchema: false,
+    },
+    en: {
+      metaTitle: "JavaScript Formatter & Minifier - Local JS Beautifier",
+      metaDescription:
+        "Format and minify JavaScript locally with indentation options, ES Module mode, optional local name mangling, syntax diagnostics, copy and download. No execution or uploads.",
+      intro: [
+        "Beautify JavaScript for readability or minify it with a syntax parser. Choose indentation, script mode and optional local name mangling. Code is neither uploaded nor executed.",
+      ],
+      useCases: [
+        "Read minified scripts and tidy code snippets for documentation or code reviews.",
+        "Minify scripts while preserving strings, regular expressions and template content.",
+      ],
+      steps: [
+        "Paste JavaScript and select indentation and minification mode.",
+        "Select Format or Minify. On failure, review the syntax diagnostic; original input is preserved.",
+        "Copy the result or download a .js file. Each run allows 200,000 characters and can be cancelled.",
+      ],
+      faq: [
+        {
+          q: "Does formatting execute the code?",
+          a: "No. A local Worker parses the text without an execution or upload service.",
+        },
+        {
+          q: "Does minification rename variables?",
+          a: "Renaming is off by default. Enable it to shorten eligible local names while keeping function names, class names and object property names. ES Module mode permits top-level optimization and is intended for module code. License comments are retained.",
+        },
+        {
+          q: "Are TypeScript and JSX supported?",
+          a: "This release targets JavaScript and does not guarantee TypeScript or JSX processing. Successful parsing does not establish runtime correctness.",
+        },
+      ],
+      relatedToolIds: ["json", "sql-formatter", "text-diff"],
+      faqSchema: false,
+    },
+  },
+  "image-watermark": {
+    zh: {
+      metaTitle: "图片加水印 - 本地文字与Logo水印工具",
+      metaDescription:
+        "在线为静态 PNG、JPEG、WebP 添加文字或 Logo 水印，支持平铺文字、位置、大小、颜色、透明度和旋转调整，原尺寸导出，图片不上传。",
+      intro: [
+        "选择一张静态 PNG、JPEG 或 WebP 图片，添加文字或本地 Logo 水印。可实时调整位置、大小、不透明度与旋转角度，支持文字平铺，按原图尺寸下载。",
+      ],
+      useCases: [
+        "为截图、作品展示或商品图片添加来源和品牌标识。",
+        "在分享图片前添加单点或平铺的文字说明。",
+      ],
+      steps: [
+        "选择底图，再输入文字或选择本地 Logo。",
+        "调整大小、不透明度、旋转与位置；文字水印可设置颜色和平铺。",
+        "选择 PNG、JPEG 或 WebP，预览后下载水印图片。",
+      ],
+      faq: [
+        {
+          q: "导出会缩小图片吗？",
+          a: "预览按屏幕缩放，导出保留原图像素尺寸。每张图片最多 20 MiB、2,400 万像素，单边最多 8,192 像素。",
+        },
+        {
+          q: "支持透明图片和动画吗？",
+          a: "PNG 和 WebP 可保留透明背景，JPEG 使用白色背景。仅支持静态图片，动画 PNG、GIF 和动画 WebP 不在首版范围。",
+        },
+        {
+          q: "图片会上传或保留原文件元数据吗？",
+          a: "底图和 Logo 都只在浏览器本地处理。导出生成新的图片文件，不保留原文件元数据。",
+        },
+      ],
+      relatedToolIds: ["image-compress", "image-resize", "image-convert"],
+      faqSchema: false,
+    },
+    en: {
+      metaTitle: "Image Watermark - Add Text or Logo Locally",
+      metaDescription:
+        "Add text or logo watermarks to static PNG, JPEG and WebP images locally. Adjust text tiling, position, size, color, opacity and rotation. Export at original dimensions.",
+      intro: [
+        "Choose a static PNG, JPEG or WebP image and add text or a local logo. Preview size, position, opacity and rotation in real time, optionally tile text, and download at original pixel dimensions.",
+      ],
+      useCases: [
+        "Add a source or brand to screenshots, portfolio pieces and product photos.",
+        "Place a single label or tiled text before sharing images.",
+      ],
+      steps: [
+        "Choose a base image, then enter text or select a local logo.",
+        "Adjust size, opacity, rotation and position. Text watermarks also support color and tiling.",
+        "Choose PNG, JPEG or WebP, review the preview and download the image.",
+      ],
+      faq: [
+        {
+          q: "Will exporting shrink the image?",
+          a: "The preview scales to the screen, while exports retain original pixel dimensions. Each image allows up to 20 MiB, 24 megapixels and 8,192 pixels per side.",
+        },
+        {
+          q: "Are transparent and animated images supported?",
+          a: "PNG and WebP can retain transparency. JPEG uses a white background. Only static images are supported; animated PNG, GIF and animated WebP are outside this release.",
+        },
+        {
+          q: "Are images uploaded or original metadata preserved?",
+          a: "Both the base image and logo are processed locally. Export creates a new image without retaining source metadata.",
+        },
+      ],
+      relatedToolIds: ["image-compress", "image-resize", "image-convert"],
+      faqSchema: false,
+    },
+  },
+
   "sql-formatter": {
     zh: {
       metaTitle: "SQL格式化与语法检测 - MySQL、PostgreSQL、SQLite",

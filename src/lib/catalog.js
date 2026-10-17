@@ -891,6 +891,31 @@ const TOOL_DEFINITIONS = [
     rendererId: "file-hash",
     tags: ["file", "hash", "checksum", "md5", "sha256", "sha512", "文件", "哈希", "摘要", "校验"],
   },
+  {
+    id: "table-json",
+    slug: "excel-csv-to-json",
+    name: { zh: "Excel/CSV转JSON", en: "Excel / CSV to JSON" },
+    categoryId: "data-json",
+    rendererId: "table-json",
+    tags: ["excel", "csv", "xlsx", "json", "table", "表格", "转换"],
+  },
+  {
+    id: "javascript-formatter",
+    slug: "javascript-formatter",
+    name: { zh: "JavaScript格式化与压缩", en: "JavaScript Formatter & Minifier" },
+    sidebarName: { zh: "JS格式化与压缩", en: "JS Formatter / Minifier" },
+    categoryId: "text-docs",
+    rendererId: "javascript-formatter",
+    tags: ["javascript", "js", "formatter", "minify", "格式化", "压缩", "代码"],
+  },
+  {
+    id: "image-watermark",
+    slug: "image-watermark",
+    name: { zh: "图片加水印", en: "Image Watermark" },
+    categoryId: "image-canvas",
+    rendererId: "image-watermark",
+    tags: ["image", "watermark", "logo", "图片", "水印", "文字", "平铺"],
+  },
 ];
 
 const DISPLAY_GROUP_BY_ID = Object.fromEntries(

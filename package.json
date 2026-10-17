@@ -32,13 +32,16 @@
     "mammoth": "^1.12.0",
     "mermaid": "^11.13.0",
     "node-sql-parser": "^5.4.0",
+    "papaparse": "5.7.0",
     "pdfjs-dist": "^5.4.624",
     "php-parser": "^3.7.0",
     "prettier": "^3.9.9",
     "qrcode": "^1.5.4",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "sql-formatter": "^15.9.0"
+    "sql-formatter": "^15.9.0",
+    "terser": "5.51.2",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^4.3.4",
