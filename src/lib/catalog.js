@@ -1,4 +1,5 @@
 import { PRIORITY_TOOL_SEO, PRIORITY_CONTENT_REVIEWED_AT } from "./priority-seo.js";
+import { LOCAL_TOOL_SEO } from "./local-tool-seo.js";
 
 const DISPLAY_GROUPS = [
   {
@@ -866,6 +867,30 @@ const TOOL_DEFINITIONS = [
     rendererId: "colors",
     tags: ["gradient", "css", "渐变", "颜色"],
   },
+  {
+    id: "sql-formatter",
+    slug: "sql-formatter",
+    name: { zh: "SQL格式化", en: "SQL Formatter" },
+    categoryId: "text-docs",
+    rendererId: "sql-formatter",
+    tags: ["sql", "mysql", "postgresql", "sqlite", "formatter", "格式化", "数据库"],
+  },
+  {
+    id: "cron",
+    slug: "cron-expression",
+    name: { zh: "Cron表达式", en: "Cron Expression" },
+    categoryId: "network-debug",
+    rendererId: "cron",
+    tags: ["cron", "crontab", "quartz", "schedule", "定时任务", "表达式", "时区"],
+  },
+  {
+    id: "file-hash",
+    slug: "file-hash",
+    name: { zh: "文件哈希校验", en: "File Hash Checker" },
+    categoryId: "security",
+    rendererId: "file-hash",
+    tags: ["file", "hash", "checksum", "md5", "sha256", "sha512", "文件", "哈希", "摘要", "校验"],
+  },
 ];
 
 const DISPLAY_GROUP_BY_ID = Object.fromEntries(
@@ -873,6 +898,7 @@ const DISPLAY_GROUP_BY_ID = Object.fromEntries(
 );
 
 const TOOL_SEO_OVERRIDES = {
+  ...LOCAL_TOOL_SEO,
   "ip-validator": {
     zh: {
       metaTitle: "IPv4 / IPv6 地址合法性检测在线工具",

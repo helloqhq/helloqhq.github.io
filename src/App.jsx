@@ -149,6 +149,9 @@ const LazyMediaTools = lazyNamed(() => import("./tools/MediaTools"), "MediaTools
 const LazyXmlTools = lazyNamed(() => import("./tools/XmlTools"), "XmlTools");
 const LazyPhpEditorTool = lazyNamed(() => import("./tools/PhpEditorTool"), "PhpEditorTool");
 const LazyShellEditorTool = lazyNamed(() => import("./tools/ShellEditorTool"), "ShellEditorTool");
+const LazySqlFormatterTool = lazyNamed(() => import("./tools/SqlFormatterTool"), "SqlFormatterTool");
+const LazyCronTool = lazyNamed(() => import("./tools/CronTool"), "CronTool");
+const LazyFileHashTool = lazyNamed(() => import("./tools/FileHashTool"), "FileHashTool");
 
 const HOME_TOOL_BLURBS = {
   json: {
@@ -256,6 +259,9 @@ const HOME_BENEFITS = [
 ];
 
 const TOOL_ICONS = {
+  "sql-formatter": Database,
+  cron: Clock,
+  "file-hash": Hash,
   json: FileJson,
   "mongodb-formatter": Database,
   "json-editor": Pen,
@@ -551,7 +557,13 @@ function ToolRenderer({ tool, language }) {
 
   if (!Renderer) {
     const rendererId = tool.rendererId || tool.categoryId;
-    if (rendererId === "json") {
+    if (rendererId === "sql-formatter") {
+      Renderer = LazySqlFormatterTool;
+    } else if (rendererId === "cron") {
+      Renderer = LazyCronTool;
+    } else if (rendererId === "file-hash") {
+      Renderer = LazyFileHashTool;
+    } else if (rendererId === "json") {
       Renderer = LazyJsonTools;
     } else if (rendererId === "xml") {
       Renderer = LazyXmlTools;

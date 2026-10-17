@@ -50,6 +50,14 @@ npm run dev
 
 完整规则和场景见 [首页语言选择设计](docs/language-selection-design.md)。选语回归检查：`node --test tests/language-selection.test.mjs`。
 
+## 本地 SQL、Cron 与文件哈希工具
+
+- SQL 格式化：`/tools/sql-formatter/`，支持 MySQL、PostgreSQL、SQLite、高亮与行号、查找替换、按方言语法检测及错误定位、应用结果与撤销、空格/Tab 缩进、关键字大小写、复制和下载。Shift + Alt + F 格式化，Ctrl/Cmd + Enter 检测，Ctrl/Cmd + F 查找替换。检测不验证表、字段或执行结果。
+- Cron 表达式：`/tools/cron-expression/`，区分 Unix 五字段与 Quartz 六/七字段，可编辑字段、选择模板和时区、预览未来执行时间。
+- 文件哈希校验：`/tools/file-hash/`，对文件原始字节分块计算 MD5、SHA-1、SHA-256、SHA-512，支持进度、取消和摘要比对。
+
+以上页面均有 `/en/` 英文版本，核心计算在浏览器 Worker 中完成。范围与验收记录见 [工具补齐记录](docs/bejson-tool-selection-2026-10-17.md) 与 [SQL 编辑器升级记录](docs/sql-editor-upgrade-2026-10-17.md)。核心逻辑测试命令为 `node --test tests/local-tools.test.mjs tests/sql-syntax.test.mjs`。
+
 ## 生产构建
 
 直接构建：

@@ -1,0 +1,55 @@
+{
+  "syntaxTests": 7,
+  "totalTests": 41,
+  "build": "passed (10.22 seconds)",
+  "productionDialects": [
+    {
+      "dialect": "mysql",
+      "status": "passed"
+    },
+    {
+      "dialect": "postgresql",
+      "status": "解析通过：1 条 SQL 语句。"
+    },
+    {
+      "dialect": "sqlite",
+      "status": "解析通过：1 条 SQL 语句。"
+    }
+  ],
+  "otherWorkers": {
+    "cron": "10 future times",
+    "fileHash": "standard empty-file MD5 matched"
+  },
+  "pages": [
+    {
+      "alternates": [
+        "zh-CN",
+        "en",
+        "x-default"
+      ],
+      "canonical": [
+        "https://utool.top/tools/sql-formatter/"
+      ],
+      "editors": 2,
+      "faqSchema": false,
+      "h1": 1,
+      "path": "/tools/sql-formatter/",
+      "title": "SQL格式化与语法检测 - MySQL、PostgreSQL、SQLite | U途工具"
+    },
+    {
+      "alternates": [
+        "zh-CN",
+        "en",
+        "x-default"
+      ],
+      "canonical": [
+        "https://utool.top/en/tools/sql-formatter/"
+      ],
+      "editors": 2,
+      "faqSchema": false,
+      "h1": 1,
+      "path": "/en/tools/sql-formatter/",
+      "title": "SQL Formatter and Syntax Checker - MySQL, PostgreSQL, SQLite | UTool"
+    }
+  ]
+}
