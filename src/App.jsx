@@ -1384,11 +1384,13 @@ function AppInner() {
                   <button
                     type="button"
                     className="sidebar__category"
+                    aria-label={category.name[language]}
+                    title={category.name[language]}
                     onClick={() => setOpenCategory(open ? "" : category.id)}
                   >
                     <span style={{ display: "flex", alignItems: "center", gap: 10 }}>
                       <Icon size={17} />
-                      {category.name[language]}
+                      {category.sidebarName?.[language] || category.name[language]}
                     </span>
                     {open ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
                   </button>
@@ -1406,11 +1408,13 @@ function AppInner() {
                             }`}
                             onNavigate={navigate}
                             to={buildPathForTool(tool.id, language)}
+                            aria-label={tool.name[language]}
+                            title={tool.name[language]}
                             aria-current={route.type === "tool" && route.tool.id === tool.id ? "page" : undefined}
                           >
                             <span className="tool-link__label">
                               <ToolIcon size={15} />
-                              <span>{tool.name[language]}</span>
+                              <span>{tool.sidebarName?.[language] || tool.name[language]}</span>
                             </span>
                           </InternalLink>
                         );
