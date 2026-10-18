@@ -363,8 +363,8 @@ export function buildMeta(route, language = route?.language || DEFAULT_LANGUAGE)
   return {
     title:
       language === "en"
-        ? `${SITE_NAME_EN} – Free Online Developer Tools`
-        : `${SITE_NAME} – 免费在线开发者工具箱`,
+        ? `${SITE_NAME_EN} – Free Online Toolbox`
+        : `${SITE_NAME} – 免费在线工具箱`,
     description: SITE_DESCRIPTION[language],
     canonicalPath,
     canonicalUrl,

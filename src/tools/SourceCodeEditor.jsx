@@ -3,6 +3,7 @@ import { indentWithTab, isolateHistory } from "@codemirror/commands";
 import { css } from "@codemirror/lang-css";
 import { html } from "@codemirror/lang-html";
 import { json } from "@codemirror/lang-json";
+import { markdown } from "@codemirror/lang-markdown";
 import { indentUnit, StreamLanguage } from "@codemirror/language";
 import { yaml } from "@codemirror/legacy-modes/mode/yaml";
 import { Compartment, EditorState, Transaction } from "@codemirror/state";
@@ -14,6 +15,7 @@ const LANGUAGES = {
   html: html({ autoCloseTags: false }),
   css: css(),
   json: json(),
+  markdown: markdown(),
 };
 const THEME = EditorView.theme({
   "&": { height: "100%", fontSize: "14px", backgroundColor: "transparent" },

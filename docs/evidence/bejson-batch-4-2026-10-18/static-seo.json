@@ -1,0 +1,66 @@
+[
+  {
+    "path": "",
+    "canonical": "https://utool.top/",
+    "title": "U途工具 – 免费在线工具箱",
+    "h1": 1,
+    "alternates": 3,
+    "FAQPage": false
+  },
+  {
+    "path": "en/",
+    "canonical": "https://utool.top/en/",
+    "title": "UTool – Free Online Toolbox",
+    "h1": 1,
+    "alternates": 3,
+    "FAQPage": false
+  },
+  {
+    "path": "tools/qr-code-reader/",
+    "canonical": "https://utool.top/tools/qr-code-reader/",
+    "title": "二维码识别 - 本地图片二维码解码工具 | U途工具",
+    "h1": 1,
+    "alternates": 3,
+    "FAQPage": false
+  },
+  {
+    "path": "tools/subnet-calculator/",
+    "canonical": "https://utool.top/tools/subnet-calculator/",
+    "title": "IPv4子网计算器 - CIDR与子网掩码计算 | U途工具",
+    "h1": 1,
+    "alternates": 3,
+    "FAQPage": false
+  },
+  {
+    "path": "tools/html-to-markdown/",
+    "canonical": "https://utool.top/tools/html-to-markdown/",
+    "title": "HTML转Markdown - 本地HTML文档转换工具 | U途工具",
+    "h1": 1,
+    "alternates": 3,
+    "FAQPage": false
+  },
+  {
+    "path": "en/tools/qr-code-reader/",
+    "canonical": "https://utool.top/en/tools/qr-code-reader/",
+    "title": "QR Code Reader - Decode QR Images Locally | UTool",
+    "h1": 1,
+    "alternates": 3,
+    "FAQPage": false
+  },
+  {
+    "path": "en/tools/subnet-calculator/",
+    "canonical": "https://utool.top/en/tools/subnet-calculator/",
+    "title": "IPv4 Subnet Calculator - CIDR and Subnet Masks | UTool",
+    "h1": 1,
+    "alternates": 3,
+    "FAQPage": false
+  },
+  {
+    "path": "en/tools/html-to-markdown/",
+    "canonical": "https://utool.top/en/tools/html-to-markdown/",
+    "title": "HTML to Markdown - Local Document Converter | UTool",
+    "h1": 1,
+    "alternates": 3,
+    "FAQPage": false
+  }
+]

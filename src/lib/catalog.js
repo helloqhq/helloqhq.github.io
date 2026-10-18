@@ -1,6 +1,7 @@
 import { PRIORITY_TOOL_SEO, PRIORITY_CONTENT_REVIEWED_AT } from "./priority-seo.js";
 import { LOCAL_TOOL_SEO } from "./local-tool-seo.js";
 import { SOURCE_TOOL_SEO } from "./source-tool-seo.js";
+import { BATCH_FOUR_TOOL_SEO } from "./batch-four-tool-seo.js";
 
 const DISPLAY_GROUPS = [
   {
@@ -944,6 +945,30 @@ const TOOL_DEFINITIONS = [
     rendererId: "source-code",
     tags: ["css", "formatter", "minify", "格式化", "压缩", "样式"],
   },
+  {
+    id: "qr-reader",
+    slug: "qr-code-reader",
+    name: { zh: "二维码识别", en: "QR Code Reader" },
+    categoryId: "image-canvas",
+    rendererId: "qr-reader",
+    tags: ["qr", "qrcode", "decode", "reader", "二维码", "识别", "解码", "截图"],
+  },
+  {
+    id: "subnet-calculator",
+    slug: "subnet-calculator",
+    name: { zh: "IPv4子网计算器", en: "IPv4 Subnet Calculator" },
+    categoryId: "network-debug",
+    rendererId: "subnet-calculator",
+    tags: ["ipv4", "subnet", "cidr", "mask", "子网", "掩码", "网段", "网络"],
+  },
+  {
+    id: "html-to-markdown",
+    slug: "html-to-markdown",
+    name: { zh: "HTML转Markdown", en: "HTML to Markdown" },
+    categoryId: "text-docs",
+    rendererId: "html-to-markdown",
+    tags: ["html", "markdown", "md", "转换", "文档", "富文本"],
+  },
 ];
 
 const DISPLAY_GROUP_BY_ID = Object.fromEntries(
@@ -953,6 +978,7 @@ const DISPLAY_GROUP_BY_ID = Object.fromEntries(
 const TOOL_SEO_OVERRIDES = {
   ...LOCAL_TOOL_SEO,
   ...SOURCE_TOOL_SEO,
+  ...BATCH_FOUR_TOOL_SEO,
   "ip-validator": {
     zh: {
       metaTitle: "IPv4 / IPv6 地址合法性检测在线工具",

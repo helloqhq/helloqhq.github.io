@@ -156,6 +156,9 @@ const LazyTableJsonTool = lazyNamed(() => import("./tools/TableJsonTool"), "Tabl
 const LazyJavaScriptTool = lazyNamed(() => import("./tools/JavaScriptTool"), "JavaScriptTool");
 const LazySourceCodeTool = lazyNamed(() => import("./tools/SourceCodeTool"), "SourceCodeTool");
 const LazyImageWatermarkTool = lazyNamed(() => import("./tools/ImageWatermarkTool"), "ImageWatermarkTool");
+const LazyQrReaderTool = lazyNamed(() => import("./tools/QrReaderTool"), "QrReaderTool");
+const LazySubnetTool = lazyNamed(() => import("./tools/SubnetTool"), "SubnetTool");
+const LazyHtmlMarkdownTool = lazyNamed(() => import("./tools/HtmlMarkdownTool"), "HtmlMarkdownTool");
 
 const HOME_TOOL_BLURBS = {
   json: {
@@ -271,6 +274,9 @@ const TOOL_ICONS = {
   "image-watermark": ImageIcon,
   "sql-formatter": Database,
   cron: Clock,
+  "qr-reader": QrCode,
+  "subnet-calculator": Network,
+  "html-to-markdown": FileText,
   "file-hash": Hash,
   json: FileJson,
   "mongodb-formatter": Database,
@@ -567,7 +573,13 @@ function ToolRenderer({ tool, language }) {
 
   if (!Renderer) {
     const rendererId = tool.rendererId || tool.categoryId;
-    if (rendererId === "sql-formatter") {
+    if (rendererId === "qr-reader") {
+      Renderer = LazyQrReaderTool;
+    } else if (rendererId === "subnet-calculator") {
+      Renderer = LazySubnetTool;
+    } else if (rendererId === "html-to-markdown") {
+      Renderer = LazyHtmlMarkdownTool;
+    } else if (rendererId === "sql-formatter") {
       Renderer = LazySqlFormatterTool;
     } else if (rendererId === "table-json") {
       Renderer = LazyTableJsonTool;
@@ -734,11 +746,11 @@ function HomePage({ language, onNavigate }) {
         <div className="home-hero__inner">
           <p className="home-hero__eyebrow">
             {t(
-              `${ALL_TOOLS.length}+ 款免费开发者工具`,
-              `${ALL_TOOLS.length}+ free developer utilities`,
+              `${ALL_TOOLS.length}+ 款免费在线工具`,
+              `${ALL_TOOLS.length}+ free online tools`,
             )}
           </p>
-          <h1>{t("在线开发者工具箱", "Browser Toolbox for Developers")}</h1>
+          <h1>{t("在线工具箱", "Online Toolbox")}</h1>
           <p className="home-hero__lead">
             {t(
               "在浏览器中格式化 MongoDB 和 JSON、编辑 XML、生成 User Agent 样例、处理图片与编码。进入独立工具页，查看示例和实际处理方式。",
