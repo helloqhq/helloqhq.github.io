@@ -167,22 +167,8 @@ function buildToolSchemas(route, language, canonicalUrl, description) {
     blocks.push(breadcrumb);
   }
 
-  // Keep FAQ content visible on-page, but only emit FAQPage schema for pages
-  // that are explicitly approved to carry it.
-  if (seo?.faqSchema && seo?.faq?.length) {
-    blocks.push({
-      "@context": "https://schema.org",
-      "@type": "FAQPage",
-      mainEntity: seo.faq.map((entry) => ({
-        "@type": "Question",
-        name: entry.q,
-        acceptedAnswer: {
-          "@type": "Answer",
-          text: entry.a,
-        },
-      })),
-    });
-  }
+  // Google retired FAQ rich results in May 2026. Keep the visible questions
+  // and answers, without generating FAQPage markup in static or runtime HTML.
 
   return blocks;
 }

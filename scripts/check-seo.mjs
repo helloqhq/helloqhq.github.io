@@ -14,6 +14,11 @@ import { formatMongoData } from "../src/lib/tool-utils.js";
 const directory = process.argv[2] || "dist";
 const paths = listAllPaths();
 const titles = new Set();
+function containsFaqSchema(value) {
+  if (!value || typeof value !== "object") return false;
+  const types = [].concat(value["@type"] || []);
+  return types.includes("FAQPage") || Object.values(value).some(containsFaqSchema);
+}
 const escape = (value) =>
   value
     .replaceAll("&", "&amp;")
@@ -58,7 +63,8 @@ for (const path of paths) {
     ),
   ].map((match) => JSON.parse(match[1]));
   assert.equal(schemas.length, meta.schemaBlocks.length, path);
-  assert(!schemas.some((schema) => schema["@type"] === "FAQPage"), path);
+  assert(!containsFaqSchema(schemas), `Unexpected FAQPage markup: ${path}`);
+  assert.deepEqual(schemas, meta.schemaBlocks, `Schema mismatch: ${path}`);
   const ids = schemas.map((schema) => schema["@id"]).filter(Boolean);
   assert.equal(new Set(ids).size, ids.length, `Duplicate entity: ${path}`);
   if (route.type === "tool") {
