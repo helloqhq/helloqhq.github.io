@@ -154,6 +154,7 @@ const LazyCronTool = lazyNamed(() => import("./tools/CronTool"), "CronTool");
 const LazyFileHashTool = lazyNamed(() => import("./tools/FileHashTool"), "FileHashTool");
 const LazyTableJsonTool = lazyNamed(() => import("./tools/TableJsonTool"), "TableJsonTool");
 const LazyJavaScriptTool = lazyNamed(() => import("./tools/JavaScriptTool"), "JavaScriptTool");
+const LazySourceCodeTool = lazyNamed(() => import("./tools/SourceCodeTool"), "SourceCodeTool");
 const LazyImageWatermarkTool = lazyNamed(() => import("./tools/ImageWatermarkTool"), "ImageWatermarkTool");
 
 const HOME_TOOL_BLURBS = {
@@ -264,6 +265,9 @@ const HOME_BENEFITS = [
 const TOOL_ICONS = {
   "table-json": FileJson,
   "javascript-formatter": Code2,
+  "yaml-editor": FileCode,
+  "html-formatter": Code2,
+  "css-formatter": FileCode,
   "image-watermark": ImageIcon,
   "sql-formatter": Database,
   cron: Clock,
@@ -569,6 +573,8 @@ function ToolRenderer({ tool, language }) {
       Renderer = LazyTableJsonTool;
     } else if (rendererId === "javascript-formatter") {
       Renderer = LazyJavaScriptTool;
+    } else if (rendererId === "source-code") {
+      Renderer = LazySourceCodeTool;
     } else if (rendererId === "image-watermark") {
       Renderer = LazyImageWatermarkTool;
     } else if (rendererId === "cron") {

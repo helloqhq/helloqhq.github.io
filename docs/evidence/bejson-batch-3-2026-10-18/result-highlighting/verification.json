@@ -1,0 +1,112 @@
+{
+  "date": "2026-10-18",
+  "pages": [
+    {
+      "colors": 5,
+      "editable": false,
+      "inputEditable": true,
+      "overflow": false,
+      "path": "/tools/yaml-editor/",
+      "readOnly": true,
+      "viewport": 1440,
+      "cleared": true
+    },
+    {
+      "colors": 4,
+      "editable": false,
+      "inputEditable": true,
+      "overflow": false,
+      "path": "/tools/html-formatter/",
+      "readOnly": true,
+      "viewport": 1440,
+      "cleared": true
+    },
+    {
+      "colors": 5,
+      "editable": false,
+      "inputEditable": true,
+      "overflow": false,
+      "path": "/tools/css-formatter/",
+      "readOnly": true,
+      "viewport": 1440,
+      "cleared": true
+    },
+    {
+      "colors": 5,
+      "editable": false,
+      "inputEditable": true,
+      "overflow": false,
+      "path": "/en/tools/yaml-editor/",
+      "readOnly": true,
+      "viewport": 390,
+      "cleared": true
+    },
+    {
+      "colors": 4,
+      "editable": false,
+      "inputEditable": true,
+      "overflow": false,
+      "path": "/en/tools/html-formatter/",
+      "readOnly": true,
+      "viewport": 390,
+      "cleared": true
+    },
+    {
+      "colors": 5,
+      "editable": false,
+      "inputEditable": true,
+      "overflow": false,
+      "path": "/en/tools/css-formatter/",
+      "readOnly": true,
+      "viewport": 390,
+      "cleared": true
+    }
+  ],
+  "production": [
+    {
+      "canonical": 1,
+      "colors": 3,
+      "editable": false,
+      "h1": 1,
+      "label": "JSON result",
+      "overflow": false,
+      "path": "/en/tools/yaml-editor/",
+      "readOnly": true
+    },
+    {
+      "canonical": 1,
+      "colors": 3,
+      "editable": false,
+      "h1": 1,
+      "label": "Result",
+      "overflow": false,
+      "path": "/en/tools/html-formatter/",
+      "readOnly": true
+    },
+    {
+      "canonical": 1,
+      "colors": 5,
+      "editable": false,
+      "h1": 1,
+      "label": "Result",
+      "overflow": false,
+      "path": "/en/tools/css-formatter/",
+      "readOnly": true
+    }
+  ],
+  "additionalChecks": {
+    "yamlJsonSwitch": "YAML output has 5 syntax colors; JSON conversion switches to JSON with 3 colors; formatting switches back to YAML",
+    "readonlyKeyboard": "Select all and type on the result did not modify its content",
+    "copy": "Copy buttons showed success for all three tools",
+    "download": "JSON/HTML/CSS downloads match the previously verified files byte for byte",
+    "clearing": "Result content clears for all six desktop/mobile pages"
+  },
+  "tests": {
+    "passed": 58,
+    "failed": 0
+  },
+  "build": {
+    "passed": true,
+    "seconds": 12.48
+  }
+}

@@ -1,0 +1,261 @@
+{
+  "date": "2026-10-18",
+  "unitTests": {
+    "command": "node --test tests/*.test.mjs",
+    "passed": 58,
+    "failed": 0
+  },
+  "browserHtmlChecks": {
+    "passed": 14,
+    "scope": "HTML minification and formatting preserve p/pre/textarea text; minification preserves script/style source, license and conditional comments; no execution; fragment attribute spacing; UTF-8 accounting"
+  },
+  "desktop": [
+    {
+      "alternates": [
+        "zh-CN",
+        "en",
+        "x-default"
+      ],
+      "canonical": [
+        "https://utool.top/tools/yaml-editor/"
+      ],
+      "faqSchema": false,
+      "h1": 1,
+      "lang": "zh-CN",
+      "outputLength": 175,
+      "overflow": false,
+      "path": "/tools/yaml-editor/",
+      "readOnly": true,
+      "title": "YAML校验与格式化 - YML编辑与YAML转JSON | U途工具"
+    },
+    {
+      "alternates": [
+        "zh-CN",
+        "en",
+        "x-default"
+      ],
+      "canonical": [
+        "https://utool.top/tools/html-formatter/"
+      ],
+      "faqSchema": false,
+      "h1": 1,
+      "lang": "zh-CN",
+      "outputLength": 325,
+      "overflow": false,
+      "path": "/tools/html-formatter/",
+      "readOnly": true,
+      "title": "HTML格式化与压缩 - 本地HTML美化工具 | U途工具"
+    },
+    {
+      "alternates": [
+        "zh-CN",
+        "en",
+        "x-default"
+      ],
+      "canonical": [
+        "https://utool.top/tools/css-formatter/"
+      ],
+      "faqSchema": false,
+      "h1": 1,
+      "lang": "zh-CN",
+      "outputLength": 270,
+      "overflow": false,
+      "path": "/tools/css-formatter/",
+      "readOnly": true,
+      "title": "CSS格式化与压缩 - 本地CSS美化工具 | U途工具"
+    },
+    {
+      "alternates": [
+        "zh-CN",
+        "en",
+        "x-default"
+      ],
+      "canonical": [
+        "https://utool.top/en/tools/yaml-editor/"
+      ],
+      "faqSchema": false,
+      "h1": 1,
+      "lang": "en",
+      "outputLength": 175,
+      "overflow": false,
+      "path": "/en/tools/yaml-editor/",
+      "readOnly": true,
+      "title": "YAML Validator & Formatter - YML Editor and YAML to JSON | UTool"
+    },
+    {
+      "alternates": [
+        "zh-CN",
+        "en",
+        "x-default"
+      ],
+      "canonical": [
+        "https://utool.top/en/tools/html-formatter/"
+      ],
+      "faqSchema": false,
+      "h1": 1,
+      "lang": "en",
+      "outputLength": 325,
+      "overflow": false,
+      "path": "/en/tools/html-formatter/",
+      "readOnly": true,
+      "title": "HTML Formatter & Minifier - Local HTML Beautifier | UTool"
+    },
+    {
+      "alternates": [
+        "zh-CN",
+        "en",
+        "x-default"
+      ],
+      "canonical": [
+        "https://utool.top/en/tools/css-formatter/"
+      ],
+      "faqSchema": false,
+      "h1": 1,
+      "lang": "en",
+      "outputLength": 270,
+      "overflow": false,
+      "path": "/en/tools/css-formatter/",
+      "readOnly": true,
+      "title": "CSS Formatter & Minifier - Local CSS Beautifier | UTool"
+    }
+  ],
+  "mobile": [
+    {
+      "documentWidth": 390,
+      "output": "{\n  \"service\": {\n    \"name\": \"toolbox\",\n    \"enabled\": true\n  },\n  \"ports\": [\n    8080,\n    8081\n  ],\n  \"defaults\": {\n    \"retries\": 3\n  },\n  \"worker\": {\n    \"settings\": {\n      \"retries\": 3\n    },\n    \"account_id\": \"00123\"\n  }\n}",
+      "path": "/en/tools/yaml-editor/",
+      "status": "Done. Copy or download the result.",
+      "viewport": 390,
+      "cleared": true
+    },
+    {
+      "documentWidth": 390,
+      "output": "<!doctype html> <html lang=\"en\"><head><meta charset=\"utf-8\"><title>Example</title></head><body> <main class=\"page\"><h1>Hello, 世界</h1><p><span>Simple</span> <strong>and useful.</strong></p><pre>Keep  this\n  spacing.</pre></main> </body></html>",
+      "path": "/en/tools/html-formatter/",
+      "status": "Done. Copy or download the result.",
+      "viewport": 390,
+      "cleared": true
+    },
+    {
+      "documentWidth": 390,
+      "output": "/*! Example stylesheet */:root{--space: 12px;--accent: #2563eb;}.card{display:-webkit-box;display:flex;gap:var(--space);width:calc(100% - 24px);color:var(--accent);}@media (max-width: 600px){.card{flex-direction:column;}}",
+      "path": "/en/tools/css-formatter/",
+      "status": "Done. Copy or download the result.",
+      "viewport": 390,
+      "cleared": true
+    }
+  ],
+  "production": [
+    {
+      "alternates": 3,
+      "canonical": [
+        "https://utool.top/tools/yaml-editor/"
+      ],
+      "faqSchema": false,
+      "h1": 1,
+      "output": "{\n  \"service\": {\n    \"name\": \"toolbox\",\n    \"enabled\": true\n  },\n  \"ports\": [\n    8080,\n    8081\n  ],\n  \"defaults\": {\n    \"retries\": 3\n  },\n  \"worker\": {\n    \"settings\": {\n      \"retries\": 3\n    },\n    \"account_id\": \"00123\"\n  }\n}",
+      "overflow": false,
+      "path": "/tools/yaml-editor/",
+      "resources": [
+        "http://127.0.0.1:5174/assets/chunk-SourceCodeTool-Ck5WqX-8.js",
+        "http://127.0.0.1:5174/assets/SourceCodeTool-Dy_m3jX1.css",
+        "http://127.0.0.1:5174/assets/code-transform.worker-DkOq4SfH.js",
+        "http://127.0.0.1:5174/assets/code-transform.worker-DkOq4SfH.js"
+      ]
+    },
+    {
+      "alternates": 3,
+      "canonical": [
+        "https://utool.top/tools/html-formatter/"
+      ],
+      "faqSchema": false,
+      "h1": 1,
+      "output": "<!doctype html> <html lang=\"en\"><head><meta charset=\"utf-8\"><title>Example</title></head><body> <main class=\"page\"><h1>Hello, 世界</h1><p><span>Simple</span> <strong>and useful.</strong></p><pre>Keep  this\n  spacing.</pre></main> </body></html>",
+      "overflow": false,
+      "path": "/tools/html-formatter/",
+      "resources": [
+        "http://127.0.0.1:5174/assets/chunk-SourceCodeTool-Ck5WqX-8.js",
+        "http://127.0.0.1:5174/assets/SourceCodeTool-Dy_m3jX1.css",
+        "http://127.0.0.1:5174/assets/code-transform.worker-DkOq4SfH.js",
+        "http://127.0.0.1:5174/assets/code-transform.worker-DkOq4SfH.js"
+      ]
+    },
+    {
+      "alternates": 3,
+      "canonical": [
+        "https://utool.top/tools/css-formatter/"
+      ],
+      "faqSchema": false,
+      "h1": 1,
+      "output": "/*! Example stylesheet */:root{--space: 12px;--accent: #2563eb;}.card{display:-webkit-box;display:flex;gap:var(--space);width:calc(100% - 24px);color:var(--accent);}@media (max-width: 600px){.card{flex-direction:column;}}",
+      "overflow": false,
+      "path": "/tools/css-formatter/",
+      "resources": [
+        "http://127.0.0.1:5174/assets/chunk-SourceCodeTool-Ck5WqX-8.js",
+        "http://127.0.0.1:5174/assets/SourceCodeTool-Dy_m3jX1.css",
+        "http://127.0.0.1:5174/assets/code-transform.worker-DkOq4SfH.js",
+        "http://127.0.0.1:5174/assets/code-transform.worker-DkOq4SfH.js"
+      ]
+    },
+    {
+      "alternates": 3,
+      "canonical": [
+        "https://utool.top/en/tools/yaml-editor/"
+      ],
+      "faqSchema": false,
+      "h1": 1,
+      "output": "{\n  \"service\": {\n    \"name\": \"toolbox\",\n    \"enabled\": true\n  },\n  \"ports\": [\n    8080,\n    8081\n  ],\n  \"defaults\": {\n    \"retries\": 3\n  },\n  \"worker\": {\n    \"settings\": {\n      \"retries\": 3\n    },\n    \"account_id\": \"00123\"\n  }\n}",
+      "overflow": false,
+      "path": "/en/tools/yaml-editor/",
+      "resources": [
+        "http://127.0.0.1:5174/assets/chunk-SourceCodeTool-Ck5WqX-8.js",
+        "http://127.0.0.1:5174/assets/SourceCodeTool-Dy_m3jX1.css",
+        "http://127.0.0.1:5174/assets/code-transform.worker-DkOq4SfH.js",
+        "http://127.0.0.1:5174/assets/code-transform.worker-DkOq4SfH.js"
+      ]
+    },
+    {
+      "alternates": 3,
+      "canonical": [
+        "https://utool.top/en/tools/html-formatter/"
+      ],
+      "faqSchema": false,
+      "h1": 1,
+      "output": "<!doctype html> <html lang=\"en\"><head><meta charset=\"utf-8\"><title>Example</title></head><body> <main class=\"page\"><h1>Hello, 世界</h1><p><span>Simple</span> <strong>and useful.</strong></p><pre>Keep  this\n  spacing.</pre></main> </body></html>",
+      "overflow": false,
+      "path": "/en/tools/html-formatter/",
+      "resources": [
+        "http://127.0.0.1:5174/assets/chunk-SourceCodeTool-Ck5WqX-8.js",
+        "http://127.0.0.1:5174/assets/SourceCodeTool-Dy_m3jX1.css",
+        "http://127.0.0.1:5174/assets/code-transform.worker-DkOq4SfH.js",
+        "http://127.0.0.1:5174/assets/code-transform.worker-DkOq4SfH.js"
+      ]
+    },
+    {
+      "alternates": 3,
+      "canonical": [
+        "https://utool.top/en/tools/css-formatter/"
+      ],
+      "faqSchema": false,
+      "h1": 1,
+      "output": "/*! Example stylesheet */:root{--space: 12px;--accent: #2563eb;}.card{display:-webkit-box;display:flex;gap:var(--space);width:calc(100% - 24px);color:var(--accent);}@media (max-width: 600px){.card{flex-direction:column;}}",
+      "overflow": false,
+      "path": "/en/tools/css-formatter/",
+      "resources": [
+        "http://127.0.0.1:5174/assets/chunk-SourceCodeTool-Ck5WqX-8.js",
+        "http://127.0.0.1:5174/assets/SourceCodeTool-Dy_m3jX1.css",
+        "http://127.0.0.1:5174/assets/code-transform.worker-DkOq4SfH.js",
+        "http://127.0.0.1:5174/assets/code-transform.worker-DkOq4SfH.js"
+      ]
+    }
+  ],
+  "cancellation": {
+    "inputChars": 196800,
+    "result": "cancelled; output empty; neutral status"
+  },
+  "build": {
+    "command": "npm run build",
+    "success": true,
+    "durationSeconds": 11.86
+  }
+}

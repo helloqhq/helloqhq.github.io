@@ -1,5 +1,6 @@
 import { PRIORITY_TOOL_SEO, PRIORITY_CONTENT_REVIEWED_AT } from "./priority-seo.js";
 import { LOCAL_TOOL_SEO } from "./local-tool-seo.js";
+import { SOURCE_TOOL_SEO } from "./source-tool-seo.js";
 
 const DISPLAY_GROUPS = [
   {
@@ -916,6 +917,33 @@ const TOOL_DEFINITIONS = [
     rendererId: "image-watermark",
     tags: ["image", "watermark", "logo", "图片", "水印", "文字", "平铺"],
   },
+  {
+    id: "yaml-editor",
+    slug: "yaml-editor",
+    name: { zh: "YAML校验与格式化", en: "YAML Validator & Formatter" },
+    sidebarName: { en: "YAML Validator" },
+    categoryId: "data-json",
+    rendererId: "source-code",
+    tags: ["yaml", "yml", "json", "docker", "kubernetes", "ci", "校验", "格式化", "配置"],
+  },
+  {
+    id: "html-formatter",
+    slug: "html-formatter",
+    name: { zh: "HTML格式化与压缩", en: "HTML Formatter & Minifier" },
+    sidebarName: { en: "HTML Formatter" },
+    categoryId: "text-docs",
+    rendererId: "source-code",
+    tags: ["html", "formatter", "minify", "格式化", "压缩", "代码", "网页"],
+  },
+  {
+    id: "css-formatter",
+    slug: "css-formatter",
+    name: { zh: "CSS格式化与压缩", en: "CSS Formatter & Minifier" },
+    sidebarName: { en: "CSS Formatter" },
+    categoryId: "text-docs",
+    rendererId: "source-code",
+    tags: ["css", "formatter", "minify", "格式化", "压缩", "样式"],
+  },
 ];
 
 const DISPLAY_GROUP_BY_ID = Object.fromEntries(
@@ -924,6 +952,7 @@ const DISPLAY_GROUP_BY_ID = Object.fromEntries(
 
 const TOOL_SEO_OVERRIDES = {
   ...LOCAL_TOOL_SEO,
+  ...SOURCE_TOOL_SEO,
   "ip-validator": {
     zh: {
       metaTitle: "IPv4 / IPv6 地址合法性检测在线工具",
