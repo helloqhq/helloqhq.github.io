@@ -70,6 +70,7 @@ import { ToastProvider } from "./components/toast";
 import { CATEGORIES, CATEGORY_BY_ID, ALL_TOOLS, TOOL_BY_ID } from "./lib/catalog";
 import { CONTACT_CONTENT, DISCLAIMER_CONTENT, PRIVACY_CONTENT } from "./lib/legal";
 import { FRIEND_LINKS, getFriendsContent } from "./lib/friends";
+import { withExternalUtmSource } from "./lib/external-links.js";
 import {
   applyMeta,
   buildPathForPage,
@@ -675,7 +676,7 @@ function FriendsPage({ language }) {
         <div className="friends-grid">
           {FRIEND_LINKS.map((friend) => (
             <article className="friend-card" key={friend.url}>
-              <h3><a href={friend.url} target="_blank" rel="noopener noreferrer">{friend.name[language]} <span aria-hidden="true">↗</span></a></h3>
+              <h3><a href={withExternalUtmSource(friend.url)} target="_blank" rel="noopener noreferrer">{friend.name[language]} <span aria-hidden="true">↗</span></a></h3>
               <span className="friend-card__domain">{friend.domain}</span>
               <p>{friend.description[language]}</p>
             </article>
@@ -714,7 +715,7 @@ function ContactPage({ language }) {
               <h3>{channel.title}</h3>
               <p>{channel.text}</p>
               <p>
-                <a href={channel.href} target={channel.href.startsWith("http") ? "_blank" : undefined} rel="noreferrer">
+                <a href={withExternalUtmSource(channel.href)} target={channel.href.startsWith("http") ? "_blank" : undefined} rel="noreferrer">
                   {channel.label}
                 </a>
               </p>
@@ -994,7 +995,7 @@ function ToolSeoContent({ tool, language, onNavigate }) {
             <p>{seo.processingNote || t("请查看工具界面的处理与网络说明；偏好保存和统计由 Cookie 设置控制。", "Check the tool interface for processing and network details. Preference storage and analytics are controlled through Cookie settings.")}</p>
           </section>
 
-          {seo.references?.length ? <section className="tool-index__panel"><h2>{t("技术参考", "Technical references")}</h2><ul>{seo.references.map((reference) => <li key={reference.href}><a href={reference.href} target="_blank" rel="noopener noreferrer">{reference.label}</a></li>)}</ul></section> : null}
+          {seo.references?.length ? <section className="tool-index__panel"><h2>{t("技术参考", "Technical references")}</h2><ul>{seo.references.map((reference) => <li key={reference.href}><a href={withExternalUtmSource(reference.href)} target="_blank" rel="noopener noreferrer">{reference.label}</a></li>)}</ul></section> : null}
 
           {relatedTools.length ? (
             <section className="tool-index__panel tool-index__panel--related">

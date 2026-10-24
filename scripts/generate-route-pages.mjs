@@ -12,6 +12,7 @@ import {
 } from "../src/lib/seo.js";
 import { ALL_TOOLS, CATEGORIES, TOOL_BY_ID, getToolSeo } from "../src/lib/catalog.js";
 import { FRIEND_LINKS, getFriendsContent } from "../src/lib/friends.js";
+import { withExternalUtmSource } from "../src/lib/external-links.js";
 import {
   CONTACT_CONTENT,
   DISCLAIMER_CONTENT,
@@ -129,7 +130,7 @@ function renderLinkList(items = []) {
   return `          <ul class="seo-static-links">\n${items
     .map(
       ({ href, label }) =>
-        `            <li><a href="${escapeHtml(href)}">${escapeHtml(label)}</a></li>`,
+        `            <li><a href="${escapeHtml(withExternalUtmSource(href))}">${escapeHtml(label)}</a></li>`,
     )
     .join("\n")}\n          </ul>`;
 }
@@ -309,7 +310,7 @@ ${content.channels
     (channel) => `            <article class="seo-static-contact">
               <h3>${escapeHtml(channel.title)}</h3>
               <p>${escapeHtml(channel.text)}</p>
-              <p><a href="${escapeHtml(channel.href)}">${escapeHtml(channel.label)}</a></p>
+              <p><a href="${escapeHtml(withExternalUtmSource(channel.href))}">${escapeHtml(channel.label)}</a></p>
             </article>`,
   )
   .join("\n")}
@@ -342,7 +343,7 @@ function createFriendsStaticContent(route, language) {
         <section class="seo-static-card">
           <h2>${escapeHtml(content.directoryTitle)}</h2>
 ${FRIEND_LINKS.map((friend) => `          <article class="seo-static-contact">
-            <h3><a href="${escapeHtml(friend.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(friend.name[language])}</a></h3>
+            <h3><a href="${escapeHtml(withExternalUtmSource(friend.url))}" target="_blank" rel="noopener noreferrer">${escapeHtml(friend.name[language])}</a></h3>
             <p>${escapeHtml(friend.domain)}</p>
             <p>${escapeHtml(friend.description[language])}</p>
           </article>`).join("\n")}
