@@ -38,6 +38,15 @@ export const FRIEND_LINKS = [
       en: "A directory of AI tools and resources for images, writing, chat, coding, video and speech.",
     },
   },
+  {
+    url: "https://ggeo.ai/",
+    domain: "ggeo.ai",
+    name: { zh: "ggeo.ai", en: "ggeo.ai" },
+    description: {
+      zh: "收录与对比 GEO 工具，涵盖 AI 搜索可见度、引用追踪、提示词监测、内容优化与 AI 流量。",
+      en: "Discover and compare GEO tools for AI search visibility, citation tracking, prompt monitoring, content optimization and AI traffic.",
+    },
+  },
 ];
 
 const CONTENT = {
