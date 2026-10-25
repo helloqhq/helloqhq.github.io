@@ -1,0 +1,110 @@
+{
+  "tools": [
+    {
+      "slug": "text-diff",
+      "language": "zh",
+      "viewport": 2560,
+      "workWidth": 2304,
+      "left": 16,
+      "right": 16,
+      "overflow": false,
+      "canonical": "https://utool.top/tools/text-diff/"
+    },
+    {
+      "slug": "json",
+      "language": "zh",
+      "viewport": 2560,
+      "workWidth": 2304,
+      "left": 16,
+      "right": 16,
+      "cardWidth": 2304,
+      "overflow": false,
+      "canonical": "https://utool.top/tools/json/"
+    },
+    {
+      "slug": "password-generator",
+      "language": "zh",
+      "viewport": 2560,
+      "workWidth": 2304,
+      "left": 16,
+      "right": 16,
+      "cardWidth": 2304,
+      "overflow": false,
+      "canonical": "https://utool.top/tools/password-generator/"
+    },
+    {
+      "slug": "base64",
+      "language": "zh",
+      "viewport": 1024,
+      "workWidth": 1000,
+      "left": 12,
+      "right": 12,
+      "cardWidth": 1000,
+      "overflow": false,
+      "canonical": "https://utool.top/tools/base64/"
+    },
+    {
+      "slug": "password-generator",
+      "language": "zh",
+      "viewport": 1024,
+      "workWidth": 1000,
+      "left": 12,
+      "right": 12,
+      "cardWidth": 1000,
+      "overflow": false,
+      "canonical": "https://utool.top/tools/password-generator/"
+    },
+    {
+      "slug": "text-diff",
+      "language": "zh",
+      "viewport": 1024,
+      "workWidth": 1000,
+      "left": 12,
+      "right": 12,
+      "overflow": false,
+      "canonical": "https://utool.top/tools/text-diff/"
+    },
+    {
+      "slug": "json",
+      "language": "en",
+      "viewport": 390,
+      "workWidth": 374,
+      "left": 8,
+      "right": 8,
+      "cardWidth": 374,
+      "overflow": false,
+      "canonical": "https://utool.top/en/tools/json/"
+    },
+    {
+      "slug": "markdown-preview",
+      "language": "en",
+      "viewport": 390,
+      "workWidth": 374,
+      "left": 8,
+      "right": 8,
+      "cardWidth": 374,
+      "overflow": false,
+      "canonical": "https://utool.top/en/tools/markdown-preview/"
+    },
+    {
+      "slug": "password-generator",
+      "language": "en",
+      "viewport": 390,
+      "workWidth": 374,
+      "left": 8,
+      "right": 8,
+      "cardWidth": 374,
+      "overflow": false,
+      "canonical": "https://utool.top/en/tools/password-generator/"
+    }
+  ],
+  "home": {
+    "width": 960,
+    "hasToolScope": false
+  },
+  "legal": {
+    "mainWidth": 1216,
+    "cardWidth": 1094.3984375,
+    "hasToolScope": false
+  }
+}

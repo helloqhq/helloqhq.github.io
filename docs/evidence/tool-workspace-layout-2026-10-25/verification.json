@@ -1,0 +1,20 @@
+{
+  "date": "2026-10-25",
+  "checkpointCommit": "ae01c09",
+  "scope": "Shared tool page layout across 107 tools and 25 renderer types",
+  "gutterPx": {
+    "desktop": 16,
+    "tablet": 12,
+    "mobile": 8
+  },
+  "desktop": "28 representative pages passed",
+  "mobile": "28 representative pages passed",
+  "wide": "2560px viewport: 2304px tool width; text diff, JSON, password passed",
+  "tablet": "1024px viewport: 1000px tool width; Base64, password, text diff passed",
+  "englishMobile": "JSON, Markdown and password passed",
+  "nonToolPages": "home keeps 960px content width; privacy page keeps original 90% width",
+  "markdownFix": "grid tracks and panels shrink inside the card on mobile; 332px panel width without content overflow",
+  "textDiffViewport": "preserved; introduction below fold",
+  "build": "passed: 13.36 seconds",
+  "productionPreview": "passed: wide password card, mobile Markdown bounds, text diff width/height/border"
+}
