@@ -183,5 +183,40 @@
     "regression": "status/message tests and 12 file groups passed",
     "build": "passed: 13.88 seconds",
     "productionPreview": "passed: concise help and single encoding error surface"
+  },
+  "viewportWorkspace": {
+    "date": "2026-10-25",
+    "checkpointCommit": "2bffc0b",
+    "desktop": {
+      "viewport": [
+        1440,
+        1000
+      ],
+      "workspaceTop": 131,
+      "workspaceBottom": 984,
+      "editorHeights": [
+        521,
+        521
+      ],
+      "introductionTop": 1006
+    },
+    "shortDesktop": {
+      "viewport": [
+        1440,
+        768
+      ],
+      "workspaceBottom": 752,
+      "editorHeights": [
+        289,
+        289
+      ],
+      "introductionTop": 774
+    },
+    "scrollStability": "passed: 600px scroll keeps workspace height unchanged",
+    "contentGrowthAndShrink": "passed: 840px at 40 lines, ~563px after returning to one line",
+    "sidebarAndImmersiveResize": "passed",
+    "mobile": "390px: vertical layout; introduction below fold; no horizontal overflow",
+    "seo": "English canonical retained; no FAQPage",
+    "build": "passed: 12.29 seconds"
   }
 }

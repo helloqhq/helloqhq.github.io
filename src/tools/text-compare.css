@@ -8,7 +8,7 @@
   flex-direction: column;
   min-width: 0;
   --tc-editor-height: clamp(220px, var(--tc-content-height, 220px), 1200px);
-  min-height: 0;
+  min-height: max(0px, calc(100dvh - var(--tc-workspace-top, 132px) - 16px));
   height: auto;
   background: var(--surface, #fff);
   border: 1px solid var(--tc-border);
@@ -202,7 +202,7 @@
   --tc-thumbnail-width: 8px;
   display: flex;
   min-height: 0;
-  flex: none;
+  flex: 1 0 auto;
   height: calc(var(--tc-editor-height) + var(--tc-pane-chrome, 94px));
   overflow: hidden;
   background: #f8fafc;

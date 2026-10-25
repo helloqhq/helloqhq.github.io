@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   AlignJustify,
   ArrowDown,
@@ -346,6 +346,38 @@ export function TextCompareTool({ language = "zh" }) {
   const [reviewRange, setReviewRange] = useState(null);
   const copying = useRef(false);
   const root = useRef(null);
+  const [workspaceTop, setWorkspaceTop] = useState(132);
+  useLayoutEffect(() => {
+    let frame = 0;
+    const measure = () => {
+      if (!root.current) return;
+      // Use the document position so scrolling to the introduction never resizes the editor.
+      const top = Math.max(
+        0,
+        Math.ceil(root.current.getBoundingClientRect().top + window.scrollY),
+      );
+      setWorkspaceTop((previous) => (previous === top ? previous : top));
+    };
+    const schedule = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(measure);
+    };
+    const observer = new ResizeObserver(schedule);
+    for (const target of [
+      root.current,
+      root.current.closest(".main-column"),
+      root.current.closest(".content-frame"),
+    ]) {
+      if (target) observer.observe(target);
+    }
+    window.addEventListener("resize", schedule);
+    measure();
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      window.removeEventListener("resize", schedule);
+    };
+  }, []);
   const editors = { left: useRef(null), right: useRef(null) };
   const fileInputs = { left: useRef(null), right: useRef(null) };
   const sessionInput = useRef(null);
@@ -2185,6 +2217,7 @@ export function TextCompareTool({ language = "zh" }) {
       ref={root}
       className={`tc-workspace tc-layout-${settings.layout}`}
       style={{
+        "--tc-workspace-top": `${workspaceTop}px`,
         "--tc-content-height": `${Math.max(editorSizes.left.content, editorSizes.right.content)}px`,
         "--tc-pane-chrome": `${Math.max(editorSizes.left.chrome, editorSizes.right.chrome)}px`,
       }}
