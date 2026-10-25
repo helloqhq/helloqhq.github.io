@@ -158,5 +158,30 @@
       "canonical and no FAQPage"
     ],
     "build": "passed: 14.63 seconds"
+  },
+  "conciseCopy": {
+    "date": "2026-10-25",
+    "checkpointCommit": "3baf9c0",
+    "browser": "ego-browser",
+    "help": "3 default steps and 3 expandable topics",
+    "languages": [
+      "zh",
+      "en"
+    ],
+    "desktopAndMobile": "passed; no page horizontal overflow",
+    "errorSurfaces": {
+      "encodingFailure": "1 dialog error, 0 banners, 0 error toasts; retry passed",
+      "clipboardFailure": "1 banner, 0 error toasts",
+      "lineColumnValidation": "1 dialog error, 0 banners, 0 error toasts",
+      "reportClipboardFailure": "1 dialog error, 0 banners, 0 error toasts",
+      "sortFailure": "1 banner, no modal or error toast"
+    },
+    "recordSaveDeleteAndCleanup": "passed",
+    "reloadConfirmation": "passed",
+    "copyAndUndo": "passed",
+    "manualAlignmentGuidance": "1 notice, 0 duplicate notifications",
+    "regression": "status/message tests and 12 file groups passed",
+    "build": "passed: 13.88 seconds",
+    "productionPreview": "passed: concise help and single encoding error surface"
   }
 }

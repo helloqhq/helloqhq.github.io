@@ -367,6 +367,7 @@ export function TextCompareTool({ language = "zh" }) {
     isolated,
     ignored,
     bookmarks,
+    dialog,
   };
   latest.current = state;
   const valid =
@@ -445,8 +446,17 @@ export function TextCompareTool({ language = "zh" }) {
   };
   const showError = (e, context) => {
     const message = comparisonError(e, language, context);
-    setError(message);
-    toast(message, "error");
+    const openDialog = latest.current.dialog;
+    if (
+      context !== "workspace" &&
+      openDialog &&
+      !["confirm", "prompt"].includes(openDialog.type)
+    ) {
+      setError("");
+      setDialog((current) =>
+        current ? { ...current, error: message } : current,
+      );
+    } else setError(message);
   };
   const ask = (message, options = {}) =>
     new Promise((resolve) =>
@@ -630,7 +640,7 @@ export function TextCompareTool({ language = "zh" }) {
   }
   function replaceText(side, text) {
     if (locked || readOnly[side]) {
-      toast(t("此侧为只读。", "This side is read-only."), "error");
+      showError(Error(t("此侧为只读。", "This side is read-only.")));
       return;
     }
     editors[side].current?.replaceDocument(text);
@@ -695,16 +705,18 @@ export function TextCompareTool({ language = "zh" }) {
         handle: loaded.extracted || loaded.archiveEntry ? undefined : handle,
       });
     } catch (e) {
-      showError(e);
-      if (/Invalid .* input/.test(e.message))
+      if (/Invalid .* input/.test(e.message)) {
+        setError("");
         setDialog({
           type: "decode",
+          error: comparisonError(e, language),
           side,
           file,
           handle,
           entry,
           encoding: encoding === "auto" ? "gb18030" : encoding,
         });
+      } else showError(e, "workspace");
     } finally {
       setIoBusy(null);
     }
@@ -792,11 +804,11 @@ export function TextCompareTool({ language = "zh" }) {
       (isDirty(docs.left) || isDirty(docs.right)) &&
       !(await ask(
         t(
-          "重新载入将放弃两侧未保存的修改，并恢复载入内容。",
-          "Reloading both sides discards their unsaved changes and restores loaded content.",
+          "两侧未保存的修改将丢失。",
+          "Unsaved changes on both sides will be lost.",
         ),
         {
-          title: t("重新载入并放弃修改？", "Reload and discard changes?"),
+          title: t("重新载入两侧？", "Reload both sides?"),
           confirmLabel: t("重新载入", "Reload both sides"),
         },
       ))
@@ -1053,8 +1065,8 @@ export function TextCompareTool({ language = "zh" }) {
       }
       toast(
         t(
-          `已将${all ? "整份文本" : lineOnly ? "当前行" : "所选内容"}复制到${target === "left" ? "左侧" : "右侧"}，可在${target === "left" ? "左侧" : "右侧"}撤销。`,
-          `Copied ${all ? "the whole text" : lineOnly ? "the current line" : "the selected content"} to the ${target}. Undo on the ${target} to restore it.`,
+          `已复制到${target === "left" ? "左侧" : "右侧"}，可在该侧撤销。`,
+          `Copied to the ${target}. Undo on that side to restore it.`,
         ),
         "success",
       );
@@ -1081,12 +1093,13 @@ export function TextCompareTool({ language = "zh" }) {
         point,
       ].sort((a, b) => a.left - b.left);
       if (next.some((a, i) => i && a.right <= next[i - 1].right))
-        toast(
-          t(
-            "对齐点不能交叉，请先清除冲突对齐点。",
-            "Alignment anchors cannot cross. Clear conflicting anchors first.",
+        showError(
+          Error(
+            t(
+              "对齐点不能交叉，请先清除冲突对齐点。",
+              "Alignment anchors cannot cross. Clear conflicting anchors first.",
+            ),
           ),
-          "error",
         );
       else setAnchors(next);
       setPendingAlign(null);
@@ -1134,7 +1147,7 @@ export function TextCompareTool({ language = "zh" }) {
           (i) => !bookmarks.some((b) => b.number === i),
         );
       if (id === undefined) {
-        toast(t("最多 10 个书签。", "Up to 10 bookmarks."), "error");
+        showError(Error(t("最多 10 个书签。", "Up to 10 bookmarks.")));
         return;
       }
       setBookmarks([
@@ -1209,8 +1222,8 @@ export function TextCompareTool({ language = "zh" }) {
       asNew ? "" : sessionName || `${docs.left.name} ↔ ${docs.right.name}`,
       {
         hint: t(
-          "将两侧文本和比较设置保存在此浏览器；这不会保存两侧文件。未保存的文本刷新后不会恢复。",
-          "Save both texts and comparison settings in this browser. This does not save either file. Unsaved text is not restored after refresh.",
+          "保存两侧文本和比较设置，仅存于此浏览器。原文件需另行保存。",
+          "Save both texts and comparison settings in this browser. Save the source files separately.",
         ),
         confirmLabel: t("保存记录", "Save record"),
       },
@@ -1418,8 +1431,8 @@ export function TextCompareTool({ language = "zh" }) {
           : old,
       );
     } catch (e) {
-      showError(e);
       setDialog(null);
+      showError(e, "workspace");
     }
   }
   function example() {
@@ -1507,27 +1520,25 @@ export function TextCompareTool({ language = "zh" }) {
     ...extra,
   });
   const sessionMenu = [
-    item("保存比较记录", "Save comparison record", () => saveSession(), {
+    item("保存记录", "Save record", () => saveSession(), {
       title: t(
-        "将两侧文本和比较设置保存在此浏览器，不会保存两侧文件",
-        "Save both texts and settings in this browser without saving either file",
+        "在此浏览器保存两侧文本和设置",
+        "Save both texts and settings in this browser",
       ),
       shortcut: "",
     }),
     item("另存为新记录", "Save as new record", () => saveSession(true)),
-    item("已保存的比较记录", "Saved comparison records", () => {
+    item("已保存记录", "Saved records", () => {
       setSessions(readSessions());
       setDialog({ type: "sessions" });
     }),
-    item("导出比较记录", "Export comparison record", exportSession, {
+    item("导出记录", "Export record", exportSession, {
       title: t(
-        "下载包含两侧文本和比较设置的记录文件，以后可重新导入",
-        "Download both texts and comparison settings as a record you can import later",
+        "下载记录文件，供以后导入",
+        "Download a record file to import later",
       ),
     }),
-    item("导入比较记录", "Import comparison record", () =>
-      sessionInput.current?.click(),
-    ),
+    item("导入记录", "Import record", () => sessionInput.current?.click()),
     null,
     item("比较规则", "Comparison rules", () => setDialog({ type: "rules" })),
     item(
@@ -1596,8 +1607,10 @@ export function TextCompareTool({ language = "zh" }) {
       () => setReadOnly((old) => ({ ...old, [active]: !old[active] })),
       { checked: readOnly[active] },
     ),
-    item("当前侧文件设置", "Current side file settings", () =>
-      setDialog({ type: "file", side: active }),
+    item(
+      active === "left" ? "左侧文件设置" : "右侧文件设置",
+      `${active === "left" ? "Left" : "Right"} file settings`,
+      () => setDialog({ type: "file", side: active }),
     ),
   ];
   const editMenu = [
@@ -1636,12 +1649,6 @@ export function TextCompareTool({ language = "zh" }) {
       "Align with",
       () => {
         setPendingAlign({ side: active, line: cursor[active].line });
-        toast(
-          t(
-            "请在另一侧点击要对齐的行。",
-            "Click the matching line on the other side.",
-          ),
-        );
       },
       { disabled: !valid || locked },
     ),
@@ -1877,14 +1884,9 @@ export function TextCompareTool({ language = "zh" }) {
       () => setSetting("filter", "differences"),
       { checked: settings.filter === "differences" },
     ),
-    item(
-      "仅相同行",
-      "Matching lines only",
-      () => setSetting("filter", "same"),
-      {
-        checked: settings.filter === "same",
-      },
-    ),
+    item("仅相同", "Matching lines only", () => setSetting("filter", "same"), {
+      checked: settings.filter === "same",
+    }),
     item("不显示行", "Show none", () => setSetting("filter", "none")),
     item(
       "显示相邻行",
@@ -2197,14 +2199,16 @@ export function TextCompareTool({ language = "zh" }) {
           <Menu label={t("视图", "View")} items={viewMenu} />
           <Menu label={t("扩展", "More")} items={extraMenu} />
         </div>
-        <div className="tc-session-tag">
-          {locked ? <Lock size={12} /> : <GitCompare size={13} />}
-          <span>{sessionName || t("文本比较", "Text Compare")}</span>
-          <span
-            className="tc-local-dot"
-            title={t("文件仅在本机处理", "Files are processed locally")}
-          />
-        </div>
+        {(sessionName || locked) && (
+          <div className="tc-session-tag">
+            {locked ? <Lock size={12} /> : <GitCompare size={13} />}
+            <span>{sessionName || t("已锁定", "Locked")}</span>
+            <span
+              className="tc-local-dot"
+              title={t("文件仅在本机处理", "Files are processed locally")}
+            />
+          </div>
+        )}
       </div>
       {settings.toolbar && (
         <div
@@ -2232,7 +2236,7 @@ export function TextCompareTool({ language = "zh" }) {
               active={settings.filter === "same"}
               onClick={() => setSetting("filter", "same")}
             >
-              {t("仅相同行", "Matching lines")}
+              {t("仅相同", "Matching lines")}
             </ToolbarButton>
             <ToolbarButton
               icon={AlignJustify}
@@ -2265,8 +2269,8 @@ export function TextCompareTool({ language = "zh" }) {
               icon={FileText}
               onClick={() => setDialog({ type: "file", side: active })}
               title={t(
-                "设置当前侧的编码、换行符和文件类型",
-                "Set encoding, line endings and file type for the active side",
+                "设置编码、换行符和文件类型",
+                "Set encoding, line endings and file type",
               )}
             >
               {t("文件设置", "File settings")}
@@ -2274,8 +2278,8 @@ export function TextCompareTool({ language = "zh" }) {
             <ToolbarButton
               icon={Copy}
               title={t(
-                `将当前侧的选区、差异块或当前行复制到${active === "left" ? "右侧" : "左侧"}，替换对应内容；可在目标侧撤销。`,
-                `Copy the active selection, difference block or line to the ${active === "left" ? "right" : "left"}, replacing matching content. Undo on the target side to restore it.`,
+                `替换${active === "left" ? "右侧" : "左侧"}对应内容，可在该侧撤销。`,
+                `Replace matching content on the ${active === "left" ? "right" : "left"}. Undo on that side to restore it.`,
               )}
               onClick={() => copyTo(active)}
               disabled={
@@ -2293,8 +2297,8 @@ export function TextCompareTool({ language = "zh" }) {
               icon={settings.fullEdit ? Unlock : Lock}
               active={settings.fullEdit}
               title={t(
-                "允许直接输入和删除文字；关闭后仍可复制差异块",
-                "Allow typing and deleting text; difference blocks can still be copied when this is off",
+                "关闭后禁止键入，仍可复制差异块",
+                "Turn off to disable typing; difference blocks can still be copied",
               )}
               onClick={() => setSetting("fullEdit", !settings.fullEdit)}
             >
@@ -2306,10 +2310,7 @@ export function TextCompareTool({ language = "zh" }) {
               icon={ArrowDown}
               onClick={() => navigate(1)}
               disabled={!valid || !comparableCount}
-              title={t(
-                "跳到下一差异块（F7）",
-                "Go to the next difference block (F7)",
-              )}
+              title={t("下一差异块 · F7", "Next difference block · F7")}
             >
               {t("下一差异块", "Next block")}
             </ToolbarButton>
@@ -2318,8 +2319,8 @@ export function TextCompareTool({ language = "zh" }) {
               onClick={() => navigate(-1)}
               disabled={!valid || !comparableCount}
               title={t(
-                "跳到上一差异块（Shift + F7）",
-                "Go to the previous difference block (Shift + F7)",
+                "上一差异块 · Shift + F7",
+                "Previous difference block · Shift + F7",
               )}
             >
               {t("上一差异块", "Previous block")}
@@ -2358,10 +2359,7 @@ export function TextCompareTool({ language = "zh" }) {
                     "Manual alignment: click the target line on the other side.",
                   )
                 : cancelled
-                  ? t(
-                      "对比已取消，点击“重新对比”继续。",
-                      "Comparison cancelled. Recompare to continue.",
-                    )
+                  ? t("对比已取消", "Comparison cancelled")
                   : t(
                       "内容较大（超过 10 MiB 或 10 万行），对比可能需要更长时间。",
                       "This input exceeds 10 MiB or 100,000 lines and may take longer to compare.",
@@ -2460,8 +2458,8 @@ export function TextCompareTool({ language = "zh" }) {
               <button
                 aria-label={t("复制到右侧", "Copy to right")}
                 title={t(
-                  "将左侧选区或差异块复制到右侧，替换对应内容；可在右侧撤销",
-                  "Copy the left selection or difference block to the right, replacing matching content. Undo on the right to restore it",
+                  "替换右侧对应内容，可在该侧撤销。",
+                  "Replace matching content on the right. Undo on that side to restore it.",
                 )}
                 disabled={!valid || locked || readOnly.right}
                 onClick={() => copyTo("left")}
@@ -2471,8 +2469,8 @@ export function TextCompareTool({ language = "zh" }) {
               <button
                 aria-label={t("复制到左侧", "Copy to left")}
                 title={t(
-                  "将右侧选区或差异块复制到左侧，替换对应内容；可在左侧撤销",
-                  "Copy the right selection or difference block to the left, replacing matching content. Undo on the left to restore it",
+                  "替换左侧对应内容，可在该侧撤销。",
+                  "Replace matching content on the left. Undo on that side to restore it.",
                 )}
                 disabled={!valid || locked || readOnly.left}
                 onClick={() => copyTo("right")}
@@ -2576,12 +2574,12 @@ export function TextCompareTool({ language = "zh" }) {
         <div className="tc-empty-footer">
           <span>
             {t(
-              "粘贴文本，或将文件拖到任一侧，开始比较。",
-              "Paste text or drop a file on either side to compare.",
+              "在两侧粘贴文本或打开文件，自动对比差异。",
+              "Paste text or open files on both sides to compare automatically.",
             )}
           </span>
           <button onClick={example}>
-            {t("试用示例", "Try an example")}
+            {t("加载示例", "Load example")}
             <ArrowRight size={13} />
           </button>
         </div>
@@ -2692,16 +2690,21 @@ export function TextCompareTool({ language = "zh" }) {
                 `${dialog.side === "left" ? "Left" : "Right"} file settings`,
               ),
               display: t("显示选项", "Display options"),
-              sessions: t("已保存的比较记录", "Saved comparison records"),
+              sessions: t("已保存记录", "Saved records"),
               stats: t("文本比较统计", "Comparison info"),
               report: t("文本比较报告", "Text comparison report"),
               goto: t("转到行与列", "Go to line & column"),
-              help: t("文本比较使用说明", "Text Compare help"),
+              help: t("文本对比帮助", "Text Diff help"),
               sorted: t("排序后比较", "Sort & compare"),
             }[dialog.type]
           }
           onClose={closeDialog}
         >
+          {dialog.error && (
+            <p className="tc-error" role="alert">
+              {dialog.error}
+            </p>
+          )}
           {dialog.type === "confirm" && (
             <>
               <p>{dialog.message}</p>
@@ -2760,10 +2763,13 @@ export function TextCompareTool({ language = "zh" }) {
                   !Number.isInteger(column) ||
                   column < 1
                 ) {
-                  toast(
-                    t("请输入有效的 行:列。", "Enter a valid line:column."),
-                    "error",
-                  );
+                  setDialog((current) => ({
+                    ...current,
+                    error: t(
+                      "请输入有效的行:列。",
+                      "Enter a valid line:column.",
+                    ),
+                  }));
                   return;
                 }
                 setDialog(null);
@@ -2787,12 +2793,6 @@ export function TextCompareTool({ language = "zh" }) {
           )}
           {dialog.type === "decode" && (
             <div className="tc-form-stack">
-              <p className="tc-hint">
-                {t(
-                  "文件不是有效的 UTF-8。请选择原始编码后重新读取；不会替换或损坏当前文本。",
-                  "This is not valid UTF-8. Select the original encoding and retry; current text remains unchanged.",
-                )}
-              </p>
               <select
                 aria-label={t("打开文件的字符编码", "File loading encoding")}
                 value={dialog.encoding}
@@ -2959,14 +2959,12 @@ export function TextCompareTool({ language = "zh" }) {
             <div className="tc-session-list">
               <p className="tc-hint">
                 {t(
-                  "比较记录包含两侧文本和比较设置，仅保存在此浏览器。未保存的文本刷新后不会恢复。",
-                  "Records include both texts and comparison settings and are saved only in this browser. Unsaved text is not restored after refresh.",
+                  "记录仅存于此浏览器，可导出备份。",
+                  "Records are stored in this browser. Export a copy for backup.",
                 )}
               </p>
               {!sessions.length && (
-                <p>
-                  {t("暂无保存的比较记录。", "No saved comparison records.")}
-                </p>
+                <p>{t("暂无记录。", "No saved records.")}</p>
               )}
               {sessions.map((session) => (
                 <div key={session.name}>
@@ -2982,14 +2980,11 @@ export function TextCompareTool({ language = "zh" }) {
                     onClick={async () => {
                       if (
                         !(await ask(
-                          t(
-                            `删除比较记录“${session.name}”？`,
-                            `Delete comparison record “${session.name}”?`,
-                          ),
+                          t("删除后无法恢复。", "This cannot be undone."),
                           {
                             title: t(
-                              "删除比较记录？",
-                              "Delete comparison record?",
+                              `删除记录“${session.name}”？`,
+                              `Delete record “${session.name}”?`,
                             ),
                             confirmLabel: t("删除记录", "Delete record"),
                           },
@@ -3027,7 +3022,7 @@ export function TextCompareTool({ language = "zh" }) {
                     sessionInput.current.click();
                   }}
                 >
-                  {t("导入比较记录文件", "Import record file")}
+                  {t("导入记录", "Import record")}
                 </button>
                 <button
                   className="tc-primary"
@@ -3036,7 +3031,7 @@ export function TextCompareTool({ language = "zh" }) {
                     saveSession();
                   }}
                 >
-                  {t("保存当前比较记录", "Save current record")}
+                  {t("保存当前记录", "Save current record")}
                 </button>
               </footer>
             </div>
@@ -3234,58 +3229,98 @@ export function TextCompareTool({ language = "zh" }) {
             ))}
           {dialog.type === "help" && (
             <div className="tc-help">
+              <h3>{t("开始对比", "Start comparing")}</h3>
               <p>
                 {t(
-                  "在同一工作区比较和编辑两份文本，查看行与字符差异，使用筛选、比较规则、差异块复制和手动对齐核对变化。文件与比较记录均在浏览器本地处理。",
-                  "Compare and edit two texts in one workspace. Review line and character changes with filters, comparison rules, section copying and manual alignment. Files and comparison records are processed locally in your browser.",
+                  "在两侧粘贴文本或打开文件，差异会自动更新。",
+                  "Paste text or open files on both sides. Differences update automatically.",
                 )}
               </p>
-              <h3>{t("常用操作", "Common actions")}</h3>
-              <ul>
-                <li>
-                  {t(
-                    "F7 / Shift F7：下一 / 上一差异块。Alt F7：下一差异行。",
-                    "F7 / Shift F7: next / previous difference block. Alt F7: next changed line.",
-                  )}
-                </li>
-                <li>
-                  {t(
-                    "Ctrl 或 ⌘ + Alt + 左右箭头：复制到对应侧；加 Shift 仅复制当前行。",
-                    "Ctrl or ⌘ + Alt + arrow: copy to that side. Add Shift to copy only the current line.",
-                  )}
-                </li>
-                <li>
-                  {t(
-                    "“忽略次要”：将规则判定为次要的差异按相同内容显示。规则不会修改原文。",
-                    "Ignore minor: treat rule-classified minor differences as matching for display. Rules do not edit text.",
-                  )}
-                </li>
-                <li>
-                  {t(
-                    "“与另一行对齐”后点击另一侧目标行。插入或删除换行后，手动对齐、隔离、忽略及该侧书签会清除，以避免指向错误内容。",
-                    "After Align with, click the target line on the other side. Adding/removing line breaks clears manual alignment, isolation, ignores and that side’s bookmarks to prevent stale references.",
-                  )}
-                </li>
-                <li>
-                  {t(
-                    "关闭“直接编辑”后无法键入文字，仍可复制差异块；锁定内容会禁止所有内容修改。",
-                    "Turn off Direct edit to disable typing; difference blocks can still be copied. Locking protects both texts from changes.",
-                  )}
-                </li>
-              </ul>
-              <h3>{t("文件、保存与隐私", "Files, saving & privacy")}</h3>
+              <h3>{t("处理差异", "Review changes")}</h3>
               <p>
                 {t(
-                  "支持 UTF-8、UTF-16 LE/BE、GB18030、GBK、Big5、Windows-1252 和 ISO-8859-1。自动识别 Unicode BOM，其他编码需手动选择重新解码。保存保留 BOM 与各行换行符；不能表示的字符会拦截保存。ZIP 内文本可选择，PDF/DOCX 提取后另存为文本；扫描 PDF 不含 OCR。",
-                  "Supports UTF-8, UTF-16 LE/BE, GB18030, GBK, Big5, Windows-1252 and ISO-8859-1. Unicode BOM is detected; choose legacy encodings explicitly to decode. Saving preserves BOM and line endings and rejects unrepresentable characters. ZIP text entries and PDF/DOCX extraction are supported; extracted content is saved as text. Scanned PDFs require OCR, which is unavailable.",
+                  "使用“上一差异块／下一差异块”检查修改。中间箭头可将内容复制到另一侧，替换对应文本。",
+                  "Use Previous block / Next block to review changes. The middle arrows copy content to the other side, replacing matching text.",
                 )}
               </p>
+              <h3>{t("保存结果", "Save results")}</h3>
               <p>
                 {t(
-                  "仅主动保存的比较记录包含文本内容，存于此浏览器并可删除或导出。布局与规则自动保存遵循本站偏好存储授权。未保存文本刷新后不会恢复。",
-                  "Only saved comparison records store text in this browser; records can be deleted or exported. Automatic layout/rule storage follows site preference consent. Unsaved text is not restored on refresh.",
+                  "保存文件以保留单侧文本；保存记录以便恢复两侧文本和比较设置。未保存文本刷新后不会恢复。",
+                  "Save a file to keep one text, or save a record to restore both texts and comparison settings. Unsaved text is not restored after refresh.",
                 )}
               </p>
+              <details>
+                <summary>
+                  {t("差异颜色与比较规则", "Colors & comparison rules")}
+                </summary>
+                <p>
+                  {t(
+                    "红色表示重要差异，蓝色表示次要差异，斜纹区域表示该侧没有对应行。规则只影响差异判定，不修改原文。",
+                    "Red marks important differences, blue marks minor differences, and striped areas have no matching line on that side. Rules classify differences without editing text.",
+                  )}
+                </p>
+                <p>
+                  {t(
+                    "“忽略次要”将次要差异按相同内容显示；此时“按当前规则无差异”不代表原文完全一致。",
+                    "Ignore minor displays minor differences as matching. No differences under current rules does not mean the original texts are identical.",
+                  )}
+                </p>
+              </details>
+              <details>
+                <summary>
+                  {t("编码与文件支持", "Encoding & supported files")}
+                </summary>
+                <p>
+                  {t(
+                    "出现乱码时，在“文件设置”中选择原始编码并重新解码。保存可保留 BOM 和原始换行符；无法编码的字符会提示处理。",
+                    "If text is garbled, choose its original encoding in File settings and re-decode it. Saving can preserve BOM and line endings; characters that cannot be encoded are reported.",
+                  )}
+                </p>
+                <p>
+                  {t(
+                    "支持文本、源码、ZIP 内文本及 PDF／DOCX 文字提取。提取内容另存为 .txt；扫描 PDF 需先识别为文字。",
+                    "Supports text, source files, ZIP text entries, and text extraction from PDF/DOCX. Extracted content is saved as .txt; scanned PDFs must first be converted to text.",
+                  )}
+                </p>
+              </details>
+              <details>
+                <summary>
+                  {t("高级操作与快捷键", "Advanced actions & shortcuts")}
+                </summary>
+                <ul>
+                  <li>
+                    {t(
+                      "优先复制选中文本；未选中时，复制当前差异块或当前行。可在目标侧撤销。",
+                      "Copy uses the selection first, or the current difference block or line when nothing is selected. Undo on the target side to restore it.",
+                    )}
+                  </li>
+                  <li>
+                    {t(
+                      "F7／Shift + F7：下一／上一差异块；Alt + F7：下一差异行。",
+                      "F7 / Shift + F7: next / previous difference block. Alt + F7: next changed line.",
+                    )}
+                  </li>
+                  <li>
+                    {t(
+                      "Ctrl／⌘ + Alt + 左右箭头：复制到对应侧；加 Shift 仅复制当前行。",
+                      "Ctrl/⌘ + Alt + arrow: copy to that side. Add Shift to copy only the current line.",
+                    )}
+                  </li>
+                  <li>
+                    {t(
+                      "选择“与另一行对齐”后，点击另一侧目标行。增删换行会清除手动对齐、隔离、忽略及该侧书签。",
+                      "Choose Align with, then click the matching line on the other side. Adding or removing line breaks clears alignment, isolation, ignores and that side’s bookmarks.",
+                    )}
+                  </li>
+                  <li>
+                    {t(
+                      "关闭“直接编辑”后仍可复制差异块；锁定内容会禁止所有内容修改。",
+                      "Difference blocks can still be copied when Direct edit is off. Locking prevents all content changes.",
+                    )}
+                  </li>
+                </ul>
+              </details>
             </div>
           )}
         </CompareDialog>

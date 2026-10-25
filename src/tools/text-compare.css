@@ -932,6 +932,18 @@
   color: #405776;
   margin-top: 22px;
 }
+.tc-help > h3:first-child {
+  margin-top: 0;
+}
+.tc-help details {
+  padding-block: 10px;
+  border-top: 1px solid var(--tc-border, #e3e7ed);
+}
+.tc-help summary {
+  cursor: pointer;
+  font-weight: 500;
+  color: #405776;
+}
 .tc-help ul {
   padding-left: 20px;
 }
