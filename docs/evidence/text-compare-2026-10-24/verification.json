@@ -1,0 +1,162 @@
+{
+  "completedAt": "2026-10-25",
+  "referenceVersion": "4.4.7.28397",
+  "devUrl": "http://127.0.0.1:5173/tools/text-diff/",
+  "coreTests": "passed: randomized reconstruction, Myers shortest path, Unicode, rules, anchors, isolation, copy, sort, display command boundaries and Worker envelopes",
+  "fileTests": {
+    "groups": 12,
+    "status": "passed"
+  },
+  "browser": {
+    "tool": "ego-browser",
+    "desktopWidth": 1440,
+    "mobileWidth": 390,
+    "languages": [
+      "zh",
+      "en"
+    ],
+    "passed": [
+      "native sample important/minor classification",
+      "filtered lines and expansion",
+      "ignore-minor changes copy section boundaries",
+      "section copy and undo",
+      "retained copied section",
+      "session settings apply",
+      "manual alignment",
+      "bookmark gutter",
+      "UTF-8 BOM and mixed-ending download byte round trip",
+      "GBK manual decoding",
+      "ZIP text entry",
+      "PDF text extraction",
+      "DOCX text extraction",
+      "unrepresentable GBK output blocked",
+      "HTML report download",
+      "session save, restore and export",
+      "unsaved text not restored after reload",
+      "test session deletion",
+      "mobile vertical layout without horizontal page overflow",
+      "immersive mode",
+      "cancel and recompare",
+      "search and replace with undo",
+      "worker constructor failure disables stale commands and recompare recovers",
+      "text deduplication and JSON diff smoke checks"
+    ],
+    "largeInput": {
+      "bytesPerSide": 10485760,
+      "physicalLinesPerSide": 100000,
+      "scenario": "one local edit",
+      "inputAndComparisonElapsedMs": 1114,
+      "workerComparisonMs": 67,
+      "renderedEditorLineElements": 72
+    },
+    "seo": {
+      "canonical": [
+        "https://utool.top/tools/text-diff/",
+        "https://utool.top/en/tools/text-diff/"
+      ],
+      "hreflang": [
+        "zh-CN",
+        "en",
+        "x-default"
+      ],
+      "schemaTypes": [
+        "SoftwareApplication",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList"
+      ],
+      "faqPageAdded": false
+    }
+  },
+  "limitations": [
+    "independent alignment algorithms; bounded fallback is disclosed for pathological inputs",
+    "no FTP/SFTP, VCS clients, system menus or external conversion programs",
+    "no OCR for image-only PDFs",
+    "native filesystem permission dialogs require user interaction; download fallback verified"
+  ],
+  "build": {
+    "command": "npm run build",
+    "status": "passed",
+    "vite": "5.4.21",
+    "seconds": 13.63
+  },
+  "productionPreview": {
+    "url": "http://127.0.0.1:4173/tools/text-diff/",
+    "status": "passed",
+    "checks": [
+      "production Worker comparison",
+      "production PDF extraction",
+      "production sort extension",
+      "production head"
+    ]
+  },
+  "copyCleanup": {
+    "date": "2026-10-25",
+    "build": "passed",
+    "seconds": 13.76,
+    "scannedBuiltFiles": 396,
+    "forbiddenCopyMatches": 0,
+    "scope": "Chinese and English UI help, tool descriptions and built assets"
+  },
+  "autoHeight": {
+    "completedAt": "2026-10-25",
+    "desktopEditorHeightsPx": {
+      "1line": 220,
+      "15lines": 320,
+      "40lines": 840,
+      "80lines": 1200,
+      "afterDeleteTo1line": 220
+    },
+    "mobileEditorHeightsPx": {
+      "1line": 180,
+      "15lines": 320,
+      "80lines": 800
+    },
+    "wrapToggleHeightsPx": [
+      220,
+      757,
+      220
+    ],
+    "largeInput": {
+      "linesPerSide": 100000,
+      "editorHeightPx": 1200,
+      "renderedLineElementsTotal": 124,
+      "synchronizedScrollTopPx": [
+        12000,
+        12000
+      ]
+    },
+    "typedPasteAndDelete": "passed",
+    "verticalDividerResize": "passed",
+    "productionPreview": "passed: growth and shrink",
+    "build": "passed: 14.39 seconds"
+  },
+  "copyStepOne": {
+    "date": "2026-10-25",
+    "statusAndMessageTests": "passed",
+    "coreRegression": "passed",
+    "fileRegression": "12 groups passed",
+    "browser": "ego-browser",
+    "languages": [
+      "zh",
+      "en"
+    ],
+    "desktopAndMobile": "passed; no page horizontal overflow",
+    "passed": [
+      "empty and identical states",
+      "rule-based equality with ignored case and newline differences",
+      "dynamic copy direction and target-side undo feedback",
+      "whole-text replacement confirmation and cancel",
+      "reload confirmation",
+      "side-specific file settings",
+      "download initiation feedback",
+      "comparison record saving hint, success, and test-record deletion",
+      "decoding error and encoding save rejection",
+      "clipboard permission guidance",
+      "invalid record guidance",
+      "worker startup error and retry recovery",
+      "canonical and no FAQPage"
+    ],
+    "build": "passed: 14.63 seconds"
+  }
+}

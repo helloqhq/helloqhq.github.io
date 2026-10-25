@@ -1,0 +1,4 @@
+unchanged header
+whitespace only
+value=new
+unchanged footer

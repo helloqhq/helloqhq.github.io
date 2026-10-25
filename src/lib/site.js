@@ -44,6 +44,8 @@ export const STORAGE_KEYS = {
   xmlEditorDraft: "online-toolbox.xml-editor-draft",
   phpEditorDraft: "online-toolbox.php-editor-draft",
   shellEditorDraft: "online-toolbox.shell-editor-draft",
+  textComparePreferences: "online-toolbox.text-compare-preferences",
+  textCompareSessions: "online-toolbox.text-compare-sessions",
 };
 
 export const STORAGE_KEY_CATEGORIES = {
@@ -54,4 +56,6 @@ export const STORAGE_KEY_CATEGORIES = {
   [STORAGE_KEYS.xmlEditorDraft]: "preferences",
   [STORAGE_KEYS.phpEditorDraft]: "preferences",
   [STORAGE_KEYS.shellEditorDraft]: "preferences",
+  [STORAGE_KEYS.textComparePreferences]: "preferences",
+  [STORAGE_KEYS.textCompareSessions]: "necessary",
 };

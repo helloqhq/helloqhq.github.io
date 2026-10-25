@@ -41,6 +41,7 @@ function sanitizeBuildName(name, fallback = "asset") {
 
 export default defineConfig({
   plugins: [react()],
+  resolve: { alias: { buffer: "buffer/" } },
   // php-parser uses this constant to classify PHP integer literals in browsers.
   define: { "process.arch": JSON.stringify("x64") },
   cacheDir: "node_modules/.vite_qhq",

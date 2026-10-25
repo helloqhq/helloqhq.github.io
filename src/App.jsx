@@ -123,6 +123,7 @@ function lazyNamed(factory, exportName) {
 
 const LazyJsonTools = lazyNamed(() => import("./tools/JsonTools"), "JsonTools");
 const LazyEncodingTools = lazyNamed(() => import("./tools/EncodingTools"), "EncodingTools");
+const LazyTextCompareTool = lazyNamed(() => import("./tools/TextCompareTool"), "TextCompareTool");
 const LazyTextTools = lazyNamed(() => import("./tools/TextTools"), "TextTools");
 const LazyCryptoTools = lazyNamed(() => import("./tools/CryptoTools"), "CryptoTools");
 const LazyGeneratorTools = lazyNamed(
@@ -566,7 +567,9 @@ function ToolRenderer({ tool, language }) {
   const props = { tool, language };
   let Renderer = null;
 
-  if (tool.id === "fibonacci") {
+  if (tool.id === "text-diff") {
+    Renderer = LazyTextCompareTool;
+  } else if (tool.id === "fibonacci") {
     Renderer = LazyFibonacciTool;
   } else if (tool.id === "ip-validator") {
     Renderer = LazyIpValidatorTool;

@@ -979,6 +979,28 @@ const TOOL_SEO_OVERRIDES = {
   ...LOCAL_TOOL_SEO,
   ...SOURCE_TOOL_SEO,
   ...BATCH_FOUR_TOOL_SEO,
+  "text-diff": {
+    zh: {
+      metaTitle: "文本对比与文件比较在线工具",
+      metaDescription: "在浏览器本地比较和编辑两份文本或文件，查看行内差异、导航差异块、双向复制，设置空白与大小写规则，并导出文件、报告和比较记录。",
+      intro: ["在同一工作区打开或粘贴两份文本，直接编辑并查看行与字符差异。支持差异块导航、双向复制、手动对齐、查找替换和书签。", "比较规则可区分重要与次要差异，控制空白、大小写、语法元素与替换项。规则只影响比较，不改写原文。"],
+      useCases: ["核对配置、源码、日志和文档的两个版本，逐段协调修改。", "按指定编码打开文件，保留 BOM 与换行符，导出比较报告或保存本机比较记录。"],
+      steps: ["在两侧粘贴文本、打开文件或拖入文件，比较会在后台自动更新。", "通过差异导航、筛选和规则检查变化，需要时复制行或差异块到另一侧。", "保存两侧文件，或从“比较”菜单导出报告及比较记录。文本仅在主动保存比较记录后持久化。"],
+      processingNote: "文件读取、文本提取、比较和编辑均在浏览器本地处理。仅主动保存的比较记录存储文本；如已允许保存偏好，布局与比较规则会自动记住。",
+      limits: ["支持 UTF-8、UTF-16 LE/BE、GB18030、GBK、Big5、Windows-1252 和 ISO-8859-1；旧式编码需手选，不能表示的字符会阻止保存。", "ZIP 可选取内部文本，PDF 与 DOCX 提取文本后另存为文本；扫描 PDF 不支持 OCR。", "每侧超过 10 MiB 或 10 万行时会提示后再继续；内容较复杂时可能采用简化对齐，并显示说明。"],
+      faq: [], faqSchema: false, relatedToolIds: ["json-diff", "text-sort", "text-dedup"],
+    },
+    en: {
+      metaTitle: "Text Diff and File Compare Online",
+      metaDescription: "Compare and edit two text files locally. Highlight inline changes, navigate differences, copy difference blocks between sides, adjust comparison rules and export files or reports.",
+      intro: ["Open or paste two versions into one editable workspace. Inspect line and character changes, navigate difference blocks, copy to either side, align lines manually, search, replace and bookmark.", "Classify important and unimportant differences using whitespace, case, grammar and replacement rules. Comparison rules never rewrite source text."],
+      useCases: ["Review versions of source code, configuration, logs or documents and reconcile changes block by block.", "Choose a file encoding, preserve BOM and line endings, and export a report or explicitly save a local comparison record."],
+      steps: ["Paste text, open files or drop them onto either side. Comparison updates in the background.", "Review changes with navigation, filters and rules; copy lines or difference blocks to the other side when needed.", "Save the files, or export reports and comparison records from the Compare menu. Text is persisted only by an explicit comparison record save."],
+      processingNote: "File reading, extraction, comparison and editing run locally in your browser. Only explicit comparison record saves store text; automatic layout and rule storage follows preference consent.",
+      limits: ["Supports UTF-8, UTF-16 LE/BE, GB18030, GBK, Big5, Windows-1252 and ISO-8859-1. Select legacy encodings explicitly; saving rejects unrepresentable characters.", "Select text inside ZIP, or extract text from PDF and DOCX and save it as text. Scanned PDFs require OCR, which is not supported.", "Inputs exceeding 10 MiB or 100,000 lines per side ask before continuing. Complex content may use simplified alignment, with an explanation shown."],
+      faq: [], faqSchema: false, relatedToolIds: ["json-diff", "text-sort", "text-dedup"],
+    },
+  },
   "ip-validator": {
     zh: {
       metaTitle: "IPv4 / IPv6 地址合法性检测在线工具",
