@@ -2,6 +2,7 @@ import { PRIORITY_TOOL_SEO, PRIORITY_CONTENT_REVIEWED_AT } from "./priority-seo.
 import { LOCAL_TOOL_SEO } from "./local-tool-seo.js";
 import { SOURCE_TOOL_SEO } from "./source-tool-seo.js";
 import { BATCH_FOUR_TOOL_SEO } from "./batch-four-tool-seo.js";
+import { ASSET_TOOL_SEO } from "./asset-tool-seo.js";
 
 const DISPLAY_GROUPS = [
   {
@@ -994,6 +995,30 @@ const TOOL_DEFINITIONS = [
     rendererId: "rmb-uppercase",
     tags: ["人民币", "大写", "金额", "rmb", "cny", "财务", "转换"],
   },
+  {
+    id: "barcode-generator",
+    slug: "barcode-generator",
+    name: { zh: "条形码生成器", en: "Barcode Generator" },
+    categoryId: "security",
+    rendererId: "barcode-generator",
+    tags: ["barcode", "code128", "ean13", "upc", "code39", "条形码", "条码", "生成"],
+  },
+  {
+    id: "ico-generator",
+    slug: "ico-generator",
+    name: { zh: "ICO图标生成器", en: "ICO Generator" },
+    categoryId: "image-canvas",
+    rendererId: "ico-generator",
+    tags: ["ico", "favicon", "png", "图标", "网站图标", "转换"],
+  },
+  {
+    id: "svg-optimizer",
+    slug: "svg-optimizer",
+    name: { zh: "SVG压缩", en: "SVG Optimizer" },
+    categoryId: "image-canvas",
+    rendererId: "svg-optimizer",
+    tags: ["svg", "svgo", "optimize", "矢量", "压缩", "优化"],
+  },
 ];
 
 const DISPLAY_GROUP_BY_ID = Object.fromEntries(
@@ -1004,6 +1029,7 @@ const TOOL_SEO_OVERRIDES = {
   ...LOCAL_TOOL_SEO,
   ...SOURCE_TOOL_SEO,
   ...BATCH_FOUR_TOOL_SEO,
+  ...ASSET_TOOL_SEO,
   "chinese-converter": {
     zh: {
       metaTitle: "简繁体转换在线工具 - 简体繁体中文互转",
@@ -1851,6 +1877,7 @@ const DIFF_TOOL_IDS = new Set(["json-diff", "text-diff"]);
 const SORT_TOOL_IDS = new Set(["json-sort", "text-sort"]);
 
 const GENERATOR_TOOL_IDS = new Set([
+  "barcode-generator",
   "password",
   "uuid",
   "qrcode",
@@ -1878,6 +1905,8 @@ const CALCULATION_TOOL_IDS = new Set([
 ]);
 
 const FILE_TOOL_IDS = new Set([
+  "ico-generator",
+  "svg-optimizer",
   "image-base64",
   "image-convert",
   "image-compress",

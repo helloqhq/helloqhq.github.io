@@ -167,6 +167,9 @@ const LazyHtmlMarkdownTool = lazyNamed(() => import("./tools/HtmlMarkdownTool"),
 const LazyChineseConverterTool = lazyNamed(() => import("./tools/ChineseConverterTool"), "ChineseConverterTool");
 const LazyPinyinTool = lazyNamed(() => import("./tools/PinyinTool"), "PinyinTool");
 const LazyRmbUppercaseTool = lazyNamed(() => import("./tools/RmbUppercaseTool"), "RmbUppercaseTool");
+const LazyBarcodeTool = lazyNamed(() => import("./tools/BarcodeTool"), "BarcodeTool");
+const LazyIcoTool = lazyNamed(() => import("./tools/IcoTool"), "IcoTool");
+const LazySvgOptimizerTool = lazyNamed(() => import("./tools/SvgOptimizerTool"), "SvgOptimizerTool");
 
 const HOME_TOOL_BLURBS = {
   json: {
@@ -598,6 +601,12 @@ function ToolRenderer({ tool, language }) {
       Renderer = LazyPinyinTool;
     } else if (rendererId === "rmb-uppercase") {
       Renderer = LazyRmbUppercaseTool;
+    } else if (rendererId === "barcode-generator") {
+      Renderer = LazyBarcodeTool;
+    } else if (rendererId === "ico-generator") {
+      Renderer = LazyIcoTool;
+    } else if (rendererId === "svg-optimizer") {
+      Renderer = LazySvgOptimizerTool;
     } else if (rendererId === "sql-formatter") {
       Renderer = LazySqlFormatterTool;
     } else if (rendererId === "table-json") {
