@@ -969,6 +969,31 @@ const TOOL_DEFINITIONS = [
     rendererId: "html-to-markdown",
     tags: ["html", "markdown", "md", "转换", "文档", "富文本"],
   },
+  {
+    id: "chinese-converter",
+    slug: "simplified-traditional",
+    name: { zh: "简繁体转换", en: "Simplified ⇄ Traditional" },
+    sidebarName: { en: "Chinese Variants" },
+    categoryId: "text-docs",
+    rendererId: "chinese-converter",
+    tags: ["简繁转换", "繁体", "简体", "traditional", "simplified", "opencc", "转换"],
+  },
+  {
+    id: "pinyin",
+    slug: "pinyin-converter",
+    name: { zh: "汉字转拼音", en: "Chinese to Pinyin" },
+    categoryId: "text-docs",
+    rendererId: "pinyin",
+    tags: ["拼音", "pinyin", "汉字", "多音字", "声调", "转换"],
+  },
+  {
+    id: "rmb-uppercase",
+    slug: "rmb-uppercase",
+    name: { zh: "人民币大写转换", en: "RMB Uppercase" },
+    categoryId: "numeric",
+    rendererId: "rmb-uppercase",
+    tags: ["人民币", "大写", "金额", "rmb", "cny", "财务", "转换"],
+  },
 ];
 
 const DISPLAY_GROUP_BY_ID = Object.fromEntries(
@@ -979,6 +1004,192 @@ const TOOL_SEO_OVERRIDES = {
   ...LOCAL_TOOL_SEO,
   ...SOURCE_TOOL_SEO,
   ...BATCH_FOUR_TOOL_SEO,
+  "chinese-converter": {
+    zh: {
+      metaTitle: "简繁体转换在线工具 - 简体繁体中文互转",
+      metaDescription: "基于 OpenCC 词库的简繁体转换在线工具，支持简体转繁体（通用/港澳）与繁体转简体，词组级别处理一简对多繁，实时转换、复制或下载，内容仅在浏览器本地处理。",
+      intro: [
+        "输入简体或繁体中文，实时完成简繁互转。转换基于 OpenCC 词库在浏览器本地运行，支持词组级别的一简对多繁处理，例如“头发”转换为“頭髮”、“后面”转换为“後面”。",
+        "提供简体转繁体（通用）、简体转繁体（港澳）和繁体转简体三个方向，可一键交换结果并反向转换，适合对照检查。",
+      ],
+      useCases: [
+        "把简体文档、文案或字幕转换为繁体，面向港澳台读者发布。",
+        "将繁体网页内容、古籍摘录转回简体，便于阅读和检索。",
+        "对照检查简繁两个版本，确认专有名词和异体字的转换结果。",
+      ],
+      steps: [
+        "选择转换方向，输入或粘贴文本，转换会实时完成。",
+        "核对结果，必要时使用“交换并反向转换”对照检查。",
+        "复制结果或下载 TXT 文件。",
+      ],
+      processingNote: "文本仅在浏览器本地处理，不上传服务器。",
+      limits: [
+        "单次最多 100,000 字符，超长内容请分段转换。",
+        "转换按词库匹配，人名、地名和专有名词建议人工复核。",
+      ],
+      faq: [
+        { q: "简繁转换会上传我的文本吗？", a: "不会。转换词库加载后全部在浏览器本地运行，文本不会发送到服务器。" },
+        { q: "能正确处理“干、发、后”这类一简对多繁的字吗？", a: "可以。工具基于 OpenCC 词库做词组级别匹配，例如“头发→頭髮”“干燥→乾燥”“后面→後面”，比逐字转换更准确。" },
+        { q: "通用繁体和港澳繁体有什么区别？", a: "港澳模式额外应用港澳地区的用字和词组习惯（如“内存→內存”“打印机→打印機”的地区写法），通用模式使用 OpenCC 标准繁体转换。" },
+      ],
+      faqSchema: false,
+      relatedToolIds: ["pinyin", "text-diff", "word-count"],
+    },
+    en: {
+      metaTitle: "Simplified ⇄ Traditional Chinese Converter Online",
+      metaDescription: "Convert between Simplified and Traditional Chinese with OpenCC dictionaries, phrase-level one-to-many handling, live conversion, copy and download. Everything runs locally in your browser.",
+      intro: [
+        "Type or paste Chinese text and convert between Simplified and Traditional instantly. Conversion uses OpenCC dictionaries locally in your browser, with phrase-level handling of one-to-many mappings such as 头发 → 頭髮.",
+        "Choose Simplified to Traditional (standard or HK), or Traditional to Simplified, and swap the result back for a quick round-trip check.",
+      ],
+      useCases: [
+        "Convert Simplified documents, copy or subtitles to Traditional for readers in HK, MO and TW.",
+        "Turn Traditional web content or excerpts back into Simplified for reading and search.",
+        "Compare both variants side by side and verify proper nouns and variant characters.",
+      ],
+      steps: [
+        "Pick a direction and type or paste text. Conversion updates live.",
+        "Review the result and use Swap to check the round trip when needed.",
+        "Copy the result or download it as a TXT file.",
+      ],
+      processingNote: "Text is processed locally in your browser and never uploaded.",
+      limits: [
+        "Up to 100,000 characters per conversion; split longer content into parts.",
+        "Dictionary-based conversion; review names, places and proper nouns manually.",
+      ],
+      faq: [
+        { q: "Is my text uploaded?", a: "No. After the dictionaries load, conversion runs entirely in your browser." },
+        { q: "Does it handle one-to-many characters correctly?", a: "Yes. OpenCC matches phrases, so 头发 becomes 頭髮 and 后面 becomes 後面, which is more accurate than character-by-character mapping." },
+        { q: "What is the difference between standard and HK Traditional?", a: "The HK mode additionally applies Hong Kong and Macau character and phrase conventions on top of the standard Traditional conversion." },
+      ],
+      faqSchema: false,
+      relatedToolIds: ["pinyin", "text-diff", "word-count"],
+    },
+  },
+  pinyin: {
+    zh: {
+      metaTitle: "汉字转拼音在线工具 - 多音字识别与声调标注",
+      metaDescription: "汉字转拼音在线工具，支持声调符号、数字声调与无声调输出，按词组语境智能识别多音字，可仅取声母、逐字对照，实时转换并复制或下载，浏览器本地处理。",
+      intro: [
+        "输入汉字文本，实时生成带声调的汉语拼音。工具按词组语境识别多音字，例如“重庆”读 chóng、“银行”读 háng，比逐字标注更准确。",
+        "支持声调符号（hàn yǔ）、数字声调（han4 yu3）和无声调三种样式，可只输出声母、保留或移除非汉字字符，并提供逐字对照表。",
+      ],
+      useCases: [
+        "为文档、歌词或字幕标注拼音，辅助中文学习和朗读。",
+        "生成姓名、地名的拼音写法，用于表单、证件或国际化场景。",
+        "提取汉字声母，制作首字母索引或排序依据。",
+      ],
+      steps: [
+        "输入或粘贴汉字文本，拼音会实时生成。",
+        "按需切换声调样式、输出内容和非汉字处理方式，可打开逐字对照表核对多音字。",
+        "复制拼音结果或下载 TXT 文件。",
+      ],
+      processingNote: "文本仅在浏览器本地处理，不上传服务器。",
+      limits: [
+        "单次最多 20,000 字符；逐字对照表最多展示前 1,000 个汉字。",
+        "多音字按常用词组语境匹配，人名、地名等特殊读音建议人工复核。",
+      ],
+      faq: [
+        { q: "多音字是怎么确定的？", a: "工具基于 pinyin-pro 词库，按词组和上下文匹配读音，例如“行长”读 háng、“行走”读 xíng。单独输入的单字会采用最常用读音。" },
+        { q: "ü 会输出成 v 吗？", a: "默认输出标准汉语拼音 ü（如 lǜ），不会替换为 v。" },
+        { q: "拼音转换会上传文本吗？", a: "不会。词库随页面加载后全部在浏览器本地运行。" },
+      ],
+      faqSchema: false,
+      relatedToolIds: ["chinese-converter", "word-count", "text-sort"],
+    },
+    en: {
+      metaTitle: "Chinese to Pinyin Converter Online",
+      metaDescription: "Convert Chinese characters to Pinyin with tone marks, tone numbers or no tones. Context-aware polyphone handling, initials-only output, character table, live conversion and local processing.",
+      intro: [
+        "Type Chinese text and get Hanyu Pinyin instantly. Readings are matched by phrase context, so polyphones such as 重庆 (chóng) and 银行 (háng) come out correctly.",
+        "Choose tone marks (hàn yǔ), tone numbers (han4 yu3) or plain pinyin, output initials only, keep or remove non-Chinese text, and inspect a character-by-character table.",
+      ],
+      useCases: [
+        "Annotate documents, lyrics or subtitles with pinyin for learning and reading aloud.",
+        "Produce pinyin spellings of names and places for forms and international contexts.",
+        "Extract initials to build alphabetical indexes or sorting keys.",
+      ],
+      steps: [
+        "Type or paste Chinese text. Pinyin updates live.",
+        "Switch tone style, output mode and non-Chinese handling; open the character table to verify polyphones.",
+        "Copy the pinyin or download it as a TXT file.",
+      ],
+      processingNote: "Text is processed locally in your browser and never uploaded.",
+      limits: [
+        "Up to 20,000 characters per conversion; the character table shows the first 1,000 Chinese characters.",
+        "Polyphones follow common phrase context; review special readings in names and places manually.",
+      ],
+      faq: [
+        { q: "How are polyphones resolved?", a: "The pinyin-pro dictionary matches readings by phrase and context, e.g. 行长 reads háng while 行走 reads xíng. Isolated characters use the most common reading." },
+        { q: "Is ü written as v?", a: "No. Output uses standard ü (as in lǜ) by default." },
+        { q: "Is my text uploaded?", a: "No. After the dictionary loads with the page, everything runs locally in your browser." },
+      ],
+      faqSchema: false,
+      relatedToolIds: ["chinese-converter", "word-count", "text-sort"],
+    },
+  },
+  "rmb-uppercase": {
+    zh: {
+      metaTitle: "人民币大写转换在线工具 - 金额转会计大写",
+      metaDescription: "人民币大写转换在线工具，输入小写金额实时生成壹贰叁肆伍陆柒捌玖拾佰仟万亿元角分整的会计大写写法，支持 ¥ 符号、千分位与全角数字，可一键复制，浏览器本地计算。",
+      intro: [
+        "输入小写金额，实时转换为规范的人民币大写写法，例如 1234.56 转换为“人民币壹仟贰佰叁拾肆元伍角陆分”，适合票据、合同和报销单填写。",
+        "支持 ¥/￥ 符号、千分位逗号和全角数字，自动按会计规范处理“零”和“整”：元后无角分写“整”，有分无角在元后补“零”。",
+      ],
+      useCases: [
+        "填写支票、发票、合同和报销单时，快速得到规范的大写金额。",
+        "核对财务单据上的大写金额是否与小写一致。",
+        "批量整理金额文案，避免手写大写出错。",
+      ],
+      steps: [
+        "输入小写金额，可带 ¥ 符号或千分位逗号，最多两位小数。",
+        "查看实时生成的大写金额，可按需去掉“人民币”前缀。",
+        "一键复制大写金额，粘贴到票据或文档中。",
+      ],
+      processingNote: "金额仅在浏览器本地计算，不上传服务器。",
+      limits: [
+        "整数部分最多 16 位（万亿以内），小数最多两位（角、分）。",
+        "不支持负数；正式票据请以财务复核为准。",
+      ],
+      faq: [
+        { q: "“零”和“整”是怎么处理的？", a: "按会计规范：元后无角分写“整”；角后无分可不写“整”；有分无角在元后补“零”，如 100.05 写作“壹佰元零伍分”；中间连续的零只写一个。" },
+        { q: "支持多大的金额？", a: "整数部分最多 16 位，覆盖到万亿级别；小数最多两位，对应角和分。" },
+        { q: "金额会上传吗？", a: "不会。转换完全在浏览器本地计算，适合处理敏感财务数据。" },
+      ],
+      faqSchema: false,
+      relatedToolIds: ["base-convert", "storage-converter", "basic-calculator"],
+    },
+    en: {
+      metaTitle: "RMB Uppercase Converter Online",
+      metaDescription: "Convert numeric amounts into Chinese RMB capital notation (壹贰叁肆伍陆柒捌玖拾佰仟万亿元角分整) live, with ¥ symbols, thousands separators and full-width digits support. Copy in one click, computed locally.",
+      intro: [
+        "Enter a numeric amount and get the standard Chinese capital form instantly, e.g. 1234.56 becomes 人民币壹仟贰佰叁拾肆元伍角陆分, ready for cheques, contracts and expense forms.",
+        "Accepts ¥/￥ symbols, thousands separators and full-width digits, and applies accounting rules for 零 and 整 automatically.",
+      ],
+      useCases: [
+        "Fill in cheques, invoices, contracts and expense reports with correct capital amounts.",
+        "Cross-check capital amounts on financial documents against numeric values.",
+        "Prepare amount wording in bulk without handwriting errors.",
+      ],
+      steps: [
+        "Enter an amount, optionally with ¥ or thousands separators, up to two decimals.",
+        "Review the live capital amount; toggle the 人民币 prefix as needed.",
+        "Copy the capital amount into your document.",
+      ],
+      processingNote: "Amounts are computed locally in your browser and never uploaded.",
+      limits: [
+        "Integer part up to 16 digits; at most two decimal places (jiao and fen).",
+        "Negative amounts are not supported; verify formal documents with your finance team.",
+      ],
+      faq: [
+        { q: "How are 零 and 整 handled?", a: "Following accounting rules: 整 is appended when there are no decimals; 零 is inserted before fen when jiao is zero (100.05 → 壹佰元零伍分); consecutive zeros collapse into one." },
+        { q: "How large can the amount be?", a: "The integer part supports up to 16 digits, and decimals are limited to two places for jiao and fen." },
+        { q: "Is my amount uploaded?", a: "No. Conversion runs entirely in your browser, which suits sensitive financial data." },
+      ],
+      faqSchema: false,
+      relatedToolIds: ["base-convert", "storage-converter", "basic-calculator"],
+    },
+  },
   "text-diff": {
     zh: {
       metaTitle: "文本对比与文件比较在线工具",

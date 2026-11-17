@@ -53,6 +53,9 @@ import {
   Lock,
   Cookie,
   Database,
+  Languages,
+  SpellCheck,
+  Banknote,
 } from "lucide-react";
 import { Logo } from "./components/Logo";
 import {
@@ -161,6 +164,9 @@ const LazyImageWatermarkTool = lazyNamed(() => import("./tools/ImageWatermarkToo
 const LazyQrReaderTool = lazyNamed(() => import("./tools/QrReaderTool"), "QrReaderTool");
 const LazySubnetTool = lazyNamed(() => import("./tools/SubnetTool"), "SubnetTool");
 const LazyHtmlMarkdownTool = lazyNamed(() => import("./tools/HtmlMarkdownTool"), "HtmlMarkdownTool");
+const LazyChineseConverterTool = lazyNamed(() => import("./tools/ChineseConverterTool"), "ChineseConverterTool");
+const LazyPinyinTool = lazyNamed(() => import("./tools/PinyinTool"), "PinyinTool");
+const LazyRmbUppercaseTool = lazyNamed(() => import("./tools/RmbUppercaseTool"), "RmbUppercaseTool");
 
 const HOME_TOOL_BLURBS = {
   json: {
@@ -279,6 +285,9 @@ const TOOL_ICONS = {
   "qr-reader": QrCode,
   "subnet-calculator": Network,
   "html-to-markdown": FileText,
+  "chinese-converter": Languages,
+  pinyin: SpellCheck,
+  "rmb-uppercase": Banknote,
   "file-hash": Hash,
   json: FileJson,
   "mongodb-formatter": Database,
@@ -583,6 +592,12 @@ function ToolRenderer({ tool, language }) {
       Renderer = LazySubnetTool;
     } else if (rendererId === "html-to-markdown") {
       Renderer = LazyHtmlMarkdownTool;
+    } else if (rendererId === "chinese-converter") {
+      Renderer = LazyChineseConverterTool;
+    } else if (rendererId === "pinyin") {
+      Renderer = LazyPinyinTool;
+    } else if (rendererId === "rmb-uppercase") {
+      Renderer = LazyRmbUppercaseTool;
     } else if (rendererId === "sql-formatter") {
       Renderer = LazySqlFormatterTool;
     } else if (rendererId === "table-json") {
