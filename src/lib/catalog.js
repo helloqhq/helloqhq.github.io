@@ -3,6 +3,7 @@ import { LOCAL_TOOL_SEO } from "./local-tool-seo.js";
 import { SOURCE_TOOL_SEO } from "./source-tool-seo.js";
 import { BATCH_FOUR_TOOL_SEO } from "./batch-four-tool-seo.js";
 import { ASSET_TOOL_SEO } from "./asset-tool-seo.js";
+import { DEVELOPER_TOOL_SEO } from "./developer-tool-seo.js";
 
 const DISPLAY_GROUPS = [
   {
@@ -1019,6 +1020,31 @@ const TOOL_DEFINITIONS = [
     rendererId: "svg-optimizer",
     tags: ["svg", "svgo", "optimize", "矢量", "压缩", "优化"],
   },
+  {
+    id: "curl-to-code",
+    slug: "curl-to-code",
+    name: { zh: "cURL转代码", en: "cURL to Code" },
+    categoryId: "network-debug",
+    rendererId: "developer-converter",
+    tags: ["curl", "fetch", "python", "requests", "node", "http", "codegen", "代码生成", "接口"],
+  },
+  {
+    id: "json-to-sql",
+    slug: "json-to-sql",
+    name: { zh: "JSON转SQL", en: "JSON to SQL" },
+    categoryId: "data-json",
+    rendererId: "developer-converter",
+    tags: ["json", "sql", "mysql", "postgresql", "sqlite", "insert", "create table", "建表", "转换"],
+  },
+  {
+    id: "json-to-schema",
+    slug: "json-to-json-schema",
+    name: { zh: "JSON转JSON Schema", en: "JSON to JSON Schema" },
+    sidebarName: { zh: "JSON转Schema", en: "JSON to Schema" },
+    categoryId: "data-json",
+    rendererId: "developer-converter",
+    tags: ["json", "schema", "json schema", "draft-07", "codegen", "代码生成", "校验"],
+  },
 ];
 
 const DISPLAY_GROUP_BY_ID = Object.fromEntries(
@@ -1030,6 +1056,7 @@ const TOOL_SEO_OVERRIDES = {
   ...SOURCE_TOOL_SEO,
   ...BATCH_FOUR_TOOL_SEO,
   ...ASSET_TOOL_SEO,
+  ...DEVELOPER_TOOL_SEO,
   "chinese-converter": {
     zh: {
       metaTitle: "简繁体转换在线工具 - 简体繁体中文互转",
