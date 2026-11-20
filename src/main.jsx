@@ -1,10 +1,7 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import App from "./App";
-import { initializeHomeLanguage } from "./lib/language.js";
 import "./styles.css";
-
-initializeHomeLanguage();
 
 const root = ReactDOM.createRoot(document.getElementById("root"));
 

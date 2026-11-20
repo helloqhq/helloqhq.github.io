@@ -82,7 +82,6 @@ import {
   resolveRoute,
 } from "./lib/seo";
 import { SITE_NAME, SITE_NAME_EN, STORAGE_KEYS } from "./lib/site";
-import { saveManualLanguage } from "./lib/language.js";
 import {
   clearDeniedStorage,
   getDefaultConsentState,
@@ -1120,7 +1119,6 @@ function AppInner() {
   const initialRoute = resolveRoute(window.location.pathname);
   const [route, setRoute] = useState(initialRoute);
   const [language, setLanguage] = useState(initialRoute.language);
-  const [manualLanguage, setManualLanguage] = useState(null);
   const [sidebarOpen, setSidebarOpen] = useState(() => !isCompactViewport());
   const [search, setSearch] = useState("");
   const [mobileSearch, setMobileSearch] = useState(false);
@@ -1185,10 +1183,6 @@ function AppInner() {
       setImmersiveMode(false);
     }
   }, [route.type, immersiveMode]);
-
-  useEffect(() => {
-    if (manualLanguage) saveManualLanguage(manualLanguage, consentState);
-  }, [consentState, manualLanguage]);
 
   useEffect(() => {
     writeStorageItem(STORAGE_KEYS.immersive, String(immersiveMode), { consentState });
@@ -1421,10 +1415,7 @@ function AppInner() {
                 variant="ghost"
                 size="sm"
                 className="header-language-toggle"
-                onNavigate={(path) => {
-                  setManualLanguage(resolveRoute(path).language);
-                  navigate(path);
-                }}
+                onNavigate={navigate}
                 to={buildPathForRoute(route, isEnglish ? "zh" : "en")}
                 title={isEnglish ? "切换为简体中文" : "Switch to English"}
                 aria-label={

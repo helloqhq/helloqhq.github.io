@@ -18,6 +18,7 @@ import {
 } from "./site.js";
 
 const ENGLISH_PATH_PREFIX = "/en";
+const CHINESE_HOME_PATH = "/zh";
 
 function buildToolTitle(route, language, siteName) {
   return `${getToolSeo(route.tool, language).metaTitle} | ${siteName}`;
@@ -59,18 +60,23 @@ function normalizePath(pathname) {
   return trimmed || "/";
 }
 
+// The root path is the English homepage; the Chinese homepage lives at /zh/.
+// Every other path keeps the unprefixed-zh / en-prefixed split.
 function localizeBasePath(pathname, language = DEFAULT_LANGUAGE) {
   const clean = normalizePath(pathname);
   if (clean === "/") {
-    return language === "en" ? `${ENGLISH_PATH_PREFIX}/` : "/";
+    return language === "en" ? "/" : `${CHINESE_HOME_PATH}/`;
   }
   return language === "en" ? `${ENGLISH_PATH_PREFIX}${clean}/` : `${clean}/`;
 }
 
 function splitLocalizedPath(pathname) {
   const clean = normalizePath(pathname);
-  if (clean === ENGLISH_PATH_PREFIX) {
+  if (clean === "/") {
     return { language: "en", pathname: "/" };
+  }
+  if (clean === CHINESE_HOME_PATH || clean === ENGLISH_PATH_PREFIX) {
+    return { language: clean === ENGLISH_PATH_PREFIX ? "en" : DEFAULT_LANGUAGE, pathname: "/" };
   }
   if (clean.startsWith(`${ENGLISH_PATH_PREFIX}/`)) {
     return {
@@ -471,11 +477,13 @@ export function applyMeta(route, language = DEFAULT_LANGUAGE) {
 }
 
 export function listAliasPaths({ languages = ["zh", "en"] } = {}) {
-  return languages.flatMap((language) =>
+  const toolAliasPaths = languages.flatMap((language) =>
     Object.keys(TOOL_SLUG_ALIASES).map((slug) =>
       localizeBasePath(`/tools/${slug}`, language),
     ),
   );
+  // The former English homepage path now redirects to the root homepage.
+  return ["/en/", ...toolAliasPaths];
 }
 
 export function listAllPaths({ languages = ["zh", "en"] } = {}) {

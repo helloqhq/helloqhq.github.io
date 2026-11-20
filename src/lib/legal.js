@@ -26,7 +26,7 @@ export const PRIVACY_CONTENT = {
     {
       title: "3. 偏好存储",
       paragraphs: [
-        "在您允许“偏好存储”后，站点才会使用浏览器本地存储保存语言偏好、沉浸模式，以及 JSON / XML 编辑器草稿，以减少重复设置和意外丢失。",
+        "在您允许“偏好存储”后，站点才会使用浏览器本地存储保存沉浸模式，以及 JSON / XML 编辑器草稿，以减少重复设置和意外丢失。",
       ],
     },
     {
@@ -78,7 +78,7 @@ export const PRIVACY_CONTENT = {
     {
       title: "3. Preference storage",
       paragraphs: [
-        "Only after you allow preference storage do we use browser local storage for language preference, workspace mode, and JSON / XML editor drafts.",
+        "Only after you allow preference storage do we use browser local storage for workspace mode and JSON / XML editor drafts.",
       ],
     },
     {
