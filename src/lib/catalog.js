@@ -4,6 +4,7 @@ import { SOURCE_TOOL_SEO } from "./source-tool-seo.js";
 import { BATCH_FOUR_TOOL_SEO } from "./batch-four-tool-seo.js";
 import { ASSET_TOOL_SEO } from "./asset-tool-seo.js";
 import { DEVELOPER_TOOL_SEO } from "./developer-tool-seo.js";
+import { REPLICA_TOOL_SEO } from "./replica-tool-seo.js";
 
 const DISPLAY_GROUPS = [
   {
@@ -167,6 +168,14 @@ const TOOL_DEFINITIONS = [
     tags: ["json", "golang", "go", "codegen", "代码生成"],
   },
   {
+    id: "json-csharp",
+    slug: "json-to-csharp",
+    name: { zh: "JSON转C#", en: "JSON to C#" },
+    categoryId: "data-json",
+    rendererId: "json",
+    tags: ["json", "csharp", "c#", "dotnet", "entity", "实体类", "codegen", "代码生成"],
+  },
+  {
     id: "base64",
     slug: "base64",
     name: { zh: "Base64编解码", en: "Base64" },
@@ -206,6 +215,14 @@ const TOOL_DEFINITIONS = [
     categoryId: "encoding",
     rendererId: "encoding",
     tags: ["html", "entity", "编码", "解码"],
+  },
+  {
+    id: "morse-code",
+    slug: "morse-code",
+    name: { zh: "摩斯密码", en: "Morse Code" },
+    categoryId: "encoding",
+    rendererId: "morse-code",
+    tags: ["morse", "摩斯密码", "摩尔斯", "电码", "加密", "解密", "转换"],
   },
   {
     id: "ascii-converter",
@@ -981,6 +998,15 @@ const TOOL_DEFINITIONS = [
     tags: ["简繁转换", "繁体", "简体", "traditional", "simplified", "opencc", "转换"],
   },
   {
+    id: "fullwidth-converter",
+    slug: "full-half-converter",
+    name: { zh: "全角半角转换", en: "Full-width ⇄ Half-width" },
+    sidebarName: { en: "Full/Half Width" },
+    categoryId: "text-docs",
+    rendererId: "fullwidth-converter",
+    tags: ["全角", "半角", "fullwidth", "halfwidth", "字符", "转换"],
+  },
+  {
     id: "pinyin",
     slug: "pinyin-converter",
     name: { zh: "汉字转拼音", en: "Chinese to Pinyin" },
@@ -1057,6 +1083,7 @@ const TOOL_SEO_OVERRIDES = {
   ...BATCH_FOUR_TOOL_SEO,
   ...ASSET_TOOL_SEO,
   ...DEVELOPER_TOOL_SEO,
+  ...REPLICA_TOOL_SEO,
   "chinese-converter": {
     zh: {
       metaTitle: "简繁体转换在线工具 - 简体繁体中文互转",

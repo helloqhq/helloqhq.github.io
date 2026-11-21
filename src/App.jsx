@@ -164,6 +164,8 @@ const LazyQrReaderTool = lazyNamed(() => import("./tools/QrReaderTool"), "QrRead
 const LazySubnetTool = lazyNamed(() => import("./tools/SubnetTool"), "SubnetTool");
 const LazyHtmlMarkdownTool = lazyNamed(() => import("./tools/HtmlMarkdownTool"), "HtmlMarkdownTool");
 const LazyChineseConverterTool = lazyNamed(() => import("./tools/ChineseConverterTool"), "ChineseConverterTool");
+const LazyFullwidthTool = lazyNamed(() => import("./tools/FullwidthTool"), "FullwidthTool");
+const LazyMorseTool = lazyNamed(() => import("./tools/MorseTool"), "MorseTool");
 const LazyPinyinTool = lazyNamed(() => import("./tools/PinyinTool"), "PinyinTool");
 const LazyRmbUppercaseTool = lazyNamed(() => import("./tools/RmbUppercaseTool"), "RmbUppercaseTool");
 const LazyBarcodeTool = lazyNamed(() => import("./tools/BarcodeTool"), "BarcodeTool");
@@ -289,6 +291,8 @@ const TOOL_ICONS = {
   "subnet-calculator": Network,
   "html-to-markdown": FileText,
   "chinese-converter": Languages,
+  "fullwidth-converter": ArrowLeftRight,
+  "morse-code": AudioLines,
   pinyin: SpellCheck,
   "rmb-uppercase": Banknote,
   "curl-to-code": Code2,
@@ -310,6 +314,7 @@ const TOOL_ICONS = {
   "json-ts": Code2,
   "json-python": Code2,
   "json-go": Code2,
+  "json-csharp": Code2,
   jwt: Lock,
   base64: Binary,
   base32: Binary,
@@ -600,6 +605,10 @@ function ToolRenderer({ tool, language }) {
       Renderer = LazyHtmlMarkdownTool;
     } else if (rendererId === "chinese-converter") {
       Renderer = LazyChineseConverterTool;
+    } else if (rendererId === "fullwidth-converter") {
+      Renderer = LazyFullwidthTool;
+    } else if (rendererId === "morse-code") {
+      Renderer = LazyMorseTool;
     } else if (rendererId === "pinyin") {
       Renderer = LazyPinyinTool;
     } else if (rendererId === "rmb-uppercase") {

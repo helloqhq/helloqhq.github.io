@@ -1,0 +1,192 @@
+export const REPLICA_TOOL_SEO = {
+  "json-csharp": {
+    zh: {
+      metaTitle: "JSON转C#实体类在线工具 - 生成嵌套类与JsonProperty特性",
+      metaDescription: "将 JSON 转换为 C# 实体类，递归生成嵌套类与 List 集合，综合数组全部元素推断类型，支持 Newtonsoft.Json 与 System.Text.Json 特性、可空类型标注。浏览器本地生成，不上传数据。",
+      intro: [
+        "粘贴接口返回的 JSON 样例，即可生成可直接使用的 C# 实体类。嵌套对象递归生成独立类，数组生成 List<T> 集合，并综合数组中全部元素合并字段与类型，缺失字段自动标注可空。",
+        "支持 Newtonsoft.Json 的 [JsonProperty] 与 System.Text.Json 的 [JsonPropertyName] 两种映射特性，属性名默认 PascalCase，也可保留原始键名；整数按范围映射 int/long，小数映射 double。",
+      ],
+      useCases: [
+        "把接口文档或抓包得到的 JSON 快速转成 C# 反序列化模型。",
+        "为 .NET 项目起草 DTO、实体类或配置模型。",
+        "对照 JSON 样例检查字段类型与可空性，减少手写遗漏。",
+      ],
+      steps: [
+        "粘贴 JSON 对象或数组，页面已预置示例。",
+        "填写根类型名称，选择序列化特性、属性命名与可空类型选项。",
+        "点击“生成 C#”，核对生成代码后复制或下载 .cs 文件。",
+      ],
+      processingNote: "JSON 解析与代码生成全部在浏览器本地完成，不上传或保存数据。",
+      limits: [
+        "JSON 最多 40 层嵌套、20,000 个节点；根节点需为对象或数组。",
+        "数字使用 JavaScript 精度，超出安全整数范围的大整数请用字符串表示。",
+        "类型推断仅基于当前样本，混合类型字段回退为 object，导入项目前请结合业务复核。",
+      ],
+      faq: [
+        { q: "数组里字段不一致的对象怎么处理？", a: "工具会合并数组中全部对象的字段：共同字段保留，部分对象缺失的字段标注为可空（如 int?），类型冲突时自动拓宽（int→long→double）或回退为 object。" },
+        { q: "应该选 Newtonsoft.Json 还是 System.Text.Json？", a: "项目使用 Json.NET（Newtonsoft.Json）时选 [JsonProperty]；.NET Core 3.0+ 内置序列化器选 [JsonPropertyName]。两者只在属性名与 JSON 键不一致时生成。" },
+        { q: "JSON 数据会被上传吗？", a: "不会。解析与代码生成全部在浏览器本地运行，关闭页面后不留存任何输入。" },
+      ],
+      faqSchema: false,
+      relatedToolIds: ["json-java", "json-ts", "json-to-schema"],
+    },
+    en: {
+      metaTitle: "JSON to C# Class Generator - Nested Classes & JsonProperty Attributes",
+      metaDescription: "Convert JSON to C# classes with recursive nested types, List<T> collections, type merging across array items, Newtonsoft.Json or System.Text.Json attributes and nullable annotations. Runs locally in your browser.",
+      intro: [
+        "Paste a JSON API sample and get ready-to-use C# classes. Nested objects become separate classes, arrays become List<T>, and fields are merged across every array element, with missing fields marked nullable.",
+        "Choose Newtonsoft.Json [JsonProperty] or System.Text.Json [JsonPropertyName] mapping attributes. Properties default to PascalCase or keep original keys; integers map to int/long by range and decimals to double.",
+      ],
+      useCases: [
+        "Turn JSON from API docs or network captures into C# deserialization models.",
+        "Draft DTOs, entity classes or configuration models for .NET projects.",
+        "Verify field types and nullability against a JSON sample instead of writing classes by hand.",
+      ],
+      steps: [
+        "Paste a JSON object or array; a sample is preloaded.",
+        "Set the root type name and choose serializer attributes, naming and nullable options.",
+        "Select Generate C#, review the code, then copy or download the .cs file.",
+      ],
+      processingNote: "Parsing and code generation run entirely in your browser. Nothing is uploaded or stored.",
+      limits: [
+        "Up to 40 nesting levels and 20,000 nodes; the root must be an object or an array.",
+        "Numbers use JavaScript precision; encode integers beyond the safe range as strings.",
+        "Types are inferred from the sample only. Mixed-type fields fall back to object; review before shipping.",
+      ],
+      faq: [
+        { q: "How are array objects with different fields handled?", a: "Fields are merged across all array elements: common fields stay, fields missing in some objects become nullable (e.g. int?), and conflicting types widen (int→long→double) or fall back to object." },
+        { q: "Newtonsoft.Json or System.Text.Json?", a: "Pick [JsonProperty] for Json.NET projects and [JsonPropertyName] for the built-in serializer in .NET Core 3.0+. Attributes are emitted only when the property name differs from the JSON key." },
+        { q: "Is my JSON uploaded?", a: "No. Parsing and generation run locally in your browser, and nothing is retained after you close the page." },
+      ],
+      faqSchema: false,
+      relatedToolIds: ["json-java", "json-ts", "json-to-schema"],
+    },
+  },
+  "fullwidth-converter": {
+    zh: {
+      metaTitle: "全角半角转换在线工具 - 全角字符与半角字符互转",
+      metaDescription: "全角半角在线互转工具，支持字母、数字、标点与空格分类转换，按 Unicode 标准映射实时处理，汉字与 。，、 等标点不受影响，可交换反向转换、复制或下载，浏览器本地运行。",
+      intro: [
+        "输入或粘贴文本，在全角字符（ＡＢＣ１２３！）与半角字符（ABC123!）之间实时互转。转换按 Unicode 标准映射：ASCII !-~ 对应全角 ！-～，半角空格对应全角空格 U+3000。",
+        "可按字母、数字、标点符号、空格四类分别勾选转换范围，未勾选的类别原样保留；汉字与中文标点（。，、等）不在映射范围内，始终保持不变。",
+      ],
+      useCases: [
+        "把日文输入法或旧系统产生的全角字母数字规范化为半角。",
+        "将表格、表单中的半角字符转为全角，满足排版或录入规范。",
+        "清理混合宽度文本，统一代码、单号、金额中的字符宽度。",
+      ],
+      steps: [
+        "选择转换方向（半角→全角或全角→半角）。",
+        "勾选需要转换的字符类别，输入文本后结果实时更新。",
+        "核对结果，可交换反向转换检查，然后复制或下载 TXT。",
+      ],
+      processingNote: "文本仅在浏览器本地处理，不上传服务器。",
+      limits: [
+        "单次最多 100,000 字符，超长内容请分段转换。",
+        "仅转换 Unicode 标准全角/半角映射区字符；中文标点与汉字不参与转换。",
+      ],
+      faq: [
+        { q: "全角和半角有什么区别？", a: "半角字符占一个标准字符宽度（如 ABC123），全角字符占两个宽度（如 ＡＢＣ１２３）。全角形式常见于中日韩排版与旧式输入法。" },
+        { q: "中文标点会被转换吗？", a: "，！？：；（）等全角形式有半角对应，会参与转换；。，、等没有半角映射，保持不变。汉字始终不受影响。" },
+        { q: "转换会上传我的文本吗？", a: "不会。全部转换在浏览器本地实时完成，文本不会发送到服务器。" },
+      ],
+      faqSchema: false,
+      relatedToolIds: ["chinese-converter", "case-convert", "word-count"],
+    },
+    en: {
+      metaTitle: "Full-width ⇄ Half-width Converter Online",
+      metaDescription: "Convert between full-width and half-width characters live. Filter by letters, digits, punctuation and spaces using the standard Unicode mapping; Chinese text stays untouched. Copy, download and reverse-convert locally.",
+      intro: [
+        "Type or paste text and convert between full-width forms (ＡＢＣ１２３！) and half-width forms (ABC123!) instantly. The tool uses the standard Unicode mapping: ASCII !-~ maps to ！-～, and space maps to U+3000.",
+        "Toggle letters, digits, punctuation and spaces independently; unchecked categories pass through unchanged. Chinese characters and CJK punctuation without half-width counterparts are never modified.",
+      ],
+      useCases: [
+        "Normalize full-width letters and digits produced by CJK input methods or legacy systems.",
+        "Convert half-width text to full-width to meet typography or data-entry conventions.",
+        "Clean mixed-width text so IDs, amounts and codes use a consistent character width.",
+      ],
+      steps: [
+        "Choose a direction: half-width to full-width, or full-width to half-width.",
+        "Check the character categories to convert; results update live as you type.",
+        "Review the output, swap to verify the round trip, then copy or download TXT.",
+      ],
+      processingNote: "Text is processed locally in your browser and never uploaded.",
+      limits: [
+        "Up to 100,000 characters per conversion; split longer content into parts.",
+        "Only characters in the standard Unicode full-width/half-width mapping are converted.",
+      ],
+      faq: [
+        { q: "What is the difference between full-width and half-width?", a: "Half-width characters occupy one standard character cell (ABC123); full-width characters occupy two (ＡＢＣ１２３). Full-width forms are common in CJK typography and legacy input methods." },
+        { q: "Is Chinese punctuation converted?", a: "Full-width forms such as ，！？：；（） have half-width counterparts and are converted. Characters like 。，、 have no half-width mapping and stay unchanged. Han characters are never modified." },
+        { q: "Is my text uploaded?", a: "No. Conversion runs entirely in your browser in real time." },
+      ],
+      faqSchema: false,
+      relatedToolIds: ["chinese-converter", "case-convert", "word-count"],
+    },
+  },
+  "morse-code": {
+    zh: {
+      metaTitle: "摩斯密码在线转换工具 - 摩尔斯电码加密解密与试听",
+      metaDescription: "摩斯密码在线转换器，支持文本与摩尔斯电码互转、中文转拼音后编码、标准时序音频试听（速度/音调/音量可调）、逐字母高亮与电码对照表，浏览器本地处理。",
+      intro: [
+        "输入文本或摩尔斯电码，实时完成双向转换。采用国际电信联盟（ITU）国际摩斯电码，覆盖 A-Z、0-9 与常用标点；字母间用空格分隔，单词间用 / 或三个空格分隔。",
+        "中文可先按无声调拼音编码（如“你好”→ NI HAO），多音字按词组语境匹配。生成的电码可按标准时序试听：点 1 单位、划 3 单位、字母间隔 3 单位、单词间隔 7 单位，速度、音调、音量均可调，播放时逐字母高亮。",
+      ],
+      useCases: [
+        "把文字转成摩斯电码，用于游戏解谜、暗号或趣味创作。",
+        "解码收到的摩尔斯电码，核对点划与分隔是否规范。",
+        "通过音频试听学习摩斯电码的节奏与听辨。",
+      ],
+      steps: [
+        "选择转换方向，输入文本或电码，结果实时生成。",
+        "编码时可选中文处理方式、单词分隔符与不支持字符的处理策略。",
+        "点击播放试听电码，调节速度、音调与音量，然后复制或下载结果。",
+      ],
+      processingNote: "转换与音频合成全部在浏览器本地完成，不上传内容。",
+      limits: [
+        "单次最多 20,000 字符；试听最多 500 个字母，更长电码请分段播放。",
+        "电码表不含汉字，中文按拼音编码后不可无损还原为原汉字。",
+        "解码默认输出大写字母；未知电码可报错或替换为 ?。",
+      ],
+      faq: [
+        { q: "中文怎么转摩斯密码？", a: "国际摩斯电码没有汉字。工具默认先把中文转成无声调拼音再编码，例如“你好世界”→ NI HAO SHI JIE；也可以选择忽略汉字只编码其余字符。" },
+        { q: "点和划用什么符号输入？", a: "点支持 . · • * ．，划支持 - — – −，解码时会自动规范化。字母之间用空格分隔，单词之间用 / 或三个及以上空格分隔。" },
+        { q: "SOS 的摩斯电码是什么？", a: "SOS 编码为 ... --- ...，即三短、三长、三短，是国际通用的求救信号。" },
+      ],
+      faqSchema: false,
+      relatedToolIds: ["base64", "unicode", "pinyin"],
+    },
+    en: {
+      metaTitle: "Morse Code Translator Online - Encode, Decode & Listen",
+      metaDescription: "Translate text to Morse code and back with ITU international codes, Chinese-to-pinyin encoding, standard-timing audio playback with adjustable speed, tone and volume, letter highlighting and a reference chart. Local processing.",
+      intro: [
+        "Type text or Morse code and convert both ways in real time. The tool uses ITU International Morse code covering A-Z, 0-9 and common punctuation; letters are separated by spaces and words by / or three spaces.",
+        "Chinese can be encoded via toneless pinyin (你好 → NI HAO) with phrase-context polyphone handling. Listen to the result with standard timing — dot 1 unit, dash 3 units, letter gap 3 units, word gap 7 units — with adjustable speed, tone and volume and per-letter highlighting.",
+      ],
+      useCases: [
+        "Encode messages as Morse code for puzzles, games or creative projects.",
+        "Decode received Morse code and verify dots, dashes and separators.",
+        "Learn Morse rhythm and recognition through timed audio playback.",
+      ],
+      steps: [
+        "Choose a direction and type text or code; results update live.",
+        "When encoding, pick Chinese handling, the word separator and unsupported-character policy.",
+        "Press Play to listen, adjust speed, tone and volume, then copy or download the result.",
+      ],
+      processingNote: "Conversion and audio synthesis run entirely in your browser. Nothing is uploaded.",
+      limits: [
+        "Up to 20,000 characters per conversion; playback is limited to 500 letters.",
+        "Morse has no Han characters; pinyin-encoded Chinese cannot be restored losslessly.",
+        "Decoded text is uppercase; unknown codes can raise an error or become ?.",
+      ],
+      faq: [
+        { q: "How is Chinese converted to Morse code?", a: "International Morse has no Han characters. By default the tool converts Chinese to toneless pinyin first, e.g. 你好世界 → NI HAO SHI JIE, or you can ignore Han characters and encode the rest." },
+        { q: "Which symbols are accepted as dots and dashes?", a: "Dots: . · • * ． Dashes: - — – −. Symbols are normalized automatically. Separate letters with spaces and words with / or three or more spaces." },
+        { q: "What is SOS in Morse code?", a: "SOS encodes as ... --- ... — three short, three long, three short — the international distress signal." },
+      ],
+      faqSchema: false,
+      relatedToolIds: ["base64", "unicode", "pinyin"],
+    },
+  },
+};

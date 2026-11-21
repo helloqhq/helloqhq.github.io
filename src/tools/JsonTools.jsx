@@ -28,6 +28,7 @@ import {
   CardContent,
   Field,
   Input,
+  Select,
   Textarea,
 } from "../components/ui";
 import { useToast } from "../components/toast";
@@ -63,6 +64,8 @@ import {
   unescapeJsonString,
   unicodeToText,
 } from "../lib/tool-utils";
+import { jsonToCSharp } from "../lib/json-csharp.js";
+import "./local-tools.css";
 
 const SAMPLE_JSON = `{
   "name": "U途工具",
@@ -141,7 +144,18 @@ const JSON_DIFF_RIGHT_SAMPLE = `{
   "email": "john@example.com"
 }`;
 
-const CODEGEN_TOOL_IDS = ["json-java", "json-ts", "json-python", "json-go"];
+const CODEGEN_TOOL_IDS = ["json-java", "json-ts", "json-python", "json-go", "json-csharp"];
+const SAMPLE_CSHARP = `{
+  "orderId": 10086,
+  "totalAmount": 199.5,
+  "paid": true,
+  "remark": null,
+  "customer": { "id": 7, "name": "小林", "vip": true },
+  "items": [
+    { "sku": "A-01", "price": 99.5, "count": 1, "tags": ["new"] },
+    { "sku": "B-02", "price": 100, "count": 2, "tags": [], "discount": 0.8 }
+  ]
+}`;
 const MAX_PATH_RESULTS = 200;
 const JSON_EDITOR_CODEMIRROR_SETUP = [...basicSetup.slice(0, 4), ...basicSetup.slice(5)];
 function getJsonEditorFoldRange(state, lineStart) {
@@ -384,6 +398,9 @@ function getInitialJsonToolInput(toolId) {
   }
   if (toolId === "mongodb-formatter") {
     return SAMPLE_MONGODB;
+  }
+  if (toolId === "json-csharp") {
+    return SAMPLE_CSHARP;
   }
   return SAMPLE_JSON;
 }
@@ -1720,6 +1737,11 @@ export function JsonTools({ tool, language }) {
   const [input, setInput] = useState(() => getInitialJsonToolInput(tool.id));
   const [output, setOutput] = useState("");
   const [typeName, setTypeName] = useState("ToolData");
+  const [csharpOptions, setCsharpOptions] = useState({
+    attributes: "newtonsoft",
+    nullable: true,
+    naming: "pascal",
+  });
   const [lastOutputKind, setLastOutputKind] = useState("json");
 
   const t = (zh, en) => (language === "en" ? en : zh);
@@ -1790,6 +1812,7 @@ export function JsonTools({ tool, language }) {
       "json-ts": "ts",
       "json-python": "py",
       "json-go": "go",
+      "json-csharp": "cs",
       jwt: "json",
     };
     const extension =
@@ -1899,6 +1922,13 @@ export function JsonTools({ tool, language }) {
         "text",
       ],
     ],
+    "json-csharp": [
+      [
+        t("生成 C#", "Generate C#"),
+        () => jsonToCSharp(typeName, safeJsonParse(input), csharpOptions),
+        "text",
+      ],
+    ],
     jwt: [
       [t("解析 JWT", "Decode JWT"), () => decodeJwt(input, language), "json"],
     ],
@@ -1920,6 +1950,63 @@ export function JsonTools({ tool, language }) {
               onChange={(event) => setTypeName(event.target.value)}
             />
           </Field>
+        )}
+
+        {tool.id === "json-csharp" && (
+          <div className="local-tool__controls">
+            <Field
+              label={t("序列化特性", "Serializer attributes")}
+              hint={t(
+                "属性名与 JSON 键不一致时生成映射特性。",
+                "Emits mapping attributes when property names differ from JSON keys.",
+              )}
+            >
+              <Select
+                value={csharpOptions.attributes}
+                onChange={(event) =>
+                  setCsharpOptions((previous) => ({ ...previous, attributes: event.target.value }))
+                }
+              >
+                <option value="newtonsoft">Newtonsoft.Json [JsonProperty]</option>
+                <option value="system-text-json">System.Text.Json [JsonPropertyName]</option>
+                <option value="none">{t("不生成特性", "No attributes")}</option>
+              </Select>
+            </Field>
+            <Field
+              label={t("属性命名", "Property naming")}
+              hint={t(
+                "PascalCase 符合 C# 命名规范。",
+                "PascalCase follows C# naming conventions.",
+              )}
+            >
+              <Select
+                value={csharpOptions.naming}
+                onChange={(event) =>
+                  setCsharpOptions((previous) => ({ ...previous, naming: event.target.value }))
+                }
+              >
+                <option value="pascal">PascalCase</option>
+                <option value="original">{t("保留原始键名", "Keep original keys")}</option>
+              </Select>
+            </Field>
+            <Field
+              label={t("可空类型", "Nullable types")}
+              hint={t(
+                "对出现 null 或缺失的字段标注 ?。",
+                "Marks fields that are null or missing in samples with ?.",
+              )}
+            >
+              <Select
+                value={String(csharpOptions.nullable)}
+                onChange={(event) =>
+                  setCsharpOptions((previous) => ({ ...previous, nullable: event.target.value === "true" }))
+                }
+              >
+                <option value="true">{t("启用（推荐）", "Enabled (recommended)")}</option>
+                <option value="false">{t("禁用", "Disabled")}</option>
+              </Select>
+            </Field>
+          </div>
         )}
 
         <Field

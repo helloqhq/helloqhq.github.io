@@ -83,3 +83,13 @@
     min-height: 200px;
   }
 }
+.cn-tools__scope-field {
+  align-content: start;
+  grid-column: span 2;
+}
+
+@media (max-width: 600px) {
+  .cn-tools__scope-field {
+    grid-column: auto;
+  }
+}
