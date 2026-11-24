@@ -1071,6 +1071,15 @@ const TOOL_DEFINITIONS = [
     rendererId: "developer-converter",
     tags: ["json", "schema", "json schema", "draft-07", "codegen", "代码生成", "校验"],
   },
+  {
+    id: "xml-json-converter",
+    slug: "xml-json-converter",
+    name: { zh: "XML-JSON互转", en: "XML ⇄ JSON" },
+    sidebarName: { en: "XML / JSON" },
+    categoryId: "data-json",
+    rendererId: "xml-json",
+    tags: ["xml", "json", "xml2json", "json2xml", "互转", "转换"],
+  },
 ];
 
 const DISPLAY_GROUP_BY_ID = Object.fromEntries(

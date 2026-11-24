@@ -1,4 +1,68 @@
 export const REPLICA_TOOL_SEO = {
+  "xml-json-converter": {
+    zh: {
+      metaTitle: "XML与JSON互转在线工具 - XML转JSON、JSON转XML",
+      metaDescription: "XML与JSON双向转换在线工具，支持属性、文本、重复节点和数组映射，提供引号转义、复制与下载。所有转换均在浏览器本地完成，不上传数据。",
+      intro: [
+        "在同一工作区完成 XML 转 JSON 与 JSON 转 XML。XML 属性映射为 -属性名，文本映射为 #text，重复子节点自动合并为数组，便于接口联调、配置迁移和数据样例整理。",
+        "JSON 中的数组会生成同名 XML 节点，对象中的 -属性名会写成 XML 属性。文本中的 &、<、> 等字符会正确转义，也可选择将双引号转为 &quot;。",
+      ],
+      useCases: [
+        "把 XML 接口响应整理成 JSON，继续用于前端调试或测试数据。",
+        "将 JSON 配置或对象数组转成 XML，检查标签、属性和层级结构。",
+        "在迁移旧系统数据时快速生成结构样例，再由开发或测试人员复核。",
+      ],
+      steps: [
+        "在左侧粘贴 JSON，或在右侧粘贴 XML，也可以加载示例。",
+        "点击 JSON → XML 或 XML → JSON，另一侧会显示转换结果。",
+        "核对属性、文本和数组映射，随后复制或下载对应格式的文件。",
+      ],
+      processingNote: "解析、转换、复制和下载均在浏览器本地完成，不上传、保存或执行输入内容。",
+      limits: [
+        "单次最多 200,000 字符、40 层嵌套和 20,000 个节点。",
+        "JSON 顶层必须是对象；XML 属性值仅支持字符串、数字、布尔值或 null。",
+        "不支持 DTD 与实体声明；XML 标签名需符合 XML 命名规则。",
+      ],
+      faq: [
+        { q: "XML 属性和文本会怎么转换？", a: "属性使用 - 前缀，例如 id=\"7\" 转为 \"-id\": \"7\"；元素文本使用 #text。没有属性或子节点的空元素会保留为空字符串。" },
+        { q: "重复的 XML 节点会丢失吗？", a: "不会。同名子节点会自动合并为数组；JSON 数组转 XML 时会生成多个同名标签。" },
+        { q: "转换会上传数据吗？", a: "不会。XML 解析和 JSON 生成全部在当前浏览器内完成，不依赖后端接口。" },
+      ],
+      faqSchema: false,
+      relatedToolIds: ["xml-editor", "json-xml", "json"],
+    },
+    en: {
+      metaTitle: "XML to JSON & JSON to XML Converter Online",
+      metaDescription: "Convert XML to JSON and JSON to XML locally with attribute, text, repeated-node and array mapping. Includes optional quote escaping, copy and download. No uploads.",
+      intro: [
+        "Convert XML to JSON and JSON to XML in one workspace. Attributes use a - prefix, text uses #text, and repeated child elements become arrays for API debugging, configuration migration and sample preparation.",
+        "JSON arrays generate repeated XML elements, while -prefixed object keys become XML attributes. Special text characters are escaped correctly, with optional conversion of double quotes to &quot;.",
+      ],
+      useCases: [
+        "Turn XML API responses into JSON for frontend debugging or test fixtures.",
+        "Convert JSON configuration or object arrays into XML and inspect tags, attributes and nesting.",
+        "Draft migrated data structures for review by developers or testers.",
+      ],
+      steps: [
+        "Paste JSON on the left or XML on the right, or load the examples.",
+        "Choose JSON → XML or XML → JSON to update the other editor.",
+        "Review attributes, text and array mappings, then copy or download the result.",
+      ],
+      processingNote: "Parsing, conversion, copying and downloading run entirely in your browser. Input is never uploaded, stored or executed.",
+      limits: [
+        "Up to 200,000 characters, 40 nesting levels and 20,000 nodes per conversion.",
+        "The top-level JSON value must be an object; XML attribute values must be strings, numbers, booleans or null.",
+        "DTD and entity declarations are not supported, and XML names must follow XML naming rules.",
+      ],
+      faq: [
+        { q: "How are XML attributes and text represented?", a: "Attributes use a - prefix, so id=\"7\" becomes \"-id\": \"7\". Element text uses #text, and empty elements without attributes or children are preserved as empty strings." },
+        { q: "Are repeated XML elements lost?", a: "No. Child elements with the same name are grouped into arrays. JSON arrays become repeated XML elements with the same tag name." },
+        { q: "Is any data uploaded?", a: "No. XML parsing and JSON generation run entirely in the current browser without backend requests." },
+      ],
+      faqSchema: false,
+      relatedToolIds: ["xml-editor", "json-xml", "json"],
+    },
+  },
   "json-csharp": {
     zh: {
       metaTitle: "JSON转C#实体类在线工具 - 生成嵌套类与JsonProperty特性",
