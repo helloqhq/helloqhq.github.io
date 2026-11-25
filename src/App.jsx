@@ -174,6 +174,7 @@ const LazyIcoTool = lazyNamed(() => import("./tools/IcoTool"), "IcoTool");
 const LazySvgOptimizerTool = lazyNamed(() => import("./tools/SvgOptimizerTool"), "SvgOptimizerTool");
 const LazyDeveloperConverterTool = lazyNamed(() => import("./tools/DeveloperConverterTool"), "DeveloperConverterTool");
 const LazyGzipTool = lazyNamed(() => import("./tools/GzipTool"), "GzipTool");
+const LazyJsonGetTool = lazyNamed(() => import("./tools/JsonGetTool"), "JsonGetTool");
 
 const HOME_TOOL_BLURBS = {
   json: {
@@ -313,6 +314,7 @@ const TOOL_ICONS = {
   "xml-json-converter": ArrowLeftRight,
   "json-csv": FileText,
   "json-yaml": FileCode,
+  "json-get": ArrowLeftRight,
   "json-java": Code2,
   "json-ts": Code2,
   "json-python": Code2,
@@ -626,6 +628,8 @@ function ToolRenderer({ tool, language }) {
       Renderer = LazyDeveloperConverterTool;
     } else if (rendererId === "gzip") {
       Renderer = LazyGzipTool;
+    } else if (rendererId === "json-get") {
+      Renderer = LazyJsonGetTool;
     } else if (rendererId === "sql-formatter") {
       Renderer = LazySqlFormatterTool;
     } else if (rendererId === "table-json") {

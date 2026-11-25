@@ -135,6 +135,14 @@ const TOOL_DEFINITIONS = [
     tags: ["json", "yaml", "转换"],
   },
   {
+    id: "json-get",
+    slug: "json-get-converter",
+    name: { zh: "JSON与GET参数互转", en: "JSON & GET Query Converter" },
+    categoryId: "data-json",
+    rendererId: "json-get",
+    tags: ["json", "get", "query", "url", "请求参数", "query string", "转换"],
+  },
+  {
     id: "json-java",
     slug: "json-to-java",
     name: { zh: "JSON转Java", en: "JSON to Java" },
