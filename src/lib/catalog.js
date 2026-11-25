@@ -1080,6 +1080,14 @@ const TOOL_DEFINITIONS = [
     rendererId: "xml-json",
     tags: ["xml", "json", "xml2json", "json2xml", "互转", "转换"],
   },
+  {
+    id: "gzip",
+    slug: "gzip",
+    name: { zh: "Gzip压缩解压", en: "Gzip Compress & Decompress" },
+    categoryId: "encoding",
+    rendererId: "gzip",
+    tags: ["gzip", "compress", "decompress", "base64", "zlib", "压缩", "解压"],
+  },
 ];
 
 const DISPLAY_GROUP_BY_ID = Object.fromEntries(

@@ -173,6 +173,7 @@ const LazyBarcodeTool = lazyNamed(() => import("./tools/BarcodeTool"), "BarcodeT
 const LazyIcoTool = lazyNamed(() => import("./tools/IcoTool"), "IcoTool");
 const LazySvgOptimizerTool = lazyNamed(() => import("./tools/SvgOptimizerTool"), "SvgOptimizerTool");
 const LazyDeveloperConverterTool = lazyNamed(() => import("./tools/DeveloperConverterTool"), "DeveloperConverterTool");
+const LazyGzipTool = lazyNamed(() => import("./tools/GzipTool"), "GzipTool");
 
 const HOME_TOOL_BLURBS = {
   json: {
@@ -623,6 +624,8 @@ function ToolRenderer({ tool, language }) {
       Renderer = LazySvgOptimizerTool;
     } else if (rendererId === "developer-converter") {
       Renderer = LazyDeveloperConverterTool;
+    } else if (rendererId === "gzip") {
+      Renderer = LazyGzipTool;
     } else if (rendererId === "sql-formatter") {
       Renderer = LazySqlFormatterTool;
     } else if (rendererId === "table-json") {

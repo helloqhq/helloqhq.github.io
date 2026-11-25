@@ -253,4 +253,68 @@ export const REPLICA_TOOL_SEO = {
       relatedToolIds: ["base64", "unicode", "pinyin"],
     },
   },
+  gzip: {
+    zh: {
+      metaTitle: "Gzip压缩解压在线工具 - 文本转Base64与Gzip还原",
+      metaDescription: "Gzip 在线压缩与解压工具，将文本压缩为 Base64 Gzip 数据，或把 Base64 还原为 UTF-8 文本。支持中文、Emoji、示例、复制与 .gz 下载，全部在浏览器本地完成。",
+      intro: [
+        "在浏览器中将文本压缩为 Gzip，并以 Base64 文本展示结果；也可以粘贴 Base64 压缩数据，还原为 UTF-8 文本。适合压缩 JSON、日志、配置和较长的文本样例，便于复制、传输与调试。",
+        "工具直接使用浏览器原生 CompressionStream 与 DecompressionStream，不依赖后端接口。输入内容不会上传或保存，解压时会校验 Base64、Gzip 数据与 UTF-8 编码。",
+      ],
+      useCases: [
+        "压缩重复较多的 JSON、日志或配置文本，减小粘贴与传输体积。",
+        "还原接口文档、抓包结果或其它工具生成的 Base64 Gzip 文本。",
+        "在本地核对压缩前后内容，并下载标准 .gz 文件或解压后的 TXT 文件。",
+      ],
+      steps: [
+        "选择“文本 → Gzip”或“Gzip → 文本”，输入对应内容，也可以加载示例。",
+        "点击压缩或解压，在结果区查看 Base64 或还原后的文本。",
+        "核对原始大小、压缩大小与压缩比，随后复制结果或下载文件。",
+      ],
+      processingNote: "压缩、解压、复制与下载均在浏览器本地完成，不上传或保存输入内容。",
+      limits: [
+        "原始文本最多 2 MB，Base64 对应的压缩数据最多 4 MB，解压结果最多 10 MB。",
+        "仅支持标准 Base64 Gzip 数据；自动忽略空白，也接受省略末尾补位的 Base64。",
+        "解压内容必须是有效 UTF-8 文本；Gzip 只压缩数据，不提供加密或保密性。",
+      ],
+      faq: [
+        { q: "为什么压缩结果还要使用 Base64？", a: "Gzip 的原始输出是二进制数据，不能安全地直接粘贴到文本框或 JSON 字符串中。工具将 Gzip 字节编码为 Base64，方便复制和传输；下载 .gz 时则保存原始二进制。" },
+        { q: "Gzip 可以用来加密敏感内容吗？", a: "不可以。Gzip 只减少数据体积，任何人都能解压，不提供机密性或完整性保护。敏感内容应使用专门的加密方案，并避免粘贴到不受信任的在线服务。" },
+        { q: "支持中文和 Emoji 吗？", a: "支持。文本先按 UTF-8 编码再压缩，解压后按 UTF-8 还原，因此中文、Emoji 和换行可以无损往返。" },
+      ],
+      faqSchema: false,
+      relatedToolIds: ["base64", "hash", "url"],
+    },
+    en: {
+      metaTitle: "Gzip Compressor & Decompressor Online - Text to Base64",
+      metaDescription: "Compress text to Base64-encoded Gzip data or restore Base64 Gzip content as UTF-8 text. Supports Chinese, emoji, examples, copy and .gz downloads entirely in your browser.",
+      intro: [
+        "Compress text to Gzip and display the result as Base64, or paste Base64 Gzip data to restore UTF-8 text. It is useful for reducing repetitive JSON, logs, configuration and long text samples before copying or transferring them.",
+        "The tool uses native CompressionStream and DecompressionStream APIs without a backend. Nothing is uploaded or stored, and Base64, Gzip and UTF-8 validation helps identify damaged or incompatible input.",
+      ],
+      useCases: [
+        "Reduce the size of repetitive JSON, logs or configuration text for easier copying and transfer.",
+        "Restore Base64 Gzip text from API documentation, network captures or other tools.",
+        "Verify compressed content locally, then download a standard .gz file or the decompressed TXT file.",
+      ],
+      steps: [
+        "Choose Text → Gzip or Gzip → Text, enter the matching content, or load the example.",
+        "Compress or decompress to view Base64 or the restored text.",
+        "Review original size, compressed size and ratio, then copy the result or download a file.",
+      ],
+      processingNote: "Compression, decompression, copying and downloading run entirely in your browser. Nothing is uploaded or stored.",
+      limits: [
+        "Up to 2 MB of source text, 4 MB of compressed data represented by Base64, and 10 MB of decompressed output.",
+        "Standard Base64 Gzip data is supported; whitespace is ignored and omitted trailing padding is accepted.",
+        "Decompressed content must be valid UTF-8 text. Gzip reduces size but does not encrypt or protect confidentiality.",
+      ],
+      faq: [
+        { q: "Why is the compressed result shown as Base64?", a: "Gzip output is binary and cannot be pasted safely into text fields or JSON strings. Base64 makes the bytes portable for copying and transfer, while the .gz download preserves the original binary data." },
+        { q: "Can Gzip encrypt sensitive content?", a: "No. Gzip only reduces data size; anyone can decompress it. It provides neither confidentiality nor integrity protection. Use a dedicated encryption solution for sensitive content and avoid untrusted online services." },
+        { q: "Are Chinese and emoji supported?", a: "Yes. Text is encoded as UTF-8 before compression and decoded as UTF-8 after decompression, so Chinese, emoji and line breaks round trip without loss." },
+      ],
+      faqSchema: false,
+      relatedToolIds: ["base64", "hash", "url"],
+    },
+  },
 };
