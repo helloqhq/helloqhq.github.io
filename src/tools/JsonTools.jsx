@@ -3,8 +3,10 @@ import { indentWithTab } from "@codemirror/commands";
 import { json } from "@codemirror/lang-json";
 import {
   codeFolding,
+  foldAll,
   foldEffect,
   foldedRanges,
+  unfoldAll,
   unfoldEffect,
 } from "@codemirror/language";
 import { EditorSelection, EditorState, RangeSetBuilder } from "@codemirror/state";
@@ -370,6 +372,140 @@ const JSON_EDITOR_CODEMIRROR_THEME = EditorView.theme({
     backgroundColor: "rgba(37, 99, 235, 0.15)",
   },
 });
+
+const JSON_OUTPUT_CODEMIRROR_THEME = EditorView.theme({
+  "&": {
+    height: "100%",
+    fontSize: "0.875rem",
+    color: "var(--text)",
+    backgroundColor: "transparent",
+  },
+  ".cm-scroller": {
+    overflow: "auto",
+    fontFamily: "var(--font-mono)",
+    lineHeight: "1.65",
+  },
+  ".cm-content": {
+    minHeight: "100%",
+    padding: "14px 16px",
+    caretColor: "var(--text)",
+  },
+  ".cm-line": {
+    padding: "0",
+  },
+  ".cm-gutters": {
+    minWidth: "72px",
+    padding: "0",
+    borderRight: "1px solid var(--border)",
+    backgroundColor: "var(--surface-soft)",
+    color: "var(--text-faint)",
+  },
+  ".cm-lineNumbers .cm-gutterElement": {
+    minWidth: "42px",
+    padding: "0 10px",
+    textAlign: "right",
+  },
+  ".cm-foldGutter .cm-gutterElement": {
+    minWidth: "24px",
+    padding: "0",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  ".cm-foldPlaceholder": {
+    padding: "0 6px",
+    border: "1px solid var(--border)",
+    borderRadius: "4px",
+    backgroundColor: "var(--surface)",
+    color: "var(--text-muted)",
+  },
+  ".cm-cursor, .cm-dropCursor": {
+    borderLeftColor: "var(--text)",
+  },
+  ".cm-selectionBackground": {
+    backgroundColor: "rgba(37, 99, 235, 0.15)",
+  },
+});
+
+function JsonOutputViewer({ value, language }) {
+  const t = (zh, en) => (language === "en" ? en : zh);
+  const hostRef = useRef(null);
+  const viewRef = useRef(null);
+
+  useEffect(() => {
+    const host = hostRef.current;
+    if (!host) {
+      return undefined;
+    }
+
+    const view = new EditorView({
+      state: EditorState.create({
+        doc: value,
+        extensions: [
+          JSON_EDITOR_CODEMIRROR_SETUP,
+          json(),
+          codeFolding(),
+          JSON_EDITOR_FOLD_GUTTER,
+          JSON_OUTPUT_CODEMIRROR_THEME,
+          EditorState.readOnly.of(true),
+          EditorView.contentAttributes.of({
+            role: "textbox",
+            "aria-label": t("JSON 输出结果", "JSON output"),
+            "aria-multiline": "true",
+            "aria-readonly": "true",
+            spellcheck: "false",
+          }),
+        ],
+      }),
+      parent: host,
+    });
+
+    viewRef.current = view;
+
+    return () => {
+      view.destroy();
+      viewRef.current = null;
+    };
+  }, [language, value]);
+
+  function handleFoldAll() {
+    if (viewRef.current) {
+      foldAll(viewRef.current);
+    }
+  }
+
+  function handleUnfoldAll() {
+    if (viewRef.current) {
+      unfoldAll(viewRef.current);
+    }
+  }
+
+  return (
+    <div
+      className="json-output-viewer"
+      role="region"
+      aria-label={t("可折叠的 JSON 输出", "Collapsible JSON output")}
+    >
+      <div className="json-output-viewer__toolbar">
+        <span className="json-output-viewer__hint">
+          {t(
+            "点击节点左侧箭头折叠或展开。",
+            "Use the arrows beside a node to fold or unfold it.",
+          )}
+        </span>
+        <div className="json-output-viewer__actions">
+          <Button variant="outline" size="sm" onClick={handleFoldAll}>
+            {t("全部折叠", "Collapse all")}
+          </Button>
+          <Button variant="outline" size="sm" onClick={handleUnfoldAll}>
+            {t("全部展开", "Expand all")}
+          </Button>
+        </div>
+      </div>
+      <div ref={hostRef} className="json-output-viewer__editor" />
+    </div>
+  );
+}
 
 const EMPTY_DIFF_RESULT = () => ({
   rows: [],
@@ -1840,6 +1976,11 @@ export function JsonTools({ tool, language }) {
 
   const isJwtTool = tool.id === "jwt";
   const isMongoTool = tool.id === "mongodb-formatter";
+  const hasJsonOutputViewer =
+    tool.id === "json" &&
+    Boolean(output) &&
+    lastOutputKind === "json" &&
+    /[\r\n]/.test(output);
 
   const actions = {
     json: [
@@ -2062,15 +2203,24 @@ export function JsonTools({ tool, language }) {
           ) : null}
         </div>
 
-        <Field label={t("输出结果", "Output")}>
-          <Textarea
-            mono
-            size="lg"
-            value={output}
-            readOnly
-            placeholder={t("等待处理结果", "Waiting for output")}
-          />
-        </Field>
+        {hasJsonOutputViewer ? (
+          <div className="field">
+            <div className="field__meta">
+              <span className="field__label">{t("输出结果", "Output")}</span>
+            </div>
+            <JsonOutputViewer value={output} language={language} />
+          </div>
+        ) : (
+          <Field label={t("输出结果", "Output")}>
+            <Textarea
+              mono
+              size="lg"
+              value={output}
+              readOnly
+              placeholder={t("等待处理结果", "Waiting for output")}
+            />
+          </Field>
+        )}
       </CardContent>
     </Card>
   );

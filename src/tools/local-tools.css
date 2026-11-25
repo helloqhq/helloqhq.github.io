@@ -164,6 +164,67 @@
   user-select: all;
 }
 
+.json-output-viewer {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.json-output-viewer__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.json-output-viewer__hint {
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+
+.json-output-viewer__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.json-output-viewer__editor {
+  height: 360px;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-soft);
+}
+
+.json-output-viewer__editor .cm-editor {
+  height: 100%;
+}
+
+.json-output-viewer__editor .cm-content:focus-visible {
+  outline: 2px solid rgba(37, 99, 235, 0.4);
+  outline-offset: -2px;
+}
+
+.json-output-viewer__editor .cm-foldGutter .cm-gutterElement {
+  cursor: pointer;
+  user-select: none;
+}
+
+.json-output-viewer__editor .cm-foldGutter .cm-gutterElement span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 22px;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1;
+}
+
 @media (max-width: 900px) {
   .local-tool__editors {
     grid-template-columns: minmax(0, 1fr);
@@ -185,5 +246,8 @@
   .local-tool__table td,
   .local-tool__table th {
     padding: 8px;
+  }
+  .json-output-viewer__editor {
+    height: 320px;
   }
 }
