@@ -225,6 +225,100 @@
   line-height: 1;
 }
 
+.json-merge__options {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 16px;
+}
+
+.json-merge__check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  color: var(--text-soft);
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.json-merge__check input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--text);
+}
+
+.json-merge__documents {
+  display: grid;
+  gap: 14px;
+}
+
+.json-merge__document {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-soft);
+}
+
+.json-merge__document-header,
+.json-merge__document-title,
+.json-merge__document-actions {
+  display: flex;
+  align-items: center;
+}
+
+.json-merge__document-header {
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.json-merge__document-title {
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  min-width: 0;
+}
+
+.json-merge__document-title h3 {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.json-merge__document-actions {
+  flex-shrink: 0;
+  gap: 4px;
+}
+
+.json-merge__document-input {
+  min-height: 210px;
+  background: var(--surface);
+}
+
+.json-merge__output {
+  min-height: 360px;
+}
+
+.json-merge__conflicts {
+  min-width: 760px;
+}
+
+.json-merge__conflicts code {
+  display: block;
+  max-width: 280px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.json-merge__source {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+
 @media (max-width: 900px) {
   .local-tool__editors {
     grid-template-columns: minmax(0, 1fr);
@@ -249,5 +343,18 @@
   }
   .json-output-viewer__editor {
     height: 320px;
+  }
+  .json-merge__options {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+  .json-merge__document {
+    padding: 12px;
+  }
+  .json-merge__document-header {
+    align-items: flex-start;
+  }
+  .json-merge__document-input {
+    min-height: 230px;
   }
 }

@@ -381,4 +381,70 @@ export const REPLICA_TOOL_SEO = {
       relatedToolIds: ["json", "url-query-formatter", "json-to-schema"],
     },
   },
+  "json-merge": {
+    zh: {
+      metaTitle: "JSON合并工具 - 多份JSON对象深度合并在线",
+      metaDescription: "JSON 合并在线工具，按顺序深度合并 2–20 份 JSON 对象，支持数组覆盖、拼接与结构去重、冲突来源报告、撤销、复制和下载。全部在浏览器本地完成，不上传数据。",
+      intro: [
+        "将多份 JSON 对象按文档顺序合并为一个结果。嵌套对象会逐层合并，新增字段保留，同名标量由后续文档覆盖；每一步都可查看冲突路径、前后来源与处理方式。",
+        "数组可作为整体覆盖，也可拼接或拼接后按结构去重。去重忽略对象键顺序，保留数组顺序、首次出现的值与数字、字符串、布尔值等类型差异。",
+      ],
+      useCases: [
+        "合并接口文档、环境配置或多层配置片段，快速生成完整 JSON。",
+        "整理 Mock 数据与测试 fixture，合并公共字段和场景差异。",
+        "核对多份配置的同名字段，确认最终值来自哪一份文档。",
+      ],
+      steps: [
+        "在 2–20 个文档框中粘贴 JSON 对象，可调整文档顺序或加载示例。",
+        "选择数组覆盖、拼接或去重，点击“合并 JSON”。",
+        "检查合并结果与冲突报告，可撤销文档操作、复制结果或下载 .json 文件。",
+      ],
+      processingNote: "JSON 解析、校验、合并、复制与下载均在浏览器本地完成，不上传、保存或执行输入内容。",
+      limits: [
+        "支持 2–20 份文档；每份最多 200,000 字符，所有文档合计最多 2,000,000 字符。",
+        "每份最多 40 层嵌套、20,000 个节点，所有文档合计最多 100,000 个节点。",
+        "顶层必须是对象；拒绝 __proto__、prototype 和 constructor 等危险键，冲突报告最多展示 500 条。",
+      ],
+      faq: [
+        { q: "嵌套对象和数组分别怎么合并？", a: "对象会递归合并，同名标量由后续文档覆盖。数组不按索引深度合并，而是按所选策略整体覆盖、拼接或拼接后去重。" },
+        { q: "数组去重会去掉哪些重复项？", a: "按完整结构判断重复，对象键顺序不同仍视为相同；数组顺序与值类型不同则保留。结果保留首次出现的项。" },
+        { q: "冲突报告中的来源怎么理解？", a: "来源使用当前文档编号。前置来源是冲突前最近提供该值的文档，后置来源是本次触发覆盖、拼接或去重的文档。" },
+        { q: "JSON 数据会上传吗？", a: "不会。解析、校验与合并全部在当前浏览器内完成，不依赖后端接口。" },
+      ],
+      faqSchema: false,
+      relatedToolIds: ["json", "json-diff", "json-editor", "json-sort"],
+    },
+    en: {
+      metaTitle: "JSON Merge Tool - Deep Merge Multiple JSON Objects Online",
+      metaDescription: "Merge 2–20 JSON objects in sequence with deep object merging, array overwrite, concatenation or structural deduplication, conflict source reports, undo, copy and download. Runs locally in your browser.",
+      intro: [
+        "Combine multiple JSON objects in document order. Nested objects merge recursively, new fields are retained, and later scalar values win. The conflict report shows each path, its previous and incoming sources, and the applied resolution.",
+        "Arrays can be replaced, concatenated, or concatenated with structural deduplication. Deduplication ignores object key order while preserving array order, first occurrences and differences between value types.",
+      ],
+      useCases: [
+        "Combine API documentation, environment settings or layered configuration fragments into one JSON document.",
+        "Organize Mock data and test fixtures by merging shared fields with scenario-specific values.",
+        "Review same-name fields across configurations and identify which document supplied each final value.",
+      ],
+      steps: [
+        "Paste JSON objects into 2–20 document editors, reorder them if needed, or load the example.",
+        "Choose array overwrite, concatenation or deduplication, then select Merge JSON.",
+        "Review the result and conflict report, undo document changes, copy the output or download a .json file.",
+      ],
+      processingNote: "JSON parsing, validation, merging, copying and downloading run entirely in your browser. Input is never uploaded, stored or executed.",
+      limits: [
+        "Supports 2–20 documents with up to 200,000 characters each and 2,000,000 characters in total.",
+        "Each document supports 40 nesting levels and 20,000 nodes, with 100,000 nodes across all documents.",
+        "Roots must be objects. Unsafe keys such as __proto__, prototype and constructor are rejected; the conflict preview shows up to 500 entries.",
+      ],
+      faq: [
+        { q: "How are nested objects and arrays merged?", a: "Objects merge recursively and later scalar values win. Arrays are not merged by index; the selected policy replaces, concatenates or deduplicates the whole array." },
+        { q: "What counts as a duplicate during array deduplication?", a: "Duplicates are based on complete structure. Object key order is ignored, while array order and value types remain significant. The first occurrence is kept." },
+        { q: "What do conflict sources mean?", a: "Sources use the current document numbers. The previous source last supplied the value before the conflict; the incoming source triggered the overwrite, concatenation or deduplication." },
+        { q: "Is my JSON uploaded?", a: "No. Parsing, validation and merging run entirely in the current browser without backend requests." },
+      ],
+      faqSchema: false,
+      relatedToolIds: ["json", "json-diff", "json-editor", "json-sort"],
+    },
+  },
 };

@@ -175,6 +175,7 @@ const LazySvgOptimizerTool = lazyNamed(() => import("./tools/SvgOptimizerTool"),
 const LazyDeveloperConverterTool = lazyNamed(() => import("./tools/DeveloperConverterTool"), "DeveloperConverterTool");
 const LazyGzipTool = lazyNamed(() => import("./tools/GzipTool"), "GzipTool");
 const LazyJsonGetTool = lazyNamed(() => import("./tools/JsonGetTool"), "JsonGetTool");
+const LazyJsonMergeTool = lazyNamed(() => import("./tools/JsonMergeTool"), "JsonMergeTool");
 
 const HOME_TOOL_BLURBS = {
   json: {
@@ -310,6 +311,7 @@ const TOOL_ICONS = {
   "shell-editor": FileCode,
   "json-sort": ArrowUpDown,
   "json-diff": GitCompare,
+  "json-merge": GitCompare,
   "json-xml": FileCode,
   "xml-json-converter": ArrowLeftRight,
   "json-csv": FileText,
@@ -630,6 +632,8 @@ function ToolRenderer({ tool, language }) {
       Renderer = LazyGzipTool;
     } else if (rendererId === "json-get") {
       Renderer = LazyJsonGetTool;
+    } else if (rendererId === "json-merge") {
+      Renderer = LazyJsonMergeTool;
     } else if (rendererId === "sql-formatter") {
       Renderer = LazySqlFormatterTool;
     } else if (rendererId === "table-json") {

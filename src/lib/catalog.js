@@ -111,6 +111,14 @@ const TOOL_DEFINITIONS = [
     tags: ["json", "diff", "compare", "对比", "比较"],
   },
   {
+    id: "json-merge",
+    slug: "json-merge",
+    name: { zh: "JSON合并", en: "JSON Merge" },
+    categoryId: "data-json",
+    rendererId: "json-merge",
+    tags: ["json", "merge", "deep merge", "合并", "深度合并", "数组"],
+  },
+  {
     id: "json-xml",
     slug: "json-to-xml",
     name: { zh: "JSON转XML", en: "JSON to XML" },
