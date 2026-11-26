@@ -192,6 +192,22 @@ const TOOL_DEFINITIONS = [
     tags: ["json", "csharp", "c#", "dotnet", "entity", "实体类", "codegen", "代码生成"],
   },
   {
+    id: "json-toml",
+    slug: "json-toml",
+    name: { zh: "JSON与TOML互转", en: "JSON & TOML Converter" },
+    categoryId: "data-json",
+    rendererId: "json-toml",
+    tags: ["json", "toml", "互转", "转换", "配置", "converter"],
+  },
+  {
+    id: "json-dart",
+    slug: "json-to-dart",
+    name: { zh: "JSON转Dart", en: "JSON to Dart" },
+    categoryId: "data-json",
+    rendererId: "json-dart",
+    tags: ["json", "dart", "flutter", "类", "代码生成", "codegen"],
+  },
+  {
     id: "base64",
     slug: "base64",
     name: { zh: "Base64编解码", en: "Base64" },

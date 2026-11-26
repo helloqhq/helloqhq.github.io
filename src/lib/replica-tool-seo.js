@@ -253,6 +253,134 @@ export const REPLICA_TOOL_SEO = {
       relatedToolIds: ["base64", "unicode", "pinyin"],
     },
   },
+  "json-toml": {
+    zh: {
+      metaTitle: "JSON与TOML互转在线工具 - JSON转TOML、TOML转JSON",
+      metaDescription: "JSON与TOML双向转换在线工具，支持嵌套对象、数组、表格、数组表格、注释与日期时间，提供校验、复制和下载。所有转换均在浏览器本地完成，不上传数据。",
+      intro: [
+        "在同一个工作区完成 JSON 转 TOML 与 TOML 转 JSON。JSON 对象可生成 TOML 键值、表格和数组表格，适合整理配置、迁移样例和检查接口数据。",
+        "TOML 解析覆盖注释、点分键、引号键、内联表与标准日期时间。日期时间输出为 ISO 字符串；TOML 不支持 null，工具会明确报错而不是静默删除字段。",
+      ],
+      useCases: [
+        "把 JSON 配置样例转成 TOML，检查键名、层级和数组表格是否符合预期。",
+        "把现有 TOML 配置转成 JSON，继续用于接口调试、测试数据或文档展示。",
+        "在迁移配置文件时快速生成目标格式，再由开发人员复核类型和边界值。",
+      ],
+      steps: [
+        "在左侧粘贴 JSON，或在右侧粘贴 TOML，也可以加载示例。",
+        "点击 JSON → TOML 或 TOML → JSON，另一侧会显示转换结果。",
+        "核对表格、数组和日期时间，随后复制或下载对应格式的文件。",
+      ],
+      processingNote: "解析、转换、复制和下载均在浏览器本地完成，不上传、保存或执行输入内容。",
+      limits: [
+        "JSON 顶层必须是对象；TOML 文档本身也只支持根表格。",
+        "单次最多 200,000 字符、40 层嵌套和 20,000 个节点。",
+        "TOML 不支持 null；超出 JSON 安全整数范围的大整数会提示改用字符串。",
+      ],
+      faq: [
+        { q: "JSON 数组可以直接作为 TOML 根节点吗？", a: "不可以。TOML 根节点必须是表格，因此 JSON 顶层需要是对象；对象内部的数组可以正常转换，对象数组会生成数组表格。" },
+        { q: "JSON 中的 null 会怎么处理？", a: "TOML 没有 null 类型。工具会停止转换并指出该问题，请移除字段或改成明确的字符串，避免静默丢数据。" },
+        { q: "转换会上传配置吗？", a: "不会。TOML 解析和 JSON 转换全部在当前浏览器内完成，不依赖后端接口。" },
+      ],
+      faqSchema: false,
+      relatedToolIds: ["json-yaml", "json", "table-json"],
+    },
+    en: {
+      metaTitle: "JSON to TOML & TOML to JSON Converter Online",
+      metaDescription: "Convert JSON to TOML and TOML to JSON locally with nested objects, arrays, tables, arrays of tables, comments and date/time support. Validate, copy and download without uploads.",
+      intro: [
+        "Convert JSON to TOML and TOML to JSON in one workspace. JSON objects become TOML keys, tables and arrays of tables for configuration preparation, sample migration and API data inspection.",
+        "The TOML parser supports comments, dotted and quoted keys, inline tables and standard date/time values. Dates become ISO strings. Because TOML has no null, null values are reported instead of silently dropped.",
+      ],
+      useCases: [
+        "Turn JSON configuration samples into TOML and inspect keys, nesting and arrays of tables.",
+        "Convert existing TOML configuration to JSON for API debugging, fixtures or documentation.",
+        "Draft a target configuration format during migration, then review types and edge values.",
+      ],
+      steps: [
+        "Paste JSON on the left or TOML on the right, or load the examples.",
+        "Choose JSON → TOML or TOML → JSON to update the other editor.",
+        "Review tables, arrays and date/time values, then copy or download the result.",
+      ],
+      processingNote: "Parsing, conversion, copying and downloading run entirely in your browser. Input is never uploaded, stored or executed.",
+      limits: [
+        "The top-level JSON value must be an object because a TOML document has a root table.",
+        "Up to 200,000 characters, 40 nesting levels and 20,000 nodes per conversion.",
+        "TOML has no null. Integers outside JSON's safe range are reported so they can be represented as strings.",
+      ],
+      faq: [
+        { q: "Can a JSON array be the TOML root?", a: "No. A TOML document starts with a table, so the top-level JSON value must be an object. Arrays inside objects are supported, and arrays of objects become arrays of tables." },
+        { q: "What happens to JSON null?", a: "TOML has no null type. Conversion stops with a clear error so you can remove the field or use an explicit string instead of silently losing data." },
+        { q: "Is my configuration uploaded?", a: "No. TOML parsing and JSON conversion run entirely in the current browser without backend requests." },
+      ],
+      faqSchema: false,
+      relatedToolIds: ["json-yaml", "json", "table-json"],
+    },
+  },
+  "json-dart": {
+    zh: {
+      metaTitle: "JSON转Dart在线工具 - 生成Dart类与Flutter模型",
+      metaDescription: "将 JSON 转换为 Dart 类，递归生成嵌套类与 List 集合，综合数组元素推断类型，支持 null 与缺失字段可空标注、自定义根类名和私有字段。浏览器本地生成，不上传数据。",
+      intro: [
+        "粘贴 JSON 样例，快速生成 Dart 类定义。嵌套对象会生成独立类，数组生成 List<T>，并综合数组中全部对象合并字段，便于起草 Flutter 模型、接口数据类型和测试样例。",
+        "出现 null 或在部分数组元素中缺失的字段会标注为可空类型；整数、小数、布尔值与字符串分别映射为 int、double、bool 和 String，混合类型回退为 Object?。",
+      ],
+      useCases: [
+        "把接口返回的 JSON 快速转成 Dart 或 Flutter 数据模型。",
+        "为 Dart 项目起草 DTO、配置模型或测试数据结构。",
+        "对照 JSON 样例检查字段类型、集合结构和可空性，减少手写遗漏。",
+      ],
+      steps: [
+        "粘贴 JSON 对象或对象数组，页面提供示例。",
+        "填写根类名，并按需勾选私有字段。",
+        "点击“生成 Dart”，核对代码后复制或下载 .dart 文件。",
+      ],
+      processingNote: "JSON 解析与 Dart 代码生成全部在浏览器本地完成，不上传或保存数据。",
+      limits: [
+        "单次最多 200,000 字符、40 层嵌套和 20,000 个节点；根节点需为对象或数组。",
+        "数字使用 JavaScript 精度，超出安全整数范围的数值请在 JSON 中使用字符串。",
+        "类型推断仅基于当前样例；生成代码不包含 JSON 序列化逻辑，导入项目前请结合业务复核。",
+      ],
+      faq: [
+        { q: "数组里字段不一致的对象怎么处理？", a: "工具会合并全部数组元素的字段。部分元素缺失的字段标注为可空类型；数值冲突会拓宽为 double，其他类型冲突回退为 Object?。" },
+        { q: "私有字段选项会改变什么？", a: "生成字段会添加下划线前缀，例如 userName 变为 _userName。类名与构造参数会同步调整，便于控制 Dart 类内部的字段可见性。" },
+        { q: "JSON 数据会被上传吗？", a: "不会。解析和代码生成全部在浏览器本地运行，关闭页面后不会保留输入。" },
+      ],
+      faqSchema: false,
+      relatedToolIds: ["json-csharp", "json-ts", "json-java"],
+    },
+    en: {
+      metaTitle: "JSON to Dart Class Generator - Dart & Flutter Models",
+      metaDescription: "Convert JSON to Dart classes with recursive nested types, List collections, merged array fields, nullable annotations, custom root class names and private fields. Runs locally in your browser.",
+      intro: [
+        "Paste a JSON sample to generate Dart class definitions. Nested objects become classes, arrays become List<T>, and fields are merged across array items for Flutter models, API data types and fixtures.",
+        "Null or missing fields become nullable. Integers, decimals, booleans and strings map to int, double, bool and String, while mixed types fall back to Object?.",
+      ],
+      useCases: [
+        "Turn JSON API responses into Dart or Flutter data models.",
+        "Draft Dart DTOs, configuration models or test data structures.",
+        "Review field types, collection shapes and nullability against a JSON sample.",
+      ],
+      steps: [
+        "Paste a JSON object or an array of objects; an example is available.",
+        "Set the root class name and optionally enable private fields.",
+        "Select Generate Dart, review the code, then copy or download the .dart file.",
+      ],
+      processingNote: "JSON parsing and Dart code generation run entirely in your browser. Nothing is uploaded or stored.",
+      limits: [
+        "Up to 200,000 characters, 40 nesting levels and 20,000 nodes; the root must be an object or an array.",
+        "Numbers use JavaScript precision. Represent integers beyond the safe range as strings.",
+        "Types are inferred from the sample only. JSON serialization code is not generated; review before importing into a project.",
+      ],
+      faq: [
+        { q: "How are inconsistent objects in an array handled?", a: "Fields are merged across every array element. Fields missing from some items become nullable, numeric conflicts widen to double, and other type conflicts fall back to Object?." },
+        { q: "What does private fields change?", a: "Field names receive an underscore prefix, such as userName becoming _userName. Class constructors are updated to match the private field names." },
+        { q: "Is my JSON uploaded?", a: "No. Parsing and generation run locally in your browser, and input is not retained after you close the page." },
+      ],
+      faqSchema: false,
+      relatedToolIds: ["json-csharp", "json-ts", "json-java"],
+    },
+  },
   gzip: {
     zh: {
       metaTitle: "Gzip压缩解压在线工具 - 文本转Base64与Gzip还原",

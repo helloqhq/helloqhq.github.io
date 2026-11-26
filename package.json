@@ -50,6 +50,7 @@
     "qrcode": "^1.5.4",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
+    "smol-toml": "^1.9.1",
     "sql-formatter": "^15.9.0",
     "svgo": "4.1.0",
     "terser": "5.51.2",

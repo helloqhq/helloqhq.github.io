@@ -176,6 +176,8 @@ const LazyDeveloperConverterTool = lazyNamed(() => import("./tools/DeveloperConv
 const LazyGzipTool = lazyNamed(() => import("./tools/GzipTool"), "GzipTool");
 const LazyJsonGetTool = lazyNamed(() => import("./tools/JsonGetTool"), "JsonGetTool");
 const LazyJsonMergeTool = lazyNamed(() => import("./tools/JsonMergeTool"), "JsonMergeTool");
+const LazyJsonTomlTool = lazyNamed(() => import("./tools/JsonTomlTool"), "JsonTomlTool");
+const LazyJsonDartTool = lazyNamed(() => import("./tools/JsonDartTool"), "JsonDartTool");
 
 const HOME_TOOL_BLURBS = {
   json: {
@@ -316,6 +318,8 @@ const TOOL_ICONS = {
   "xml-json-converter": ArrowLeftRight,
   "json-csv": FileText,
   "json-yaml": FileCode,
+  "json-toml": ArrowLeftRight,
+  "json-dart": Code2,
   "json-get": ArrowLeftRight,
   "json-java": Code2,
   "json-ts": Code2,
@@ -634,6 +638,10 @@ function ToolRenderer({ tool, language }) {
       Renderer = LazyJsonGetTool;
     } else if (rendererId === "json-merge") {
       Renderer = LazyJsonMergeTool;
+    } else if (rendererId === "json-toml") {
+      Renderer = LazyJsonTomlTool;
+    } else if (rendererId === "json-dart") {
+      Renderer = LazyJsonDartTool;
     } else if (rendererId === "sql-formatter") {
       Renderer = LazySqlFormatterTool;
     } else if (rendererId === "table-json") {
