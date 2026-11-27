@@ -575,4 +575,132 @@ export const REPLICA_TOOL_SEO = {
       relatedToolIds: ["json", "json-diff", "json-editor", "json-sort"],
     },
   },
+  runjs: {
+    zh: {
+      metaTitle: "RunJS在线编辑器 - HTML CSS JS在线运行与预览",
+      metaDescription: "RunJS 在线编辑器支持 HTML、CSS、JavaScript 三栏编写、手动或自动运行、沙箱预览、控制台、全屏与 ZIP 下载。代码仅在浏览器本地执行，不上传。",
+      intro: [
+        "在同一个工作区编写 HTML、CSS 和 JavaScript，立即查看页面效果。支持手动运行、停止改动后的自动运行、全屏预览以及 console.log 等控制台输出，适合快速验证前端片段。",
+        "预览运行在禁用同源访问的沙箱 iframe 中，并通过内容安全策略限制外部资源、网络请求、弹窗和表单提交。代码不会发送到服务器，也不需要安装本地运行环境。",
+      ],
+      useCases: [
+        "快速验证 HTML 结构、CSS 样式和 JavaScript 事件是否按预期配合。",
+        "复现页面布局或交互问题，缩小为可分享、可下载的最小示例。",
+        "编写教学演示和临时原型，检查控制台输出与运行时异常。",
+      ],
+      steps: [
+        "分别编辑 HTML、CSS 与 JavaScript，也可以加载完整示例。",
+        "点击运行，或开启自动运行；在全屏预览中检查桌面与窄屏效果。",
+        "在控制台排查错误，随后下载包含 index.html、style.css 和 script.js 的 ZIP。",
+      ],
+      processingNote: "代码在浏览器沙箱内执行，控制台通过 postMessage 返回。预览默认阻止外部资源和网络请求，代码不会上传、保存或依赖后端。",
+      limits: [
+        "每个编辑器最多 100,000 字符，三个编辑器合计最多 300,000 字符。",
+        "外部图片、字体、接口请求与跨域脚本默认被阻止；需要这些资源时请在本地环境运行。",
+        "同步死循环可能阻塞浏览器页面，请避免 while(true) 等无法让出执行线程的代码。",
+      ],
+      faq: [
+        { q: "RunJS 会把代码上传到服务器吗？", a: "不会。HTML、CSS 和 JavaScript 都在当前浏览器的沙箱 iframe 中执行，控制台消息通过本地 postMessage 返回，不依赖后端。" },
+        { q: "为什么图片或接口请求没有加载？", a: "预览默认限制外部资源和网络请求，以降低示例代码带来的风险。请在本地开发环境中验证需要外部资源的功能。" },
+        { q: "自动运行和手动运行有什么区别？", a: "手动运行只在点击运行时更新预览；自动运行会在停止编辑约 0.7 秒后执行最新代码。" },
+      ],
+      faqSchema: false,
+      relatedToolIds: ["javascript-formatter", "html-formatter", "css-formatter"],
+    },
+    en: {
+      metaTitle: "RunJS Online Editor - Run HTML, CSS & JavaScript",
+      metaDescription: "Write HTML, CSS and JavaScript side by side with manual or auto-run, sandboxed preview, console output, fullscreen view and ZIP download. Code runs locally and is never uploaded.",
+      intro: [
+        "Write HTML, CSS and JavaScript in one workspace and inspect the result immediately. Manual run, auto-run, fullscreen preview and console output make it useful for quick frontend experiments and reproducible demos.",
+        "The preview runs in a sandboxed iframe without same-origin access. A content security policy blocks external resources, network requests, popups and form submissions by default. Nothing is sent to a server.",
+      ],
+      useCases: [
+        "Check how HTML structure, CSS styling and JavaScript events work together.",
+        "Reduce a layout or interaction bug to a small, downloadable example.",
+        "Build teaching demos and temporary prototypes while inspecting console errors.",
+      ],
+      steps: [
+        "Edit HTML, CSS and JavaScript separately, or load the complete example.",
+        "Select Run or enable auto-run, then inspect the preview in normal or fullscreen view.",
+        "Use the console to investigate errors, then download a ZIP containing index.html, style.css and script.js.",
+      ],
+      processingNote: "Code executes in a browser sandbox and console messages return through postMessage. External resources and network requests are blocked by default; code is not uploaded, stored or sent to a backend.",
+      limits: [
+        "Up to 100,000 characters per editor and 300,000 characters across all three editors.",
+        "External images, fonts, API requests and cross-origin scripts are blocked by default. Test those features in a local development environment.",
+        "Synchronous infinite loops can block the browser page. Avoid code such as while(true) that never yields execution.",
+      ],
+      faq: [
+        { q: "Is my code uploaded?", a: "No. HTML, CSS and JavaScript execute in a sandboxed iframe in your browser. Console messages return through local postMessage without a backend." },
+        { q: "Why did an image or API request fail?", a: "The preview restricts external resources and network requests by default to reduce risk. Verify features that need those resources in a local development environment." },
+        { q: "How does auto-run differ from manual run?", a: "Manual run updates the preview only when selected. Auto-run executes the latest code about 0.7 seconds after you stop editing." },
+      ],
+      faqSchema: false,
+      relatedToolIds: ["javascript-formatter", "html-formatter", "css-formatter"],
+    },
+  },
+  xpath: {
+    zh: {
+      metaTitle: "XPath在线测试 - HTML XML节点与表达式验证",
+      metaDescription: "在线测试 XPath 1.0 表达式，支持 HTML/XML 文档、可选上下文节点、元素、属性、文本以及 count()、string()、boolean() 标量结果。本地解析，可复制和下载。",
+      intro: [
+        "粘贴 HTML 或 XML 文档，输入 XPath 表达式并立即查看匹配结果。工具使用浏览器原生 XPath 1.0 引擎，支持节点集合、属性、文本、注释以及 count()、string()、boolean() 等标量返回值。",
+        "可以通过另一个 XPath 表达式指定上下文节点，再用相对路径查询。输入文档不会注入当前页面，脚本不会执行，匹配内容只以文本形式展示。",
+      ],
+      useCases: [
+        "验证从网页或 XML 接口复制的节点路径，检查属性与文本提取结果。",
+        "在爬虫、数据转换或自动化脚本编写前确认 XPath 表达式是否正确。",
+        "对比节点数量和标量返回值，快速定位条件筛选与上下文路径问题。",
+      ],
+      steps: [
+        "选择 HTML 或 XML 模式，粘贴文档并加载对应示例。",
+        "输入 XPath 表达式；需要相对查询时，可选填上下文节点表达式。",
+        "点击测试匹配，核对节点或标量结果，然后复制或下载文本。",
+      ],
+      processingNote: "文档解析与 XPath 求值均通过浏览器原生 DOMParser 和 document.evaluate 在本地完成。文档不上传，脚本不会执行，结果以安全文本展示。",
+      limits: [
+        "文档最多 200,000 字符，每个表达式最多 4,000 字符，最多展示 200 个匹配节点。",
+        "仅支持浏览器提供的 XPath 1.0，不支持 XPath 2.0/3.0 函数与自定义命名空间解析器。",
+        "XML 模式拒绝 DTD 与实体声明；单个节点内容过长时会截断显示。",
+      ],
+      faq: [
+        { q: "为什么表达式没有匹配到节点？", a: "请检查文档类型、标签大小写、命名空间、路径起点以及上下文节点。HTML 模式会按 HTML 规则解析，XML 模式要求文档格式正确。" },
+        { q: "上下文节点怎么使用？", a: "先输入一个只匹配单个节点的 XPath，例如 //catalog，再让主表达式使用 book/title 这样的相对路径。上下文没有匹配到节点时会明确提示。" },
+        { q: "文档中的脚本会执行吗？", a: "不会。文档只用于本地 XPath 求值，不会注入当前页面，匹配结果也只作为文本展示。" },
+      ],
+      faqSchema: false,
+      relatedToolIds: ["xml-editor", "xml-json-converter", "html-formatter"],
+    },
+    en: {
+      metaTitle: "XPath Tester Online - Test HTML & XML Expressions",
+      metaDescription: "Test XPath 1.0 expressions against HTML or XML with optional context nodes, element, attribute and text matches, plus count(), string() and boolean() results. Parses locally with copy and download.",
+      intro: [
+        "Paste an HTML or XML document, enter an XPath expression and inspect the matches immediately. The browser's native XPath 1.0 engine supports node sets, attributes, text, comments and scalar results such as count(), string() and boolean().",
+        "Select a context node with a second XPath before running relative queries. Input is never injected into the current page, scripts are not executed, and matched content is displayed as text.",
+      ],
+      useCases: [
+        "Verify node paths copied from a webpage or XML API before using them in a script.",
+        "Confirm extraction expressions for crawlers, data conversion and browser automation.",
+        "Compare node counts and scalar return values while debugging filters and context paths.",
+      ],
+      steps: [
+        "Choose HTML or XML mode, paste a document and load the matching example if needed.",
+        "Enter an XPath expression and optionally provide a context-node expression for relative queries.",
+        "Test the expression, review node or scalar results, then copy or download the text output.",
+      ],
+      processingNote: "Parsing and XPath evaluation use native DOMParser and document.evaluate in your browser. Documents are not uploaded, scripts are not executed, and results are rendered as safe text.",
+      limits: [
+        "Up to 200,000 document characters, 4,000 characters per expression and 200 displayed node matches.",
+        "Supports browser-provided XPath 1.0 only, without XPath 2.0/3.0 functions or a custom namespace resolver.",
+        "XML mode rejects DTD and entity declarations. Very large individual node values are truncated for display.",
+      ],
+      faq: [
+        { q: "Why does my expression match nothing?", a: "Check the document type, tag case, namespaces, absolute or relative path and context node. HTML mode follows HTML parsing rules, while XML mode requires well-formed XML." },
+        { q: "How do I use a context node?", a: "Enter an XPath that selects one node, such as //catalog, then use a relative main expression such as book/title. A missing context match is reported explicitly." },
+        { q: "Are scripts in the document executed?", a: "No. The document is used only for local XPath evaluation, is not injected into the current page, and matches are displayed as text." },
+      ],
+      faqSchema: false,
+      relatedToolIds: ["xml-editor", "xml-json-converter", "html-formatter"],
+    },
+  },
 };

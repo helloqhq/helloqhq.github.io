@@ -1137,6 +1137,22 @@ const TOOL_DEFINITIONS = [
     rendererId: "json-generator",
     tags: ["json", "generator", "random", "mock", "测试数据", "随机", "生成器"],
   },
+  {
+    id: "runjs",
+    slug: "runjs",
+    name: { zh: "RunJS在线编辑器", en: "RunJS Online Editor" },
+    categoryId: "text-docs",
+    rendererId: "runjs",
+    tags: ["runjs", "html", "css", "javascript", "js", "在线运行", "代码编辑器", "预览", "console", "控制台"],
+  },
+  {
+    id: "xpath",
+    slug: "xpath",
+    name: { zh: "XPath在线测试", en: "XPath Tester" },
+    categoryId: "data-json",
+    rendererId: "xpath",
+    tags: ["xpath", "xml", "html", "节点", "属性", "表达式", "测试", "selector", "查询"],
+  },
 ];
 
 const DISPLAY_GROUP_BY_ID = Object.fromEntries(

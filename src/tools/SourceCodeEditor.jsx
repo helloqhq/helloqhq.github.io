@@ -2,10 +2,12 @@ import { useEffect, useRef, useState } from "react";
 import { indentWithTab, isolateHistory } from "@codemirror/commands";
 import { css } from "@codemirror/lang-css";
 import { html } from "@codemirror/lang-html";
+import { xml } from "@codemirror/lang-xml";
 import { json } from "@codemirror/lang-json";
 import { markdown } from "@codemirror/lang-markdown";
 import { indentUnit, StreamLanguage } from "@codemirror/language";
 import { java } from "@codemirror/legacy-modes/mode/clike";
+import { javascript } from "@codemirror/legacy-modes/mode/javascript";
 import { yaml } from "@codemirror/legacy-modes/mode/yaml";
 import { Compartment, EditorState, Transaction } from "@codemirror/state";
 import { EditorView, keymap, placeholder } from "@codemirror/view";
@@ -13,8 +15,10 @@ import { minimalSetup } from "codemirror";
 
 const LANGUAGES = {
   java: StreamLanguage.define(java),
+  javascript: StreamLanguage.define(javascript),
   yaml: StreamLanguage.define(yaml),
   html: html({ autoCloseTags: false }),
+  xml: xml(),
   css: css(),
   json: json(),
   markdown: markdown(),

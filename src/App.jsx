@@ -180,6 +180,8 @@ const LazyJsonTomlTool = lazyNamed(() => import("./tools/JsonTomlTool"), "JsonTo
 const LazyJsonDartTool = lazyNamed(() => import("./tools/JsonDartTool"), "JsonDartTool");
 const LazyJavaFormatterTool = lazyNamed(() => import("./tools/JavaFormatterTool"), "JavaFormatterTool");
 const LazyJsonGeneratorTool = lazyNamed(() => import("./tools/JsonGeneratorTool"), "JsonGeneratorTool");
+const LazyRunJsTool = lazyNamed(() => import("./tools/RunJsTool"), "RunJsTool");
+const LazyXPathTool = lazyNamed(() => import("./tools/XPathTool"), "XPathTool");
 
 const HOME_TOOL_BLURBS = {
   json: {
@@ -650,6 +652,10 @@ function ToolRenderer({ tool, language }) {
       Renderer = LazyJavaFormatterTool;
     } else if (rendererId === "json-generator") {
       Renderer = LazyJsonGeneratorTool;
+    } else if (rendererId === "runjs") {
+      Renderer = LazyRunJsTool;
+    } else if (rendererId === "xpath") {
+      Renderer = LazyXPathTool;
     } else if (rendererId === "sql-formatter") {
       Renderer = LazySqlFormatterTool;
     } else if (rendererId === "table-json") {
