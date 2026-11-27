@@ -45,6 +45,7 @@ export default defineConfig({
   // php-parser uses this constant to classify PHP integer literals in browsers.
   define: { "process.arch": JSON.stringify("x64") },
   cacheDir: "node_modules/.vite_qhq",
+  optimizeDeps: { exclude: ["prettier-plugin-java"] },
   worker: { format: "es" },
   server: {
     host: "127.0.0.1",

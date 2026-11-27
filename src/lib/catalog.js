@@ -5,6 +5,7 @@ import { BATCH_FOUR_TOOL_SEO } from "./batch-four-tool-seo.js";
 import { ASSET_TOOL_SEO } from "./asset-tool-seo.js";
 import { DEVELOPER_TOOL_SEO } from "./developer-tool-seo.js";
 import { REPLICA_TOOL_SEO } from "./replica-tool-seo.js";
+import { JAVA_JSON_TOOL_SEO } from "./java-json-tool-seo.js";
 
 const DISPLAY_GROUPS = [
   {
@@ -1120,6 +1121,22 @@ const TOOL_DEFINITIONS = [
     rendererId: "gzip",
     tags: ["gzip", "compress", "decompress", "base64", "zlib", "压缩", "解压"],
   },
+  {
+    id: "java-formatter",
+    slug: "java-formatter",
+    name: { zh: "Java代码格式化", en: "Java Formatter" },
+    categoryId: "text-docs",
+    rendererId: "java-formatter",
+    tags: ["java", "formatter", "beautifier", "format", "代码", "格式化", "缩进"],
+  },
+  {
+    id: "json-generator",
+    slug: "json-generator",
+    name: { zh: "JSON随机生成器", en: "Random JSON Generator" },
+    categoryId: "data-json",
+    rendererId: "json-generator",
+    tags: ["json", "generator", "random", "mock", "测试数据", "随机", "生成器"],
+  },
 ];
 
 const DISPLAY_GROUP_BY_ID = Object.fromEntries(
@@ -1133,6 +1150,7 @@ const TOOL_SEO_OVERRIDES = {
   ...ASSET_TOOL_SEO,
   ...DEVELOPER_TOOL_SEO,
   ...REPLICA_TOOL_SEO,
+  ...JAVA_JSON_TOOL_SEO,
   "chinese-converter": {
     zh: {
       metaTitle: "简繁体转换在线工具 - 简体繁体中文互转",

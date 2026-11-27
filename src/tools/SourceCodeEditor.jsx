@@ -5,12 +5,14 @@ import { html } from "@codemirror/lang-html";
 import { json } from "@codemirror/lang-json";
 import { markdown } from "@codemirror/lang-markdown";
 import { indentUnit, StreamLanguage } from "@codemirror/language";
+import { java } from "@codemirror/legacy-modes/mode/clike";
 import { yaml } from "@codemirror/legacy-modes/mode/yaml";
 import { Compartment, EditorState, Transaction } from "@codemirror/state";
 import { EditorView, keymap, placeholder } from "@codemirror/view";
 import { minimalSetup } from "codemirror";
 
 const LANGUAGES = {
+  java: StreamLanguage.define(java),
   yaml: StreamLanguage.define(yaml),
   html: html({ autoCloseTags: false }),
   css: css(),
