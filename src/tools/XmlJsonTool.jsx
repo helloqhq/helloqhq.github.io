@@ -43,6 +43,7 @@ const MESSAGES = {
   INPUT_TOO_LARGE: [`单次最多 ${XML_JSON_LIMITS.maxLength.toLocaleString()} 字符，请分段转换。`, `Use at most ${XML_JSON_LIMITS.maxLength.toLocaleString()} characters per conversion.`],
   INVALID_JSON: ["JSON 格式无效，请检查引号、逗号和括号。", "Invalid JSON. Check quotes, commas and brackets."],
   JSON_ROOT: ["JSON 顶层必须是对象，例如 {\"root\": {\"name\": \"UTool\"}}。", "The top-level JSON value must be an object, for example {\"root\": {\"name\": \"UTool\"}}."],
+  XML_ROOT: ["JSON 顶层必须且只能生成一个 XML 根节点；顶层数组不能包含多个元素。", "The top-level JSON object must produce exactly one XML root element; a top-level array cannot contain multiple items."],
   JSON_TOO_DEEP: [`嵌套超过 ${XML_JSON_LIMITS.maxDepth} 层，请简化结构后重试。`, `Nesting exceeds ${XML_JSON_LIMITS.maxDepth} levels. Simplify the structure and try again.`],
   TOO_MANY_NODES: [`节点超过 ${XML_JSON_LIMITS.maxNodes.toLocaleString()} 个，请分批转换。`, `The content exceeds ${XML_JSON_LIMITS.maxNodes.toLocaleString()} nodes. Convert it in smaller parts.`],
   INVALID_XML_NAME: ["JSON 中包含不合法的 XML 标签名，请检查键名。", "A JSON key is not a valid XML element or attribute name."],
@@ -225,8 +226,8 @@ export function XmlJsonTool({ language }) {
 
         <p className="local-tool__note">
           {t(
-            "映射规则：XML 属性转为 -属性名，文本转为 #text，重复子节点转为数组；JSON 中的数组会生成同名 XML 节点。JSON 顶层必须是对象，属性值仅支持标量。",
-            "Mapping: XML attributes use a - prefix, text uses #text, and repeated child elements become arrays. JSON arrays create repeated XML elements. The top-level JSON value must be an object, and attribute values must be scalar.",
+            "映射规则：XML 属性转为 -属性名，文本转为 #text，重复子节点转为数组；JSON 中的数组会生成同名 XML 节点。JSON 顶层必须是对象且只能有一个根节点，顶层数组最多一个元素，属性值仅支持标量。",
+            "Mapping: XML attributes use a - prefix, text uses #text, and repeated child elements become arrays. JSON arrays create repeated XML elements. The top-level JSON value must be an object with exactly one root element, a top-level array can contain at most one item, and attribute values must be scalar.",
           )}
         </p>
         <p className="local-tool__note">

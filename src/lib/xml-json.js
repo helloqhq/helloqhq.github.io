@@ -195,13 +195,15 @@ export function jsonToXml(input, { escapeQuotes = false } = {}) {
     fail("JSON_ROOT");
   }
 
+  const entries = Object.entries(value);
+  if (entries.length !== 1 || (Array.isArray(entries[0][1]) && entries[0][1].length > 1)) {
+    fail("XML_ROOT");
+  }
+
   const state = { nodes: 0 };
   enterNode(state, 0);
-  const body = Object.entries(value)
-    .map(([name, child]) =>
-      renderJsonElement(name, child, 0, state, { escapeQuotes }, new Set(["xml"])),
-    )
-    .join("\n");
+  const [name, child] = entries[0];
+  const body = renderJsonElement(name, child, 0, state, { escapeQuotes }, new Set(["xml"]));
 
   return `<?xml version="1.0" encoding="UTF-8"?>\n${body}`;
 }

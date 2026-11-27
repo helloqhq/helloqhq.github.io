@@ -55,18 +55,20 @@ test("converts JSON objects, arrays, attributes and scalars to XML", () => {
   );
 });
 
-test("supports repeated root elements, text and optional quote escaping", () => {
+test("supports a single root array item, text and optional quote escaping", () => {
   const input = JSON.stringify({
-    root: [
-      { "-id": "1", "#text": 'say "hi"' },
-      { "-id": "2", "#text": "done" },
-    ],
+    root: [{ "-id": "1", "#text": 'say "hi"' }],
   });
 
   assert.match(jsonToXml(input), /<root id="1">say "hi"<\/root>/);
   assert.match(jsonToXml(input, { escapeQuotes: true }), /<root id="1">say &quot;hi&quot;<\/root>/);
-  assert.match(jsonToXml(input), /<root id="2">done<\/root>/);
   assert.equal(jsonToXml('{"root":[]}'), '<?xml version="1.0" encoding="UTF-8"?>\n<root />');
+});
+
+test("rejects empty objects and inputs that would produce multiple XML roots", () => {
+  assert.equal(errorCode(() => jsonToXml("{}")), "XML_ROOT");
+  assert.equal(errorCode(() => jsonToXml('{"a":1,"b":2}')), "XML_ROOT");
+  assert.equal(errorCode(() => jsonToXml('{"root":[{"id":1},{"id":2}]}')), "XML_ROOT");
 });
 
 test("rejects invalid XML characters and undeclared namespace prefixes", () => {
@@ -92,13 +94,13 @@ test("rejects invalid XML characters and undeclared namespace prefixes", () => {
     /<ns:root xmlns:ns="urn:test">/,
   );
   const repeated = jsonToXml(
-    '{"ns:root":[{"-xmlns:ns":"urn:a","#text":"one"},{"-xmlns:ns":"urn:b","#text":"two"}]}',
+    '{"root":{"item":[{"-xmlns:ns":"urn:a","ns:value":"one"},{"-xmlns:ns":"urn:b","ns:value":"two"}]}}',
   );
-  assert.match(repeated, /<ns:root xmlns:ns="urn:a">one<\/ns:root>/);
-  assert.match(repeated, /<ns:root xmlns:ns="urn:b">two<\/ns:root>/);
+  assert.match(repeated, /<item xmlns:ns="urn:a">[\s\S]*?<ns:value>one<\/ns:value>[\s\S]*?<\/item>/);
+  assert.match(repeated, /<item xmlns:ns="urn:b">[\s\S]*?<ns:value>two<\/ns:value>[\s\S]*?<\/item>/);
   assert.equal(
     errorCode(() =>
-      jsonToXml('{"a":{"-xmlns:ns":"urn:test","ns:item":1},"ns:b":2}'),
+      jsonToXml('{"root":{"a":{"-xmlns:ns":"urn:test","ns:item":1},"ns:b":2}}'),
     ),
     "XML_NAMESPACE",
   );
@@ -154,9 +156,9 @@ test("enforces nesting and node limits", () => {
     cursor = cursor.nested;
   }
 
-  assert.equal(errorCode(() => jsonToXml(JSON.stringify(deep))), "JSON_TOO_DEEP");
+  assert.equal(errorCode(() => jsonToXml(JSON.stringify({ root: deep }))), "JSON_TOO_DEEP");
   assert.equal(
-    errorCode(() => jsonToXml(JSON.stringify({ items: Array(XML_JSON_LIMITS.maxNodes + 1).fill(0) }))),
+    errorCode(() => jsonToXml(JSON.stringify({ root: { items: Array(XML_JSON_LIMITS.maxNodes + 1).fill(0) } }))),
     "TOO_MANY_NODES",
   );
 
