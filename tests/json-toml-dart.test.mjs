@@ -64,6 +64,18 @@ test("json-toml rejects TOML values that JSON cannot represent", () => {
   assert.equal(errorCode(() => tomlToJson("value = 9007199254740993")), "INTEGER_RANGE");
 });
 
+test("toml-json preserves offset, local date, local time and local date-time values", () => {
+  const output = JSON.parse(tomlToJson(`offset = 2026-11-26T08:30:00+08:00
+local_date = 2026-11-26
+local_time = 08:30:00
+local_date_time = 2026-11-26T08:30:00
+`));
+  assert.equal(output.offset, "2026-11-26T08:30:00.000+08:00");
+  assert.equal(output.local_date, "2026-11-26");
+  assert.equal(output.local_time, "08:30:00.000");
+  assert.equal(output.local_date_time, "2026-11-26T08:30:00.000");
+});
+
 test("json-toml enforces nesting limits", () => {
   let deep = { value: 1 };
   for (let index = 0; index < 45; index += 1) deep = { nested: deep };
@@ -125,6 +137,7 @@ test("json-dart handles class name collisions and invalid roots", () => {
   assert.match(output, /class Item \{/);
   assert.match(output, /class Item2 \{/);
   assert.equal(errorCode(() => jsonToDart("Root", 42)), "DART_ROOT");
+  assert.equal(errorCode(() => jsonToDart("Root", { value: 1e400 })), "NON_FINITE_NUMBER");
   let deep = { a: 1 };
   for (let index = 0; index < 45; index += 1) deep = { nested: deep };
   assert.equal(errorCode(() => jsonToDart("Root", deep)), "JSON_TOO_DEEP");

@@ -100,7 +100,7 @@ function normalizeTomlValue(value, depth = 1, counter = { count: 0 }) {
       `TOML exceeds ${JSON_TOML_LIMITS.maxNodes.toLocaleString("en-US")} nodes.`,
     );
   }
-  if (value instanceof Date) return value.toISOString();
+  if (value instanceof Date) return value.toJSON();
   if (typeof value === "number" && !Number.isFinite(value)) {
     throw conversionError(
       "NON_FINITE_NUMBER",

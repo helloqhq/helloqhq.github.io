@@ -71,7 +71,10 @@ function feed(node, value, depth, counter) {
     mergeKind(node, "bool");
     return;
   }
-  if (typeof value === "number" && Number.isFinite(value)) {
+  if (typeof value === "number") {
+    if (!Number.isFinite(value)) {
+      throw dartError("NON_FINITE_NUMBER", "JSON 包含非有限数字，请改用字符串。", "JSON contains a non-finite number. Use a string instead.");
+    }
     mergeKind(node, Number.isInteger(value) ? "int" : "double");
     return;
   }
