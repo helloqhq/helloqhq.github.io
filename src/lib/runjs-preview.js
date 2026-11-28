@@ -1,5 +1,6 @@
 export const RUNJS_EDITOR_LIMIT = 100_000;
 export const RUNJS_TOTAL_LIMIT = 300_000;
+export const RUNJS_EXECUTION_TIMEOUT = 5_000;
 
 const PREVIEW_CSP = [
   "default-src 'none'",

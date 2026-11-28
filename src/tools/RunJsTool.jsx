@@ -21,6 +21,7 @@ import {
   buildRunJsPreview,
   isRunJsCodeWithinLimits,
   RUNJS_EDITOR_LIMIT,
+  RUNJS_EXECUTION_TIMEOUT,
   RUNJS_TOTAL_LIMIT,
 } from "../lib/runjs-preview";
 import { SourceCodeEditor } from "./SourceCodeEditor";
@@ -99,15 +100,21 @@ export function RunJsTool({ language }) {
   const [runId, setRunId] = useState(1);
   const [logs, setLogs] = useState([]);
   const [previewReady, setPreviewReady] = useState(false);
+  const [timedOutRunId, setTimedOutRunId] = useState(null);
   const [expanded, setExpanded] = useState(false);
   const [error, setError] = useState("");
   const iframeRef = useRef(null);
   const runIdRef = useRef(runId);
+  const loadedRunIdRef = useRef(null);
+  const executionTimerRef = useRef(null);
   const logIdRef = useRef(0);
   const autoSignatureRef = useRef(JSON.stringify(EXAMPLE));
   const previewDocument = useMemo(
-    () => buildRunJsPreview({ ...applied, runId }),
-    [applied, runId],
+    () => buildRunJsPreview({
+      ...(timedOutRunId === runId ? EMPTY : applied),
+      runId,
+    }),
+    [applied, runId, timedOutRunId],
   );
   const withinLimits = isRunJsCodeWithinLimits(drafts);
   const limitError = withinLimits
@@ -154,7 +161,11 @@ export function RunJsTool({ language }) {
       }
       const nextRunId = runIdRef.current + 1;
       runIdRef.current = nextRunId;
+      loadedRunIdRef.current = null;
+      window.clearTimeout(executionTimerRef.current);
+      executionTimerRef.current = null;
       setError("");
+      setTimedOutRunId(null);
       setApplied(next);
       setLogs([]);
       setPreviewReady(false);
@@ -199,6 +210,31 @@ export function RunJsTool({ language }) {
     window.addEventListener("message", handleMessage);
     return () => window.removeEventListener("message", handleMessage);
   }, []);
+
+  useEffect(() => {
+    setTimedOutRunId(null);
+    if (loadedRunIdRef.current === runId) return undefined;
+
+    const message = language === "en"
+      ? "Execution timed out after 5 seconds. The preview was stopped."
+      : "执行超过 5 秒，已停止预览。";
+    const timer = window.setTimeout(() => {
+      if (executionTimerRef.current !== timer) return;
+      executionTimerRef.current = null;
+      setTimedOutRunId(runId);
+      setError(message);
+      setLogs((current) => [
+        ...current,
+        { id: ++logIdRef.current, level: "error", text: message },
+      ].slice(-200));
+    }, RUNJS_EXECUTION_TIMEOUT);
+    executionTimerRef.current = timer;
+
+    return () => {
+      window.clearTimeout(timer);
+      if (executionTimerRef.current === timer) executionTimerRef.current = null;
+    };
+  }, [runId, language]);
 
   useEffect(() => {
     if (!autoRun || !withinLimits) return undefined;
@@ -286,8 +322,8 @@ export function RunJsTool({ language }) {
             <h2 className="runjs-tool__section-title">{t("代码与预览", "Code and preview")}</h2>
             <p className="runjs-tool__note">
               {t(
-                "仅在沙箱中运行；外部资源、网络请求、弹窗与表单提交默认被阻止。请避免死循环，同步死循环可能阻塞页面。",
-                "Runs only in a sandbox. External resources, network requests, popups and form submissions are blocked by default. Avoid infinite loops; synchronous loops can block the page.",
+                "仅在沙箱中运行；外部资源、网络请求、弹窗与表单提交默认被阻止。初始同步执行超过 5 秒会停止预览。",
+                "Runs only in a sandbox. External resources, network requests, popups and form submissions are blocked by default. Initial synchronous execution stops after 5 seconds.",
               )}
             </p>
           </div>
@@ -382,14 +418,20 @@ export function RunJsTool({ language }) {
             </div>
           </header>
           <iframe
-            key={runId}
+            key={`${runId}-${timedOutRunId === runId ? "stopped" : "running"}`}
             ref={iframeRef}
             className="runjs-tool__frame"
             title={t("RunJS 隔离预览", "RunJS sandboxed preview")}
             sandbox="allow-scripts"
             srcDoc={previewDocument}
             referrerPolicy="no-referrer"
-            onLoad={() => setPreviewReady(true)}
+            onLoad={() => {
+              loadedRunIdRef.current = runId;
+              if (timedOutRunId === runId) return;
+              window.clearTimeout(executionTimerRef.current);
+              executionTimerRef.current = null;
+              setPreviewReady(true);
+            }}
           />
           <div className="runjs-tool__console">
             <div className="runjs-tool__console-header">

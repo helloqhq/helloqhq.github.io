@@ -4,6 +4,7 @@ import {
   buildRunJsPreview,
   isRunJsCodeWithinLimits,
   RUNJS_EDITOR_LIMIT,
+  RUNJS_EXECUTION_TIMEOUT,
   RUNJS_TOTAL_LIMIT,
   serializeForInlineScript,
 } from "../src/lib/runjs-preview.js";
@@ -69,4 +70,5 @@ test("RunJS enforces per-editor and combined source limits", () => {
     false,
   );
   assert.ok(RUNJS_TOTAL_LIMIT === RUNJS_EDITOR_LIMIT * 3);
+  assert.equal(RUNJS_EXECUTION_TIMEOUT, 5_000);
 });
