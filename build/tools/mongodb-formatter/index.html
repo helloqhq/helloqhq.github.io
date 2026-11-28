@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MongoDB在线格式化：BSON文档与查询片段 | U途工具</title>
+    <meta name="description" content="格式化 MongoDB 文档及筛选条件片段，保留 ObjectId、ISODate、NumberLong 等构造器写法，支持压缩、语法校验、复制和下载，不连接或执行数据库查询。" />
+    <meta name="robots" content="index, follow" />
+    <meta property="og:title" content="MongoDB在线格式化：BSON文档与查询片段 | U途工具" />
+    <meta property="og:description" content="格式化 MongoDB 文档及筛选条件片段，保留 ObjectId、ISODate、NumberLong 等构造器写法，支持压缩、语法校验、复制和下载，不连接或执行数据库查询。" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://utool.top/tools/mongodb-formatter/" />
+    <meta property="og:site_name" content="U途工具" />
+    <meta property="og:image" content="https://utool.top/utool-social.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="UTool – Free online developer tools" />
+    <meta name="twitter:image" content="https://utool.top/utool-social.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="MongoDB在线格式化：BSON文档与查询片段 | U途工具" />
+    <meta name="twitter:description" content="格式化 MongoDB 文档及筛选条件片段，保留 ObjectId、ISODate、NumberLong 等构造器写法，支持压缩、语法校验、复制和下载，不连接或执行数据库查询。" />
+    <link rel="canonical" href="https://utool.top/tools/mongodb-formatter/" />
+
+    <link rel="alternate" hreflang="zh-CN" href="https://utool.top/tools/mongodb-formatter/" data-seo-managed="alternate" />
+    <link rel="alternate" hreflang="en" href="https://utool.top/en/tools/mongodb-formatter/" data-seo-managed="alternate" />
+    <link rel="alternate" hreflang="x-default" href="https://utool.top/tools/mongodb-formatter/" data-seo-managed="alternate" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script type="application/ld+json" data-seo-managed="json-ld">{"@context":"https://schema.org","@type":"SoftwareApplication","@id":"https://utool.top/tools/mongodb-formatter/#application","name":"Mongo数据格式化","description":"格式化 MongoDB 文档及筛选条件片段，保留 ObjectId、ISODate、NumberLong 等构造器写法，支持压缩、语法校验、复制和下载，不连接或执行数据库查询。","url":"https://utool.top/tools/mongodb-formatter/","applicationCategory":"DeveloperApplication","isPartOf":{"@id":"https://utool.top/#website"},"operatingSystem":"Any","inLanguage":"zh-CN","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+    <script type="application/ld+json" data-seo-managed="json-ld">{"@context":"https://schema.org","@type":"WebSite","@id":"https://utool.top/#website","name":"U途工具","alternateName":"UTool","url":"https://utool.top/","inLanguage":["zh-CN","en"]}</script>
+    <script type="application/ld+json" data-seo-managed="json-ld">{"@context":"https://schema.org","@type":"WebPage","@id":"https://utool.top/tools/mongodb-formatter/#page","url":"https://utool.top/tools/mongodb-formatter/","name":"MongoDB在线格式化：BSON文档与查询片段","description":"格式化 MongoDB 文档及筛选条件片段，保留 ObjectId、ISODate、NumberLong 等构造器写法，支持压缩、语法校验、复制和下载，不连接或执行数据库查询。","inLanguage":"zh-CN","isPartOf":{"@id":"https://utool.top/#website"},"mainEntity":{"@id":"https://utool.top/tools/mongodb-formatter/#application"}}</script>
+    <script type="application/ld+json" data-seo-managed="json-ld">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"U途工具","item":"https://utool.top/zh/"},{"@type":"ListItem","position":2,"name":"Mongo数据格式化","item":"https://utool.top/tools/mongodb-formatter/"}]}</script>
+    <style>
+      #seo-static {
+        background: #ffffff;
+        color: #0f172a;
+      }
+
+      .seo-static-shell {
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: 32px 16px 56px;
+        font-family: Arial, sans-serif;
+        line-height: 1.7;
+      }
+
+      .seo-static-hero {
+        padding: 12px 0 24px;
+      }
+
+      .seo-static-hero--tool {
+        padding-top: 0;
+      }
+
+      .seo-static-kicker {
+        margin: 0 0 8px;
+        color: #1d4ed8;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+
+      .seo-static-hero h1,
+      .seo-static-card h2,
+      .seo-static-faq h3,
+      .seo-static-contact h3 {
+        margin: 0 0 12px;
+      }
+
+      .seo-static-hero h1 {
+        font-size: 36px;
+        line-height: 1.15;
+      }
+
+      .seo-static-breadcrumbs {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        margin-bottom: 24px;
+        font-size: 14px;
+      }
+
+      .seo-static-card,
+      .seo-static-footer {
+        margin-top: 20px;
+        padding: 24px;
+        border: 1px solid #dbe3f0;
+        border-radius: 18px;
+        background: #f8fbff;
+      }
+
+      .seo-static-links {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 10px 18px;
+        padding-left: 18px;
+      }
+
+      .seo-static-faq + .seo-static-faq,
+      .seo-static-contact + .seo-static-contact {
+        margin-top: 20px;
+        padding-top: 20px;
+        border-top: 1px solid #dbe3f0;
+      }
+
+      .seo-static-contact-list {
+        display: grid;
+        gap: 16px;
+      }
+
+      .seo-static-footer nav {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .seo-static-separator {
+        color: #64748b;
+      }
+
+      #seo-static a {
+        color: #1d4ed8;
+        text-decoration: none;
+      }
+
+      #seo-static a:hover {
+        text-decoration: underline;
+      }
+
+      @media (max-width: 720px) {
+        .seo-static-shell {
+          padding: 24px 14px 40px;
+        }
+
+        .seo-static-hero h1 {
+          font-size: 28px;
+        }
+
+        .seo-static-card,
+        .seo-static-footer {
+          padding: 18px;
+        }
+      }
+    </style>
+    <script type="module" crossorigin src="/assets/chunk-main-CIcMOFOY.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/main-CBwEkCvh.css">
+  </head>
+  <body>
+    <div id="root"></div>
+    <div id="seo-static" data-static-content="true">
+      <main class="seo-static-shell">
+        <nav class="seo-static-breadcrumbs" aria-label="面包屑">
+          <a href="/zh/">U途工具</a>
+          <span>/</span>
+          <span>Mongo数据格式化</span>
+        </nav>
+        <article class="seo-static-article">
+          <header class="seo-static-hero seo-static-hero--tool">
+            <p class="seo-static-kicker">数据与 JSON</p>
+            <h1>Mongo数据格式化</h1>
+            <p>格式化 MongoDB 文档及筛选条件片段，保留 ObjectId、ISODate、NumberLong 等构造器写法，支持压缩、语法校验、复制和下载，不连接或执行数据库查询。</p>
+            <p>内容核对：<time datetime="2026-09-30">2026-09-30</time></p>
+          </header>
+          <section class="seo-static-card">
+            <h2>工具介绍</h2>
+          <p>用于整理 MongoDB 筛选条件、文档或结果片段，保留 shell 风格的 BSON 构造器。格式化增加缩进，压缩移除多余空白，校验检查当前片段是否符合支持的语法。</p>
+          <p>页面处理单个值、对象或数组，不连接数据库，也不执行 db.collection.find() 等脚本。</p>
+          </section>
+          <section class="seo-static-card">
+            <h2>适用场景</h2>
+          <ul>
+            <li>在数据库客户端执行前，检查筛选条件文档的结构。</li>
+            <li>整理带有 BSON 类型写法的结果片段，保留类型标识。</li>
+          </ul>
+          </section>
+          <section class="seo-static-card">
+            <h2>使用步骤</h2>
+          <ol>
+            <li>粘贴单个文档、数组或支持的值，或使用打开工具时显示的样例。</li>
+            <li>选择格式化、压缩或校验；出现解析错误时先修正输入。</li>
+            <li>复制结果或下载文本，再到自己的数据库客户端执行查询。</li>
+          </ol>
+          </section>
+          <section class="seo-static-card"><h2>格式化 BSON 构造器片段</h2><h3>输入</h3><pre><code>{_id:ObjectId(&quot;507f1f77bcf86cd799439011&quot;),createdAt:ISODate(&quot;2026-01-01T00:00:00Z&quot;),total:NumberLong(&quot;42&quot;)}</code></pre><h3>输出</h3><pre><code>{
+  _id: ObjectId(&quot;507f1f77bcf86cd799439011&quot;),
+  createdAt: ISODate(&quot;2026-01-01T00:00:00Z&quot;),
+  total: NumberLong(&quot;42&quot;)
+}</code></pre><p>格式化会保留 ObjectId、ISODate 和 NumberLong。输出不是严格 JSON，也不是规范化 Extended JSON。</p></section>
+          <section class="seo-static-card"><h2>能力范围与限制</h2>          <ul>
+            <li>支持 ObjectId、ISODate、NumberLong、BinData 等常见构造器，不是完整的 mongosh 解释器。</li>
+            <li>校验检查支持的语法，不验证字段类型、查询逻辑或 BSON 值范围；数据库操作仍需在 MongoDB 工具中验证。</li>
+          </ul></section>
+          <section class="seo-static-card"><h2>数据处理说明</h2><p>格式化在浏览器内完成，不连接 MongoDB，也不向数据库发送片段。开启统计后只记录操作类型，不记录输入或输出内容。</p></section>
+          <section class="seo-static-card"><h2>常见问题</h2><article class="seo-static-faq"><h3>可以格式化 MongoDB 查询吗？</h3><p>可以处理查询的筛选条件文档，例如 {status: &quot;active&quot;}。完整查询脚本和数据库执行不在此工具的能力范围内。</p></article>
+<article class="seo-static-faq"><h3>为什么 JSON.parse 不能解析 ObjectId(...)？</h3><p>构造器调用不是 JSON 值。MongoDB 的 Extended JSON 用 JSON 对象表示 BSON 类型；本工具保留 shell 写法，并不将其转换为 Extended JSON。</p></article></section>
+          <section class="seo-static-card"><h2>技术参考</h2>          <ul class="seo-static-links">
+            <li><a href="https://www.mongodb.com/docs/manual/reference/mongodb-extended-json/?utm_source=utool.top">MongoDB：Extended JSON 与 BSON 类型表示</a></li>
+          </ul></section>
+                    <section class="seo-static-card">
+            <h2>相关工具</h2>
+          <ul class="seo-static-links">
+            <li><a href="/tools/json/">JSON格式化</a></li>
+            <li><a href="/tools/json-editor/">JSON编辑器</a></li>
+            <li><a href="/tools/json-sort/">JSON排序</a></li>
+          </ul>
+          </section>
+                    <section class="seo-static-card">
+            <h2>同类工具</h2>
+          <ul class="seo-static-links">
+            <li><a href="/tools/json/">JSON格式化</a></li>
+            <li><a href="/tools/json-editor/">JSON编辑器</a></li>
+            <li><a href="/tools/xml-editor/">XML编辑器</a></li>
+            <li><a href="/tools/json-sort/">JSON排序</a></li>
+            <li><a href="/tools/json-diff/">JSON对比</a></li>
+            <li><a href="/tools/json-merge/">JSON合并</a></li>
+            <li><a href="/tools/json-to-xml/">JSON转XML</a></li>
+            <li><a href="/tools/json-to-csv/">JSON转CSV</a></li>
+            <li><a href="/tools/json-to-yaml/">JSON转YAML</a></li>
+            <li><a href="/tools/json-get-converter/">JSON与GET参数互转</a></li>
+          </ul>
+          </section>
+        </article>
+      <footer class="seo-static-footer">
+        <nav aria-label="底部链接">
+          <a href="/privacy-policy/">隐私协议</a>
+          <span class="seo-static-separator">|</span>
+          <a href="/disclaimer/">免责声明</a>
+          <span class="seo-static-separator">|</span>
+          <a href="/contact-us/">联系我们</a>
+          <span class="seo-static-separator">|</span>
+          <a href="/friends/">友情链接</a>
+        </nav>
+      </footer>
+      </main>
+    </div>
+  </body>
+</html>

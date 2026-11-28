@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PlantUML Editor Online – Live PNG and SVG Preview | UTool</title>
+    <meta name="description" content="Edit PlantUML with templates and automatic PNG or SVG preview through the public PlantUML server. Copy source or preview links; see external rendering details." />
+    <meta name="robots" content="index, follow" />
+    <meta property="og:title" content="PlantUML Editor Online – Live PNG and SVG Preview | UTool" />
+    <meta property="og:description" content="Edit PlantUML with templates and automatic PNG or SVG preview through the public PlantUML server. Copy source or preview links; see external rendering details." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://utool.top/en/tools/plantuml-editor/" />
+    <meta property="og:site_name" content="UTool" />
+    <meta property="og:image" content="https://utool.top/utool-social.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="UTool – Free online developer tools" />
+    <meta name="twitter:image" content="https://utool.top/utool-social.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="PlantUML Editor Online – Live PNG and SVG Preview | UTool" />
+    <meta name="twitter:description" content="Edit PlantUML with templates and automatic PNG or SVG preview through the public PlantUML server. Copy source or preview links; see external rendering details." />
+    <link rel="canonical" href="https://utool.top/en/tools/plantuml-editor/" />
+
+    <link rel="alternate" hreflang="zh-CN" href="https://utool.top/tools/plantuml-editor/" data-seo-managed="alternate" />
+    <link rel="alternate" hreflang="en" href="https://utool.top/en/tools/plantuml-editor/" data-seo-managed="alternate" />
+    <link rel="alternate" hreflang="x-default" href="https://utool.top/tools/plantuml-editor/" data-seo-managed="alternate" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script type="application/ld+json" data-seo-managed="json-ld">{"@context":"https://schema.org","@type":"SoftwareApplication","@id":"https://utool.top/en/tools/plantuml-editor/#application","name":"PlantUML Editor","description":"Edit PlantUML with templates and automatic PNG or SVG preview through the public PlantUML server. Copy source or preview links; see external rendering details.","url":"https://utool.top/en/tools/plantuml-editor/","applicationCategory":"UtilitiesApplication","isPartOf":{"@id":"https://utool.top/#website"},"operatingSystem":"Any","inLanguage":"en","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+    <script type="application/ld+json" data-seo-managed="json-ld">{"@context":"https://schema.org","@type":"WebSite","@id":"https://utool.top/#website","name":"UTool","alternateName":"U途工具","url":"https://utool.top/","inLanguage":["zh-CN","en"]}</script>
+    <script type="application/ld+json" data-seo-managed="json-ld">{"@context":"https://schema.org","@type":"WebPage","@id":"https://utool.top/en/tools/plantuml-editor/#page","url":"https://utool.top/en/tools/plantuml-editor/","name":"PlantUML Editor Online – Live PNG and SVG Preview","description":"Edit PlantUML with templates and automatic PNG or SVG preview through the public PlantUML server. Copy source or preview links; see external rendering details.","inLanguage":"en","isPartOf":{"@id":"https://utool.top/#website"},"mainEntity":{"@id":"https://utool.top/en/tools/plantuml-editor/#application"}}</script>
+    <script type="application/ld+json" data-seo-managed="json-ld">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"UTool","item":"https://utool.top/"},{"@type":"ListItem","position":2,"name":"PlantUML Editor","item":"https://utool.top/en/tools/plantuml-editor/"}]}</script>
+    <style>
+      #seo-static {
+        background: #ffffff;
+        color: #0f172a;
+      }
+
+      .seo-static-shell {
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: 32px 16px 56px;
+        font-family: Arial, sans-serif;
+        line-height: 1.7;
+      }
+
+      .seo-static-hero {
+        padding: 12px 0 24px;
+      }
+
+      .seo-static-hero--tool {
+        padding-top: 0;
+      }
+
+      .seo-static-kicker {
+        margin: 0 0 8px;
+        color: #1d4ed8;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+
+      .seo-static-hero h1,
+      .seo-static-card h2,
+      .seo-static-faq h3,
+      .seo-static-contact h3 {
+        margin: 0 0 12px;
+      }
+
+      .seo-static-hero h1 {
+        font-size: 36px;
+        line-height: 1.15;
+      }
+
+      .seo-static-breadcrumbs {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        margin-bottom: 24px;
+        font-size: 14px;
+      }
+
+      .seo-static-card,
+      .seo-static-footer {
+        margin-top: 20px;
+        padding: 24px;
+        border: 1px solid #dbe3f0;
+        border-radius: 18px;
+        background: #f8fbff;
+      }
+
+      .seo-static-links {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 10px 18px;
+        padding-left: 18px;
+      }
+
+      .seo-static-faq + .seo-static-faq,
+      .seo-static-contact + .seo-static-contact {
+        margin-top: 20px;
+        padding-top: 20px;
+        border-top: 1px solid #dbe3f0;
+      }
+
+      .seo-static-contact-list {
+        display: grid;
+        gap: 16px;
+      }
+
+      .seo-static-footer nav {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .seo-static-separator {
+        color: #64748b;
+      }
+
+      #seo-static a {
+        color: #1d4ed8;
+        text-decoration: none;
+      }
+
+      #seo-static a:hover {
+        text-decoration: underline;
+      }
+
+      @media (max-width: 720px) {
+        .seo-static-shell {
+          padding: 24px 14px 40px;
+        }
+
+        .seo-static-hero h1 {
+          font-size: 28px;
+        }
+
+        .seo-static-card,
+        .seo-static-footer {
+          padding: 18px;
+        }
+      }
+    </style>
+    <script type="module" crossorigin src="/assets/chunk-main-CIcMOFOY.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/main-CBwEkCvh.css">
+  </head>
+  <body>
+    <div id="root"></div>
+    <div id="seo-static" data-static-content="true">
+      <main class="seo-static-shell">
+        <nav class="seo-static-breadcrumbs" aria-label="Breadcrumb">
+          <a href="/">UTool</a>
+          <span>/</span>
+          <span>PlantUML Editor</span>
+        </nav>
+        <article class="seo-static-article">
+          <header class="seo-static-hero seo-static-hero--tool">
+            <p class="seo-static-kicker">Text &amp; Docs</p>
+            <h1>PlantUML Editor</h1>
+            <p>Edit PlantUML with templates and automatic PNG or SVG preview through the public PlantUML server. Copy source or preview links; see external rendering details.</p>
+            <p>Content reviewed: <time datetime="2026-09-30">2026-09-30</time></p>
+          </header>
+          <section class="seo-static-card">
+            <h2>About this tool</h2>
+          <p>Edit a single PlantUML diagram block and preview it as PNG or SVG. Templates help you start a diagram; paired start/end markers are checked before a preview request.</p>
+          <p>Preview rendering uses the public plantuml.com server. Your diagram source is encoded in the requested URL; encoding does not make it confidential.</p>
+          </section>
+          <section class="seo-static-card">
+            <h2>Best use cases</h2>
+          <ul>
+            <li>Sketch a sequence diagram for a technical explanation.</li>
+            <li>Preview a template and share its rendered image URL.</li>
+          </ul>
+          </section>
+          <section class="seo-static-card">
+            <h2>How to use it</h2>
+          <ol>
+            <li>Choose a template or paste one matching @start... / @end... diagram block.</li>
+            <li>After a valid block is detected, wait for the automatic external preview. Choose PNG or SVG as needed.</li>
+            <li>Copy the source or preview URL. Open the image to save it using your browser.</li>
+          </ol>
+          </section>
+          <section class="seo-static-card"><h2>Two-message sequence diagram</h2><h3>Input</h3><pre><code>@startuml
+Alice -&gt; Bob: Hello
+Bob --&gt; Alice: Hi
+@enduml</code></pre><p>Preview shows Alice and Bob with a Hello arrow and a Hi return arrow. Copy this block into the editor; PNG and SVG render the same diagram.</p></section>
+          <section class="seo-static-card"><h2>Scope and limits</h2>          <ul>
+            <li>Previews one diagram block at a time. The local marker check is not a full PlantUML syntax validator.</li>
+            <li>A successful image load confirms delivery of an image, not that every PlantUML statement is correct; the server may return an error diagram.</li>
+            <li>Preview availability depends on the external service and your network. Avoid entering confidential diagram content in a public rendering workflow.</li>
+          </ul></section>
+          <section class="seo-static-card"><h2>Data processing</h2><p>Source editing is local. Automatic preview sends an encoded representation of the source in a URL to https://www.plantuml.com/plantuml. The browser and service may retain that URL. This page is not an entirely local renderer.</p></section>
+          <section class="seo-static-card"><h2>FAQ</h2><article class="seo-static-faq"><h3>Is preview rendering local?</h3><p>No. The editor requests PNG or SVG from the public PlantUML server using an encoded source URL.</p></article>
+<article class="seo-static-faq"><h3>Why does a paired diagram block still show an error?</h3><p>The local check covers block markers, not all PlantUML instructions. The remote renderer can still report a syntax error in its image.</p></article></section>
+          <section class="seo-static-card"><h2>Technical references</h2>          <ul class="seo-static-links">
+            <li><a href="https://plantuml.com/server?utm_source=utool.top">PlantUML: Server rendering and image URLs</a></li>
+            <li><a href="https://plantuml.com/sequence-diagram?utm_source=utool.top">PlantUML: Sequence diagram syntax</a></li>
+          </ul></section>
+                    <section class="seo-static-card">
+            <h2>Related tools</h2>
+          <ul class="seo-static-links">
+            <li><a href="/en/tools/mermaid-editor/">Mermaid Editor</a></li>
+            <li><a href="/en/tools/markdown-preview/">Markdown Editor</a></li>
+          </ul>
+          </section>
+                    <section class="seo-static-card">
+            <h2>More in this category</h2>
+          <ul class="seo-static-links">
+            <li><a href="/en/tools/text-diff/">Text Diff</a></li>
+            <li><a href="/en/tools/text-reverse/">Text Reverse</a></li>
+            <li><a href="/en/tools/text-shuffle/">Text Shuffle</a></li>
+            <li><a href="/en/tools/text-line-tools/">Line Tools</a></li>
+            <li><a href="/en/tools/text-dedup/">Text Deduplication</a></li>
+            <li><a href="/en/tools/text-sort/">Text Sort</a></li>
+            <li><a href="/en/tools/regex-tester/">Regex Tester</a></li>
+            <li><a href="/en/tools/word-count/">Word Count</a></li>
+            <li><a href="/en/tools/case-converter/">Case Convert</a></li>
+            <li><a href="/en/tools/markdown-preview/">Markdown Editor</a></li>
+          </ul>
+          </section>
+        </article>
+      <footer class="seo-static-footer">
+        <nav aria-label="Footer links">
+          <a href="/en/privacy-policy/">Privacy Policy</a>
+          <span class="seo-static-separator">|</span>
+          <a href="/en/disclaimer/">Disclaimer</a>
+          <span class="seo-static-separator">|</span>
+          <a href="/en/contact-us/">Contact Us</a>
+          <span class="seo-static-separator">|</span>
+          <a href="/en/friends/">Friend Links</a>
+        </nav>
+      </footer>
+      </main>
+    </div>
+  </body>
+</html>
