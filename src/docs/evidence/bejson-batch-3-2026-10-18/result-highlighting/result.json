@@ -1,0 +1,19 @@
+{
+  "service": {
+    "name": "toolbox",
+    "enabled": true
+  },
+  "ports": [
+    8080,
+    8081
+  ],
+  "defaults": {
+    "retries": 3
+  },
+  "worker": {
+    "settings": {
+      "retries": 3
+    },
+    "account_id": "00123"
+  }
+}

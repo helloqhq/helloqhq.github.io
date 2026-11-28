@@ -1,0 +1,70 @@
+[
+  {
+    "check": "Production head /tools/qr-code-reader/",
+    "result": true
+  },
+  {
+    "check": "Production head /en/tools/qr-code-reader/",
+    "result": true
+  },
+  {
+    "check": "Production head /tools/subnet-calculator/",
+    "result": true
+  },
+  {
+    "check": "Production head /en/tools/subnet-calculator/",
+    "result": true
+  },
+  {
+    "check": "Production head /tools/html-to-markdown/",
+    "result": true
+  },
+  {
+    "check": "Production head /en/tools/html-to-markdown/",
+    "result": true
+  },
+  {
+    "check": "Production head /?lang=zh",
+    "result": true
+  },
+  {
+    "check": "Production head /en/",
+    "result": true
+  },
+  {
+    "check": "Bundled QR worker decodes Unicode",
+    "result": true
+  },
+  {
+    "check": "QR jpg decode",
+    "result": true
+  },
+  {
+    "check": "QR webp decode",
+    "result": true
+  },
+  {
+    "check": "QR image drop",
+    "result": true
+  },
+  {
+    "check": "Unsupported image rejected and old result removed",
+    "result": true
+  },
+  {
+    "check": "Production subnet /0 avoids signed integer overflow",
+    "result": true
+  },
+  {
+    "check": "Production HTML converter",
+    "result": true
+  },
+  {
+    "check": "Existing source editor regression",
+    "result": true
+  },
+  {
+    "check": "No uncaught browser errors",
+    "result": true
+  }
+]

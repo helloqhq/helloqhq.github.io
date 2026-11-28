@@ -1,0 +1,92 @@
+[
+  {
+    "alternates": [
+      "zh-CN",
+      "en",
+      "x-default"
+    ],
+    "canonical": [
+      "https://utool.top/tools/sql-formatter/"
+    ],
+    "faqSchema": false,
+    "h1": 1,
+    "path": "/tools/sql-formatter/",
+    "title": "SQL格式化在线工具 - MySQL、PostgreSQL、SQLite | U途工具",
+    "tool": true
+  },
+  {
+    "alternates": [
+      "zh-CN",
+      "en",
+      "x-default"
+    ],
+    "canonical": [
+      "https://utool.top/tools/cron-expression/"
+    ],
+    "faqSchema": false,
+    "h1": 1,
+    "path": "/tools/cron-expression/",
+    "title": "Cron表达式生成与解析 - Unix与Quartz执行时间预览 | U途工具",
+    "tool": true
+  },
+  {
+    "alternates": [
+      "zh-CN",
+      "en",
+      "x-default"
+    ],
+    "canonical": [
+      "https://utool.top/tools/file-hash/"
+    ],
+    "faqSchema": false,
+    "h1": 1,
+    "path": "/tools/file-hash/",
+    "title": "文件哈希校验 - MD5、SHA-1、SHA-256、SHA-512 | U途工具",
+    "tool": true
+  },
+  {
+    "alternates": [
+      "zh-CN",
+      "en",
+      "x-default"
+    ],
+    "canonical": [
+      "https://utool.top/en/tools/sql-formatter/"
+    ],
+    "faqSchema": false,
+    "h1": 1,
+    "path": "/en/tools/sql-formatter/",
+    "title": "SQL Formatter - MySQL, PostgreSQL and SQLite | UTool",
+    "tool": true
+  },
+  {
+    "alternates": [
+      "zh-CN",
+      "en",
+      "x-default"
+    ],
+    "canonical": [
+      "https://utool.top/en/tools/cron-expression/"
+    ],
+    "faqSchema": false,
+    "h1": 1,
+    "path": "/en/tools/cron-expression/",
+    "title": "Cron Generator and Parser - Unix and Quartz Time Preview | UTool",
+    "tool": true
+  },
+  {
+    "alternates": [
+      "zh-CN",
+      "en",
+      "x-default"
+    ],
+    "canonical": [
+      "https://utool.top/en/tools/file-hash/"
+    ],
+    "faqSchema": false,
+    "h1": 1,
+    "path": "/en/tools/file-hash/",
+    "title": "File Hash Checker - MD5, SHA-1, SHA-256 and SHA-512 | UTool",
+    "tool": true
+  }
+]

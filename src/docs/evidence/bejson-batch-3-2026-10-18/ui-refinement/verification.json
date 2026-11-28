@@ -1,0 +1,152 @@
+{
+  "date": "2026-10-18",
+  "desktopAndMobile": [
+    {
+      "colors": [
+        "rgb(153, 68, 0)",
+        "rgb(34, 17, 153)",
+        "rgb(64, 71, 64)",
+        "rgb(17, 102, 68)",
+        "rgb(170, 17, 17)"
+      ],
+      "editable": true,
+      "inline": true,
+      "kind": "yaml",
+      "lang": "zh-CN",
+      "outputLength": 175,
+      "overflow": false,
+      "tokenCount": 24,
+      "width": 1440
+    },
+    {
+      "colors": [
+        "rgb(64, 71, 64)",
+        "rgb(0, 136, 85)",
+        "rgb(170, 17, 17)",
+        "rgb(153, 68, 0)"
+      ],
+      "editable": true,
+      "inline": true,
+      "kind": "html",
+      "lang": "zh-CN",
+      "outputLength": 325,
+      "overflow": false,
+      "tokenCount": 26,
+      "width": 1440
+    },
+    {
+      "colors": [
+        "rgb(153, 68, 0)",
+        "rgb(17, 102, 119)",
+        "rgb(17, 102, 68)",
+        "rgb(119, 0, 136)",
+        "rgb(34, 17, 153)"
+      ],
+      "editable": true,
+      "inline": true,
+      "kind": "css",
+      "lang": "zh-CN",
+      "outputLength": 270,
+      "overflow": false,
+      "tokenCount": 20,
+      "width": 1440
+    },
+    {
+      "colors": [
+        "rgb(153, 68, 0)",
+        "rgb(34, 17, 153)",
+        "rgb(64, 71, 64)",
+        "rgb(17, 102, 68)",
+        "rgb(170, 17, 17)"
+      ],
+      "editable": true,
+      "inline": true,
+      "kind": "yaml",
+      "lang": "en",
+      "outputLength": 175,
+      "overflow": false,
+      "tokenCount": 24,
+      "width": 390
+    },
+    {
+      "colors": [
+        "rgb(64, 71, 64)",
+        "rgb(0, 136, 85)",
+        "rgb(170, 17, 17)",
+        "rgb(153, 68, 0)"
+      ],
+      "editable": true,
+      "inline": true,
+      "kind": "html",
+      "lang": "en",
+      "outputLength": 325,
+      "overflow": false,
+      "tokenCount": 26,
+      "width": 390
+    },
+    {
+      "colors": [
+        "rgb(153, 68, 0)",
+        "rgb(17, 102, 119)",
+        "rgb(17, 102, 68)",
+        "rgb(119, 0, 136)",
+        "rgb(34, 17, 153)"
+      ],
+      "editable": true,
+      "inline": true,
+      "kind": "css",
+      "lang": "en",
+      "outputLength": 270,
+      "overflow": false,
+      "tokenCount": 20,
+      "width": 390
+    }
+  ],
+  "production": [
+    {
+      "canonical": 1,
+      "colors": 5,
+      "faqSchema": false,
+      "h1": 1,
+      "inline": true,
+      "output": 229,
+      "overflow": false,
+      "path": "/en/tools/yaml-editor/"
+    },
+    {
+      "canonical": 1,
+      "colors": 4,
+      "faqSchema": false,
+      "h1": 1,
+      "inline": true,
+      "output": 242,
+      "overflow": false,
+      "path": "/en/tools/html-formatter/"
+    },
+    {
+      "canonical": 1,
+      "colors": 5,
+      "faqSchema": false,
+      "h1": 1,
+      "inline": true,
+      "output": 221,
+      "overflow": false,
+      "path": "/en/tools/css-formatter/"
+    }
+  ],
+  "interactions": {
+    "yamlKeyboardInput": "Chinese text, booleans and numbers reach JSON output correctly",
+    "indentationChange": "keeps input and clears old output",
+    "clearAndUndo": "Clear can be undone with Cmd+Z; output remains cleared",
+    "htmlAndCssPaste": "clipboard paste events preserve source and produce exact expected minified output",
+    "inputChange": "clears previously generated output"
+  },
+  "regressionTests": {
+    "passed": 58,
+    "failed": 0
+  },
+  "build": {
+    "success": true,
+    "durationSeconds": 14.1
+  }
+}

@@ -1,0 +1,182 @@
+[
+  {
+    "alternates": [
+      {
+        "href": "https://utool.top/tools/excel-csv-to-json/",
+        "lang": "zh-CN"
+      },
+      {
+        "href": "https://utool.top/en/tools/excel-csv-to-json/",
+        "lang": "en"
+      },
+      {
+        "href": "https://utool.top/tools/excel-csv-to-json/",
+        "lang": "x-default"
+      }
+    ],
+    "canonical": [
+      "https://utool.top/tools/excel-csv-to-json/"
+    ],
+    "h1": 1,
+    "lang": "zh-CN",
+    "overflow": false,
+    "path": "/tools/excel-csv-to-json/",
+    "schemas": [
+      "SoftwareApplication",
+      "WebSite",
+      "WebPage",
+      "BreadcrumbList"
+    ],
+    "title": "Excel/CSV转JSON - 本地表格转换与工作表预览 | U途工具"
+  },
+  {
+    "alternates": [
+      {
+        "href": "https://utool.top/tools/javascript-formatter/",
+        "lang": "zh-CN"
+      },
+      {
+        "href": "https://utool.top/en/tools/javascript-formatter/",
+        "lang": "en"
+      },
+      {
+        "href": "https://utool.top/tools/javascript-formatter/",
+        "lang": "x-default"
+      }
+    ],
+    "canonical": [
+      "https://utool.top/tools/javascript-formatter/"
+    ],
+    "h1": 1,
+    "lang": "zh-CN",
+    "overflow": false,
+    "path": "/tools/javascript-formatter/",
+    "schemas": [
+      "SoftwareApplication",
+      "WebSite",
+      "WebPage",
+      "BreadcrumbList"
+    ],
+    "title": "JavaScript格式化与压缩 - 本地JS美化工具 | U途工具"
+  },
+  {
+    "alternates": [
+      {
+        "href": "https://utool.top/tools/image-watermark/",
+        "lang": "zh-CN"
+      },
+      {
+        "href": "https://utool.top/en/tools/image-watermark/",
+        "lang": "en"
+      },
+      {
+        "href": "https://utool.top/tools/image-watermark/",
+        "lang": "x-default"
+      }
+    ],
+    "canonical": [
+      "https://utool.top/tools/image-watermark/"
+    ],
+    "h1": 1,
+    "lang": "zh-CN",
+    "overflow": false,
+    "path": "/tools/image-watermark/",
+    "schemas": [
+      "SoftwareApplication",
+      "WebSite",
+      "WebPage",
+      "BreadcrumbList"
+    ],
+    "title": "图片加水印 - 本地文字与Logo水印工具 | U途工具"
+  },
+  {
+    "alternates": [
+      {
+        "href": "https://utool.top/tools/excel-csv-to-json/",
+        "lang": "zh-CN"
+      },
+      {
+        "href": "https://utool.top/en/tools/excel-csv-to-json/",
+        "lang": "en"
+      },
+      {
+        "href": "https://utool.top/tools/excel-csv-to-json/",
+        "lang": "x-default"
+      }
+    ],
+    "canonical": [
+      "https://utool.top/en/tools/excel-csv-to-json/"
+    ],
+    "h1": 1,
+    "lang": "en",
+    "overflow": false,
+    "path": "/en/tools/excel-csv-to-json/",
+    "schemas": [
+      "SoftwareApplication",
+      "WebSite",
+      "WebPage",
+      "BreadcrumbList"
+    ],
+    "title": "Excel / CSV to JSON - Local Spreadsheet Converter | UTool"
+  },
+  {
+    "alternates": [
+      {
+        "href": "https://utool.top/tools/javascript-formatter/",
+        "lang": "zh-CN"
+      },
+      {
+        "href": "https://utool.top/en/tools/javascript-formatter/",
+        "lang": "en"
+      },
+      {
+        "href": "https://utool.top/tools/javascript-formatter/",
+        "lang": "x-default"
+      }
+    ],
+    "canonical": [
+      "https://utool.top/en/tools/javascript-formatter/"
+    ],
+    "h1": 1,
+    "lang": "en",
+    "overflow": false,
+    "path": "/en/tools/javascript-formatter/",
+    "schemas": [
+      "SoftwareApplication",
+      "WebSite",
+      "WebPage",
+      "BreadcrumbList"
+    ],
+    "title": "JavaScript Formatter & Minifier - Local JS Beautifier | UTool"
+  },
+  {
+    "alternates": [
+      {
+        "href": "https://utool.top/tools/image-watermark/",
+        "lang": "zh-CN"
+      },
+      {
+        "href": "https://utool.top/en/tools/image-watermark/",
+        "lang": "en"
+      },
+      {
+        "href": "https://utool.top/tools/image-watermark/",
+        "lang": "x-default"
+      }
+    ],
+    "canonical": [
+      "https://utool.top/en/tools/image-watermark/"
+    ],
+    "h1": 1,
+    "lang": "en",
+    "overflow": false,
+    "path": "/en/tools/image-watermark/",
+    "schemas": [
+      "SoftwareApplication",
+      "WebSite",
+      "WebPage",
+      "BreadcrumbList"
+    ],
+    "title": "Image Watermark - Add Text or Logo Locally | UTool"
+  }
+]

@@ -1,0 +1,1 @@
+/*! Example stylesheet */:root{--space: 12px;--accent: #2563eb;}.card{display:-webkit-box;display:flex;gap:var(--space);width:calc(100% - 24px);color:var(--accent);}@media (max-width: 600px){.card{flex-direction:column;}}

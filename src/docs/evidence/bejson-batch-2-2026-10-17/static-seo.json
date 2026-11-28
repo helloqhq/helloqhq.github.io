@@ -1,0 +1,53 @@
+{
+  "toolCount": 101,
+  "pages": [
+    {
+      "path": "tools/excel-csv-to-json/",
+      "h1": 1,
+      "canonical": 1,
+      "hreflang": 3,
+      "FAQPage": false,
+      "sitemap": true
+    },
+    {
+      "path": "tools/javascript-formatter/",
+      "h1": 1,
+      "canonical": 1,
+      "hreflang": 3,
+      "FAQPage": false,
+      "sitemap": true
+    },
+    {
+      "path": "tools/image-watermark/",
+      "h1": 1,
+      "canonical": 1,
+      "hreflang": 3,
+      "FAQPage": false,
+      "sitemap": true
+    },
+    {
+      "path": "en/tools/excel-csv-to-json/",
+      "h1": 1,
+      "canonical": 1,
+      "hreflang": 3,
+      "FAQPage": false,
+      "sitemap": true
+    },
+    {
+      "path": "en/tools/javascript-formatter/",
+      "h1": 1,
+      "canonical": 1,
+      "hreflang": 3,
+      "FAQPage": false,
+      "sitemap": true
+    },
+    {
+      "path": "en/tools/image-watermark/",
+      "h1": 1,
+      "canonical": 1,
+      "hreflang": 3,
+      "FAQPage": false,
+      "sitemap": true
+    }
+  ]
+}

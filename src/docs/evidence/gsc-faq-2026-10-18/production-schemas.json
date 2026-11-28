@@ -1,0 +1,2895 @@
+{
+  "summary": {
+    "checkedAt": "2026-10-18T12:53:21.367Z",
+    "pages": 224,
+    "successful": 224,
+    "faqPages": 0,
+    "failures": []
+  },
+  "results": [
+    {
+      "url": "https://utool.top",
+      "schemaTypes": [
+        "WebSite"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/contact-us/",
+      "schemaTypes": [
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/disclaimer/",
+      "schemaTypes": [
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/",
+      "schemaTypes": [
+        "WebSite"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/contact-us/",
+      "schemaTypes": [
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/disclaimer/",
+      "schemaTypes": [
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/friends/",
+      "schemaTypes": [
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/privacy-policy/",
+      "schemaTypes": [
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/aes-des/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/ascii-converter/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/base-converter/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/base32/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/base64/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/batch-image-compress/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/binary-calculator/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/bitwise-operations/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/calculator/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/case-converter/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/color-converter/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/complement-calculator/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/cookie-formatter/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/cron-expression/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/css-formatter/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/css-gradient-generator/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/drawing-board/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/excel-csv-to-json/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/fibonacci-generator/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/file-hash/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/gcd-lcm/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/gray-code-converter/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/hash-generator/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/header-formatter/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/hex-calculator/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/hex-cmyk-converter/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/hex-hsv-converter/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/hsv-cmyk-converter/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/html-entity/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/html-formatter/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/html-to-markdown/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/image-color-picker/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/image-compress/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/image-crop/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/image-flip/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/image-format-converter/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/image-resize/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/image-rotate/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/image-to-base64/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/image-to-pdf/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/image-watermark/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/invert-color/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/invisible-chars/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/ip-generator/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/ip-info/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/ip-validator/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/javascript-formatter/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/json-diff/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/json-editor/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/json-sort/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/json-to-csv/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/json-to-go/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/json-to-java/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/json-to-python/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/json-to-typescript/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/json-to-xml/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/json-to-yaml/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/json/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/jwt-tool/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/mac-address-generator/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/markdown-preview/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/markdown-to-pdf/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/markdown-to-word/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/md5-tool/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/mermaid-editor/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/mongodb-formatter/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/nine-grid-cutter/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/octal-calculator/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/password-generator/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/pdf-to-image/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/php-editor/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/pi-tool/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/placeholder-image/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/plantuml-editor/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/prime-generator/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/qr-code-generator/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/qr-code-reader/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/random-generator/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/regex-tester/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/rgb-cmyk-converter/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/rgb-hex-converter/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/rgb-hsv-converter/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/scientific-notation/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/shell-editor/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/sql-formatter/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/storage-converter/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/subnet-calculator/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/text-dedup/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/text-diff/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/text-line-tools/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/text-reverse/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/text-shuffle/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/text-sort/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/text-to-image/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/timestamp-converter/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/unicode-converter/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/url-codec/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/url-parser/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/url-query-formatter/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/user-agent-generator/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/uuid-generator/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/variance-calculator/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/video-to-mp3/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/word-count/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/word-to-pdf/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/xml-editor/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/en/tools/yaml-editor/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/friends/",
+      "schemaTypes": [
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/privacy-policy/",
+      "schemaTypes": [
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/aes-des/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/ascii-converter/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/base-converter/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/base32/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/base64/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/batch-image-compress/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/binary-calculator/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/bitwise-operations/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/calculator/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/case-converter/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/color-converter/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/complement-calculator/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/cookie-formatter/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/cron-expression/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/css-formatter/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/css-gradient-generator/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/drawing-board/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/excel-csv-to-json/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/fibonacci-generator/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/file-hash/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/gcd-lcm/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/gray-code-converter/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/hash-generator/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/header-formatter/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/hex-calculator/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/hex-cmyk-converter/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/hex-hsv-converter/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/hsv-cmyk-converter/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/html-entity/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/html-formatter/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/html-to-markdown/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/image-color-picker/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/image-compress/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/image-crop/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/image-flip/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/image-format-converter/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/image-resize/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/image-rotate/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/image-to-base64/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/image-to-pdf/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/image-watermark/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/invert-color/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/invisible-chars/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/ip-generator/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/ip-info/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/ip-validator/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/javascript-formatter/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/json-diff/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/json-editor/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/json-sort/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/json-to-csv/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/json-to-go/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/json-to-java/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/json-to-python/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/json-to-typescript/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/json-to-xml/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/json-to-yaml/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/json/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/jwt-tool/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/mac-address-generator/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/markdown-preview/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/markdown-to-pdf/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/markdown-to-word/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/md5-tool/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/mermaid-editor/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/mongodb-formatter/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/nine-grid-cutter/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/octal-calculator/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/password-generator/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/pdf-to-image/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/php-editor/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/pi-tool/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/placeholder-image/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/plantuml-editor/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/prime-generator/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/qr-code-generator/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/qr-code-reader/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/random-generator/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/regex-tester/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/rgb-cmyk-converter/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/rgb-hex-converter/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/rgb-hsv-converter/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/scientific-notation/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/shell-editor/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/sql-formatter/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/storage-converter/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/subnet-calculator/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/text-dedup/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/text-diff/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/text-line-tools/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/text-reverse/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/text-shuffle/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/text-sort/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/text-to-image/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/timestamp-converter/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/unicode-converter/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/url-codec/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/url-parser/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/url-query-formatter/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/user-agent-generator/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/uuid-generator/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/variance-calculator/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/video-to-mp3/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/word-count/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/word-to-pdf/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/xml-editor/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    },
+    {
+      "url": "https://utool.top/tools/yaml-editor/",
+      "schemaTypes": [
+        "SoftwareApplication",
+        "Offer",
+        "WebSite",
+        "WebPage",
+        "BreadcrumbList",
+        "ListItem",
+        "ListItem"
+      ],
+      "faqCount": 0
+    }
+  ]
+}

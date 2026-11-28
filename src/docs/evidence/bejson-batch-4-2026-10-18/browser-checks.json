@@ -1,0 +1,94 @@
+[
+  {
+    "check": "HTML example, highlights and readonly result",
+    "result": true
+  },
+  {
+    "check": "Markdown actual download",
+    "result": true
+  },
+  {
+    "check": "HTML copy feedback",
+    "result": true
+  },
+  {
+    "check": "Input change clears stale output",
+    "result": true
+  },
+  {
+    "check": "HTML content remains inert and complex tables report fallback",
+    "result": true
+  },
+  {
+    "check": "UTF-8 HTML file import",
+    "result": true
+  },
+  {
+    "check": "Subnet /31 point-to-point",
+    "result": true
+  },
+  {
+    "check": "Subnet /32 single host",
+    "result": true
+  },
+  {
+    "check": "Subnet invalid mask clears old result",
+    "result": true
+  },
+  {
+    "check": "Subnet copy feedback",
+    "result": true
+  },
+  {
+    "check": "QR image upload and worker decode",
+    "result": true
+  },
+  {
+    "check": "QR copy feedback",
+    "result": true
+  },
+  {
+    "check": "QR failure clears old result",
+    "result": true
+  },
+  {
+    "check": "QR paste supported",
+    "result": true
+  },
+  {
+    "check": "QR clear releases preview",
+    "result": true
+  },
+  {
+    "check": "qr-code-reader mobile no overflow",
+    "result": true
+  },
+  {
+    "check": "qr-code-reader rendered SEO",
+    "result": true
+  },
+  {
+    "check": "subnet-calculator mobile no overflow",
+    "result": true
+  },
+  {
+    "check": "subnet-calculator rendered SEO",
+    "result": true
+  },
+  {
+    "check": "html-to-markdown mobile no overflow",
+    "result": true
+  },
+  {
+    "check": "html-to-markdown rendered SEO",
+    "result": true
+  },
+  {
+    "check": "Home 在线工具箱",
+    "result": true
+  },
+  {
+    "check": "Home Online Toolbox",
+    "result": true
+  }
+]

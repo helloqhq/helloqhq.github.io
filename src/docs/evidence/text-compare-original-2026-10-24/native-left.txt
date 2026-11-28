@@ -1,0 +1,5 @@
+unchanged header
+  whitespace only   
+value=old
+left-only marker
+unchanged footer
