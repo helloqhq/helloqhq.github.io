@@ -1,0 +1,911 @@
+/* ==========================================================================
+   UTool 全站深色模式样式体系（资深 UI 设计师精调版 — A+ 极简蓝 · Dark Mode）
+   表面阶梯（Elevation）：
+   - L0 画布背景 (--background) : #07090e
+   - L1 主卡片/侧边栏 (--surface): #111622  (1px 清晰冷灰边框 + 顶部微高光)
+   - L2 面板头/输出/工具栏 (--surface-muted / --surface-output): #0b0f18
+   - L3 输入框/次按钮/控件 (--surface-soft): #182030 (1px 物理边界确保一眼分明)
+   - L4 浮层/悬停 (--surface-elevated / --surface-accent): #20293b
+   ========================================================================== */
+
+:root[data-color-mode="dark"] {
+  color-scheme: dark;
+  --background: #07090e;
+  --surface: #111622;
+  --surface-muted: #0b0f18;
+  --surface-strong: rgba(59, 130, 246, 0.16);
+  --surface-soft: #182030;
+  --surface-accent: #222c40;
+  --surface-output: #0a0e17;
+  --surface-elevated: #1c2434;
+  --text: #f1f5f9;
+  --text-soft: #d2dae7;
+  --text-muted: #9aa7bc;
+  --text-faint: #6c7b93;
+  --border: rgba(255, 255, 255, 0.11);
+  --border-strong: rgba(255, 255, 255, 0.19);
+  --primary: #3b82f6;
+  --primary-strong: #2563eb;
+  --primary-soft: rgba(59, 130, 246, 0.16);
+  --accent: #3b82f6;
+  --accent-strong: #60a5fa;
+  --accent-soft: rgba(59, 130, 246, 0.16);
+  --focus-ring: 0 0 0 3px rgba(59, 130, 246, 0.32);
+  --success: #10b981;
+  --success-soft: rgba(16, 185, 129, 0.16);
+  --success-text: #34d399;
+  --warning: #f59e0b;
+  --warning-soft: rgba(245, 158, 11, 0.16);
+  --warning-text: #fbbf24;
+  --warning-border: rgba(245, 158, 11, 0.34);
+  --danger: #ef4444;
+  --danger-soft: rgba(239, 68, 68, 0.16);
+  --danger-text: #f87171;
+  --danger-border: rgba(239, 68, 68, 0.34);
+  --checker-tile: #1e2636;
+  --ui-header-bg: rgba(14, 19, 30, 0.88);
+  --ui-sidebar-bg: #0e131e;
+  --ui-btn-secondary-bg: #1a2233;
+  --ui-btn-secondary-hover: #242f45;
+  --ui-btn-secondary-text: #e2e8f0;
+  --ui-btn-ghost-text: #a5b2c7;
+  --shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+  --shadow-soft:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    0 2px 8px rgba(0, 0, 0, 0.36);
+}
+
+/* --------------------------------------------------------------------------
+   1. 全局基础、控件层级与区域对比度强化
+   -------------------------------------------------------------------------- */
+:root[data-color-mode="dark"] body {
+  background: var(--background);
+  color: var(--text);
+}
+
+:root[data-color-mode="dark"] .card {
+  background: var(--surface);
+  border-color: var(--border);
+  box-shadow: var(--shadow-soft);
+}
+
+:root[data-color-mode="dark"] .input,
+:root[data-color-mode="dark"] .textarea,
+:root[data-color-mode="dark"] select.input {
+  background: var(--surface-soft);
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+:root[data-color-mode="dark"] .input:focus,
+:root[data-color-mode="dark"] .textarea:focus,
+:root[data-color-mode="dark"] select.input:focus {
+  background: var(--surface-elevated);
+  border-color: var(--primary);
+  box-shadow: var(--focus-ring);
+}
+
+:root[data-color-mode="dark"] .input[readonly],
+:root[data-color-mode="dark"] .textarea[readonly] {
+  background: var(--surface-output);
+  border-color: var(--border);
+  color: var(--text-soft);
+}
+
+:root[data-color-mode="dark"] .json-pane__textarea.textarea {
+  background: transparent;
+  border: 0;
+}
+
+:root[data-color-mode="dark"] .json-pane--input .json-pane__body {
+  background: var(--surface);
+}
+
+:root[data-color-mode="dark"] .json-pane--output .json-pane__body {
+  background: var(--surface-output);
+}
+
+:root[data-color-mode="dark"] .json-pane__header {
+  background: var(--surface-muted);
+  border-bottom-color: var(--border);
+}
+
+:root[data-color-mode="dark"] .json-pane--output .json-pane__header {
+  background: #090d15;
+}
+
+:root[data-color-mode="dark"] .json-workbench__toolbar {
+  background: var(--surface);
+  border-bottom-color: var(--border);
+}
+
+:root[data-color-mode="dark"] .button--secondary {
+  border-color: var(--border);
+}
+
+:root[data-color-mode="dark"] .button--outline {
+  background: var(--surface-soft);
+  border-color: var(--border-strong);
+  color: var(--text-soft);
+}
+
+:root[data-color-mode="dark"] .button--outline:hover:not(:disabled) {
+  background: var(--surface-accent);
+  color: var(--text);
+}
+
+:root[data-color-mode="dark"] .result-block,
+:root[data-color-mode="dark"] .stat,
+:root[data-color-mode="dark"] .tool-faq,
+:root[data-color-mode="dark"] .tool-example pre {
+  background: var(--surface-muted);
+  border-color: var(--border);
+  color: var(--text-soft);
+}
+
+:root[data-color-mode="dark"] .tool-index__main,
+:root[data-color-mode="dark"] .tool-index__panel {
+  background: var(--surface);
+  border-color: var(--border);
+}
+
+:root[data-color-mode="dark"] .tool-related-link {
+  background: var(--surface-soft);
+  border-color: var(--border);
+  color: var(--text-soft);
+}
+
+:root[data-color-mode="dark"] .tool-related-link:hover {
+  background: var(--accent-soft);
+  border-color: rgba(59, 130, 246, 0.35);
+  color: var(--accent-strong);
+}
+
+:root[data-color-mode="dark"] .modal {
+  background: rgba(0, 0, 0, 0.72);
+}
+
+:root[data-color-mode="dark"] .consent-banner {
+  background: rgba(20, 26, 38, 0.96);
+  border-color: var(--border-strong);
+}
+
+:root[data-color-mode="dark"] .toast {
+  background: #1e293b;
+  border: 1px solid var(--border-strong);
+  color: #f8fafc;
+}
+
+:root[data-color-mode="dark"] .toast--success {
+  background: #065f46;
+}
+
+:root[data-color-mode="dark"] .toast--error {
+  background: #991b1b;
+}
+
+:root[data-color-mode="dark"] .toast--warning {
+  background: #92400e;
+}
+
+:root[data-color-mode="dark"] .task-list-item__check {
+  background: var(--surface-soft);
+  border-color: var(--border-strong);
+}
+
+:root[data-color-mode="dark"] .calculator-shortcuts {
+  background: var(--accent-soft);
+  border-color: rgba(59, 130, 246, 0.32);
+  color: var(--accent-strong);
+}
+
+:root[data-color-mode="dark"] .calculator-key,
+:root[data-color-mode="dark"] .calculator-display {
+  background: var(--surface-soft);
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+/* --------------------------------------------------------------------------
+   2. 首页与辅助页面（友链 / 联系我们 / 法律页）
+   -------------------------------------------------------------------------- */
+:root[data-color-mode="dark"] .home-hero {
+  background:
+    radial-gradient(circle at top center, rgba(59, 130, 246, 0.16), transparent 46%),
+    var(--surface);
+  border-color: var(--border);
+}
+
+:root[data-color-mode="dark"] .home-category-card,
+:root[data-color-mode="dark"] .home-tool-card__surface,
+:root[data-color-mode="dark"] .home-callout,
+:root[data-color-mode="dark"] .friend-card,
+:root[data-color-mode="dark"] .contact-card,
+:root[data-color-mode="dark"] .friends-details > div {
+  background: var(--surface);
+  border-color: var(--border);
+  color: var(--text);
+}
+
+:root[data-color-mode="dark"] .home-inline-link {
+  background: var(--surface-soft);
+  border-color: var(--border);
+  color: var(--text-soft);
+}
+
+:root[data-color-mode="dark"] .friend-card__domain,
+:root[data-color-mode="dark"] .friend-card p,
+:root[data-color-mode="dark"] .contact-card p {
+  color: var(--text-muted);
+}
+
+:root[data-color-mode="dark"] .friends-apply {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+
+/* --------------------------------------------------------------------------
+   3. CodeMirror 编辑器全站深色适配（高对比度语法提亮）
+   -------------------------------------------------------------------------- */
+:root[data-color-mode="dark"] .cm-editor {
+  background: var(--surface-output);
+  color: #e2e8f0;
+}
+
+:root[data-color-mode="dark"] .json-pane__body > .json-output-viewer .cm-editor {
+  background: transparent;
+}
+
+:root[data-color-mode="dark"] .cm-gutters {
+  background: var(--surface-muted) !important;
+  border-right-color: var(--border) !important;
+  color: #6c7b93 !important;
+}
+
+:root[data-color-mode="dark"] .cm-activeLine {
+  background: rgba(255, 255, 255, 0.035) !important;
+}
+
+:root[data-color-mode="dark"] .cm-activeLineGutter {
+  background: rgba(255, 255, 255, 0.06) !important;
+  color: #e2e8f0 !important;
+}
+
+:root[data-color-mode="dark"] .cm-cursor,
+:root[data-color-mode="dark"] .cm-dropCursor {
+  border-left-color: #f8fafc !important;
+}
+
+:root[data-color-mode="dark"] .cm-selectionBackground {
+  background: rgba(59, 130, 246, 0.34) !important;
+}
+
+/* 亮化默认 Lezer 语法色（避免蓝/紫/绿 keyword 在暗底发暗） */
+:root[data-color-mode="dark"] .cm-content span {
+  filter: brightness(1.95) saturate(1.1);
+}
+
+:root[data-color-mode="dark"] .cm-foldPlaceholder {
+  background: var(--surface-soft) !important;
+  border-color: var(--border-strong) !important;
+  color: var(--text-soft) !important;
+}
+
+:root[data-color-mode="dark"] .cm-panels,
+:root[data-color-mode="dark"] .cm-search {
+  background: var(--surface-elevated) !important;
+  border-color: var(--border-strong) !important;
+  color: var(--text) !important;
+}
+
+:root[data-color-mode="dark"] .cm-search input,
+:root[data-color-mode="dark"] .cm-search .cm-button {
+  background: var(--surface-soft) !important;
+  border-color: var(--border-strong) !important;
+  color: var(--text) !important;
+}
+
+/* --------------------------------------------------------------------------
+   4. 全站工具模块深色全面适配（彻底消除硬编码白底与灰字低对比度）
+   -------------------------------------------------------------------------- */
+
+/* 4.1 BaseConverter / Fibonacci / Markdown */
+:root[data-color-mode="dark"] .base-converter__input.input,
+:root[data-color-mode="dark"] .fibonacci-tool__input.input,
+:root[data-color-mode="dark"] .markdown-tool__textarea.textarea {
+  background: var(--surface-soft);
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+:root[data-color-mode="dark"] .fibonacci-tool__output {
+  background: var(--surface-output);
+  border-color: var(--border);
+  color: var(--text);
+}
+
+:root[data-color-mode="dark"] .fibonacci-tool__output pre {
+  color: var(--text);
+}
+
+:root[data-color-mode="dark"] .fibonacci-tool__copy.button:hover {
+  background: var(--surface-soft);
+}
+
+:root[data-color-mode="dark"] .base-converter-tip,
+:root[data-color-mode="dark"] .fibonacci-tool__formula {
+  background: var(--accent-soft);
+  border-color: rgba(59, 130, 246, 0.28);
+  color: var(--text-soft);
+}
+
+:root[data-color-mode="dark"] .base-converter-tip--error {
+  background: var(--danger-soft);
+  border-color: var(--danger-border);
+  color: var(--danger-text);
+}
+
+:root[data-color-mode="dark"] .markdown-tool__mode-switch,
+:root[data-color-mode="dark"] .markdown-tool__toolbar {
+  background: var(--surface-muted);
+  border-color: var(--border);
+}
+
+:root[data-color-mode="dark"] .markdown-tool__toolbar-divider {
+  background: var(--border-strong);
+}
+
+:root[data-color-mode="dark"] .markdown-tool__mode-button,
+:root[data-color-mode="dark"] .markdown-tool__tool-button {
+  color: var(--text-soft);
+}
+
+:root[data-color-mode="dark"] .markdown-tool__mode-button:hover,
+:root[data-color-mode="dark"] .markdown-tool__tool-button:hover {
+  background: var(--surface-soft);
+  color: var(--text);
+}
+
+:root[data-color-mode="dark"] .markdown-tool__mode-button--active {
+  background: var(--surface-elevated);
+  color: var(--text);
+  box-shadow: var(--shadow-soft);
+}
+
+:root[data-color-mode="dark"] .markdown-tool__preview.result-block {
+  background: var(--surface-output);
+  border-color: var(--border);
+  color: var(--text);
+}
+
+/* 4.2 PlantUML & Mermaid */
+:root[data-color-mode="dark"] .card--plantuml-tool {
+  background: var(--surface);
+  border-color: var(--border);
+}
+
+:root[data-color-mode="dark"] .plantuml-tool__format-switch,
+:root[data-color-mode="dark"] .plantuml-tool__zoom,
+:root[data-color-mode="dark"] .mermaid-tool__zoom,
+:root[data-color-mode="dark"] .mermaid-tool__zoom--fullscreen {
+  background: var(--surface-muted);
+  border-color: var(--border);
+}
+
+:root[data-color-mode="dark"] .plantuml-tool__template-select.input,
+:root[data-color-mode="dark"] .mermaid-tool__template-select.input,
+:root[data-color-mode="dark"] .plantuml-tool__panel-card,
+:root[data-color-mode="dark"] .plantuml-tool__fullscreen-panel,
+:root[data-color-mode="dark"] .plantuml-tool__reference,
+:root[data-color-mode="dark"] .plantuml-tool__reference-item,
+:root[data-color-mode="dark"] .plantuml-tool__faq-card,
+:root[data-color-mode="dark"] .plantuml-tool__sidebar-card,
+:root[data-color-mode="dark"] .mermaid-tool__panel,
+:root[data-color-mode="dark"] .mermaid-tool__fullscreen-panel,
+:root[data-color-mode="dark"] .mermaid-tool__reference,
+:root[data-color-mode="dark"] .mermaid-tool__faq-card,
+:root[data-color-mode="dark"] .mermaid-tool__sidebar-card {
+  background: var(--surface);
+  border-color: var(--border);
+  color: var(--text);
+}
+
+:root[data-color-mode="dark"] .plantuml-tool__panel-top,
+:root[data-color-mode="dark"] .plantuml-tool__panel-bottom,
+:root[data-color-mode="dark"] .plantuml-tool__fullscreen-bar,
+:root[data-color-mode="dark"] .mermaid-tool__panel-top,
+:root[data-color-mode="dark"] .mermaid-tool__fullscreen-bar {
+  background: var(--surface-muted);
+  border-color: var(--border);
+  color: var(--text-soft);
+}
+
+:root[data-color-mode="dark"] .plantuml-tool__fullscreen-title span,
+:root[data-color-mode="dark"] .plantuml-tool__sidebar-card h3,
+:root[data-color-mode="dark"] .mermaid-tool__fullscreen-title span,
+:root[data-color-mode="dark"] .mermaid-tool__sidebar-card h3 {
+  color: var(--text);
+}
+
+:root[data-color-mode="dark"] .plantuml-tool__format-button,
+:root[data-color-mode="dark"] .plantuml-tool__preview-action,
+:root[data-color-mode="dark"] .plantuml-tool__zoom-value,
+:root[data-color-mode="dark"] .mermaid-tool__format-button,
+:root[data-color-mode="dark"] .mermaid-tool__preview-action,
+:root[data-color-mode="dark"] .mermaid-tool__zoom-value {
+  color: var(--text-soft);
+}
+
+:root[data-color-mode="dark"] .plantuml-tool__format-button--active,
+:root[data-color-mode="dark"] .mermaid-tool__format-button--active,
+:root[data-color-mode="dark"] .plantuml-tool__icon-button.button:hover,
+:root[data-color-mode="dark"] .mermaid-tool__icon-button.button:hover,
+:root[data-color-mode="dark"] .plantuml-tool__fullscreen-close,
+:root[data-color-mode="dark"] .mermaid-tool__fullscreen-close,
+:root[data-color-mode="dark"] .plantuml-tool__related-button.button,
+:root[data-color-mode="dark"] .mermaid-tool__related-button.button {
+  background: var(--surface-soft);
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+:root[data-color-mode="dark"] .plantuml-tool__step-index,
+:root[data-color-mode="dark"] .mermaid-tool__step-index {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+/* 图形容器外框保持暗色沉稳，内部图表图片自身使用柔和护眼浅灰底以防黑线图表不可见 */
+:root[data-color-mode="dark"] .plantuml-tool__preview-stage,
+:root[data-color-mode="dark"] .plantuml-tool__fullscreen-stage,
+:root[data-color-mode="dark"] .mermaid-tool__preview-stage,
+:root[data-color-mode="dark"] .mermaid-tool__fullscreen-stage {
+  background: var(--surface-output);
+  border-color: var(--border);
+}
+
+:root[data-color-mode="dark"] .plantuml-tool__preview-loading,
+:root[data-color-mode="dark"] .mermaid-tool__loading-overlay {
+  background: rgba(11, 15, 24, 0.78);
+  color: var(--text);
+}
+
+:root[data-color-mode="dark"] .plantuml-tool__preview-surface,
+:root[data-color-mode="dark"] .plantuml-tool__fullscreen-surface,
+:root[data-color-mode="dark"] .plantuml-tool__preview-image,
+:root[data-color-mode="dark"] .plantuml-tool__fullscreen-image,
+:root[data-color-mode="dark"] .mermaid-tool__stage {
+  background: #e5ebf3;
+  border-radius: 10px;
+}
+
+/* 4.3 JSON Diff & JSON Editor */
+:root[data-color-mode="dark"] .json-diff__textarea.textarea,
+:root[data-color-mode="dark"] .json-diff__input-shell,
+:root[data-color-mode="dark"] .json-editor__textarea.textarea,
+:root[data-color-mode="dark"] .json-editor__preview.textarea {
+  background: var(--surface-soft);
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+:root[data-color-mode="dark"] .json-diff__panel,
+:root[data-color-mode="dark"] .json-diff__table-shell,
+:root[data-color-mode="dark"] .json-editor__panel,
+:root[data-color-mode="dark"] .json-editor__node,
+:root[data-color-mode="dark"] .json-editor__editor-board {
+  background: var(--surface);
+  border-color: var(--border);
+  color: var(--text);
+}
+
+:root[data-color-mode="dark"] .json-diff__table thead th,
+:root[data-color-mode="dark"] .json-diff__table th,
+:root[data-color-mode="dark"] .json-diff__table td,
+:root[data-color-mode="dark"] .json-editor__toolbar,
+:root[data-color-mode="dark"] .json-editor__statusbar,
+:root[data-color-mode="dark"] .json-editor__insert-bar,
+:root[data-color-mode="dark"] .json-editor__gutter,
+:root[data-color-mode="dark"] .json-editor__empty,
+:root[data-color-mode="dark"] .json-editor__path-item,
+:root[data-color-mode="dark"] .json-editor__message,
+:root[data-color-mode="dark"] .json-editor__inline-message,
+:root[data-color-mode="dark"] .json-editor__status-pill--pending {
+  background: var(--surface-muted);
+  border-color: var(--border);
+  color: var(--text-soft);
+}
+
+:root[data-color-mode="dark"] .json-editor__path-item--active,
+:root[data-color-mode="dark"] .json-diff__badge--total,
+:root[data-color-mode="dark"] .json-diff__summary-pill {
+  background: var(--accent-soft);
+  border-color: rgba(59, 130, 246, 0.3);
+  color: var(--accent-strong);
+}
+
+:root[data-color-mode="dark"] .json-diff__row--added,
+:root[data-color-mode="dark"] .json-diff__badge--added,
+:root[data-color-mode="dark"] .json-diff__status-pill--added,
+:root[data-color-mode="dark"] .json-editor__status-pill--valid {
+  background: var(--success-soft);
+  border-color: rgba(16, 185, 129, 0.32);
+  color: var(--success-text);
+}
+
+:root[data-color-mode="dark"] .json-diff__row--deleted,
+:root[data-color-mode="dark"] .json-diff__badge--deleted,
+:root[data-color-mode="dark"] .json-diff__status-pill--deleted,
+:root[data-color-mode="dark"] .json-diff__error,
+:root[data-color-mode="dark"] .json-editor__panel--error,
+:root[data-color-mode="dark"] .json-editor__status-pill--invalid,
+:root[data-color-mode="dark"] .json-editor__message--error,
+:root[data-color-mode="dark"] .json-editor__inline-message--error {
+  background: var(--danger-soft);
+  border-color: var(--danger-border);
+  color: var(--danger-text);
+}
+
+:root[data-color-mode="dark"] .json-diff__value-cell--old,
+:root[data-color-mode="dark"] .text-diff__value-cell--left {
+  color: var(--danger-text);
+}
+
+:root[data-color-mode="dark"] .json-diff__row--modified,
+:root[data-color-mode="dark"] .json-diff__badge--modified,
+:root[data-color-mode="dark"] .json-diff__status-pill--modified {
+  background: var(--warning-soft);
+  border-color: var(--warning-border);
+  color: var(--warning-text);
+}
+
+:root[data-color-mode="dark"] .json-diff__row--same,
+:root[data-color-mode="dark"] .json-diff__badge--same,
+:root[data-color-mode="dark"] .json-diff__status-pill--same {
+  background: var(--surface-soft);
+  border-color: var(--border);
+  color: var(--text-muted);
+}
+
+/* 4.4 文本去重（Text Dedup）& Cookie 格式化 */
+:root[data-color-mode="dark"] .text-dedup__input.textarea,
+:root[data-color-mode="dark"] .text-dedup__textarea.textarea {
+  background: var(--surface-soft);
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+:root[data-color-mode="dark"] .text-dedup__option,
+:root[data-color-mode="dark"] .text-dedup__panel,
+:root[data-color-mode="dark"] .text-dedup__panel--secondary,
+:root[data-color-mode="dark"] .text-dedup__group-item,
+:root[data-color-mode="dark"] .cookie-format__table-shell {
+  background: var(--surface);
+  border-color: var(--border);
+  color: var(--text);
+}
+
+:root[data-color-mode="dark"] .text-dedup__option--active {
+  background: var(--accent-soft);
+  border-color: rgba(59, 130, 246, 0.36);
+  color: var(--text);
+}
+
+:root[data-color-mode="dark"] .text-dedup__group-pill {
+  background: var(--accent-soft);
+  border-color: rgba(59, 130, 246, 0.3);
+  color: var(--accent-strong);
+}
+
+/* 4.5 图片 / 音视频 / PDF / Word 工具面板 */
+:root[data-color-mode="dark"] .word-pdf-tool__panel,
+:root[data-color-mode="dark"] .word-pdf-tool__upload,
+:root[data-color-mode="dark"] .word-pdf-tool__file-card,
+:root[data-color-mode="dark"] .media-tool__panel,
+:root[data-color-mode="dark"] .media-tool__card,
+:root[data-color-mode="dark"] .image-tool__card,
+:root[data-color-mode="dark"] .image-tool__panel,
+:root[data-color-mode="dark"] .image-compress-tool__info-panel--before,
+:root[data-color-mode="dark"] .image-compress-tool__controls,
+:root[data-color-mode="dark"] .image-compress-tool__card--before,
+:root[data-color-mode="dark"] .image-pdf-tool__panel,
+:root[data-color-mode="dark"] .image-pdf-tool__item,
+:root[data-color-mode="dark"] .batch-image-compress-tool__panel,
+:root[data-color-mode="dark"] .batch-image-compress-tool__item,
+:root[data-color-mode="dark"] .pdf-image-tool__panel,
+:root[data-color-mode="dark"] .pdf-image-tool__page,
+:root[data-color-mode="dark"] .color-tool__card,
+:root[data-color-mode="dark"] .color-tool__panel {
+  background: var(--surface);
+  border-color: var(--border);
+  color: var(--text);
+}
+
+:root[data-color-mode="dark"] .image-compress-tool__card-status,
+:root[data-color-mode="dark"] .image-compress-tool__card-status--result {
+  background: var(--surface-muted);
+  border-color: var(--border);
+  color: var(--text-soft);
+}
+
+:root[data-color-mode="dark"] .canvas-wrap {
+  background: var(--surface-output);
+  border-color: var(--border);
+}
+
+:root[data-color-mode="dark"] .word-pdf-rendered {
+  background: var(--surface-output);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+:root[data-color-mode="dark"] .word-pdf-rendered th {
+  background: var(--surface-muted);
+  border-color: var(--border);
+}
+
+:root[data-color-mode="dark"] .word-pdf-rendered td {
+  border-color: var(--border);
+}
+
+:root[data-color-mode="dark"] .word-pdf-rendered pre,
+:root[data-color-mode="dark"] .word-pdf-rendered code {
+  background: var(--surface-soft);
+  border-color: var(--border);
+  color: var(--text);
+}
+
+/* 4.6 不可见字符工具（Invisible Chars） */
+:root[data-color-mode="dark"] .invisible-chars__notes {
+  background: var(--accent-soft);
+  border-color: rgba(59, 130, 246, 0.28);
+  color: var(--text-soft);
+}
+
+:root[data-color-mode="dark"] .invisible-chars__token--space { background: rgba(59, 130, 246, 0.22); color: #93c5fd; }
+:root[data-color-mode="dark"] .invisible-chars__token--tab { background: rgba(16, 185, 129, 0.22); color: #6ee7b7; }
+:root[data-color-mode="dark"] .invisible-chars__token--newline { background: rgba(168, 85, 247, 0.22); color: #d8b4fe; }
+:root[data-color-mode="dark"] .invisible-chars__token--carriage-return { background: rgba(249, 115, 22, 0.22); color: #fdba74; }
+:root[data-color-mode="dark"] .invisible-chars__token--nbsp { background: rgba(239, 68, 68, 0.22); color: #fca5a5; }
+:root[data-color-mode="dark"] .invisible-chars__token--fullwidth-space { background: rgba(236, 72, 153, 0.22); color: #f9a8d4; }
+:root[data-color-mode="dark"] .invisible-chars__token--zero-width-space { background: rgba(234, 179, 8, 0.22); color: #fde047; }
+:root[data-color-mode="dark"] .invisible-chars__token--zero-width-non-joiner { background: rgba(99, 102, 241, 0.22); color: #a5b4fc; }
+:root[data-color-mode="dark"] .invisible-chars__token--zero-width-joiner { background: rgba(20, 184, 166, 0.22); color: #5eead4; }
+:root[data-color-mode="dark"] .invisible-chars__token--bom { background: var(--surface-soft); color: var(--text-soft); }
+
+/* 4.7 密码生成器（Password Generator） */
+:root[data-color-mode="dark"] .password-tool__label,
+:root[data-color-mode="dark"] .password-check {
+  color: var(--text);
+}
+
+:root[data-color-mode="dark"] .password-check__box {
+  background: var(--surface-soft);
+  border-color: var(--border-strong);
+  color: transparent;
+}
+
+:root[data-color-mode="dark"] .password-check input:checked + .password-check__box,
+:root[data-color-mode="dark"] .password-check__box--checked {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+
+:root[data-color-mode="dark"] .password-result__value {
+  background: var(--surface-output);
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+:root[data-color-mode="dark"] .password-result__copy {
+  background: var(--surface-soft);
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+:root[data-color-mode="dark"] .password-result__copy:hover {
+  background: var(--surface-accent);
+}
+
+:root[data-color-mode="dark"] .password-slider__input {
+  background:
+    linear-gradient(
+      90deg,
+      var(--primary) 0%,
+      var(--primary) var(--password-slider-progress),
+      #232c3f var(--password-slider-progress),
+      #232c3f 100%
+    );
+}
+
+:root[data-color-mode="dark"] .password-slider__input::-webkit-slider-thumb {
+  background: #ffffff;
+  border: 2px solid var(--primary);
+}
+
+:root[data-color-mode="dark"] .password-slider__input::-moz-range-thumb {
+  background: #ffffff;
+  border: 2px solid var(--primary);
+}
+
+:root[data-color-mode="dark"] .password-slider__input:focus-visible {
+  box-shadow: var(--focus-ring);
+}
+
+/* --------------------------------------------------------------------------
+   5. 文本对比工具（text-compare.css）深色模式完整适配
+   -------------------------------------------------------------------------- */
+:root[data-color-mode="dark"] .tc-workspace {
+  --tc-red: #f87171;
+  --tc-red-bg: rgba(239, 68, 68, 0.16);
+  --tc-blue: #60a5fa;
+  --tc-blue-bg: rgba(59, 130, 246, 0.16);
+  --tc-border: var(--border);
+  background: var(--surface);
+  color: var(--text);
+}
+
+:root[data-color-mode="dark"] .tc-menubar,
+:root[data-color-mode="dark"] .tc-toolbar,
+:root[data-color-mode="dark"] .tc-panestatus,
+:root[data-color-mode="dark"] .tc-statusbar,
+:root[data-color-mode="dark"] .tc-details,
+:root[data-color-mode="dark"] .tc-body,
+:root[data-color-mode="dark"] .tc-thumbnail,
+:root[data-color-mode="dark"] .tc-divider {
+  background: var(--surface-muted);
+  border-color: var(--border);
+  color: var(--text-muted);
+}
+
+:root[data-color-mode="dark"] .tc-pane,
+:root[data-color-mode="dark"] .tc-editor,
+:root[data-color-mode="dark"] .tc-empty-footer {
+  background: var(--surface);
+  border-color: var(--border);
+  color: var(--text);
+}
+
+:root[data-color-mode="dark"] .tc-panes {
+  border-inline-end-color: var(--border);
+}
+
+:root[data-color-mode="dark"] .tc-filemeta {
+  border-bottom-color: var(--border);
+  color: var(--text-muted);
+}
+
+:root[data-color-mode="dark"] .tc-filebar input {
+  color: var(--text);
+}
+
+:root[data-color-mode="dark"] .tc-filebar input:focus {
+  background: var(--surface-soft);
+  border-color: var(--primary);
+}
+
+:root[data-color-mode="dark"] .tc-side-label,
+:root[data-color-mode="dark"] .tc-divider button,
+:root[data-color-mode="dark"] .tc-bookmarks button {
+  background: var(--surface-soft);
+  border-color: var(--border-strong);
+  color: var(--text-soft);
+}
+
+:root[data-color-mode="dark"] .tc-menu[open] summary,
+:root[data-color-mode="dark"] .tc-menu summary:hover,
+:root[data-color-mode="dark"] .tc-tool:hover:not(:disabled),
+:root[data-color-mode="dark"] .tc-filebar button:hover {
+  background: var(--surface-soft);
+  color: var(--text);
+}
+
+:root[data-color-mode="dark"] .tc-tool.is-active {
+  background: var(--accent-soft);
+  border-color: rgba(59, 130, 246, 0.36);
+  color: var(--accent-strong);
+}
+
+:root[data-color-mode="dark"] .tc-tool.is-active svg,
+:root[data-color-mode="dark"] .tc-statusbar button,
+:root[data-color-mode="dark"] .tc-empty-footer button,
+:root[data-color-mode="dark"] .tc-small-action {
+  color: var(--accent-strong) !important;
+}
+
+:root[data-color-mode="dark"] .tc-menu__list,
+:root[data-color-mode="dark"] .tc-context-menu,
+:root[data-color-mode="dark"] .tc-dialog {
+  background: var(--surface-elevated);
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+:root[data-color-mode="dark"] .tc-dialog > header {
+  background: var(--surface-muted);
+  border-bottom-color: var(--border);
+}
+
+:root[data-color-mode="dark"] .tc-dialog footer,
+:root[data-color-mode="dark"] .tc-tabs,
+:root[data-color-mode="dark"] .tc-menu__list hr,
+:root[data-color-mode="dark"] .tc-context-menu hr {
+  border-color: var(--border);
+}
+
+:root[data-color-mode="dark"] .tc-dialog input:not([type="checkbox"]),
+:root[data-color-mode="dark"] .tc-dialog select,
+:root[data-color-mode="dark"] .tc-dialog footer button,
+:root[data-color-mode="dark"] .tc-dialog .tc-report-option,
+:root[data-color-mode="dark"] .tc-stats-grid > div {
+  background: var(--surface-soft);
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+:root[data-color-mode="dark"] .tc-menu__list button:hover:not(:disabled),
+:root[data-color-mode="dark"] .tc-context-menu button:hover,
+:root[data-color-mode="dark"] .tc-archive-list > button:hover {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+:root[data-color-mode="dark"] .tc-editor .cm-line.tc-line--important,
+:root[data-color-mode="dark"] .tc-result--important {
+  background: rgba(239, 68, 68, 0.16);
+}
+
+:root[data-color-mode="dark"] .tc-editor .cm-line.tc-line--minor,
+:root[data-color-mode="dark"] .tc-result--minor {
+  background: rgba(59, 130, 246, 0.16);
+}
+
+:root[data-color-mode="dark"] .tc-mark--important {
+  background: rgba(239, 68, 68, 0.4);
+  color: #fecaca;
+}
+
+:root[data-color-mode="dark"] .tc-mark--minor {
+  background: rgba(59, 130, 246, 0.38);
+  color: #bfdbfe;
+}
+
+:root[data-color-mode="dark"] .tc-spacer {
+  background: repeating-linear-gradient(
+    135deg,
+    #141923 0px,
+    #141923 3px,
+    #1b2230 3px,
+    #1b2230 4px
+  );
+  border-bottom-color: var(--border);
+}
+
+:root[data-color-mode="dark"] .tc-filtered-lines {
+  background: var(--surface-soft) !important;
+  border-color: var(--border) !important;
+  color: var(--text-muted) !important;
+}
+
+:root[data-color-mode="dark"] .tc-notice {
+  background: var(--warning-soft);
+  border-bottom-color: var(--warning-border);
+  color: var(--warning-text);
+}
+
+:root[data-color-mode="dark"] .tc-notice--error,
+:root[data-color-mode="dark"] .tc-error {
+  background: var(--danger-soft);
+  border-color: var(--danger-border);
+  color: var(--danger-text);
+}
+
+/* --------------------------------------------------------------------------
+   6. 其它工具细节深色适配
+   -------------------------------------------------------------------------- */
+:root[data-color-mode="dark"] .runjs-tool__log--warn,
+:root[data-color-mode="dark"] .runjs-tool__log--warn > span {
+  color: var(--warning-text);
+}

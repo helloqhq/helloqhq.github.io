@@ -129,15 +129,15 @@
 }
 
 .php-editor__host .php-editor__error-line {
-  background: #fef2f2;
+  background: var(--danger-soft, #fef2f2);
 }
 
 .php-editor__syntax-error {
   max-width: calc(100cqw - 80px);
   padding: 4px 18px;
   border-left: 2px solid var(--danger);
-  background: #fff7f7;
-  color: var(--danger);
+  background: var(--danger-soft, #fff7f7);
+  color: var(--danger-text, var(--danger));
   font: 12px/1.6 var(--font-mono);
   white-space: normal;
   overflow-wrap: anywhere;
@@ -192,13 +192,13 @@
 }
 
 .php-editor__message--error {
-  background: #fef2f2;
-  color: var(--danger);
+  background: var(--danger-soft, #fef2f2);
+  color: var(--danger-text, var(--danger));
 }
 
 .php-editor__message--success {
-  background: #ecfdf5;
-  color: #047857;
+  background: var(--success-soft, #ecfdf5);
+  color: var(--success-text, #047857);
 }
 
 @media (max-width: 720px) {

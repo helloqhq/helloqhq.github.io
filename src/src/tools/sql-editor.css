@@ -96,8 +96,8 @@
   border-radius: var(--radius-sm);
 }
 .sql-workspace__syntax--issue {
-  border-color: #fecaca;
-  background: #fffafa;
+  border-color: var(--danger-border, #fecaca);
+  background: var(--danger-soft, #fffafa);
 }
 .sql-workspace__diagnostic {
   display: grid;

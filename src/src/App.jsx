@@ -9,6 +9,8 @@ import {
   Globe,
   Maximize2,
   Minimize2,
+  Moon,
+  Sun,
   ChevronDown,
   ChevronRight,
   FileJson,
@@ -1168,6 +1170,19 @@ function AppInner() {
   const [sidebarOpen, setSidebarOpen] = useState(() => !isCompactViewport());
   const [search, setSearch] = useState("");
   const [mobileSearch, setMobileSearch] = useState(false);
+  const [colorMode, setColorMode] = useState(() => {
+    if (typeof window !== "undefined") {
+      const queryMode = new URLSearchParams(window.location.search).get("mode")?.toLowerCase();
+      if (queryMode === "dark" || queryMode === "light") {
+        return queryMode;
+      }
+    }
+    return getStoredValue(STORAGE_KEYS.colorMode, "light") === "dark" ? "dark" : "light";
+  });
+
+  useEffect(() => {
+    document.documentElement.dataset.colorMode = colorMode;
+  }, [colorMode]);
   const [immersiveMode, setImmersiveMode] = useState(() => getStoredValue(STORAGE_KEYS.immersive, "false") === "true");
   const [openCategory, setOpenCategory] = useState(route.type === "tool" ? route.tool.categoryId : defaultHomeTool.categoryId);
   const [showScrollTop, setShowScrollTop] = useState(() => shouldShowScrollTopButton());
@@ -1233,6 +1248,10 @@ function AppInner() {
   useEffect(() => {
     writeStorageItem(STORAGE_KEYS.immersive, String(immersiveMode), { consentState });
   }, [consentState, immersiveMode]);
+
+  useEffect(() => {
+    writeStorageItem(STORAGE_KEYS.colorMode, colorMode, { consentState });
+  }, [consentState, colorMode]);
 
   useEffect(() => {
     clearDeniedStorage(consentState);
@@ -1433,7 +1452,12 @@ function AppInner() {
             <div className="header-search">
               <Button className="search-trigger" variant="outline" onClick={() => setMobileSearch(true)}>
                 <Search size={16} />
-                <span>{language === "en" ? "Search tools..." : "搜索工具..."}</span>
+                <span className="search-trigger__label">{language === "en" ? "Search tools..." : "搜索工具..."}</span>
+                <kbd className="search-trigger__kbd" aria-hidden="true">
+                  {typeof navigator !== "undefined" && /Mac|iPhone|iPad|iPod/i.test(navigator.platform || "")
+                    ? "⌘K"
+                    : "Ctrl K"}
+                </kbd>
               </Button>
             </div>
             <div className="header-actions">
@@ -1457,6 +1481,32 @@ function AppInner() {
                   <Maximize2 size={18} />
                 </Button>
               ) : null}
+              <Button
+                variant="ghost"
+                size="icon"
+                className="header-icon-button header-theme-toggle"
+                onClick={() => setColorMode((mode) => (mode === "dark" ? "light" : "dark"))}
+                title={
+                  colorMode === "dark"
+                    ? language === "en"
+                      ? "Switch to light mode"
+                      : "切换为浅色模式"
+                    : language === "en"
+                      ? "Switch to dark mode"
+                      : "切换为深色模式"
+                }
+                aria-label={
+                  colorMode === "dark"
+                    ? language === "en"
+                      ? "Switch to light mode"
+                      : "切换为浅色模式"
+                    : language === "en"
+                      ? "Switch to dark mode"
+                      : "切换为深色模式"
+                }
+              >
+                {colorMode === "dark" ? <Sun size={18} /> : <Moon size={18} />}
+              </Button>
               <InternalButtonLink
                 variant="ghost"
                 size="sm"

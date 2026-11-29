@@ -98,13 +98,13 @@
 }
 
 .ip-validator__status--valid {
-  color: #047857;
-  background: #ecfdf5;
+  color: var(--success-text, #047857);
+  background: var(--success-soft, #ecfdf5);
 }
 
 .ip-validator__status--invalid {
-  color: #b91c1c;
-  background: #fef2f2;
+  color: var(--danger-text, #b91c1c);
+  background: var(--danger-soft, #fef2f2);
 }
 
 .ip-validator__detail {

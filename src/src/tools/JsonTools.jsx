@@ -12,13 +12,14 @@ import {
 import { EditorSelection, EditorState, RangeSetBuilder } from "@codemirror/state";
 import { EditorView, GutterMarker, ViewPlugin, gutter, keymap } from "@codemirror/view";
 import { basicSetup } from "codemirror";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeftRight,
   ArrowUpDown,
   ChevronDown,
   ChevronRight,
   Copy,
+  Download,
   Eye,
   EyeOff,
   GitCompare,
@@ -1872,6 +1873,8 @@ export function JsonTools({ tool, language }) {
   const toast = useToast();
   const [input, setInput] = useState(() => getInitialJsonToolInput(tool.id));
   const [output, setOutput] = useState("");
+  const inputTextareaRef = useRef(null);
+  const outputTextareaRef = useRef(null);
   const [typeName, setTypeName] = useState("ToolData");
   const [csharpOptions, setCsharpOptions] = useState({
     attributes: "newtonsoft",
@@ -1881,6 +1884,33 @@ export function JsonTools({ tool, language }) {
   const [lastOutputKind, setLastOutputKind] = useState("json");
 
   const t = (zh, en) => (language === "en" ? en : zh);
+
+  useLayoutEffect(() => {
+    if (tool.id !== "json") {
+      return undefined;
+    }
+    const syncTextareaHeight = (element) => {
+      if (!element) {
+        return;
+      }
+      const isDesktopSplit = typeof window !== "undefined" && window.innerWidth >= 1024;
+      const minHeight = isDesktopSplit
+        ? Math.max(360, window.innerHeight - 228)
+        : 220;
+      const maxHeight = 1600;
+      element.style.height = "auto";
+      const nextHeight = Math.max(minHeight, Math.min(element.scrollHeight, maxHeight));
+      element.style.height = `${nextHeight}px`;
+      element.style.overflowY = element.scrollHeight > maxHeight ? "auto" : "hidden";
+    };
+    const syncAll = () => {
+      syncTextareaHeight(inputTextareaRef.current);
+      syncTextareaHeight(outputTextareaRef.current);
+    };
+    syncAll();
+    window.addEventListener("resize", syncAll);
+    return () => window.removeEventListener("resize", syncAll);
+  }, [tool.id, input, output]);
 
   function run(action, outputKind = "text", operation = "format") {
     trackToolEvent("tool_start", tool.id, language, operation, "bson");
@@ -2075,6 +2105,142 @@ export function JsonTools({ tool, language }) {
     ],
   };
 
+  if (tool.id === "json") {
+    const jsonActions = actions.json || [];
+    const primaryActions = jsonActions.slice(0, 4);
+    const secondaryActions = jsonActions.slice(4);
+    const inputLines = input ? input.split(/\r\n|\r|\n/).length : 0;
+    const outputLines = output ? output.split(/\r\n|\r|\n/).length : 0;
+
+    return (
+      <Card className="workspace-card--compact json-workbench-card">
+        <CardContent className="json-workbench">
+          <div className="json-workbench__toolbar" role="toolbar" aria-label={t("JSON 工具栏", "JSON toolbar")}>
+            <div className="json-workbench__group json-workbench__group--primary">
+              {primaryActions.map(([label, action, outputKind, operation], index) => (
+                <Button
+                  key={label}
+                  size="sm"
+                  variant={index === 0 ? "primary" : "secondary"}
+                  onClick={() => run(action, outputKind, operation)}
+                >
+                  {label}
+                </Button>
+              ))}
+            </div>
+            <span className="json-workbench__divider" aria-hidden="true" />
+            <div className="json-workbench__group json-workbench__group--secondary">
+              {secondaryActions.map(([label, action, outputKind, operation]) => (
+                <Button
+                  key={label}
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => run(action, outputKind, operation)}
+                >
+                  {label}
+                </Button>
+              ))}
+            </div>
+          </div>
+
+          <div className="json-workbench__panes">
+            <section className="json-pane json-pane--input" aria-label={t("输入内容", "Input")}>
+              <header className="json-pane__header">
+                <div className="json-pane__title-group">
+                  <label className="json-pane__title" htmlFor="json-tool-input">
+                    {t("输入内容", "Input")}
+                  </label>
+                  <span className="json-pane__meta">
+                    {t(`${inputLines} 行 · ${input.length} 字符`, `${inputLines} lines · ${input.length} chars`)}
+                  </span>
+                </div>
+                <div className="json-pane__actions">
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    className="json-pane__action-btn"
+                    onClick={handleClear}
+                    disabled={!input && !output}
+                  >
+                    <Trash2 size={14} />
+                    <span>{t("清空", "Clear")}</span>
+                  </Button>
+                </div>
+              </header>
+              <div className="json-pane__body">
+                <Textarea
+                  ref={inputTextareaRef}
+                  id="json-tool-input"
+                  mono
+                  rows={6}
+                  className="json-pane__textarea json-pane__textarea--autogrow"
+                  value={input}
+                  onChange={(event) => setInput(event.target.value)}
+                  placeholder={t("粘贴或输入 JSON 文本...", "Paste or enter JSON text...")}
+                />
+              </div>
+            </section>
+
+            <section className="json-pane json-pane--output" aria-label={t("输出结果", "Output")}>
+              <header className="json-pane__header">
+                <div className="json-pane__title-group">
+                  <span className="json-pane__title">{t("输出结果", "Output")}</span>
+                  <span className="json-pane__meta">
+                    {output
+                      ? t(`${outputLines} 行 · ${output.length} 字符`, `${outputLines} lines · ${output.length} chars`)
+                      : t("等待处理", "Ready")}
+                  </span>
+                </div>
+                <div className="json-pane__actions">
+                  {output ? (
+                    <>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        className="json-pane__action-btn"
+                        onClick={handleCopy}
+                      >
+                        <Copy size={14} />
+                        <span>{t("复制结果", "Copy")}</span>
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        className="json-pane__action-btn"
+                        onClick={handleDownload}
+                      >
+                        <Download size={14} />
+                        <span>{t("下载结果", "Download")}</span>
+                      </Button>
+                    </>
+                  ) : null}
+                </div>
+              </header>
+              <div className="json-pane__body">
+                {hasJsonOutputViewer ? (
+                  <JsonOutputViewer value={output} language={language} />
+                ) : output ? (
+                  <Textarea
+                    ref={outputTextareaRef}
+                    mono
+                    rows={6}
+                    className="json-pane__textarea json-pane__textarea--autogrow"
+                    value={output}
+                    readOnly
+                  />
+                ) : (
+                  <div className="json-pane__empty">
+                    <p>{t("点击上方「格式化」或任意转换按钮，结果将显示在这里。", "Click Format or any action above to view the result here.")}</p>
+                  </div>
+                )}
+              </div>
+            </section>
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
+
   return (
     <Card className="workspace-card--compact">
       <CardContent className="tool-seo tool-seo--compact">
@@ -2183,12 +2349,16 @@ export function JsonTools({ tool, language }) {
         </Field>
 
         <div className="button-row">
-          {(actions[tool.id] || []).map(([label, action, outputKind, operation]) => (
-            <Button key={label} onClick={() => run(action, outputKind, operation)}>
+          {(actions[tool.id] || []).map(([label, action, outputKind, operation], index) => (
+            <Button
+              key={label}
+              variant={index === 0 ? "primary" : "secondary"}
+              onClick={() => run(action, outputKind, operation)}
+            >
               {label}
             </Button>
           ))}
-          <Button variant="outline" onClick={handleClear}>
+          <Button variant="ghost" onClick={handleClear}>
             {t("清空", "Clear")}
           </Button>
           {output ? (
