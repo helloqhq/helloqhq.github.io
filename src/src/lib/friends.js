@@ -47,6 +47,16 @@ export const FRIEND_LINKS = [
       en: "Discover and compare GEO tools for AI search visibility, citation tracking, prompt monitoring, content optimization and AI traffic.",
     },
   },
+  {
+    url: "https://viesearch.com/",
+    domain: "viesearch.com",
+    preserveReferrer: true,
+    name: { zh: "Viesearch", en: "Viesearch" },
+    description: {
+      zh: "人工精选的社区驱动搜索引擎与网站目录，收录高质量网站、工具与在线资源。",
+      en: "A human-curated, community-powered search engine and web directory indexing quality websites and resources.",
+    },
+  },
 ];
 
 const CONTENT = {

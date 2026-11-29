@@ -756,7 +756,16 @@ function FriendsPage({ language }) {
         <div className="friends-grid">
           {FRIEND_LINKS.map((friend) => (
             <article className="friend-card" key={friend.url}>
-              <h3><a href={withExternalUtmSource(friend.url)} target="_blank" rel="noopener noreferrer">{friend.name[language]} <span aria-hidden="true">↗</span></a></h3>
+              <h3>
+                <a
+                  href={withExternalUtmSource(friend.url)}
+                  target="_blank"
+                  rel={friend.preserveReferrer ? "noopener" : "noopener noreferrer"}
+                  referrerPolicy={friend.preserveReferrer ? "no-referrer-when-downgrade" : undefined}
+                >
+                  {friend.name[language]} <span aria-hidden="true">↗</span>
+                </a>
+              </h3>
               <span className="friend-card__domain">{friend.domain}</span>
               <p>{friend.description[language]}</p>
             </article>

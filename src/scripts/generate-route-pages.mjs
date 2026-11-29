@@ -343,7 +343,7 @@ function createFriendsStaticContent(route, language) {
         <section class="seo-static-card">
           <h2>${escapeHtml(content.directoryTitle)}</h2>
 ${FRIEND_LINKS.map((friend) => `          <article class="seo-static-contact">
-            <h3><a href="${escapeHtml(withExternalUtmSource(friend.url))}" target="_blank" rel="noopener noreferrer">${escapeHtml(friend.name[language])}</a></h3>
+            <h3><a href="${escapeHtml(withExternalUtmSource(friend.url))}" target="_blank" rel="${friend.preserveReferrer ? "noopener" : "noopener noreferrer"}"${friend.preserveReferrer ? ' referrerpolicy="no-referrer-when-downgrade"' : ""}>${escapeHtml(friend.name[language])}</a></h3>
             <p>${escapeHtml(friend.domain)}</p>
             <p>${escapeHtml(friend.description[language])}</p>
           </article>`).join("\n")}
