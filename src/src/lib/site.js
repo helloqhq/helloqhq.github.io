@@ -23,9 +23,9 @@ export const GOOGLE_ANALYTICS_ID =
   (typeof import.meta !== "undefined" &&
     import.meta.env &&
     import.meta.env.VITE_GOOGLE_ANALYTICS_ID) ||
-  "G-Q6WD33L36W";
+  "GT-NFDH9P7J";
 
-// Verified destination for GA property 472059059; the Google tag above is linked.
+// Verified destination for GA property 472059059; the persistent Google tag above routes exclusively to it.
 export const GOOGLE_ANALYTICS_DESTINATION_ID =
   import.meta.env?.VITE_GOOGLE_ANALYTICS_DESTINATION_ID || "G-B6SJ9R9D2J";
 
