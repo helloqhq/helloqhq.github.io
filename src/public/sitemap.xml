@@ -142,6 +142,16 @@
   <url><loc>https://utool.top/tools/rsa-tool/</loc></url>
   <url><loc>https://utool.top/tools/properties-yaml/</loc></url>
   <url><loc>https://utool.top/tools/image-exif/</loc></url>
+  <url><loc>https://utool.top/tools/sql-to-entity/</loc></url>
+  <url><loc>https://utool.top/tools/php-serialize/</loc></url>
+  <url><loc>https://utool.top/tools/hex-codec/</loc></url>
+  <url><loc>https://utool.top/tools/base58-codec/</loc></url>
+  <url><loc>https://utool.top/tools/file-base64/</loc></url>
+  <url><loc>https://utool.top/tools/bcrypt-tool/</loc></url>
+  <url><loc>https://utool.top/tools/crc-calculator/</loc></url>
+  <url><loc>https://utool.top/tools/ua-parser/</loc></url>
+  <url><loc>https://utool.top/tools/css-flex-generator/</loc></url>
+  <url><loc>https://utool.top/tools/css-shadow-glass/</loc></url>
   <url><loc>https://utool.top/en/tools/json/</loc></url>
   <url><loc>https://utool.top/en/tools/mongodb-formatter/</loc></url>
   <url><loc>https://utool.top/en/tools/json-editor/</loc></url>
@@ -274,4 +284,14 @@
   <url><loc>https://utool.top/en/tools/rsa-tool/</loc></url>
   <url><loc>https://utool.top/en/tools/properties-yaml/</loc></url>
   <url><loc>https://utool.top/en/tools/image-exif/</loc></url>
+  <url><loc>https://utool.top/en/tools/sql-to-entity/</loc></url>
+  <url><loc>https://utool.top/en/tools/php-serialize/</loc></url>
+  <url><loc>https://utool.top/en/tools/hex-codec/</loc></url>
+  <url><loc>https://utool.top/en/tools/base58-codec/</loc></url>
+  <url><loc>https://utool.top/en/tools/file-base64/</loc></url>
+  <url><loc>https://utool.top/en/tools/bcrypt-tool/</loc></url>
+  <url><loc>https://utool.top/en/tools/crc-calculator/</loc></url>
+  <url><loc>https://utool.top/en/tools/ua-parser/</loc></url>
+  <url><loc>https://utool.top/en/tools/css-flex-generator/</loc></url>
+  <url><loc>https://utool.top/en/tools/css-shadow-glass/</loc></url>
 </urlset>

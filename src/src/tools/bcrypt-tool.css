@@ -1,0 +1,91 @@
+.bcrypt-tool__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.bcrypt-tool__panel {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-muted);
+  min-width: 0;
+}
+
+.bcrypt-tool__panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.bcrypt-tool__panel-head h2 {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.bcrypt-tool__range-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.bcrypt-tool__range-row input[type="range"] {
+  flex: 1;
+  accent-color: var(--primary);
+}
+
+.bcrypt-tool__range-value {
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  font-weight: 600;
+  min-width: 44px;
+  text-align: right;
+}
+
+.bcrypt-tool__hash-box {
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.bcrypt-tool__status-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.bcrypt-tool__status-banner--ok {
+  background: var(--success-soft);
+  color: var(--success-text);
+  border: 1px solid rgba(5, 150, 105, 0.25);
+}
+
+.bcrypt-tool__status-banner--fail {
+  background: var(--danger-soft);
+  color: var(--danger-text);
+  border: 1px solid var(--danger-border);
+}
+
+@media (max-width: 900px) {
+  .bcrypt-tool__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

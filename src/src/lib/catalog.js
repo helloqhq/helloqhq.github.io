@@ -7,6 +7,7 @@ import { DEVELOPER_TOOL_SEO } from "./developer-tool-seo.js";
 import { REPLICA_TOOL_SEO } from "./replica-tool-seo.js";
 import { JAVA_JSON_TOOL_SEO } from "./java-json-tool-seo.js";
 import { BEJSON_REPLICA_SEO } from "./bejson-replica-seo.js";
+import { BEJSON_TEN_SEO } from "./bejson-ten-seo.js";
 
 const DISPLAY_GROUPS = [
   {
@@ -1181,6 +1182,96 @@ const TOOL_DEFINITIONS = [
     rendererId: "image-exif",
     tags: ["exif", "gps", "photo", "metadata", "privacy", "jpeg", "webp", "图片", "元数据", "照片", "隐私", "清除"],
   },
+  {
+    id: "sql-to-entity",
+    slug: "sql-to-entity",
+    name: { zh: "SQL转实体类", en: "SQL to Entity" },
+    sidebarName: { zh: "SQL转实体类", en: "SQL to Entity" },
+    categoryId: "data-json",
+    rendererId: "sql-to-entity",
+    tags: ["sql", "ddl", "pojo", "java", "lombok", "jpa", "mybatis", "go", "typescript", "csharp", "python", "实体类", "建表"],
+  },
+  {
+    id: "php-serialize",
+    slug: "php-serialize",
+    name: { zh: "PHP序列化与反序列化", en: "PHP Serialize & Unserialize" },
+    sidebarName: { zh: "PHP序列化", en: "PHP Serialize" },
+    categoryId: "data-json",
+    rendererId: "php-serialize",
+    tags: ["php", "serialize", "unserialize", "json", "redis", "序列化", "反序列化"],
+  },
+  {
+    id: "hex-codec",
+    slug: "hex-codec",
+    name: { zh: "Hex十六进制编解码", en: "Hex String Converter" },
+    sidebarName: { zh: "Hex编解码", en: "Hex Converter" },
+    categoryId: "encoding",
+    rendererId: "hex-codec",
+    tags: ["hex", "hexadecimal", "utf8", "gbk", "十六进制", "编码", "解码", "字符串"],
+  },
+  {
+    id: "base58-codec",
+    slug: "base58-codec",
+    name: { zh: "Base58/Base62编解码", en: "Base58 & Base62 Codec" },
+    sidebarName: { zh: "Base58/62", en: "Base58 / 62" },
+    categoryId: "encoding",
+    rendererId: "base58-codec",
+    tags: ["base58", "base58check", "base62", "bitcoin", "shorturl", "编码", "解码"],
+  },
+  {
+    id: "file-base64",
+    slug: "file-base64",
+    name: { zh: "任意文件与Base64互转", en: "File & Base64 Converter" },
+    sidebarName: { zh: "文件Base64", en: "File Base64" },
+    categoryId: "encoding",
+    rendererId: "file-base64",
+    tags: ["file", "base64", "datauri", "woff2", "pdf", "magic bytes", "文件转base64", "base64还原"],
+  },
+  {
+    id: "bcrypt-tool",
+    slug: "bcrypt-tool",
+    name: { zh: "Bcrypt加密与校验", en: "Bcrypt Hash & Verify" },
+    sidebarName: { zh: "Bcrypt加密", en: "Bcrypt Tool" },
+    categoryId: "security",
+    rendererId: "bcrypt-tool",
+    tags: ["bcrypt", "password", "hash", "salt", "verify", "2b", "2a", "密码加密", "校验"],
+  },
+  {
+    id: "crc-calculator",
+    slug: "crc-calculator",
+    name: { zh: "CRC32/CRC16校验计算", en: "CRC32 & CRC16 Calculator" },
+    sidebarName: { zh: "CRC32/CRC16", en: "CRC32 / CRC16" },
+    categoryId: "security",
+    rendererId: "crc-calculator",
+    tags: ["crc", "crc32", "crc32c", "crc16", "modbus", "ccitt", "xmodem", "checksum", "校验"],
+  },
+  {
+    id: "ua-parser",
+    slug: "ua-parser",
+    name: { zh: "UserAgent在线解析", en: "User-Agent Parser" },
+    sidebarName: { zh: "UA解析", en: "UA Parser" },
+    categoryId: "network-debug",
+    rendererId: "ua-parser",
+    tags: ["user-agent", "ua", "browser", "os", "device", "bot", "解析", "浏览器"],
+  },
+  {
+    id: "css-flex-generator",
+    slug: "css-flex-generator",
+    name: { zh: "CSS Flex布局生成器", en: "CSS Flex Generator" },
+    sidebarName: { zh: "Flex生成器", en: "Flex Generator" },
+    categoryId: "color-design",
+    rendererId: "css-flex-generator",
+    tags: ["css", "flex", "flexbox", "layout", "布局", "可视化", "生成器"],
+  },
+  {
+    id: "css-shadow-glass",
+    slug: "css-shadow-glass",
+    name: { zh: "CSS毛玻璃与阴影圆角", en: "CSS Glass, Shadow & Radius" },
+    sidebarName: { zh: "毛玻璃与阴影", en: "Glass & Shadow" },
+    categoryId: "color-design",
+    rendererId: "css-shadow-glass",
+    tags: ["css", "glassmorphism", "box-shadow", "border-radius", "毛玻璃", "阴影", "圆角"],
+  },
 ];
 
 const DISPLAY_GROUP_BY_ID = Object.fromEntries(
@@ -1196,6 +1287,7 @@ const TOOL_SEO_OVERRIDES = {
   ...REPLICA_TOOL_SEO,
   ...JAVA_JSON_TOOL_SEO,
   ...BEJSON_REPLICA_SEO,
+  ...BEJSON_TEN_SEO,
   "chinese-converter": {
     zh: {
       metaTitle: "简繁体转换在线工具 - 简体繁体中文互转",
@@ -2093,6 +2185,8 @@ const FILE_TOOL_IDS = new Set([
   "markdown-to-word",
   "word-to-pdf",
   "image-exif",
+  "file-base64",
+  "crc-calculator",
 ]);
 
 const INSPECT_TOOL_IDS = new Set([
@@ -2123,7 +2217,14 @@ const CODEC_TOOL_IDS = new Set([
   "image-base64",
 ]);
 
-const SECURITY_TOOL_IDS = new Set(["hash", "md5", "aes-des", "rsa-tool"]);
+const SECURITY_TOOL_IDS = new Set([
+  "hash",
+  "md5",
+  "aes-des",
+  "rsa-tool",
+  "bcrypt-tool",
+  "crc-calculator",
+]);
 
 const TOOL_KIND_SCENES = {
   zh: {

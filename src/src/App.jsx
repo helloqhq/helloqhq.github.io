@@ -59,6 +59,10 @@ import {
   SpellCheck,
   Banknote,
   Camera,
+  FileUp,
+  LayoutGrid,
+  MonitorSmartphone,
+  ShieldCheck,
 } from "lucide-react";
 import { Logo } from "./components/Logo";
 import {
@@ -193,6 +197,46 @@ const LazyPropertiesYamlTool = lazyNamed(
 const LazyImageExifTool = lazyNamed(
   () => import("./tools/ImageExifTool"),
   "ImageExifTool",
+);
+const LazySqlToEntityTool = lazyNamed(
+  () => import("./tools/SqlToEntityTool"),
+  "SqlToEntityTool",
+);
+const LazyPhpSerializeTool = lazyNamed(
+  () => import("./tools/PhpSerializeTool"),
+  "PhpSerializeTool",
+);
+const LazyHexCodecTool = lazyNamed(
+  () => import("./tools/HexCodecTool"),
+  "HexCodecTool",
+);
+const LazyBase58CodecTool = lazyNamed(
+  () => import("./tools/Base58CodecTool"),
+  "Base58CodecTool",
+);
+const LazyFileBase64Tool = lazyNamed(
+  () => import("./tools/FileBase64Tool"),
+  "FileBase64Tool",
+);
+const LazyBcryptTool = lazyNamed(
+  () => import("./tools/BcryptTool"),
+  "BcryptTool",
+);
+const LazyCrcCalculatorTool = lazyNamed(
+  () => import("./tools/CrcCalculatorTool"),
+  "CrcCalculatorTool",
+);
+const LazyUaParserTool = lazyNamed(
+  () => import("./tools/UaParserTool"),
+  "UaParserTool",
+);
+const LazyCssFlexGeneratorTool = lazyNamed(
+  () => import("./tools/CssFlexGeneratorTool"),
+  "CssFlexGeneratorTool",
+);
+const LazyCssShadowGlassTool = lazyNamed(
+  () => import("./tools/CssShadowGlassTool"),
+  "CssShadowGlassTool",
 );
 
 const HOME_TOOL_BLURBS = {
@@ -427,6 +471,16 @@ const TOOL_ICONS = {
   "rsa-tool": Key,
   "properties-yaml": ArrowLeftRight,
   "image-exif": Camera,
+  "sql-to-entity": Database,
+  "php-serialize": FileCode,
+  "hex-codec": Binary,
+  "base58-codec": Binary,
+  "file-base64": FileUp,
+  "bcrypt-tool": ShieldCheck,
+  "crc-calculator": Hash,
+  "ua-parser": MonitorSmartphone,
+  "css-flex-generator": LayoutGrid,
+  "css-shadow-glass": Sparkles,
 };
 
 function getStoredValue(key, fallback) {
@@ -677,6 +731,26 @@ function ToolRenderer({ tool, language }) {
       Renderer = LazyPropertiesYamlTool;
     } else if (rendererId === "image-exif") {
       Renderer = LazyImageExifTool;
+    } else if (rendererId === "sql-to-entity") {
+      Renderer = LazySqlToEntityTool;
+    } else if (rendererId === "php-serialize") {
+      Renderer = LazyPhpSerializeTool;
+    } else if (rendererId === "hex-codec") {
+      Renderer = LazyHexCodecTool;
+    } else if (rendererId === "base58-codec") {
+      Renderer = LazyBase58CodecTool;
+    } else if (rendererId === "file-base64") {
+      Renderer = LazyFileBase64Tool;
+    } else if (rendererId === "bcrypt-tool") {
+      Renderer = LazyBcryptTool;
+    } else if (rendererId === "crc-calculator") {
+      Renderer = LazyCrcCalculatorTool;
+    } else if (rendererId === "ua-parser") {
+      Renderer = LazyUaParserTool;
+    } else if (rendererId === "css-flex-generator") {
+      Renderer = LazyCssFlexGeneratorTool;
+    } else if (rendererId === "css-shadow-glass") {
+      Renderer = LazyCssShadowGlassTool;
     } else if (rendererId === "sql-formatter") {
       Renderer = LazySqlFormatterTool;
     } else if (rendererId === "table-json") {
