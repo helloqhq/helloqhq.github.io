@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RSA / RSA2 加解密与密钥生成在线工具 - PKCS#1 / PKCS#8 | U途工具</title>
+    <meta name="description" content="纯前端 RSA 与 RSA2 在线工具，支持公钥加密、私钥解密（PKCS#1 v1.5 与 OAEP 自动分段）、私钥签名与公钥验签（SHA-256 / SHA-1），以及 1024/2048/4096 位 PEM 密钥生成与格式互转。所有密钥均在浏览器本地处理。" />
+    <meta name="robots" content="index, follow" />
+    <meta property="og:title" content="RSA / RSA2 加解密与密钥生成在线工具 - PKCS#1 / PKCS#8 | U途工具" />
+    <meta property="og:description" content="纯前端 RSA 与 RSA2 在线工具，支持公钥加密、私钥解密（PKCS#1 v1.5 与 OAEP 自动分段）、私钥签名与公钥验签（SHA-256 / SHA-1），以及 1024/2048/4096 位 PEM 密钥生成与格式互转。所有密钥均在浏览器本地处理。" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://utool.top/tools/rsa-tool/" />
+    <meta property="og:site_name" content="U途工具" />
+    <meta property="og:image" content="https://utool.top/utool-social.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="UTool – Free online developer tools" />
+    <meta name="twitter:image" content="https://utool.top/utool-social.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="RSA / RSA2 加解密与密钥生成在线工具 - PKCS#1 / PKCS#8 | U途工具" />
+    <meta name="twitter:description" content="纯前端 RSA 与 RSA2 在线工具，支持公钥加密、私钥解密（PKCS#1 v1.5 与 OAEP 自动分段）、私钥签名与公钥验签（SHA-256 / SHA-1），以及 1024/2048/4096 位 PEM 密钥生成与格式互转。所有密钥均在浏览器本地处理。" />
+    <link rel="canonical" href="https://utool.top/tools/rsa-tool/" />
+
+    <link rel="alternate" hreflang="zh-CN" href="https://utool.top/tools/rsa-tool/" data-seo-managed="alternate" />
+    <link rel="alternate" hreflang="en" href="https://utool.top/en/tools/rsa-tool/" data-seo-managed="alternate" />
+    <link rel="alternate" hreflang="x-default" href="https://utool.top/tools/rsa-tool/" data-seo-managed="alternate" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script type="application/ld+json" data-seo-managed="json-ld">{"@context":"https://schema.org","@type":"SoftwareApplication","@id":"https://utool.top/tools/rsa-tool/#application","name":"RSA加解密","description":"纯前端 RSA 与 RSA2 在线工具，支持公钥加密、私钥解密（PKCS#1 v1.5 与 OAEP 自动分段）、私钥签名与公钥验签（SHA-256 / SHA-1），以及 1024/2048/4096 位 PEM 密钥生成与格式互转。所有密钥均在浏览器本地处理。","url":"https://utool.top/tools/rsa-tool/","applicationCategory":"DeveloperApplication","isPartOf":{"@id":"https://utool.top/#website"},"operatingSystem":"Any","inLanguage":"zh-CN","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+    <script type="application/ld+json" data-seo-managed="json-ld">{"@context":"https://schema.org","@type":"WebSite","@id":"https://utool.top/#website","name":"U途工具","alternateName":"UTool","url":"https://utool.top/","inLanguage":["zh-CN","en"]}</script>
+    <script type="application/ld+json" data-seo-managed="json-ld">{"@context":"https://schema.org","@type":"WebPage","@id":"https://utool.top/tools/rsa-tool/#page","url":"https://utool.top/tools/rsa-tool/","name":"RSA / RSA2 加解密与密钥生成在线工具 - PKCS#1 / PKCS#8","description":"纯前端 RSA 与 RSA2 在线工具，支持公钥加密、私钥解密（PKCS#1 v1.5 与 OAEP 自动分段）、私钥签名与公钥验签（SHA-256 / SHA-1），以及 1024/2048/4096 位 PEM 密钥生成与格式互转。所有密钥均在浏览器本地处理。","inLanguage":"zh-CN","isPartOf":{"@id":"https://utool.top/#website"},"mainEntity":{"@id":"https://utool.top/tools/rsa-tool/#application"}}</script>
+    <script type="application/ld+json" data-seo-managed="json-ld">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"U途工具","item":"https://utool.top/zh/"},{"@type":"ListItem","position":2,"name":"RSA加解密","item":"https://utool.top/tools/rsa-tool/"}]}</script>
+    <style>
+      #seo-static {
+        background: #ffffff;
+        color: #0f172a;
+      }
+
+      .seo-static-shell {
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: 32px 16px 56px;
+        font-family: Arial, sans-serif;
+        line-height: 1.7;
+      }
+
+      .seo-static-hero {
+        padding: 12px 0 24px;
+      }
+
+      .seo-static-hero--tool {
+        padding-top: 0;
+      }
+
+      .seo-static-kicker {
+        margin: 0 0 8px;
+        color: #1d4ed8;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+
+      .seo-static-hero h1,
+      .seo-static-card h2,
+      .seo-static-faq h3,
+      .seo-static-contact h3 {
+        margin: 0 0 12px;
+      }
+
+      .seo-static-hero h1 {
+        font-size: 36px;
+        line-height: 1.15;
+      }
+
+      .seo-static-breadcrumbs {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        margin-bottom: 24px;
+        font-size: 14px;
+      }
+
+      .seo-static-card,
+      .seo-static-footer {
+        margin-top: 20px;
+        padding: 24px;
+        border: 1px solid #dbe3f0;
+        border-radius: 18px;
+        background: #f8fbff;
+      }
+
+      .seo-static-links {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 10px 18px;
+        padding-left: 18px;
+      }
+
+      .seo-static-faq + .seo-static-faq,
+      .seo-static-contact + .seo-static-contact {
+        margin-top: 20px;
+        padding-top: 20px;
+        border-top: 1px solid #dbe3f0;
+      }
+
+      .seo-static-contact-list {
+        display: grid;
+        gap: 16px;
+      }
+
+      .seo-static-footer nav {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .seo-static-separator {
+        color: #64748b;
+      }
+
+      #seo-static a {
+        color: #1d4ed8;
+        text-decoration: none;
+      }
+
+      #seo-static a:hover {
+        text-decoration: underline;
+      }
+
+      @media (max-width: 720px) {
+        .seo-static-shell {
+          padding: 24px 14px 40px;
+        }
+
+        .seo-static-hero h1 {
+          font-size: 28px;
+        }
+
+        .seo-static-card,
+        .seo-static-footer {
+          padding: 18px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <div id="seo-static" data-static-content="true">
+      <main class="seo-static-shell">
+        <nav class="seo-static-breadcrumbs" aria-label="面包屑">
+          <a href="/zh/">U途工具</a>
+          <span>/</span>
+          <span>RSA加解密</span>
+        </nav>
+        <article class="seo-static-article">
+          <header class="seo-static-hero seo-static-hero--tool">
+            <p class="seo-static-kicker">安全与标识</p>
+            <h1>RSA加解密</h1>
+            <p>纯前端 RSA 与 RSA2 在线工具，支持公钥加密、私钥解密（PKCS#1 v1.5 与 OAEP 自动分段）、私钥签名与公钥验签（SHA-256 / SHA-1），以及 1024/2048/4096 位 PEM 密钥生成与格式互转。所有密钥均在浏览器本地处理。</p>
+
+          </header>
+          <section class="seo-static-card">
+            <h2>工具介绍</h2>
+          <p>在浏览器本地完成 RSA 非对称加密、解密、RSA/RSA2 签名验签以及 PEM 密钥对生成。工具自动识别并支持 PKCS#1（RSA PUBLIC/PRIVATE KEY）与 PKCS#8 / SPKI 格式互转。</p>
+          <p>当明文长度超过单块 RSA 模长限制时，系统自动按块分片加解密并拼接结果，兼容 Java / OpenSSL 常见的 PKCS#1 v1.5 填充与更安全的 RSA-OAEP 填充。</p>
+          </section>
+          <section class="seo-static-card">
+            <h2>适用场景</h2>
+          <ul>
+            <li>接口联调时验证公钥加密、私钥解密流程，或核对支付宝/微信/开放平台常用的 RSA2（SHA-256）签名结果。</li>
+            <li>在本地快速生成 2048 位测试密钥对，并将 PKCS#1 与 PKCS#8 格式相互转换，无需安装 OpenSSL。</li>
+            <li>排查长文本 RSA 分段加解密与 Base64 / Hex 密文编码问题，同时避免将私钥上传到第三方服务器。</li>
+          </ul>
+          </section>
+          <section class="seo-static-card">
+            <h2>使用步骤</h2>
+          <ol>
+            <li>选择“加解密”“RSA / RSA2 签名验签”或“密钥对生成”标签页；可直接点击“生成测试密钥对”快速试用。</li>
+            <li>粘贴或导入 PEM 格式公钥与私钥，选择对应的填充方案（PKCS#1 v1.5 / OAEP）或摘要算法（SHA-256 / SHA-1）。</li>
+            <li>点击加密、解密、签名或验签按钮查看结果，并一键复制或下载 .pem 密钥文件。</li>
+          </ol>
+          </section>
+
+          <section class="seo-static-card"><h2>能力范围与限制</h2>          <ul>
+            <li>支持 512–4096 位标准 RSA 密钥；生成密钥支持 1024、2048 和 4096 位。</li>
+            <li>单次加解密或签名文本上限为 64 KB；仅用于开发联调与学习验证，生产私钥请勿在公共设备留存。</li>
+            <li>不支持受口令加密保护的私钥（Encrypted PEM），请先解除口令后再导入。</li>
+          </ul></section>
+          <section class="seo-static-card"><h2>数据处理说明</h2><p>RSA 密钥生成、加解密与签名验签全部在浏览器本地通过 Web Crypto 与本地大数运算完成，绝不向服务器上传任何密钥或报文。</p></section>
+          <section class="seo-static-card"><h2>常见问题</h2><article class="seo-static-faq"><h3>PKCS#1 和 PKCS#8 / SPKI 密钥有什么区别？可以互转吗？</h3><p>PKCS#1 常见于 OpenSSL，头部为 BEGIN RSA PRIVATE KEY；PKCS#8 / SPKI 常见于 Java 与 Web Crypto，头部为 BEGIN PRIVATE KEY / BEGIN PUBLIC KEY。本工具自动兼容两种格式，并可在密钥卡片内一键互转。</p></article>
+<article class="seo-static-faq"><h3>为什么很长的 JSON 也能直接加密成功？</h3><p>单个 RSA 块的最大明文受模长和填充开销限制（如 2048 位 PKCS#1 v1.5 单块最多 245 字节）。本工具会自动按块分片加密并拼接密文，解密时再按模长分块还原。</p></article>
+<article class="seo-static-faq"><h3>RSA 和 RSA2 在签名上有什么区别？</h3><p>国内开放平台（如支付网关）通常把基于 SHA-1 的 RSA 签名称为 RSA，把基于 SHA-256 的 RSA 签名称为 RSA2。在签名摘要算法下拉框中即可切换。</p></article></section>
+
+                    <section class="seo-static-card">
+            <h2>相关工具</h2>
+          <ul class="seo-static-links">
+            <li><a href="/tools/aes-des/">AES/DES加密</a></li>
+            <li><a href="/tools/hash-generator/">哈希生成器</a></li>
+            <li><a href="/tools/jwt-tool/">JWT解析</a></li>
+          </ul>
+          </section>
+                    <section class="seo-static-card">
+            <h2>同类工具</h2>
+          <ul class="seo-static-links">
+            <li><a href="/tools/jwt-tool/">JWT解析</a></li>
+            <li><a href="/tools/hash-generator/">哈希生成器</a></li>
+            <li><a href="/tools/md5-tool/">MD5加密</a></li>
+            <li><a href="/tools/aes-des/">AES/DES加密</a></li>
+            <li><a href="/tools/password-generator/">密码生成器</a></li>
+            <li><a href="/tools/uuid-generator/">UUID生成器</a></li>
+            <li><a href="/tools/qr-code-generator/">二维码生成</a></li>
+            <li><a href="/tools/file-hash/">文件哈希校验</a></li>
+            <li><a href="/tools/barcode-generator/">条形码生成器</a></li>
+          </ul>
+          </section>
+        </article>
+      <footer class="seo-static-footer">
+        <nav aria-label="底部链接">
+          <a href="/privacy-policy/">隐私协议</a>
+          <span class="seo-static-separator">|</span>
+          <a href="/disclaimer/">免责声明</a>
+          <span class="seo-static-separator">|</span>
+          <a href="/contact-us/">联系我们</a>
+          <span class="seo-static-separator">|</span>
+          <a href="/friends/">友情链接</a>
+        </nav>
+      </footer>
+      </main>
+    </div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

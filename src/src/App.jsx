@@ -58,6 +58,7 @@ import {
   Languages,
   SpellCheck,
   Banknote,
+  Camera,
 } from "lucide-react";
 import { Logo } from "./components/Logo";
 import {
@@ -184,6 +185,15 @@ const LazyJavaFormatterTool = lazyNamed(() => import("./tools/JavaFormatterTool"
 const LazyJsonGeneratorTool = lazyNamed(() => import("./tools/JsonGeneratorTool"), "JsonGeneratorTool");
 const LazyRunJsTool = lazyNamed(() => import("./tools/RunJsTool"), "RunJsTool");
 const LazyXPathTool = lazyNamed(() => import("./tools/XPathTool"), "XPathTool");
+const LazyRsaTool = lazyNamed(() => import("./tools/RsaTool"), "RsaTool");
+const LazyPropertiesYamlTool = lazyNamed(
+  () => import("./tools/PropertiesYamlTool"),
+  "PropertiesYamlTool",
+);
+const LazyImageExifTool = lazyNamed(
+  () => import("./tools/ImageExifTool"),
+  "ImageExifTool",
+);
 
 const HOME_TOOL_BLURBS = {
   json: {
@@ -414,6 +424,9 @@ const TOOL_ICONS = {
   "hsv-cmyk": Palette,
   "invert-color": Palette,
   "gradient-generator": Palette,
+  "rsa-tool": Key,
+  "properties-yaml": ArrowLeftRight,
+  "image-exif": Camera,
 };
 
 function getStoredValue(key, fallback) {
@@ -658,6 +671,12 @@ function ToolRenderer({ tool, language }) {
       Renderer = LazyRunJsTool;
     } else if (rendererId === "xpath") {
       Renderer = LazyXPathTool;
+    } else if (rendererId === "rsa-tool") {
+      Renderer = LazyRsaTool;
+    } else if (rendererId === "properties-yaml") {
+      Renderer = LazyPropertiesYamlTool;
+    } else if (rendererId === "image-exif") {
+      Renderer = LazyImageExifTool;
     } else if (rendererId === "sql-formatter") {
       Renderer = LazySqlFormatterTool;
     } else if (rendererId === "table-json") {

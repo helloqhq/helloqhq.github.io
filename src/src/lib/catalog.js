@@ -6,6 +6,7 @@ import { ASSET_TOOL_SEO } from "./asset-tool-seo.js";
 import { DEVELOPER_TOOL_SEO } from "./developer-tool-seo.js";
 import { REPLICA_TOOL_SEO } from "./replica-tool-seo.js";
 import { JAVA_JSON_TOOL_SEO } from "./java-json-tool-seo.js";
+import { BEJSON_REPLICA_SEO } from "./bejson-replica-seo.js";
 
 const DISPLAY_GROUPS = [
   {
@@ -1153,6 +1154,33 @@ const TOOL_DEFINITIONS = [
     rendererId: "xpath",
     tags: ["xpath", "xml", "html", "节点", "属性", "表达式", "测试", "selector", "查询"],
   },
+  {
+    id: "rsa-tool",
+    slug: "rsa-tool",
+    name: { zh: "RSA加解密", en: "RSA Encrypt & Sign" },
+    sidebarName: { zh: "RSA加解密", en: "RSA Encrypt/Sign" },
+    categoryId: "security",
+    rendererId: "rsa-tool",
+    tags: ["rsa", "rsa2", "pkcs1", "pkcs8", "oaep", "pem", "encrypt", "decrypt", "sign", "verify", "公钥", "私钥", "加密", "解密", "签名"],
+  },
+  {
+    id: "properties-yaml",
+    slug: "properties-yaml",
+    name: { zh: "Properties与YAML互转", en: "Properties ⇄ YAML" },
+    sidebarName: { zh: "Properties/YAML", en: "Properties / YAML" },
+    categoryId: "data-json",
+    rendererId: "properties-yaml",
+    tags: ["properties", "yaml", "yml", "spring", "springboot", "config", "互转", "转换", "配置"],
+  },
+  {
+    id: "image-exif",
+    slug: "image-exif",
+    name: { zh: "图片EXIF查看与清除", en: "EXIF Viewer & Stripper" },
+    sidebarName: { zh: "EXIF查看清除", en: "EXIF Viewer" },
+    categoryId: "image-canvas",
+    rendererId: "image-exif",
+    tags: ["exif", "gps", "photo", "metadata", "privacy", "jpeg", "webp", "图片", "元数据", "照片", "隐私", "清除"],
+  },
 ];
 
 const DISPLAY_GROUP_BY_ID = Object.fromEntries(
@@ -1167,6 +1195,7 @@ const TOOL_SEO_OVERRIDES = {
   ...DEVELOPER_TOOL_SEO,
   ...REPLICA_TOOL_SEO,
   ...JAVA_JSON_TOOL_SEO,
+  ...BEJSON_REPLICA_SEO,
   "chinese-converter": {
     zh: {
       metaTitle: "简繁体转换在线工具 - 简体繁体中文互转",
@@ -2063,6 +2092,7 @@ const FILE_TOOL_IDS = new Set([
   "markdown-to-pdf",
   "markdown-to-word",
   "word-to-pdf",
+  "image-exif",
 ]);
 
 const INSPECT_TOOL_IDS = new Set([
@@ -2093,7 +2123,7 @@ const CODEC_TOOL_IDS = new Set([
   "image-base64",
 ]);
 
-const SECURITY_TOOL_IDS = new Set(["hash", "md5", "aes-des"]);
+const SECURITY_TOOL_IDS = new Set(["hash", "md5", "aes-des", "rsa-tool"]);
 
 const TOOL_KIND_SCENES = {
   zh: {
