@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>任意文件与Base64互转在线工具 - Base64还原文件下载 | U途工具</title>
+    <meta name="description" content="支持任意本地文件（字体 woff2/ttf、音频、PDF、SVG、二进制）转 Base64 / Data URI / CSS @font-face，以及粘贴 Base64 自动识别 Magic Bytes 文件头并还原下载。" />
+    <meta name="robots" content="index, follow" />
+    <meta property="og:title" content="任意文件与Base64互转在线工具 - Base64还原文件下载 | U途工具" />
+    <meta property="og:description" content="支持任意本地文件（字体 woff2/ttf、音频、PDF、SVG、二进制）转 Base64 / Data URI / CSS @font-face，以及粘贴 Base64 自动识别 Magic Bytes 文件头并还原下载。" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://utool.top/tools/file-base64/" />
+    <meta property="og:site_name" content="U途工具" />
+    <meta property="og:image" content="https://utool.top/utool-social.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="UTool – Free online developer tools" />
+    <meta name="twitter:image" content="https://utool.top/utool-social.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="任意文件与Base64互转在线工具 - Base64还原文件下载 | U途工具" />
+    <meta name="twitter:description" content="支持任意本地文件（字体 woff2/ttf、音频、PDF、SVG、二进制）转 Base64 / Data URI / CSS @font-face，以及粘贴 Base64 自动识别 Magic Bytes 文件头并还原下载。" />
+    <link rel="canonical" href="https://utool.top/tools/file-base64/" />
+
+    <link rel="alternate" hreflang="zh-CN" href="https://utool.top/tools/file-base64/" data-seo-managed="alternate" />
+    <link rel="alternate" hreflang="en" href="https://utool.top/en/tools/file-base64/" data-seo-managed="alternate" />
+    <link rel="alternate" hreflang="x-default" href="https://utool.top/tools/file-base64/" data-seo-managed="alternate" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script type="application/ld+json" data-seo-managed="json-ld">{"@context":"https://schema.org","@type":"SoftwareApplication","@id":"https://utool.top/tools/file-base64/#application","name":"任意文件与Base64互转","description":"支持任意本地文件（字体 woff2/ttf、音频、PDF、SVG、二进制）转 Base64 / Data URI / CSS @font-face，以及粘贴 Base64 自动识别 Magic Bytes 文件头并还原下载。","url":"https://utool.top/tools/file-base64/","applicationCategory":"DeveloperApplication","isPartOf":{"@id":"https://utool.top/#website"},"operatingSystem":"Any","inLanguage":"zh-CN","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+    <script type="application/ld+json" data-seo-managed="json-ld">{"@context":"https://schema.org","@type":"WebSite","@id":"https://utool.top/#website","name":"U途工具","alternateName":"UTool","url":"https://utool.top/","inLanguage":["zh-CN","en"]}</script>
+    <script type="application/ld+json" data-seo-managed="json-ld">{"@context":"https://schema.org","@type":"WebPage","@id":"https://utool.top/tools/file-base64/#page","url":"https://utool.top/tools/file-base64/","name":"任意文件与Base64互转在线工具 - Base64还原文件下载","description":"支持任意本地文件（字体 woff2/ttf、音频、PDF、SVG、二进制）转 Base64 / Data URI / CSS @font-face，以及粘贴 Base64 自动识别 Magic Bytes 文件头并还原下载。","inLanguage":"zh-CN","isPartOf":{"@id":"https://utool.top/#website"},"mainEntity":{"@id":"https://utool.top/tools/file-base64/#application"}}</script>
+    <script type="application/ld+json" data-seo-managed="json-ld">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"U途工具","item":"https://utool.top/zh/"},{"@type":"ListItem","position":2,"name":"任意文件与Base64互转","item":"https://utool.top/tools/file-base64/"}]}</script>
+    <style>
+      #seo-static {
+        background: #ffffff;
+        color: #0f172a;
+      }
+
+      .seo-static-shell {
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: 32px 16px 56px;
+        font-family: Arial, sans-serif;
+        line-height: 1.7;
+      }
+
+      .seo-static-hero {
+        padding: 12px 0 24px;
+      }
+
+      .seo-static-hero--tool {
+        padding-top: 0;
+      }
+
+      .seo-static-kicker {
+        margin: 0 0 8px;
+        color: #1d4ed8;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+
+      .seo-static-hero h1,
+      .seo-static-card h2,
+      .seo-static-faq h3,
+      .seo-static-contact h3 {
+        margin: 0 0 12px;
+      }
+
+      .seo-static-hero h1 {
+        font-size: 36px;
+        line-height: 1.15;
+      }
+
+      .seo-static-breadcrumbs {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        margin-bottom: 24px;
+        font-size: 14px;
+      }
+
+      .seo-static-card,
+      .seo-static-footer {
+        margin-top: 20px;
+        padding: 24px;
+        border: 1px solid #dbe3f0;
+        border-radius: 18px;
+        background: #f8fbff;
+      }
+
+      .seo-static-links {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 10px 18px;
+        padding-left: 18px;
+      }
+
+      .seo-static-faq + .seo-static-faq,
+      .seo-static-contact + .seo-static-contact {
+        margin-top: 20px;
+        padding-top: 20px;
+        border-top: 1px solid #dbe3f0;
+      }
+
+      .seo-static-contact-list {
+        display: grid;
+        gap: 16px;
+      }
+
+      .seo-static-footer nav {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .seo-static-separator {
+        color: #64748b;
+      }
+
+      #seo-static a {
+        color: #1d4ed8;
+        text-decoration: none;
+      }
+
+      #seo-static a:hover {
+        text-decoration: underline;
+      }
+
+      @media (max-width: 720px) {
+        .seo-static-shell {
+          padding: 24px 14px 40px;
+        }
+
+        .seo-static-hero h1 {
+          font-size: 28px;
+        }
+
+        .seo-static-card,
+        .seo-static-footer {
+          padding: 18px;
+        }
+      }
+    </style>
+    <script type="module" crossorigin src="/assets/chunk-main-BWl4kYD2.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/main-nxlYR9fq.css">
+  </head>
+  <body>
+    <div id="root"></div>
+    <div id="seo-static" data-static-content="true">
+      <main class="seo-static-shell">
+        <nav class="seo-static-breadcrumbs" aria-label="面包屑">
+          <a href="/zh/">U途工具</a>
+          <span>/</span>
+          <span>任意文件与Base64互转</span>
+        </nav>
+        <article class="seo-static-article">
+          <header class="seo-static-hero seo-static-hero--tool">
+            <p class="seo-static-kicker">编码转换</p>
+            <h1>任意文件与Base64互转</h1>
+            <p>支持任意本地文件（字体 woff2/ttf、音频、PDF、SVG、二进制）转 Base64 / Data URI / CSS @font-face，以及粘贴 Base64 自动识别 Magic Bytes 文件头并还原下载。</p>
+
+          </header>
+          <section class="seo-static-card">
+            <h2>工具介绍</h2>
+          <p>不仅支持图片，还支持字体文件（WOFF2 / WOFF / TTF / OTF）、音频（MP3 / WAV）、PDF、ZIP、SVG 等任意二进制文件在浏览器本地编码为 Base64 或 Data URI。</p>
+          <p>切换到“Base64 还原为文件”后，工具会读取解码后字节的 Magic Bytes 文件魔数，自动推断真实 MIME 类型与扩展名，支持图片/文本即时预览和一键下载还原。</p>
+          </section>
+          <section class="seo-static-card">
+            <h2>适用场景</h2>
+          <ul>
+            <li>将小型图标字体（woff2）、SVG 或音频转为 Data URI 内嵌到 CSS / HTML 单页应用中。</li>
+            <li>把接口抓包或日志中的 Base64 字符串直接还原成 PDF、压缩包或图片文件查看。</li>
+          </ul>
+          </section>
+          <section class="seo-static-card">
+            <h2>使用步骤</h2>
+          <ol>
+            <li>在“任意文件 → Base64”标签拖入本地文件，选择 Data URI、纯 Base64 或 CSS @font-face 等输出模板。</li>
+            <li>或在“Base64 还原为文件”标签粘贴 Base64 字符串，点击“识别并还原文件”预览并下载。</li>
+          </ol>
+          </section>
+
+          <section class="seo-static-card"><h2>能力范围与限制</h2>          <ul>
+            <li>单个文件编码上限 10 MB，以防超大字符串导致浏览器标签页卡顿。</li>
+            <li>纯 Base64 无扩展名声明时，依据常见文件魔数启发式识别 MIME，未知二进制默认导出为 .bin。</li>
+          </ul></section>
+          <section class="seo-static-card"><h2>数据处理说明</h2><p>文件读取、Base64 编解码与 Magic Bytes 识别全部在浏览器内存完成，文件不上传至任何服务器。</p></section>
+          <section class="seo-static-card"><h2>常见问题</h2><article class="seo-static-faq"><h3>没有 data:xxx;base64, 前缀的纯 Base64 能还原成正确格式吗？</h3><p>可以。工具会检测解码后的文件头 Magic Bytes，自动识别 PNG、JPEG、GIF、WebP、PDF、ZIP、MP3、WOFF2、SVG、JSON 等常见格式并补全扩展名。</p></article></section>
+
+                    <section class="seo-static-card">
+            <h2>相关工具</h2>
+          <ul class="seo-static-links">
+            <li><a href="/tools/image-to-base64/">图片Base64</a></li>
+            <li><a href="/tools/base64/">Base64编解码</a></li>
+            <li><a href="/tools/file-hash/">文件哈希校验</a></li>
+          </ul>
+          </section>
+                    <section class="seo-static-card">
+            <h2>同类工具</h2>
+          <ul class="seo-static-links">
+            <li><a href="/tools/base64/">Base64编解码</a></li>
+            <li><a href="/tools/base32/">Base32编解码</a></li>
+            <li><a href="/tools/url-codec/">URL编解码</a></li>
+            <li><a href="/tools/unicode-converter/">Unicode转换</a></li>
+            <li><a href="/tools/html-entity/">HTML实体编码</a></li>
+            <li><a href="/tools/morse-code/">摩斯密码</a></li>
+            <li><a href="/tools/ascii-converter/">ASCII编码转换</a></li>
+            <li><a href="/tools/image-to-base64/">图片Base64</a></li>
+            <li><a href="/tools/gzip/">Gzip压缩解压</a></li>
+            <li><a href="/tools/hex-codec/">Hex十六进制编解码</a></li>
+          </ul>
+          </section>
+        </article>
+      <footer class="seo-static-footer">
+        <nav aria-label="底部链接">
+          <a href="/privacy-policy/">隐私协议</a>
+          <span class="seo-static-separator">|</span>
+          <a href="/disclaimer/">免责声明</a>
+          <span class="seo-static-separator">|</span>
+          <a href="/contact-us/">联系我们</a>
+          <span class="seo-static-separator">|</span>
+          <a href="/friends/">友情链接</a>
+        </nav>
+      </footer>
+      </main>
+    </div>
+  </body>
+</html>
