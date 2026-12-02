@@ -47,6 +47,8 @@ export const STORAGE_KEYS = {
   shellEditorDraft: "online-toolbox.shell-editor-draft",
   textComparePreferences: "online-toolbox.text-compare-preferences",
   textCompareSessions: "online-toolbox.text-compare-sessions",
+  folderComparePreferences: "online-toolbox.folder-compare-preferences",
+  folderCompareSessions: "online-toolbox.folder-compare-sessions",
 };
 
 export const STORAGE_KEY_CATEGORIES = {
@@ -60,4 +62,6 @@ export const STORAGE_KEY_CATEGORIES = {
   [STORAGE_KEYS.shellEditorDraft]: "preferences",
   [STORAGE_KEYS.textComparePreferences]: "preferences",
   [STORAGE_KEYS.textCompareSessions]: "necessary",
+  [STORAGE_KEYS.folderComparePreferences]: "preferences",
+  [STORAGE_KEYS.folderCompareSessions]: "necessary",
 };

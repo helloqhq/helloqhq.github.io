@@ -342,6 +342,14 @@ const TOOL_DEFINITIONS = [
     tags: ["text", "diff", "compare", "比较"],
   },
   {
+    id: "folder-compare",
+    slug: "folder-compare",
+    name: { zh: "文件夹对比", en: "Folder Compare" },
+    categoryId: "text-docs",
+    rendererId: "folder-compare",
+    tags: ["folder", "directory", "diff", "sync", "zip", "文件夹", "目录对比", "同步"],
+  },
+  {
     id: "text-reverse",
     slug: "text-reverse",
     name: { zh: "文本逆序翻转", en: "Text Reverse" },
@@ -1483,7 +1491,7 @@ const TOOL_SEO_OVERRIDES = {
       steps: ["在两侧粘贴文本、打开文件或拖入文件，比较会在后台自动更新。", "通过差异导航、筛选和规则检查变化，需要时复制行或差异块到另一侧。", "保存文件，或导出报告和比较记录。"],
       processingNote: "文本和文件仅在浏览器本地处理。",
       limits: ["支持 UTF-8、UTF-16 LE/BE、GB18030、GBK、Big5、Windows-1252 和 ISO-8859-1；旧式编码需手选，不能表示的字符会阻止保存。", "ZIP 可选取内部文本，PDF 与 DOCX 提取文本后另存为文本；扫描 PDF 不支持 OCR。", "每侧超过 10 MiB 或 10 万行时会提示后再继续；内容较复杂时可能采用简化对齐，并显示说明。"],
-      faq: [], faqSchema: false, relatedToolIds: ["json-diff", "text-sort", "text-dedup"],
+      faq: [], faqSchema: false, relatedToolIds: ["folder-compare", "json-diff", "text-sort"],
     },
     en: {
       metaTitle: "Text Diff and File Compare Online",
@@ -1493,7 +1501,63 @@ const TOOL_SEO_OVERRIDES = {
       steps: ["Paste text, open files or drop them onto either side. Comparison updates in the background.", "Review changes with navigation, filters and rules; copy lines or difference blocks to the other side when needed.", "Save the files, or export reports and comparison records."],
       processingNote: "Text and files are processed locally in your browser.",
       limits: ["Supports UTF-8, UTF-16 LE/BE, GB18030, GBK, Big5, Windows-1252 and ISO-8859-1. Select legacy encodings explicitly; saving rejects unrepresentable characters.", "Select text inside ZIP, or extract text from PDF and DOCX and save it as text. Scanned PDFs require OCR, which is not supported.", "Inputs exceeding 10 MiB or 100,000 lines per side ask before continuing. Complex content may use simplified alignment, with an explanation shown."],
-      faq: [], faqSchema: false, relatedToolIds: ["json-diff", "text-sort", "text-dedup"],
+      faq: [], faqSchema: false, relatedToolIds: ["folder-compare", "json-diff", "text-sort"],
+    },
+  },
+  "folder-compare": {
+    zh: {
+      metaTitle: "文件夹对比与目录同步在线工具",
+      metaDescription: "纯前端本地文件夹对比工具，支持目录树、ZIP 压缩包与目录快照并排比较，提供 CRC32/二进制/文本规则内容校验、三层过滤、平铺视图、内置文件预览与双向同步预览。",
+      intro: [
+        "在浏览器本地并排比较两个文件夹、ZIP 压缩包或历史目录快照的结构与文件差异，无需上传任何文件到服务器。",
+        "支持按大小、修改时间、CRC32 校验和、逐字节二进制或文本规则比对内容，内置文本、图片卷帘与十六进制查看器，并可预览后执行双向同步或导出报告。",
+      ],
+      useCases: [
+        "核对项目版本、构建产物、配置目录或备份文件夹的增删改差异。",
+        "对比两个 ZIP 压缩包或不同时间保存的目录快照（.utsnap.json），快速定位新增、缺失与变更文件。",
+        "通过过滤规则屏蔽构建缓存与系统文件后，生成 HTML、CSV 或纯文本差异报告，或同步更新目录。",
+      ],
+      steps: [
+        "选择或拖入左右两侧本地文件夹、ZIP 压缩包或快照文件（也可点击加载示例体验）。",
+        "使用视图筛选、通配符过滤、平铺视图或内容比对（CRC32/二进制/文本规则）核查差异，双击文件可查看详细对比。",
+        "选择同步策略预览操作清单并执行（本地授权目录直接写入磁盘，只读来源支持虚拟更新后打包导出 ZIP），或导出报告与快照。",
+      ],
+      processingNote: "所有目录扫描、内容校验与文件同步操作均在本地浏览器中运行，文件不会上传至服务器。",
+      limits: [
+        "支持本地目录读写直接写入的桌面浏览器（如 Chrome / Edge）可直接修改已授权目录；只读来源（ZIP、快照或仅读选择器）在内存虚拟层完成同步并支持导出同步后 ZIP。",
+        "基于规则的文本内容比对单文件超过 5 MiB 时自动回退为分块二进制比对；浏览器无法获取操作系统底层权限位与隐藏属性。",
+        "不支持远程 FTP/SFTP 挂载或调用外部本地比较程序。",
+      ],
+      faq: [],
+      faqSchema: false,
+      relatedToolIds: ["text-diff", "file-hash", "json-diff"],
+    },
+    en: {
+      metaTitle: "Folder Compare and Directory Sync Online",
+      metaDescription: "Compare two local folders, ZIP archives, or directory snapshots entirely in your browser. Supports CRC32, binary, and rule-based content comparison, multi-layer filters, built-in inspectors, and sync preview.",
+      intro: [
+        "Compare two folder structures, ZIP archives, or directory snapshots side by side locally in your browser without uploading any files.",
+        "Evaluate differences by size, timestamp tolerance, CRC32 checksum, byte-by-byte binary scan, or text rules, inspect files inline, and preview bidirectional sync plans.",
+      ],
+      useCases: [
+        "Audit source releases, build outputs, configuration trees, or backup directories for added, missing, and modified files.",
+        "Compare two ZIP packages or saved folder snapshots (.utsnap.json) across time.",
+        "Filter out build artifacts and system metadata, export HTML/CSV/text reports, or synchronize differences safely.",
+      ],
+      steps: [
+        "Pick or drop a folder, ZIP archive, or snapshot file on each side (or load the built-in sample folders).",
+        "Filter by status or file masks, toggle flattened view, or run background CRC32/binary/rules content comparison; double-click files to inspect inline.",
+        "Preview a sync plan before applying changes (writes directly to disk when directory write access is granted, or exports a synced ZIP for read-only sources).",
+      ],
+      processingNote: "Directory scanning, hashing, and comparison run locally in your browser.",
+      limits: [
+        "Direct disk writes require a browser supporting directory write permissions (such as Chrome or Edge). Read-only inputs apply sync operations in memory and export a synced ZIP.",
+        "Rule-based text comparison falls back to chunked binary comparison for files larger than 5 MiB. Low-level OS permission bits are not exposed by browsers.",
+        "Remote FTP/SFTP mounts and external desktop executables are not supported.",
+      ],
+      faq: [],
+      faqSchema: false,
+      relatedToolIds: ["text-diff", "file-hash", "json-diff"],
     },
   },
   "ip-validator": {
@@ -2130,7 +2194,7 @@ const EDITOR_TOOL_IDS = new Set([
   "mermaid-editor",
 ]);
 
-const DIFF_TOOL_IDS = new Set(["json-diff", "text-diff"]);
+const DIFF_TOOL_IDS = new Set(["json-diff", "text-diff", "folder-compare"]);
 
 const SORT_TOOL_IDS = new Set(["json-sort", "text-sort"]);
 

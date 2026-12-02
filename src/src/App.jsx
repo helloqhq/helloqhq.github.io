@@ -63,6 +63,7 @@ import {
   LayoutGrid,
   MonitorSmartphone,
   ShieldCheck,
+  FolderGit2,
 } from "lucide-react";
 import { Logo } from "./components/Logo";
 import {
@@ -133,6 +134,7 @@ function lazyNamed(factory, exportName) {
 const LazyJsonTools = lazyNamed(() => import("./tools/JsonTools"), "JsonTools");
 const LazyEncodingTools = lazyNamed(() => import("./tools/EncodingTools"), "EncodingTools");
 const LazyTextCompareTool = lazyNamed(() => import("./tools/TextCompareTool"), "TextCompareTool");
+const LazyFolderCompareTool = lazyNamed(() => import("./tools/FolderCompareTool"), "FolderCompareTool");
 const LazyTextTools = lazyNamed(() => import("./tools/TextTools"), "TextTools");
 const LazyCryptoTools = lazyNamed(() => import("./tools/CryptoTools"), "CryptoTools");
 const LazyGeneratorTools = lazyNamed(
@@ -395,6 +397,7 @@ const TOOL_ICONS = {
   unicode: Type,
   "html-entity": Code2,
   "text-diff": GitCompare,
+  "folder-compare": FolderGit2,
   "text-reverse": ArrowLeftRight,
   "text-shuffle": Shuffle,
   "text-lines": Minus,
@@ -683,7 +686,9 @@ function ToolRenderer({ tool, language }) {
 
   if (!Renderer) {
     const rendererId = tool.rendererId || tool.categoryId;
-    if (rendererId === "qr-reader") {
+    if (rendererId === "folder-compare") {
+      Renderer = LazyFolderCompareTool;
+    } else if (rendererId === "qr-reader") {
       Renderer = LazyQrReaderTool;
     } else if (rendererId === "subnet-calculator") {
       Renderer = LazySubnetTool;
