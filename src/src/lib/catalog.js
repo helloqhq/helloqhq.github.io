@@ -350,6 +350,14 @@ const TOOL_DEFINITIONS = [
     tags: ["folder", "directory", "diff", "sync", "zip", "文件夹", "目录对比", "同步"],
   },
   {
+    id: "table-compare",
+    slug: "table-compare",
+    name: { zh: "表格对比", en: "Table Compare" },
+    categoryId: "text-docs",
+    rendererId: "table-compare",
+    tags: ["table", "csv", "excel", "xlsx", "tsv", "diff", "表格对比", "数据核对"],
+  },
+  {
     id: "text-reverse",
     slug: "text-reverse",
     name: { zh: "文本逆序翻转", en: "Text Reverse" },
@@ -1491,7 +1499,7 @@ const TOOL_SEO_OVERRIDES = {
       steps: ["在两侧粘贴文本、打开文件或拖入文件，比较会在后台自动更新。", "通过差异导航、筛选和规则检查变化，需要时复制行或差异块到另一侧。", "保存文件，或导出报告和比较记录。"],
       processingNote: "文本和文件仅在浏览器本地处理。",
       limits: ["支持 UTF-8、UTF-16 LE/BE、GB18030、GBK、Big5、Windows-1252 和 ISO-8859-1；旧式编码需手选，不能表示的字符会阻止保存。", "ZIP 可选取内部文本，PDF 与 DOCX 提取文本后另存为文本；扫描 PDF 不支持 OCR。", "每侧超过 10 MiB 或 10 万行时会提示后再继续；内容较复杂时可能采用简化对齐，并显示说明。"],
-      faq: [], faqSchema: false, relatedToolIds: ["folder-compare", "json-diff", "text-sort"],
+      faq: [], faqSchema: false, relatedToolIds: ["folder-compare", "table-compare", "json-diff"],
     },
     en: {
       metaTitle: "Text Diff and File Compare Online",
@@ -1501,7 +1509,7 @@ const TOOL_SEO_OVERRIDES = {
       steps: ["Paste text, open files or drop them onto either side. Comparison updates in the background.", "Review changes with navigation, filters and rules; copy lines or difference blocks to the other side when needed.", "Save the files, or export reports and comparison records."],
       processingNote: "Text and files are processed locally in your browser.",
       limits: ["Supports UTF-8, UTF-16 LE/BE, GB18030, GBK, Big5, Windows-1252 and ISO-8859-1. Select legacy encodings explicitly; saving rejects unrepresentable characters.", "Select text inside ZIP, or extract text from PDF and DOCX and save it as text. Scanned PDFs require OCR, which is not supported.", "Inputs exceeding 10 MiB or 100,000 lines per side ask before continuing. Complex content may use simplified alignment, with an explanation shown."],
-      faq: [], faqSchema: false, relatedToolIds: ["folder-compare", "json-diff", "text-sort"],
+      faq: [], faqSchema: false, relatedToolIds: ["folder-compare", "table-compare", "json-diff"],
     },
   },
   "folder-compare": {
@@ -1530,7 +1538,7 @@ const TOOL_SEO_OVERRIDES = {
       ],
       faq: [],
       faqSchema: false,
-      relatedToolIds: ["text-diff", "file-hash", "json-diff"],
+      relatedToolIds: ["text-diff", "table-compare", "file-hash"],
     },
     en: {
       metaTitle: "Folder Compare and Directory Sync Online",
@@ -1557,7 +1565,63 @@ const TOOL_SEO_OVERRIDES = {
       ],
       faq: [],
       faqSchema: false,
-      relatedToolIds: ["text-diff", "file-hash", "json-diff"],
+      relatedToolIds: ["text-diff", "table-compare", "file-hash"],
+    },
+  },
+  "table-compare": {
+    zh: {
+      metaTitle: "表格对比与 Excel CSV 差异核对在线工具",
+      metaDescription: "纯前端本地表格对比工具，支持 CSV、TSV、定宽文本与 Excel/ODS 多工作表并排比较，提供主键排序对齐、多列映射、数值/日期容差、次要差异过滤、单元格原地编辑与差异报告导出。",
+      intro: [
+        "在浏览器本地并排或上下比较两份 CSV、TSV、定宽文本或 Excel 工作表（.xlsx/.xls/.ods），逐单元格高亮重要与次要差异，无需上传任何数据。",
+        "默认按主键列排序对齐记录，支持跨顺序表头列映射、数值与日期容差比较、字符级明细对照、双向行复制协调、撤销重做及 HTML/CSV/JSON 差异报告导出。",
+      ],
+      useCases: [
+        "核对订单台账、商品库存表、财务报表或配置清单的增删改与数值浮动。",
+        "在行顺序被打乱或列顺序不一致的两个表格之间，通过主键对齐和列映射精确配对相同记录。",
+        "屏蔽备注列或容差范围内的尾差，定位关键字段变化后原地修改并导出为 CSV 或 Excel 文件。",
+      ],
+      steps: [
+        "打开、拖放或粘贴左右两侧表格文件（Excel 多工作表可在文件栏切换 Sheet，支持多编码重解码）。",
+        "使用「列与规则」设置主键列、表头自动映射、数值/日期容差或对齐算法（排序/Standard/Myers/Patience）。",
+        "通过差异筛选与导航核查变更，双击单元格编辑或复制到另一侧，最后保存表格或导出报告。",
+      ],
+      processingNote: "所有表格解析、主键对齐、容差计算与报告导出均在浏览器本地完成，不会向服务器发送文件内容。",
+      limits: [
+        "单侧文件超过 15 MiB 或 50,000 行时将提示性能提醒，确认后可继续在本地运算。",
+        "Excel 对比提取单元格文本/显示值，不包含公式重算、字体样式或嵌入图片差异；导出为 .xlsx 时保存纯数据表。",
+        "仅在您显式点击「保存记录」时才于本机浏览器留存表格与规则，刷新页面不会自动保留未保存内容。",
+      ],
+      faq: [],
+      faqSchema: false,
+      relatedToolIds: ["text-diff", "folder-compare", "table-json"],
+    },
+    en: {
+      metaTitle: "Table Compare and Excel CSV Diff Online",
+      metaDescription: "Compare CSV, TSV, fixed-width text, and Excel/ODS workbooks locally in your browser. Supports key-sorted alignment, column mapping, numeric/date tolerances, inline editing, and HTML/CSV/JSON reports.",
+      intro: [
+        "Compare two CSV, TSV, fixed-width, HTML table, or Excel/ODS spreadsheets side by side or over-under locally in your browser without uploading files.",
+        "Align rows by composite keys or sequence algorithms (Standard, Myers, Patience), map reordered columns, apply numeric/date tolerances, edit cells inline, and export styled reports.",
+      ],
+      useCases: [
+        "Audit inventory sheets, billing exports, catalogs, or configuration tables for added, missing, and modified records.",
+        "Match rows across reordered files using primary keys and header-based column mapping.",
+        "Suppress minor formatting or tolerance variances, reconcile rows across sides, and save updated CSV or XLSX files.",
+      ],
+      steps: [
+        "Open, drop, or paste left and right tables (switch Excel worksheets or text encodings directly from the file bar).",
+        "Configure composite keys, column mapping, numeric/date tolerances, and alignment algorithms in Rules.",
+        "Filter and step through differences, edit cells or copy rows between sides, then save tables or export reports.",
+      ],
+      processingNote: "All table parsing, alignment, comparison, and report generation run locally in your browser.",
+      limits: [
+        "Files exceeding 15 MiB or 50,000 rows per side prompt for confirmation before loading locally.",
+        "Spreadsheet comparison inspects cell values rather than styling, formulas, or embedded images.",
+        "Table data is only stored locally if you explicitly save a comparison record.",
+      ],
+      faq: [],
+      faqSchema: false,
+      relatedToolIds: ["text-diff", "folder-compare", "table-json"],
     },
   },
   "ip-validator": {
@@ -2194,7 +2258,7 @@ const EDITOR_TOOL_IDS = new Set([
   "mermaid-editor",
 ]);
 
-const DIFF_TOOL_IDS = new Set(["json-diff", "text-diff", "folder-compare"]);
+const DIFF_TOOL_IDS = new Set(["json-diff", "text-diff", "folder-compare", "table-compare"]);
 
 const SORT_TOOL_IDS = new Set(["json-sort", "text-sort"]);
 

@@ -49,6 +49,8 @@ export const STORAGE_KEYS = {
   textCompareSessions: "online-toolbox.text-compare-sessions",
   folderComparePreferences: "online-toolbox.folder-compare-preferences",
   folderCompareSessions: "online-toolbox.folder-compare-sessions",
+  tableComparePreferences: "online-toolbox.table-compare-preferences",
+  tableCompareSessions: "online-toolbox.table-compare-sessions",
 };
 
 export const STORAGE_KEY_CATEGORIES = {
@@ -64,4 +66,6 @@ export const STORAGE_KEY_CATEGORIES = {
   [STORAGE_KEYS.textCompareSessions]: "necessary",
   [STORAGE_KEYS.folderComparePreferences]: "preferences",
   [STORAGE_KEYS.folderCompareSessions]: "necessary",
+  [STORAGE_KEYS.tableComparePreferences]: "preferences",
+  [STORAGE_KEYS.tableCompareSessions]: "necessary",
 };
