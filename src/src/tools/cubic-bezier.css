@@ -1,0 +1,257 @@
+.bz-tool__topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 16px;
+}
+
+.bz-tool__preset {
+  flex: 0 1 240px;
+  min-width: 0;
+}
+
+.bz-tool__curve {
+  flex: 1 1 240px;
+  min-width: 0;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-output);
+  color: var(--text);
+  font: 0.8125rem/1.5 var(--font-mono);
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.bz-tool__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+  min-width: 0;
+}
+
+.bz-tool__editor,
+.bz-tool__side {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+.bz-tool__svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  touch-action: none;
+  user-select: none;
+  border-radius: var(--radius-sm);
+}
+
+.bz-tool__plot {
+  fill: var(--surface-muted);
+  stroke: var(--border);
+}
+
+.bz-tool__grid {
+  stroke: var(--border);
+  stroke-width: 1;
+}
+
+.bz-tool__grid--major {
+  stroke: var(--border-strong);
+}
+
+.bz-tool__linear {
+  fill: none;
+  stroke: var(--text-faint);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 5;
+}
+
+.bz-tool__progress {
+  fill: none;
+  stroke: var(--success);
+  stroke-width: 2;
+}
+
+.bz-tool__curve-path {
+  fill: none;
+  stroke: var(--primary);
+  stroke-width: 2.5;
+}
+
+.bz-tool__arm {
+  stroke: var(--primary);
+  stroke-width: 1.5;
+  opacity: 0.4;
+}
+
+.bz-tool__endpoint {
+  fill: var(--text);
+}
+
+.bz-tool__handle {
+  fill: var(--surface);
+  stroke: var(--primary);
+  stroke-width: 2.5;
+  cursor: grab;
+  outline: none;
+}
+
+.bz-tool__handle:hover,
+.bz-tool__handle:focus-visible {
+  stroke: var(--primary-strong);
+  stroke-width: 3.5;
+}
+
+.bz-tool__handle:active {
+  cursor: grabbing;
+  fill: var(--primary-soft);
+}
+
+.bz-tool__coords {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.bz-tool__import {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+}
+
+.bz-tool__import .input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.bz-tool__preview-settings {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.bz-tool__stage {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-muted);
+}
+
+.bz-tool__track {
+  position: relative;
+  height: 72px;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-sm);
+  background:
+    repeating-linear-gradient(90deg, transparent 0, transparent calc(25% - 1px), var(--border) calc(25% - 1px), var(--border) 25%);
+}
+
+.bz-tool__track-label {
+  position: absolute;
+  top: 4px;
+  left: 8px;
+  z-index: 1;
+  font-size: 0.6875rem;
+  line-height: 1.2;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.bz-tool__dot {
+  position: absolute;
+  top: calc(50% - 14px);
+  left: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--primary);
+  box-shadow: var(--shadow-soft);
+}
+
+.bz-tool__dot--linear {
+  background: var(--text-faint);
+}
+
+.bz-tool__stage--width .bz-tool__dot {
+  border-radius: 6px;
+}
+
+.bz-tool__stage--height .bz-tool__dot {
+  top: 6px;
+  height: 12px;
+  border-radius: 6px;
+}
+
+@keyframes bz-move-x {
+  from {
+    left: 0;
+  }
+  to {
+    left: calc(100% - 28px);
+  }
+}
+
+@keyframes bz-grow-width {
+  from {
+    width: 28px;
+  }
+  to {
+    width: 100%;
+  }
+}
+
+@keyframes bz-grow-height {
+  from {
+    height: 12px;
+  }
+  to {
+    height: calc(100% - 12px);
+  }
+}
+
+@keyframes bz-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes bz-scale {
+  from {
+    transform: scale(0.4);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+.bz-tool__code {
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-output);
+  color: var(--text);
+  font: 0.8125rem/1.7 var(--font-mono);
+  overflow-x: auto;
+  white-space: pre;
+  user-select: all;
+}
+
+@media (max-width: 1000px) {
+  .bz-tool__layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 520px) {
+  .bz-tool__coords {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

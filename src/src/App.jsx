@@ -242,6 +242,23 @@ const LazyCssShadowGlassTool = lazyNamed(
   () => import("./tools/CssShadowGlassTool"),
   "CssShadowGlassTool",
 );
+const LazyLunarCalendarTool = lazyNamed(
+  () => import("./tools/LunarCalendarTool"),
+  "LunarCalendarTool",
+);
+const LazyWebSocketTesterTool = lazyNamed(
+  () => import("./tools/WebSocketTesterTool"),
+  "WebSocketTesterTool",
+);
+const LazyKeyCodeTool = lazyNamed(() => import("./tools/KeyCodeTool"), "KeyCodeTool");
+const LazyCubicBezierTool = lazyNamed(
+  () => import("./tools/CubicBezierTool"),
+  "CubicBezierTool",
+);
+const LazyIdCardValidatorTool = lazyNamed(
+  () => import("./tools/IdCardValidatorTool"),
+  "IdCardValidatorTool",
+);
 
 const HOME_TOOL_BLURBS = {
   json: {
@@ -761,6 +778,16 @@ function ToolRenderer({ tool, language }) {
       Renderer = LazyCssFlexGeneratorTool;
     } else if (rendererId === "css-shadow-glass") {
       Renderer = LazyCssShadowGlassTool;
+    } else if (rendererId === "lunar-calendar") {
+      Renderer = LazyLunarCalendarTool;
+    } else if (rendererId === "websocket-tester") {
+      Renderer = LazyWebSocketTesterTool;
+    } else if (rendererId === "keycode") {
+      Renderer = LazyKeyCodeTool;
+    } else if (rendererId === "cubic-bezier") {
+      Renderer = LazyCubicBezierTool;
+    } else if (rendererId === "id-card-validator") {
+      Renderer = LazyIdCardValidatorTool;
     } else if (rendererId === "sql-formatter") {
       Renderer = LazySqlFormatterTool;
     } else if (rendererId === "table-json") {

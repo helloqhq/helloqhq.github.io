@@ -1,0 +1,97 @@
+.id-card-tool__privacy {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-strong);
+  color: var(--text-soft);
+  font-size: 0.8125rem;
+  line-height: 1.7;
+}
+
+.id-card-tool__privacy svg {
+  flex: none;
+  margin-top: 3px;
+  color: var(--primary);
+}
+
+.id-card-tool__detail {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-muted);
+}
+
+.id-card-tool__detail-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.id-card-tool__number,
+.id-card-tool__facts code {
+  font-family: var(--font-mono);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.id-card-tool__facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 8px 18px;
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.id-card-tool__facts dt {
+  color: var(--text-muted);
+}
+
+.id-card-tool__facts dd {
+  margin: 0;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.id-card-tool__issues {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-left: 18px;
+}
+
+.id-card-tool__table td:nth-child(1) {
+  white-space: nowrap;
+}
+
+.id-card-tool__table td .badge + .badge {
+  margin-left: 6px;
+}
+
+@media (max-width: 900px) {
+  .id-card-tool__facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .id-card-tool__facts dd {
+    margin-bottom: 6px;
+  }
+}
+
+.id-card-tool__reason {
+  min-width: 220px;
+  color: var(--text-soft);
+}
+
+.id-card-tool__reason span {
+  display: block;
+}

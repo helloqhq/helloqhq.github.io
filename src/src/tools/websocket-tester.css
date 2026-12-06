@@ -1,0 +1,173 @@
+.ws-tool__privacy {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-strong);
+  color: var(--text-soft);
+  font-size: 0.8125rem;
+  line-height: 1.7;
+}
+
+.ws-tool__privacy svg {
+  flex: none;
+  margin-top: 3px;
+  color: var(--primary);
+}
+
+.ws-tool__connect {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 1.4fr) auto;
+  gap: 14px;
+  align-items: end;
+}
+
+.ws-tool__connect-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+}
+
+.ws-tool__options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+}
+
+.ws-tool__heartbeat {
+  width: 150px;
+}
+
+.ws-tool__checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.875rem;
+  color: var(--text-soft);
+  cursor: pointer;
+}
+
+.ws-tool__checkbox input {
+  accent-color: var(--primary);
+  width: 15px;
+  height: 15px;
+}
+
+.ws-tool__composer {
+  display: grid;
+  gap: 10px;
+}
+
+.ws-tool__send {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.ws-tool__log {
+  display: grid;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  min-width: 0;
+}
+
+.ws-tool__log-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+
+.ws-tool__log-toolbar h2 {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.ws-tool__log-toolbar .input {
+  width: auto;
+  min-height: 34px;
+  padding: 4px 10px;
+  font-size: 0.8125rem;
+}
+
+.ws-tool__log-list {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  max-height: 420px;
+  padding: 12px;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-output);
+}
+
+.ws-tool__entry {
+  display: grid;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-left-width: 3px;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  min-width: 0;
+}
+
+.ws-tool__entry--sent {
+  border-left-color: var(--primary);
+}
+
+.ws-tool__entry--received {
+  border-left-color: var(--success);
+}
+
+.ws-tool__entry--event {
+  border-left-color: var(--border-strong);
+}
+
+.ws-tool__entry--error {
+  border-left-color: var(--danger);
+  background: var(--danger-soft);
+}
+
+.ws-tool__entry-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.ws-tool__entry-title {
+  flex: 1 1 200px;
+  color: var(--text-soft);
+  overflow-wrap: anywhere;
+}
+
+.ws-tool__entry-copy {
+  margin-left: auto;
+}
+
+.ws-tool__entry-body {
+  margin: 0;
+  font: 0.8125rem/1.65 var(--font-mono);
+  color: var(--text);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+@media (max-width: 900px) {
+  .ws-tool__connect {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
+  }
+}

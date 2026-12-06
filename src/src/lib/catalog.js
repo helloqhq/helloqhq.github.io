@@ -8,6 +8,7 @@ import { REPLICA_TOOL_SEO } from "./replica-tool-seo.js";
 import { JAVA_JSON_TOOL_SEO } from "./java-json-tool-seo.js";
 import { BEJSON_REPLICA_SEO } from "./bejson-replica-seo.js";
 import { BEJSON_TEN_SEO } from "./bejson-ten-seo.js";
+import { BEJSON_FIVE_SEO } from "./bejson-five-seo.js";
 
 const DISPLAY_GROUPS = [
   {
@@ -1288,6 +1289,51 @@ const TOOL_DEFINITIONS = [
     rendererId: "css-shadow-glass",
     tags: ["css", "glassmorphism", "box-shadow", "border-radius", "毛玻璃", "阴影", "圆角"],
   },
+  {
+    id: "lunar-calendar",
+    slug: "lunar-calendar",
+    name: { zh: "公历农历互转", en: "Lunar Calendar Converter" },
+    sidebarName: { en: "Lunar Calendar" },
+    categoryId: "numeric",
+    rendererId: "lunar-calendar",
+    tags: ["lunar", "calendar", "农历", "阴历", "阳历", "公历", "干支", "生肖", "闰月", "转换"],
+  },
+  {
+    id: "websocket-tester",
+    slug: "websocket-tester",
+    name: { zh: "WebSocket在线测试", en: "WebSocket Tester" },
+    sidebarName: { zh: "WebSocket测试" },
+    categoryId: "network-debug",
+    rendererId: "websocket-tester",
+    tags: ["websocket", "ws", "wss", "socket", "实时", "调试", "测试", "连接", "消息"],
+  },
+  {
+    id: "keycode",
+    slug: "keycode",
+    name: { zh: "键盘按键值查询", en: "KeyCode Lookup" },
+    sidebarName: { zh: "KeyCode键值", en: "KeyCode" },
+    categoryId: "network-debug",
+    rendererId: "keycode",
+    tags: ["keycode", "key code", "keyboard", "key", "code", "按键", "键盘", "快捷键", "ascii"],
+  },
+  {
+    id: "cubic-bezier",
+    slug: "cubic-bezier",
+    name: { zh: "CSS贝塞尔曲线", en: "Cubic Bezier Generator" },
+    sidebarName: { zh: "贝塞尔曲线", en: "Bezier Curve" },
+    categoryId: "color-design",
+    rendererId: "cubic-bezier",
+    tags: ["css", "cubic-bezier", "bezier", "easing", "animation", "transition", "缓动", "贝塞尔", "动画"],
+  },
+  {
+    id: "id-card-validator",
+    slug: "id-card-validator",
+    name: { zh: "身份证号码校验", en: "ID Card Validator" },
+    sidebarName: { zh: "身份证校验", en: "ID Card Check" },
+    categoryId: "text-docs",
+    rendererId: "id-card-validator",
+    tags: ["id card", "身份证", "校验", "check digit", "归属地", "生日", "批量", "validator"],
+  },
 ];
 
 const DISPLAY_GROUP_BY_ID = Object.fromEntries(
@@ -1304,6 +1350,7 @@ const TOOL_SEO_OVERRIDES = {
   ...JAVA_JSON_TOOL_SEO,
   ...BEJSON_REPLICA_SEO,
   ...BEJSON_TEN_SEO,
+  ...BEJSON_FIVE_SEO,
   "chinese-converter": {
     zh: {
       metaTitle: "简繁体转换在线工具 - 简体繁体中文互转",
