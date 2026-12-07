@@ -619,7 +619,6 @@ function createRedirectTemplate({
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>${escapeHtml(title)}</title>
     <meta name="description" content="${escapeHtml(description)}" />
-    <meta name="robots" content="noindex, follow" />
     <meta http-equiv="refresh" content="0; url=${escapeHtml(redirectUrl)}" />
     <link rel="canonical" href="${escapeHtml(canonicalUrl)}" />
 ${createVerificationMeta(googleVerification)}

@@ -89,17 +89,23 @@ for (const path of paths) {
   }
 }
 for (const path of listAliasPaths()) {
+  const route = resolveRoute(path);
+  const meta = buildMeta(route, route.language);
   const html = readFileSync(
     resolve(directory, `.${path}`, "index.html"),
     "utf8",
   );
   assert(
-    html.includes('content="noindex, follow"'),
-    `Alias is indexable: ${path}`,
+    !html.includes("noindex"),
+    `Unexpected noindex on redirect alias: ${path}`,
   );
   assert(
-    html.includes('http-equiv="refresh"'),
+    html.includes(`http-equiv="refresh" content="0; url=${meta.canonicalUrl}"`),
     `Alias redirect missing: ${path}`,
+  );
+  assert(
+    html.includes(`rel="canonical" href="${meta.canonicalUrl}"`),
+    `Alias canonical mismatch: ${path}`,
   );
 }
 const publicDirectory = directory === "." ? "public" : directory;

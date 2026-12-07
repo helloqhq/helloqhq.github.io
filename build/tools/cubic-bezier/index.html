@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CSS贝塞尔曲线生成器 - cubic-bezier 可视化编辑与缓动预览 | U途工具</title>
+    <meta name="description" content="可视化编辑 cubic-bezier 缓动曲线：拖动控制点、选择 29 种常用缓动预设、对比 linear 预览效果，并一键复制 transition 与 animation 代码。纯前端实现，无需上传。" />
+    <meta name="robots" content="index, follow" />
+    <meta property="og:title" content="CSS贝塞尔曲线生成器 - cubic-bezier 可视化编辑与缓动预览 | U途工具" />
+    <meta property="og:description" content="可视化编辑 cubic-bezier 缓动曲线：拖动控制点、选择 29 种常用缓动预设、对比 linear 预览效果，并一键复制 transition 与 animation 代码。纯前端实现，无需上传。" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://utool.top/tools/cubic-bezier/" />
+    <meta property="og:site_name" content="U途工具" />
+    <meta property="og:image" content="https://utool.top/utool-social.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="UTool – Free online developer tools" />
+    <meta name="twitter:image" content="https://utool.top/utool-social.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="CSS贝塞尔曲线生成器 - cubic-bezier 可视化编辑与缓动预览 | U途工具" />
+    <meta name="twitter:description" content="可视化编辑 cubic-bezier 缓动曲线：拖动控制点、选择 29 种常用缓动预设、对比 linear 预览效果，并一键复制 transition 与 animation 代码。纯前端实现，无需上传。" />
+    <link rel="canonical" href="https://utool.top/tools/cubic-bezier/" />
+
+    <link rel="alternate" hreflang="zh-CN" href="https://utool.top/tools/cubic-bezier/" data-seo-managed="alternate" />
+    <link rel="alternate" hreflang="en" href="https://utool.top/en/tools/cubic-bezier/" data-seo-managed="alternate" />
+    <link rel="alternate" hreflang="x-default" href="https://utool.top/tools/cubic-bezier/" data-seo-managed="alternate" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script type="application/ld+json" data-seo-managed="json-ld">{"@context":"https://schema.org","@type":"SoftwareApplication","@id":"https://utool.top/tools/cubic-bezier/#application","name":"CSS贝塞尔曲线","description":"可视化编辑 cubic-bezier 缓动曲线：拖动控制点、选择 29 种常用缓动预设、对比 linear 预览效果，并一键复制 transition 与 animation 代码。纯前端实现，无需上传。","url":"https://utool.top/tools/cubic-bezier/","applicationCategory":"DesignApplication","isPartOf":{"@id":"https://utool.top/#website"},"operatingSystem":"Any","inLanguage":"zh-CN","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+    <script type="application/ld+json" data-seo-managed="json-ld">{"@context":"https://schema.org","@type":"WebSite","@id":"https://utool.top/#website","name":"U途工具","alternateName":"UTool","url":"https://utool.top/","inLanguage":["zh-CN","en"]}</script>
+    <script type="application/ld+json" data-seo-managed="json-ld">{"@context":"https://schema.org","@type":"WebPage","@id":"https://utool.top/tools/cubic-bezier/#page","url":"https://utool.top/tools/cubic-bezier/","name":"CSS贝塞尔曲线生成器 - cubic-bezier 可视化编辑与缓动预览","description":"可视化编辑 cubic-bezier 缓动曲线：拖动控制点、选择 29 种常用缓动预设、对比 linear 预览效果，并一键复制 transition 与 animation 代码。纯前端实现，无需上传。","inLanguage":"zh-CN","isPartOf":{"@id":"https://utool.top/#website"},"mainEntity":{"@id":"https://utool.top/tools/cubic-bezier/#application"}}</script>
+    <script type="application/ld+json" data-seo-managed="json-ld">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"U途工具","item":"https://utool.top/zh/"},{"@type":"ListItem","position":2,"name":"CSS贝塞尔曲线","item":"https://utool.top/tools/cubic-bezier/"}]}</script>
+    <style>
+      #seo-static {
+        background: #ffffff;
+        color: #0f172a;
+      }
+
+      .seo-static-shell {
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: 32px 16px 56px;
+        font-family: Arial, sans-serif;
+        line-height: 1.7;
+      }
+
+      .seo-static-hero {
+        padding: 12px 0 24px;
+      }
+
+      .seo-static-hero--tool {
+        padding-top: 0;
+      }
+
+      .seo-static-kicker {
+        margin: 0 0 8px;
+        color: #1d4ed8;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+
+      .seo-static-hero h1,
+      .seo-static-card h2,
+      .seo-static-faq h3,
+      .seo-static-contact h3 {
+        margin: 0 0 12px;
+      }
+
+      .seo-static-hero h1 {
+        font-size: 36px;
+        line-height: 1.15;
+      }
+
+      .seo-static-breadcrumbs {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        margin-bottom: 24px;
+        font-size: 14px;
+      }
+
+      .seo-static-card,
+      .seo-static-footer {
+        margin-top: 20px;
+        padding: 24px;
+        border: 1px solid #dbe3f0;
+        border-radius: 18px;
+        background: #f8fbff;
+      }
+
+      .seo-static-links {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 10px 18px;
+        padding-left: 18px;
+      }
+
+      .seo-static-faq + .seo-static-faq,
+      .seo-static-contact + .seo-static-contact {
+        margin-top: 20px;
+        padding-top: 20px;
+        border-top: 1px solid #dbe3f0;
+      }
+
+      .seo-static-contact-list {
+        display: grid;
+        gap: 16px;
+      }
+
+      .seo-static-footer nav {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .seo-static-separator {
+        color: #64748b;
+      }
+
+      #seo-static a {
+        color: #1d4ed8;
+        text-decoration: none;
+      }
+
+      #seo-static a:hover {
+        text-decoration: underline;
+      }
+
+      @media (max-width: 720px) {
+        .seo-static-shell {
+          padding: 24px 14px 40px;
+        }
+
+        .seo-static-hero h1 {
+          font-size: 28px;
+        }
+
+        .seo-static-card,
+        .seo-static-footer {
+          padding: 18px;
+        }
+      }
+    </style>
+    <script type="module" crossorigin src="/assets/chunk-main-DxN7X-BF.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/main-nxlYR9fq.css">
+  </head>
+  <body>
+    <div id="root"></div>
+    <div id="seo-static" data-static-content="true">
+      <main class="seo-static-shell">
+        <nav class="seo-static-breadcrumbs" aria-label="面包屑">
+          <a href="/zh/">U途工具</a>
+          <span>/</span>
+          <span>CSS贝塞尔曲线</span>
+        </nav>
+        <article class="seo-static-article">
+          <header class="seo-static-hero seo-static-hero--tool">
+            <p class="seo-static-kicker">颜色与设计</p>
+            <h1>CSS贝塞尔曲线</h1>
+            <p>可视化编辑 cubic-bezier 缓动曲线：拖动控制点、选择 29 种常用缓动预设、对比 linear 预览效果，并一键复制 transition 与 animation 代码。纯前端实现，无需上传。</p>
+
+          </header>
+          <section class="seo-static-card">
+            <h2>工具介绍</h2>
+          <p>通过拖动两个控制点或输入坐标来调整 cubic-bezier 缓动曲线，实时查看曲线形状、随时间变化的进度，以及与 linear 的动画对比。</p>
+          <p>内置 29 种常用缓动预设，包括 linear、ease 等 CSS 关键字和二次方、三次方、正弦、指数、圆形、回弹等缓动；可调整动画时长与预览属性，并复制生成的 CSS。</p>
+          </section>
+          <section class="seo-static-card">
+            <h2>适用场景</h2>
+          <ul>
+            <li>为按钮、弹窗和页面过渡挑选合适的缓动曲线，直观比较加速、减速与回弹效果。</li>
+            <li>把设计稿中的动效参数转成 cubic-bezier 代码，或把已有的 cubic-bezier 值粘贴进来查看效果。</li>
+            <li>学习 CSS 缓动函数的坐标含义与回弹曲线的表现。</li>
+          </ul>
+          </section>
+          <section class="seo-static-card">
+            <h2>使用步骤</h2>
+          <ol>
+            <li>拖动曲线上的两个圆点，或在输入框中填写 x1、y1、x2、y2；也可以选择预设曲线或导入现有的 cubic-bezier 值。</li>
+            <li>设置时长与预览属性，点击“播放”或开启“循环对比”查看效果。</li>
+            <li>复制生成的 transition、timing-function 或 animation 代码。</li>
+          </ol>
+          </section>
+
+          <section class="seo-static-card"><h2>能力范围与限制</h2>          <ul>
+            <li>x 坐标必须位于 0 到 1 之间；y 坐标可以超出该范围以产生回弹，但限制在 -2 到 2 之间。</li>
+            <li>生成的代码使用标准属性名，不包含浏览器私有前缀。</li>
+            <li>预览效果取决于浏览器对 CSS 动动的实现。</li>
+          </ul></section>
+          <section class="seo-static-card"><h2>数据处理说明</h2><p>曲线计算、预览与代码生成全部在浏览器本地完成。</p></section>
+          <section class="seo-static-card"><h2>常见问题</h2><article class="seo-static-faq"><h3>曲线里的两个控制点分别控制什么？</h3><p>cubic-bezier(x1, y1, x2, y2) 的两个控制点分别影响动画开始和结束附近的速度。x1、y1 靠近起点，决定起步快慢；x2、y2 靠近终点，决定收尾快慢。</p></article>
+<article class="seo-static-faq"><h3>为什么 y 可以小于 0 或大于 1？</h3><p>y 表示动画进度。超出 0 到 1 的范围表示动画会越过起止值再回来，从而形成回弹效果；x 表示时间，必须在 0 到 1 之间。</p></article>
+<article class="seo-static-faq"><h3>预设曲线和 CSS 关键字有什么关系？</h3><p>linear、ease、ease-in、ease-out、ease-in-out 这五个预设与 CSS 关键字等价，生成代码时会直接使用关键字。</p></article></section>
+
+                    <section class="seo-static-card">
+            <h2>相关工具</h2>
+          <ul class="seo-static-links">
+            <li><a href="/tools/css-flex-generator/">CSS Flex布局生成器</a></li>
+            <li><a href="/tools/css-shadow-glass/">CSS毛玻璃与阴影圆角</a></li>
+            <li><a href="/tools/css-gradient-generator/">CSS渐变生成器</a></li>
+          </ul>
+          </section>
+                    <section class="seo-static-card">
+            <h2>同类工具</h2>
+          <ul class="seo-static-links">
+            <li><a href="/tools/color-converter/">颜色转换器</a></li>
+            <li><a href="/tools/rgb-hex-converter/">RGB与HEX互转</a></li>
+            <li><a href="/tools/hex-hsv-converter/">HEX与HSV互转</a></li>
+            <li><a href="/tools/rgb-hsv-converter/">RGB与HSV互转</a></li>
+            <li><a href="/tools/rgb-cmyk-converter/">RGB与CMYK互转</a></li>
+            <li><a href="/tools/hex-cmyk-converter/">HEX与CMYK互转</a></li>
+            <li><a href="/tools/hsv-cmyk-converter/">HSV与CMYK互转</a></li>
+            <li><a href="/tools/invert-color/">相反颜色计算</a></li>
+            <li><a href="/tools/css-gradient-generator/">CSS渐变生成器</a></li>
+            <li><a href="/tools/css-flex-generator/">CSS Flex布局生成器</a></li>
+          </ul>
+          </section>
+        </article>
+      <footer class="seo-static-footer">
+        <nav aria-label="底部链接">
+          <a href="/privacy-policy/">隐私协议</a>
+          <span class="seo-static-separator">|</span>
+          <a href="/disclaimer/">免责声明</a>
+          <span class="seo-static-separator">|</span>
+          <a href="/contact-us/">联系我们</a>
+          <span class="seo-static-separator">|</span>
+          <a href="/friends/">友情链接</a>
+        </nav>
+      </footer>
+      </main>
+    </div>
+  </body>
+</html>
