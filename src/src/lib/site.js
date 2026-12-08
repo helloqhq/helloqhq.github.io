@@ -7,8 +7,8 @@ export const DEFAULT_SITE_URL =
   "https://utool.top";
 
 export const SITE_DESCRIPTION = {
-  zh: "U途工具（UTool）提供 MongoDB 格式化、XML 编辑、User Agent 样例、圆周率、图片和编码等免费在线工具。按任务浏览独立工具页，查看示例与处理边界。",
-  en: "UTool offers free browser tools for MongoDB formatting, XML editing, User-Agent samples, pi, images and encoding. Browse dedicated tools with examples and limits.",
+  zh: "U途工具（UTool）提供 XML 与 JSON 编辑格式化、Word 转 PDF、PlantUML 与 Mermaid 图、密码生成、编码与图片处理等免费在线工具。按任务浏览独立工具页，查看示例与处理边界。",
+  en: "UTool offers free browser tools for XML and JSON editing, Word to PDF, PlantUML and Mermaid diagrams, password generation, encoding and image work. Browse dedicated tools with examples and limits.",
 };
 
 export const SOCIAL_IMAGE_PATH = "/utool-social.png";

@@ -101,7 +101,7 @@ import {
   writeStorageItem,
 } from "./lib/consent";
 
-const HOME_TOOL_ID = "json";
+const HOME_TOOL_ID = "xml-editor";
 const HOME_FEATURED_TOOL_IDS = FEATURED_TOOL_IDS;
 
 const CATEGORY_ICONS = {
@@ -268,39 +268,59 @@ const LazyCoordinateConverterTool = lazyNamed(
   () => import("./tools/CoordinateConverterTool"),
   "CoordinateConverterTool",
 );
+const LazyPortReferenceTool = lazyNamed(
+  () => import("./tools/PortReferenceTool"),
+  "PortReferenceTool",
+);
+const LazyStopwatchTool = lazyNamed(
+  () => import("./tools/StopwatchTool"),
+  "StopwatchTool",
+);
+const LazySpecialSymbolsTool = lazyNamed(
+  () => import("./tools/SpecialSymbolsTool"),
+  "SpecialSymbolsTool",
+);
+const LazyUsdUppercaseTool = lazyNamed(
+  () => import("./tools/UsdUppercaseTool"),
+  "UsdUppercaseTool",
+);
+const LazyPpiCalculatorTool = lazyNamed(
+  () => import("./tools/PpiCalculatorTool"),
+  "PpiCalculatorTool",
+);
 
 const HOME_TOOL_BLURBS = {
+  "xml-editor": {
+    zh: "编辑、格式化并校验 XML，定位标签错误。",
+    en: "Edit, format, and validate XML with error locations.",
+  },
   json: {
     zh: "格式化、校验与压缩 JSON 内容。",
     en: "Format, validate, and compress JSON content.",
   },
-  base64: {
-    zh: "文本与文件内容的快速编解码。",
-    en: "Quick encode and decode for text and file content.",
+  "json-editor": {
+    zh: "按路径定位并编辑 JSON 字段。",
+    en: "Locate and edit JSON fields by path.",
   },
-  timestamp: {
-    zh: "时间戳与日期格式双向转换。",
-    en: "Convert between timestamps and readable date formats.",
+  "mongodb-formatter": {
+    zh: "格式化 MongoDB 片段，保留 BSON 构造器写法。",
+    en: "Format MongoDB snippets while keeping BSON constructors.",
   },
-  regex: {
-    zh: "实时测试表达式与匹配结果。",
-    en: "Test expressions and matches in real time.",
+  "plantuml-editor": {
+    zh: "编写 PlantUML 源码并预览图像。",
+    en: "Write PlantUML source and preview the diagram.",
   },
   password: {
     zh: "生成安全、可配置的随机密码。",
     en: "Generate secure passwords with adjustable rules.",
   },
-  "image-resize": {
-    zh: "本地调整图片尺寸，适合快速改图。",
-    en: "Resize images locally for quick asset prep.",
+  "word-to-pdf": {
+    zh: "在浏览器内读取 Word 并导出 PDF。",
+    en: "Read Word documents in the browser and export PDF.",
   },
-  uuid: {
-    zh: "批量生成 UUID 与唯一标识。",
-    en: "Generate UUIDs and unique identifiers in batches.",
-  },
-  "url-parser": {
-    zh: "拆解 URL 结构并查看核心参数。",
-    en: "Break down URL structure and inspect parameters.",
+  "mermaid-editor": {
+    zh: "本地编写 Mermaid 图并导出 PNG 或 SVG。",
+    en: "Write Mermaid diagrams locally and export PNG or SVG.",
   },
 };
 
@@ -314,16 +334,16 @@ const HOME_CATEGORY_SUMMARIES = {
     en: "Handle Base64, Unicode, URL, and image encoding workflows in one place.",
   },
   "text-docs": {
-    zh: "文本整理、Markdown 处理与文档导出，适合内容团队和开发文档场景。",
-    en: "Clean up text, process Markdown, and export documents for content and docs work.",
+    zh: "文本整理、Markdown 处理、文档导出与符号查找，适合内容团队和开发文档场景。",
+    en: "Clean up text, process Markdown, export documents, and look up symbols for content and docs work.",
   },
   security: {
     zh: "哈希、加解密、密码与标识生成，满足日常安全调试需求。",
     en: "Generate hashes, encrypt content, and create passwords or identifiers fast.",
   },
   numeric: {
-    zh: "时间戳、进制、补码与数值转换，适合开发排查与手工校验。",
-    en: "Convert timestamps, number bases, complements, and calculation formats.",
+    zh: "时间戳、进制、补码、单位与坐标换算，以及秒表、美元大写和屏幕 PPI 计算。",
+    en: "Convert timestamps, bases, complements, units and coordinates, plus stopwatch, USD amounts and screen PPI.",
   },
   "math-random": {
     zh: "圆周率、质数、随机数、斐波那契与方差计算集中处理。",
@@ -334,12 +354,12 @@ const HOME_CATEGORY_SUMMARIES = {
     en: "Crop, resize, rotate, sketch, and prepare images without leaving the browser.",
   },
   "media-audio": {
-    zh: "视频转音频、PDF 与图片互转，覆盖轻量媒体处理需求。",
-    en: "Handle lightweight media conversion such as video audio extraction and document assets.",
+    zh: "视频转音频等轻量媒体处理。",
+    en: "Lightweight media work such as extracting audio from video.",
   },
   "network-debug": {
-    zh: "IP、User-Agent、Header、Cookie 与 URL 分析，面向调试与排查流程。",
-    en: "Inspect IP, User-Agent, headers, cookies, and URLs for debugging workflows.",
+    zh: "IP、User-Agent、Header、Cookie、URL、端口与状态码查询，面向调试与排查流程。",
+    en: "Inspect IP, User-Agent, headers, cookies, URLs, ports and status codes for debugging workflows.",
   },
   "color-design": {
     zh: "HEX、RGB、HSV、CMYK 与渐变工具，服务设计交付与前端实现。",
@@ -803,6 +823,16 @@ function ToolRenderer({ tool, language }) {
       Renderer = LazyUnitConverterTool;
     } else if (rendererId === "coordinate-converter") {
       Renderer = LazyCoordinateConverterTool;
+    } else if (rendererId === "port-reference") {
+      Renderer = LazyPortReferenceTool;
+    } else if (rendererId === "stopwatch") {
+      Renderer = LazyStopwatchTool;
+    } else if (rendererId === "special-symbols") {
+      Renderer = LazySpecialSymbolsTool;
+    } else if (rendererId === "usd-uppercase") {
+      Renderer = LazyUsdUppercaseTool;
+    } else if (rendererId === "ppi-calculator") {
+      Renderer = LazyPpiCalculatorTool;
     } else if (rendererId === "sql-formatter") {
       Renderer = LazySqlFormatterTool;
     } else if (rendererId === "table-json") {
@@ -988,8 +1018,8 @@ function HomePage({ language, onNavigate }) {
           <h1>{t("在线工具箱", "Online Toolbox")}</h1>
           <p className="home-hero__lead">
             {t(
-              "在浏览器中格式化 MongoDB 和 JSON、编辑 XML、生成 User Agent 样例、处理图片与编码。进入独立工具页，查看示例和实际处理方式。",
-              "Format MongoDB and JSON, edit XML, generate User-Agent samples, and work with images and encoding in your browser. Each tool page explains its workflow, examples and limits.",
+              "在浏览器中编辑与格式化 XML 和 JSON、转换 Word 到 PDF、绘制 PlantUML 与 Mermaid 图、生成密码。每个工具页都说明用法、示例与能力边界。",
+              "Edit and format XML and JSON, convert Word to PDF, draw PlantUML and Mermaid diagrams, and generate passwords in your browser. Each tool page explains usage, examples, and limits.",
             )}
           </p>
           <div className="home-hero__benefits" role="list" aria-label={t("首页特性", "Homepage highlights")}>

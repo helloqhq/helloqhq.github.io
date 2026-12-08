@@ -1,13 +1,13 @@
-// Content is shared by the static pages and the React tool descriptions.
+// Ordered by GA4 page views for 2025-12-09 to 2026-12-08 (zh and en pages combined).
 export const FEATURED_TOOL_IDS = [
-  "mongodb-formatter",
   "xml-editor",
-  "ua-generator",
-  "pi-calculator",
-  "plantuml-editor",
   "json",
-  "base64",
-  "image-resize",
+  "json-editor",
+  "mongodb-formatter",
+  "plantuml-editor",
+  "password",
+  "word-to-pdf",
+  "mermaid-editor",
 ];
 
 export const HOME_IDENTITY = {

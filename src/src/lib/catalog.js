@@ -10,6 +10,7 @@ import { BEJSON_REPLICA_SEO } from "./bejson-replica-seo.js";
 import { BEJSON_TEN_SEO } from "./bejson-ten-seo.js";
 import { BEJSON_FIVE_SEO } from "./bejson-five-seo.js";
 import { BEJSON_THREE_SEO } from "./bejson-three-seo.js";
+import { BEJSON_SEVEN_SEO } from "./bejson-seven-seo.js";
 
 const DISPLAY_GROUPS = [
   {
@@ -1362,6 +1363,51 @@ const TOOL_DEFINITIONS = [
     rendererId: "coordinate-converter",
     tags: ["coordinate", "latitude", "longitude", "dms", "经纬度", "度分秒", "十进制", "坐标", "gps"],
   },
+  {
+    id: "port-reference",
+    slug: "port-reference",
+    name: { zh: "常用端口对照表", en: "Common Port Reference" },
+    sidebarName: { zh: "端口对照", en: "Ports" },
+    categoryId: "network-debug",
+    rendererId: "port-reference",
+    tags: ["port", "tcp", "udp", "端口", "端口号", "对照表", "常用端口", "服务端口"],
+  },
+  {
+    id: "stopwatch",
+    slug: "stopwatch",
+    name: { zh: "在线秒表", en: "Online Stopwatch" },
+    sidebarName: { zh: "秒表", en: "Stopwatch" },
+    categoryId: "numeric",
+    rendererId: "stopwatch",
+    tags: ["stopwatch", "timer", "countdown", "秒表", "计时器", "倒计时", "计次", "在线秒表"],
+  },
+  {
+    id: "special-symbols",
+    slug: "special-symbols",
+    name: { zh: "特殊符号大全", en: "Special Symbols" },
+    sidebarName: { zh: "特殊符号", en: "Symbols" },
+    categoryId: "text-docs",
+    rendererId: "special-symbols",
+    tags: ["symbol", "special characters", "特殊符号", "符号大全", "箭头", "星座", "网名符号", "复制"],
+  },
+  {
+    id: "usd-uppercase",
+    slug: "usd-uppercase",
+    name: { zh: "美元大写转换", en: "USD Amount in Words" },
+    sidebarName: { zh: "美元大写", en: "USD Words" },
+    categoryId: "numeric",
+    rendererId: "usd-uppercase",
+    tags: ["usd", "dollar", "check", "amount in words", "美元大写", "支票", "数字转英文", "金额大写"],
+  },
+  {
+    id: "ppi-calculator",
+    slug: "ppi-calculator",
+    name: { zh: "屏幕PPI计算器", en: "Screen PPI Calculator" },
+    sidebarName: { zh: "屏幕PPI", en: "Screen PPI" },
+    categoryId: "numeric",
+    rendererId: "ppi-calculator",
+    tags: ["ppi", "dpi", "pixel density", "屏幕ppi", "像素密度", "点距", "分辨率", "显示器"],
+  },
 ];
 
 const DISPLAY_GROUP_BY_ID = Object.fromEntries(
@@ -1380,6 +1426,7 @@ const TOOL_SEO_OVERRIDES = {
   ...BEJSON_TEN_SEO,
   ...BEJSON_FIVE_SEO,
   ...BEJSON_THREE_SEO,
+  ...BEJSON_SEVEN_SEO,
   "chinese-converter": {
     zh: {
       metaTitle: "简繁体转换在线工具 - 简体繁体中文互转",

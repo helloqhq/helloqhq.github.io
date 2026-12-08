@@ -162,6 +162,11 @@
   <url><loc>https://utool.top/tools/http-status/</loc></url>
   <url><loc>https://utool.top/tools/unit-converter/</loc></url>
   <url><loc>https://utool.top/tools/coordinate-converter/</loc></url>
+  <url><loc>https://utool.top/tools/port-reference/</loc></url>
+  <url><loc>https://utool.top/tools/stopwatch/</loc></url>
+  <url><loc>https://utool.top/tools/special-symbols/</loc></url>
+  <url><loc>https://utool.top/tools/usd-uppercase/</loc></url>
+  <url><loc>https://utool.top/tools/ppi-calculator/</loc></url>
   <url><loc>https://utool.top/en/tools/json/</loc></url>
   <url><loc>https://utool.top/en/tools/mongodb-formatter/</loc></url>
   <url><loc>https://utool.top/en/tools/json-editor/</loc></url>
@@ -314,4 +319,9 @@
   <url><loc>https://utool.top/en/tools/http-status/</loc></url>
   <url><loc>https://utool.top/en/tools/unit-converter/</loc></url>
   <url><loc>https://utool.top/en/tools/coordinate-converter/</loc></url>
+  <url><loc>https://utool.top/en/tools/port-reference/</loc></url>
+  <url><loc>https://utool.top/en/tools/stopwatch/</loc></url>
+  <url><loc>https://utool.top/en/tools/special-symbols/</loc></url>
+  <url><loc>https://utool.top/en/tools/usd-uppercase/</loc></url>
+  <url><loc>https://utool.top/en/tools/ppi-calculator/</loc></url>
 </urlset>
