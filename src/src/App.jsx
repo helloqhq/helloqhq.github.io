@@ -259,6 +259,15 @@ const LazyIdCardValidatorTool = lazyNamed(
   () => import("./tools/IdCardValidatorTool"),
   "IdCardValidatorTool",
 );
+const LazyHttpStatusTool = lazyNamed(() => import("./tools/HttpStatusTool"), "HttpStatusTool");
+const LazyUnitConverterTool = lazyNamed(
+  () => import("./tools/UnitConverterTool"),
+  "UnitConverterTool",
+);
+const LazyCoordinateConverterTool = lazyNamed(
+  () => import("./tools/CoordinateConverterTool"),
+  "CoordinateConverterTool",
+);
 
 const HOME_TOOL_BLURBS = {
   json: {
@@ -788,6 +797,12 @@ function ToolRenderer({ tool, language }) {
       Renderer = LazyCubicBezierTool;
     } else if (rendererId === "id-card-validator") {
       Renderer = LazyIdCardValidatorTool;
+    } else if (rendererId === "http-status") {
+      Renderer = LazyHttpStatusTool;
+    } else if (rendererId === "unit-converter") {
+      Renderer = LazyUnitConverterTool;
+    } else if (rendererId === "coordinate-converter") {
+      Renderer = LazyCoordinateConverterTool;
     } else if (rendererId === "sql-formatter") {
       Renderer = LazySqlFormatterTool;
     } else if (rendererId === "table-json") {

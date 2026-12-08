@@ -9,6 +9,7 @@ import { JAVA_JSON_TOOL_SEO } from "./java-json-tool-seo.js";
 import { BEJSON_REPLICA_SEO } from "./bejson-replica-seo.js";
 import { BEJSON_TEN_SEO } from "./bejson-ten-seo.js";
 import { BEJSON_FIVE_SEO } from "./bejson-five-seo.js";
+import { BEJSON_THREE_SEO } from "./bejson-three-seo.js";
 
 const DISPLAY_GROUPS = [
   {
@@ -1334,6 +1335,33 @@ const TOOL_DEFINITIONS = [
     rendererId: "id-card-validator",
     tags: ["id card", "身份证", "校验", "check digit", "归属地", "生日", "批量", "validator"],
   },
+  {
+    id: "http-status",
+    slug: "http-status",
+    name: { zh: "HTTP状态码查询", en: "HTTP Status Code Lookup" },
+    sidebarName: { zh: "HTTP状态码", en: "HTTP Status" },
+    categoryId: "network-debug",
+    rendererId: "http-status",
+    tags: ["http", "status code", "状态码", "404", "500", "301", "302", "response", "响应码"],
+  },
+  {
+    id: "unit-converter",
+    slug: "unit-converter",
+    name: { zh: "单位换算", en: "Unit Converter" },
+    sidebarName: { zh: "单位换算", en: "Unit Convert" },
+    categoryId: "numeric",
+    rendererId: "unit-converter",
+    tags: ["unit", "convert", "单位换算", "长度", "重量", "温度", "面积", "体积", "速度", "压力", "功率", "角度"],
+  },
+  {
+    id: "coordinate-converter",
+    slug: "coordinate-converter",
+    name: { zh: "经纬度转换", en: "Coordinate Converter" },
+    sidebarName: { zh: "经纬度转换", en: "Coordinate" },
+    categoryId: "numeric",
+    rendererId: "coordinate-converter",
+    tags: ["coordinate", "latitude", "longitude", "dms", "经纬度", "度分秒", "十进制", "坐标", "gps"],
+  },
 ];
 
 const DISPLAY_GROUP_BY_ID = Object.fromEntries(
@@ -1351,6 +1379,7 @@ const TOOL_SEO_OVERRIDES = {
   ...BEJSON_REPLICA_SEO,
   ...BEJSON_TEN_SEO,
   ...BEJSON_FIVE_SEO,
+  ...BEJSON_THREE_SEO,
   "chinese-converter": {
     zh: {
       metaTitle: "简繁体转换在线工具 - 简体繁体中文互转",

@@ -159,6 +159,9 @@
   <url><loc>https://utool.top/tools/keycode/</loc></url>
   <url><loc>https://utool.top/tools/cubic-bezier/</loc></url>
   <url><loc>https://utool.top/tools/id-card-validator/</loc></url>
+  <url><loc>https://utool.top/tools/http-status/</loc></url>
+  <url><loc>https://utool.top/tools/unit-converter/</loc></url>
+  <url><loc>https://utool.top/tools/coordinate-converter/</loc></url>
   <url><loc>https://utool.top/en/tools/json/</loc></url>
   <url><loc>https://utool.top/en/tools/mongodb-formatter/</loc></url>
   <url><loc>https://utool.top/en/tools/json-editor/</loc></url>
@@ -308,4 +311,7 @@
   <url><loc>https://utool.top/en/tools/keycode/</loc></url>
   <url><loc>https://utool.top/en/tools/cubic-bezier/</loc></url>
   <url><loc>https://utool.top/en/tools/id-card-validator/</loc></url>
+  <url><loc>https://utool.top/en/tools/http-status/</loc></url>
+  <url><loc>https://utool.top/en/tools/unit-converter/</loc></url>
+  <url><loc>https://utool.top/en/tools/coordinate-converter/</loc></url>
 </urlset>
