@@ -12,6 +12,7 @@ import { BEJSON_FIVE_SEO } from "./bejson-five-seo.js";
 import { BEJSON_THREE_SEO } from "./bejson-three-seo.js";
 import { BEJSON_SEVEN_SEO } from "./bejson-seven-seo.js";
 import { BEJSON_TWO_SEO } from "./bejson-two-seo.js";
+import { BEJSON_BATCH6_SEO } from "./bejson-batch6-seo.js";
 
 const DISPLAY_GROUPS = [
   {
@@ -1427,6 +1428,51 @@ const TOOL_DEFINITIONS = [
     rendererId: "ascii-art",
     tags: ["ascii art", "figlet", "ascii", "艺术字", "字符画", "ascii艺术字", "figlet字体", "在线生成"],
   },
+  {
+    id: "physical-unit-converter",
+    slug: "physical-unit-converter",
+    name: { zh: "工程与时间单位换算", en: "Engineering & Time Units" },
+    sidebarName: { zh: "工程时间换算", en: "Eng & Time Units" },
+    categoryId: "numeric",
+    rendererId: "physical-unit-converter",
+    tags: ["unit", "converter", "time", "mach", "length", "weight", "temperature", "单位", "换算", "时间", "工程"],
+  },
+  {
+    id: "gif-tool",
+    slug: "gif-tool",
+    name: { zh: "GIF制作与拆帧", en: "GIF Maker & Splitter" },
+    sidebarName: { zh: "GIF制作拆帧", en: "GIF Maker" },
+    categoryId: "image-canvas",
+    rendererId: "gif-tool",
+    tags: ["gif", "maker", "split", "frames", "animation", "动图", "合成", "拆帧", "图片"],
+  },
+  {
+    id: "zip-tool",
+    slug: "zip-tool",
+    name: { zh: "ZIP在线解压与打包", en: "ZIP Explorer & Packager" },
+    sidebarName: { zh: "ZIP解压打包", en: "ZIP Explorer" },
+    categoryId: "encoding",
+    rendererId: "zip-tool",
+    tags: ["zip", "unzip", "extract", "archive", "compress", "解压", "打包", "压缩包"],
+  },
+  {
+    id: "json-chart-studio",
+    slug: "json-chart-studio",
+    name: { zh: "JSON/CSV图表工坊", en: "JSON & CSV Chart Studio" },
+    sidebarName: { zh: "JSON图表工坊", en: "Chart Studio" },
+    categoryId: "data-json",
+    rendererId: "json-chart-studio",
+    tags: ["chart", "json", "csv", "donut", "stacked", "area", "radar", "svg", "图表", "环形图", "堆叠图"],
+  },
+  {
+    id: "timer-stopwatch",
+    slug: "timer-stopwatch",
+    name: { zh: "在线倒计时与番茄钟", en: "Countdown & Pomodoro Timer" },
+    sidebarName: { zh: "倒计时番茄钟", en: "Countdown Timer" },
+    categoryId: "numeric",
+    rendererId: "timer-stopwatch",
+    tags: ["timer", "stopwatch", "countdown", "pomodoro", "lap", "倒计时", "秒表", "计时器", "番茄钟"],
+  },
 ];
 
 const DISPLAY_GROUP_BY_ID = Object.fromEntries(
@@ -1447,6 +1493,7 @@ const TOOL_SEO_OVERRIDES = {
   ...BEJSON_THREE_SEO,
   ...BEJSON_SEVEN_SEO,
   ...BEJSON_TWO_SEO,
+  ...BEJSON_BATCH6_SEO,
   "chinese-converter": {
     zh: {
       metaTitle: "简繁体转换在线工具 - 简体繁体中文互转",

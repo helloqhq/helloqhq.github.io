@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Interactive JSON &amp; CSV Chart Studio - Stacked, Area, Donut &amp; SVG Export | UTool</title>
+    <meta name="description" content="Turn CSV, TSV or JSON arrays into customizable Bar, Line, Area, Pie, Donut, Radar and Scatter charts locally in your browser and export crisp vector SVG or high-DPI PNG." />
+    <meta name="robots" content="index, follow" />
+    <meta property="og:title" content="Interactive JSON &amp; CSV Chart Studio - Stacked, Area, Donut &amp; SVG Export | UTool" />
+    <meta property="og:description" content="Turn CSV, TSV or JSON arrays into customizable Bar, Line, Area, Pie, Donut, Radar and Scatter charts locally in your browser and export crisp vector SVG or high-DPI PNG." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://utool.top/en/tools/json-chart-studio/" />
+    <meta property="og:site_name" content="UTool" />
+    <meta property="og:image" content="https://utool.top/utool-social.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="UTool – Free online developer tools" />
+    <meta name="twitter:image" content="https://utool.top/utool-social.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Interactive JSON &amp; CSV Chart Studio - Stacked, Area, Donut &amp; SVG Export | UTool" />
+    <meta name="twitter:description" content="Turn CSV, TSV or JSON arrays into customizable Bar, Line, Area, Pie, Donut, Radar and Scatter charts locally in your browser and export crisp vector SVG or high-DPI PNG." />
+    <link rel="canonical" href="https://utool.top/en/tools/json-chart-studio/" />
+
+    <link rel="alternate" hreflang="zh-CN" href="https://utool.top/tools/json-chart-studio/" data-seo-managed="alternate" />
+    <link rel="alternate" hreflang="en" href="https://utool.top/en/tools/json-chart-studio/" data-seo-managed="alternate" />
+    <link rel="alternate" hreflang="x-default" href="https://utool.top/tools/json-chart-studio/" data-seo-managed="alternate" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script type="application/ld+json" data-seo-managed="json-ld">{"@context":"https://schema.org","@type":"SoftwareApplication","@id":"https://utool.top/en/tools/json-chart-studio/#application","name":"JSON & CSV Chart Studio","description":"Turn CSV, TSV or JSON arrays into customizable Bar, Line, Area, Pie, Donut, Radar and Scatter charts locally in your browser and export crisp vector SVG or high-DPI PNG.","url":"https://utool.top/en/tools/json-chart-studio/","applicationCategory":"DeveloperApplication","isPartOf":{"@id":"https://utool.top/#website"},"operatingSystem":"Any","inLanguage":"en","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+    <script type="application/ld+json" data-seo-managed="json-ld">{"@context":"https://schema.org","@type":"WebSite","@id":"https://utool.top/#website","name":"UTool","alternateName":"U途工具","url":"https://utool.top/","inLanguage":["zh-CN","en"]}</script>
+    <script type="application/ld+json" data-seo-managed="json-ld">{"@context":"https://schema.org","@type":"WebPage","@id":"https://utool.top/en/tools/json-chart-studio/#page","url":"https://utool.top/en/tools/json-chart-studio/","name":"Interactive JSON & CSV Chart Studio - Stacked, Area, Donut & SVG Export","description":"Turn CSV, TSV or JSON arrays into customizable Bar, Line, Area, Pie, Donut, Radar and Scatter charts locally in your browser and export crisp vector SVG or high-DPI PNG.","inLanguage":"en","isPartOf":{"@id":"https://utool.top/#website"},"mainEntity":{"@id":"https://utool.top/en/tools/json-chart-studio/#application"}}</script>
+    <script type="application/ld+json" data-seo-managed="json-ld">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"UTool","item":"https://utool.top/"},{"@type":"ListItem","position":2,"name":"JSON & CSV Chart Studio","item":"https://utool.top/en/tools/json-chart-studio/"}]}</script>
+    <style>
+      #seo-static {
+        background: #ffffff;
+        color: #0f172a;
+      }
+
+      .seo-static-shell {
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: 32px 16px 56px;
+        font-family: Arial, sans-serif;
+        line-height: 1.7;
+      }
+
+      .seo-static-hero {
+        padding: 12px 0 24px;
+      }
+
+      .seo-static-hero--tool {
+        padding-top: 0;
+      }
+
+      .seo-static-kicker {
+        margin: 0 0 8px;
+        color: #1d4ed8;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+
+      .seo-static-hero h1,
+      .seo-static-card h2,
+      .seo-static-faq h3,
+      .seo-static-contact h3 {
+        margin: 0 0 12px;
+      }
+
+      .seo-static-hero h1 {
+        font-size: 36px;
+        line-height: 1.15;
+      }
+
+      .seo-static-breadcrumbs {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        margin-bottom: 24px;
+        font-size: 14px;
+      }
+
+      .seo-static-card,
+      .seo-static-footer {
+        margin-top: 20px;
+        padding: 24px;
+        border: 1px solid #dbe3f0;
+        border-radius: 18px;
+        background: #f8fbff;
+      }
+
+      .seo-static-links {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 10px 18px;
+        padding-left: 18px;
+      }
+
+      .seo-static-faq + .seo-static-faq,
+      .seo-static-contact + .seo-static-contact {
+        margin-top: 20px;
+        padding-top: 20px;
+        border-top: 1px solid #dbe3f0;
+      }
+
+      .seo-static-contact-list {
+        display: grid;
+        gap: 16px;
+      }
+
+      .seo-static-footer nav {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .seo-static-separator {
+        color: #64748b;
+      }
+
+      #seo-static a {
+        color: #1d4ed8;
+        text-decoration: none;
+      }
+
+      #seo-static a:hover {
+        text-decoration: underline;
+      }
+
+      @media (max-width: 720px) {
+        .seo-static-shell {
+          padding: 24px 14px 40px;
+        }
+
+        .seo-static-hero h1 {
+          font-size: 28px;
+        }
+
+        .seo-static-card,
+        .seo-static-footer {
+          padding: 18px;
+        }
+      }
+    </style>
+    <script type="module" crossorigin src="/assets/chunk-main-D2y6C8A4.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/main-nxlYR9fq.css">
+  </head>
+  <body>
+    <div id="root"></div>
+    <div id="seo-static" data-static-content="true">
+      <main class="seo-static-shell">
+        <nav class="seo-static-breadcrumbs" aria-label="Breadcrumb">
+          <a href="/">UTool</a>
+          <span>/</span>
+          <span>JSON &amp; CSV Chart Studio</span>
+        </nav>
+        <article class="seo-static-article">
+          <header class="seo-static-hero seo-static-hero--tool">
+            <p class="seo-static-kicker">Data &amp; JSON</p>
+            <h1>JSON &amp; CSV Chart Studio</h1>
+            <p>Turn CSV, TSV or JSON arrays into customizable Bar, Line, Area, Pie, Donut, Radar and Scatter charts locally in your browser and export crisp vector SVG or high-DPI PNG.</p>
+
+          </header>
+          <section class="seo-static-card">
+            <h2>About this tool</h2>
+          <p>Paste CSV, TSV or JSON array data to render clean, responsive Bar (grouped or stacked), Line/Area, Pie, Donut, Radar and Scatter charts directly in your browser with interactive hover readouts.</p>
+          <p>Customize chart title, axis labels, color palettes, gridlines, legend, value labels and smooth curves, then export as editable vector SVG or 2x high-DPI PNG.</p>
+          </section>
+          <section class="seo-static-card">
+            <h2>Best use cases</h2>
+          <ul>
+            <li>Visualize API JSON payloads or CSV exports quickly for reports, slides and documentation.</li>
+            <li>Compare multi-series metrics with radar charts, trends with area lines, or shares with donut charts.</li>
+            <li>Generate presentation-ready charts without uploading sensitive metrics to third-party servers.</li>
+          </ul>
+          </section>
+          <section class="seo-static-card">
+            <h2>How to use it</h2>
+          <ol>
+            <li>Select a chart type at the top.</li>
+            <li>Paste CSV, TSV or a JSON array of objects (first column/key as labels, remaining columns as numeric series), or load an example.</li>
+            <li>Adjust labels, palette and display toggles, then download PNG, download SVG or copy SVG source.</li>
+          </ol>
+          </section>
+
+          <section class="seo-static-card"><h2>Scope and limits</h2>          <ul>
+            <li>Pie and Donut charts plot the first numeric series; Bar, Line, Radar and Scatter support multiple series.</li>
+            <li>CSV/TSV inputs render up to 200 data rows for smooth responsiveness.</li>
+          </ul></section>
+          <section class="seo-static-card"><h2>Data processing</h2><p>Data parsing and SVG/PNG rendering happen locally in your browser.</p></section>
+          <section class="seo-static-card"><h2>FAQ</h2><article class="seo-static-faq"><h3>What JSON structure is expected?</h3><p>A non-empty array of objects, such as [{&quot;month&quot;:&quot;Jan&quot;,&quot;sales&quot;:120,&quot;cost&quot;:80}]. The first property provides category labels and subsequent numeric properties become series.</p></article>
+<article class="seo-static-faq"><h3>Is the exported SVG editable?</h3><p>Yes. Exports are clean standalone SVG documents with vector shapes and text nodes.</p></article></section>
+
+                    <section class="seo-static-card">
+            <h2>Related tools</h2>
+          <ul class="seo-static-links">
+            <li><a href="/en/tools/excel-csv-to-json/">Excel / CSV to JSON</a></li>
+            <li><a href="/en/tools/json-to-csv/">JSON to CSV</a></li>
+            <li><a href="/en/tools/table-compare/">Table Compare</a></li>
+          </ul>
+          </section>
+                    <section class="seo-static-card">
+            <h2>More in this category</h2>
+          <ul class="seo-static-links">
+            <li><a href="/en/tools/json/">JSON Formatter</a></li>
+            <li><a href="/en/tools/mongodb-formatter/">MongoDB Formatter</a></li>
+            <li><a href="/en/tools/json-editor/">JSON Editor</a></li>
+            <li><a href="/en/tools/xml-editor/">XML Editor</a></li>
+            <li><a href="/en/tools/json-sort/">JSON Sort</a></li>
+            <li><a href="/en/tools/json-diff/">JSON Diff</a></li>
+            <li><a href="/en/tools/json-merge/">JSON Merge</a></li>
+            <li><a href="/en/tools/json-to-xml/">JSON to XML</a></li>
+            <li><a href="/en/tools/json-to-csv/">JSON to CSV</a></li>
+            <li><a href="/en/tools/json-to-yaml/">JSON to YAML</a></li>
+          </ul>
+          </section>
+        </article>
+      <footer class="seo-static-footer">
+        <nav aria-label="Footer links">
+          <a href="/en/privacy-policy/">Privacy Policy</a>
+          <span class="seo-static-separator">|</span>
+          <a href="/en/disclaimer/">Disclaimer</a>
+          <span class="seo-static-separator">|</span>
+          <a href="/en/contact-us/">Contact Us</a>
+          <span class="seo-static-separator">|</span>
+          <a href="/en/friends/">Friend Links</a>
+        </nav>
+      </footer>
+      </main>
+    </div>
+  </body>
+</html>

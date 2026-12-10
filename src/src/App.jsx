@@ -65,6 +65,9 @@ import {
   ShieldCheck,
   FolderGit2,
   TableProperties,
+  Film,
+  FileArchive,
+  Timer,
 } from "lucide-react";
 import { Logo } from "./components/Logo";
 import {
@@ -295,6 +298,20 @@ const LazyChartGeneratorTool = lazyNamed(
 const LazyAsciiArtTool = lazyNamed(
   () => import("./tools/AsciiArtTool"),
   "AsciiArtTool",
+);
+const LazyPhysicalUnitConverterTool = lazyNamed(
+  () => import("./tools/PhysicalUnitConverterTool"),
+  "PhysicalUnitConverterTool",
+);
+const LazyGifTool = lazyNamed(() => import("./tools/GifTool"), "GifTool");
+const LazyZipTool = lazyNamed(() => import("./tools/ZipTool"), "ZipTool");
+const LazyJsonChartStudioTool = lazyNamed(
+  () => import("./tools/JsonChartStudioTool"),
+  "JsonChartStudioTool",
+);
+const LazyTimerStopwatchTool = lazyNamed(
+  () => import("./tools/TimerStopwatchTool"),
+  "TimerStopwatchTool",
 );
 
 const HOME_TOOL_BLURBS = {
@@ -541,6 +558,11 @@ const TOOL_ICONS = {
   "ua-parser": MonitorSmartphone,
   "css-flex-generator": LayoutGrid,
   "css-shadow-glass": Sparkles,
+  "physical-unit-converter": ArrowLeftRight,
+  "gif-tool": Film,
+  "zip-tool": FileArchive,
+  "json-chart-studio": TrendingUp,
+  "timer-stopwatch": Timer,
 };
 
 function getStoredValue(key, fallback) {
@@ -845,6 +867,16 @@ function ToolRenderer({ tool, language }) {
       Renderer = LazyChartGeneratorTool;
     } else if (rendererId === "ascii-art") {
       Renderer = LazyAsciiArtTool;
+    } else if (rendererId === "physical-unit-converter") {
+      Renderer = LazyPhysicalUnitConverterTool;
+    } else if (rendererId === "gif-tool") {
+      Renderer = LazyGifTool;
+    } else if (rendererId === "zip-tool") {
+      Renderer = LazyZipTool;
+    } else if (rendererId === "json-chart-studio") {
+      Renderer = LazyJsonChartStudioTool;
+    } else if (rendererId === "timer-stopwatch") {
+      Renderer = LazyTimerStopwatchTool;
     } else if (rendererId === "sql-formatter") {
       Renderer = LazySqlFormatterTool;
     } else if (rendererId === "table-json") {

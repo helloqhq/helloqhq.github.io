@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Online Timer &amp; Stopwatch - Countdown, Pomodoro &amp; Millisecond Laps | UTool</title>
+    <meta name="description" content="Drift-free browser countdown timer and millisecond stopwatch with Pomodoro presets, local Web Audio finish chime, live tab-title readout, lap fastest/slowest highlights and CSV export." />
+    <meta name="robots" content="index, follow" />
+    <meta property="og:title" content="Online Timer &amp; Stopwatch - Countdown, Pomodoro &amp; Millisecond Laps | UTool" />
+    <meta property="og:description" content="Drift-free browser countdown timer and millisecond stopwatch with Pomodoro presets, local Web Audio finish chime, live tab-title readout, lap fastest/slowest highlights and CSV export." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://utool.top/en/tools/timer-stopwatch/" />
+    <meta property="og:site_name" content="UTool" />
+    <meta property="og:image" content="https://utool.top/utool-social.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="UTool – Free online developer tools" />
+    <meta name="twitter:image" content="https://utool.top/utool-social.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Online Timer &amp; Stopwatch - Countdown, Pomodoro &amp; Millisecond Laps | UTool" />
+    <meta name="twitter:description" content="Drift-free browser countdown timer and millisecond stopwatch with Pomodoro presets, local Web Audio finish chime, live tab-title readout, lap fastest/slowest highlights and CSV export." />
+    <link rel="canonical" href="https://utool.top/en/tools/timer-stopwatch/" />
+
+    <link rel="alternate" hreflang="zh-CN" href="https://utool.top/tools/timer-stopwatch/" data-seo-managed="alternate" />
+    <link rel="alternate" hreflang="en" href="https://utool.top/en/tools/timer-stopwatch/" data-seo-managed="alternate" />
+    <link rel="alternate" hreflang="x-default" href="https://utool.top/tools/timer-stopwatch/" data-seo-managed="alternate" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script type="application/ld+json" data-seo-managed="json-ld">{"@context":"https://schema.org","@type":"SoftwareApplication","@id":"https://utool.top/en/tools/timer-stopwatch/#application","name":"Countdown & Pomodoro Timer","description":"Drift-free browser countdown timer and millisecond stopwatch with Pomodoro presets, local Web Audio finish chime, live tab-title readout, lap fastest/slowest highlights and CSV export.","url":"https://utool.top/en/tools/timer-stopwatch/","applicationCategory":"UtilitiesApplication","isPartOf":{"@id":"https://utool.top/#website"},"operatingSystem":"Any","inLanguage":"en","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+    <script type="application/ld+json" data-seo-managed="json-ld">{"@context":"https://schema.org","@type":"WebSite","@id":"https://utool.top/#website","name":"UTool","alternateName":"U途工具","url":"https://utool.top/","inLanguage":["zh-CN","en"]}</script>
+    <script type="application/ld+json" data-seo-managed="json-ld">{"@context":"https://schema.org","@type":"WebPage","@id":"https://utool.top/en/tools/timer-stopwatch/#page","url":"https://utool.top/en/tools/timer-stopwatch/","name":"Online Timer & Stopwatch - Countdown, Pomodoro & Millisecond Laps","description":"Drift-free browser countdown timer and millisecond stopwatch with Pomodoro presets, local Web Audio finish chime, live tab-title readout, lap fastest/slowest highlights and CSV export.","inLanguage":"en","isPartOf":{"@id":"https://utool.top/#website"},"mainEntity":{"@id":"https://utool.top/en/tools/timer-stopwatch/#application"}}</script>
+    <script type="application/ld+json" data-seo-managed="json-ld">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"UTool","item":"https://utool.top/"},{"@type":"ListItem","position":2,"name":"Countdown & Pomodoro Timer","item":"https://utool.top/en/tools/timer-stopwatch/"}]}</script>
+    <style>
+      #seo-static {
+        background: #ffffff;
+        color: #0f172a;
+      }
+
+      .seo-static-shell {
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: 32px 16px 56px;
+        font-family: Arial, sans-serif;
+        line-height: 1.7;
+      }
+
+      .seo-static-hero {
+        padding: 12px 0 24px;
+      }
+
+      .seo-static-hero--tool {
+        padding-top: 0;
+      }
+
+      .seo-static-kicker {
+        margin: 0 0 8px;
+        color: #1d4ed8;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+
+      .seo-static-hero h1,
+      .seo-static-card h2,
+      .seo-static-faq h3,
+      .seo-static-contact h3 {
+        margin: 0 0 12px;
+      }
+
+      .seo-static-hero h1 {
+        font-size: 36px;
+        line-height: 1.15;
+      }
+
+      .seo-static-breadcrumbs {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        margin-bottom: 24px;
+        font-size: 14px;
+      }
+
+      .seo-static-card,
+      .seo-static-footer {
+        margin-top: 20px;
+        padding: 24px;
+        border: 1px solid #dbe3f0;
+        border-radius: 18px;
+        background: #f8fbff;
+      }
+
+      .seo-static-links {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 10px 18px;
+        padding-left: 18px;
+      }
+
+      .seo-static-faq + .seo-static-faq,
+      .seo-static-contact + .seo-static-contact {
+        margin-top: 20px;
+        padding-top: 20px;
+        border-top: 1px solid #dbe3f0;
+      }
+
+      .seo-static-contact-list {
+        display: grid;
+        gap: 16px;
+      }
+
+      .seo-static-footer nav {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .seo-static-separator {
+        color: #64748b;
+      }
+
+      #seo-static a {
+        color: #1d4ed8;
+        text-decoration: none;
+      }
+
+      #seo-static a:hover {
+        text-decoration: underline;
+      }
+
+      @media (max-width: 720px) {
+        .seo-static-shell {
+          padding: 24px 14px 40px;
+        }
+
+        .seo-static-hero h1 {
+          font-size: 28px;
+        }
+
+        .seo-static-card,
+        .seo-static-footer {
+          padding: 18px;
+        }
+      }
+    </style>
+    <script type="module" crossorigin src="/assets/chunk-main-D2y6C8A4.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/main-nxlYR9fq.css">
+  </head>
+  <body>
+    <div id="root"></div>
+    <div id="seo-static" data-static-content="true">
+      <main class="seo-static-shell">
+        <nav class="seo-static-breadcrumbs" aria-label="Breadcrumb">
+          <a href="/">UTool</a>
+          <span>/</span>
+          <span>Countdown &amp; Pomodoro Timer</span>
+        </nav>
+        <article class="seo-static-article">
+          <header class="seo-static-hero seo-static-hero--tool">
+            <p class="seo-static-kicker">Numeric &amp; Base</p>
+            <h1>Countdown &amp; Pomodoro Timer</h1>
+            <p>Drift-free browser countdown timer and millisecond stopwatch with Pomodoro presets, local Web Audio finish chime, live tab-title readout, lap fastest/slowest highlights and CSV export.</p>
+
+          </header>
+          <section class="seo-static-card">
+            <h2>About this tool</h2>
+          <p>A dual-mode browser timer combining a Countdown Timer (with 1m–45m &amp; 25m Pomodoro presets, progress bar, custom H:M:S inputs and live tab title) and a high-precision Stopwatch.</p>
+          <p>Stopwatch mode tracks elapsed time to centiseconds, records lap splits, automatically highlights fastest and slowest laps, and exports lap tables to CSV.</p>
+          </section>
+          <section class="seo-static-card">
+            <h2>Best use cases</h2>
+          <ul>
+            <li>Time-box Pomodoro focus sessions, presentations, standups or breaks.</li>
+            <li>Time benchmarks, workouts or lab runs with split lap tracking and CSV export.</li>
+            <li>Keep an eye on remaining time right in the browser tab title while working in other apps.</li>
+          </ul>
+          </section>
+          <section class="seo-static-card">
+            <h2>How to use it</h2>
+          <ol>
+            <li>Switch between Countdown Timer and Stopwatch &amp; Laps at the top.</li>
+            <li>For countdown, pick a preset or enter hours/minutes/seconds and click Start. For stopwatch, click Start and press Lap as needed.</li>
+            <li>Test or mute the Web Audio finish chime, or export recorded laps as CSV.</li>
+          </ol>
+          </section>
+
+          <section class="seo-static-card"><h2>Scope and limits</h2>          <ul>
+            <li>Browser background throttling or OS sleep may delay the audible chime until the tab resumes, though displayed elapsed/remaining time recalibrates accurately.</li>
+            <li>Some browsers require a click interaction (such as Start or Test chime) before allowing audio output.</li>
+          </ul></section>
+          <section class="seo-static-card"><h2>Data processing</h2><p>Uses monotonic performance.now() to prevent timer drift; finish chimes are synthesized locally via Web Audio.</p></section>
+          <section class="seo-static-card"><h2>FAQ</h2><article class="seo-static-faq"><h3>Why doesn't the timer drift when switching tabs?</h3><p>Instead of counting 1-second intervals, the timer stores a monotonic target timestamp using performance.now() and computes remaining/elapsed time directly.</p></article>
+<article class="seo-static-faq"><h3>Does the alarm require external audio files?</h3><p>No. It synthesizes a clean chime locally with the Web Audio API.</p></article></section>
+
+                    <section class="seo-static-card">
+            <h2>Related tools</h2>
+          <ul class="seo-static-links">
+            <li><a href="/en/tools/timestamp-converter/">Timestamp Converter</a></li>
+            <li><a href="/en/tools/cron-expression/">Cron Expression</a></li>
+            <li><a href="/en/tools/lunar-calendar/">Lunar Calendar Converter</a></li>
+          </ul>
+          </section>
+                    <section class="seo-static-card">
+            <h2>More in this category</h2>
+          <ul class="seo-static-links">
+            <li><a href="/en/tools/timestamp-converter/">Timestamp Converter</a></li>
+            <li><a href="/en/tools/base-converter/">Base Converter</a></li>
+            <li><a href="/en/tools/storage-converter/">Storage Converter</a></li>
+            <li><a href="/en/tools/binary-calculator/">Binary Calculator</a></li>
+            <li><a href="/en/tools/hex-calculator/">Hex Calculator</a></li>
+            <li><a href="/en/tools/octal-calculator/">Octal Calculator</a></li>
+            <li><a href="/en/tools/complement-calculator/">Complement Calculator</a></li>
+            <li><a href="/en/tools/scientific-notation/">Scientific Notation</a></li>
+            <li><a href="/en/tools/gray-code-converter/">Gray Code Converter</a></li>
+            <li><a href="/en/tools/rmb-uppercase/">RMB Uppercase</a></li>
+          </ul>
+          </section>
+        </article>
+      <footer class="seo-static-footer">
+        <nav aria-label="Footer links">
+          <a href="/en/privacy-policy/">Privacy Policy</a>
+          <span class="seo-static-separator">|</span>
+          <a href="/en/disclaimer/">Disclaimer</a>
+          <span class="seo-static-separator">|</span>
+          <a href="/en/contact-us/">Contact Us</a>
+          <span class="seo-static-separator">|</span>
+          <a href="/en/friends/">Friend Links</a>
+        </nav>
+      </footer>
+      </main>
+    </div>
+  </body>
+</html>
