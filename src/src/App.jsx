@@ -288,6 +288,14 @@ const LazyPpiCalculatorTool = lazyNamed(
   () => import("./tools/PpiCalculatorTool"),
   "PpiCalculatorTool",
 );
+const LazyChartGeneratorTool = lazyNamed(
+  () => import("./tools/ChartGeneratorTool"),
+  "ChartGeneratorTool",
+);
+const LazyAsciiArtTool = lazyNamed(
+  () => import("./tools/AsciiArtTool"),
+  "AsciiArtTool",
+);
 
 const HOME_TOOL_BLURBS = {
   "xml-editor": {
@@ -833,6 +841,10 @@ function ToolRenderer({ tool, language }) {
       Renderer = LazyUsdUppercaseTool;
     } else if (rendererId === "ppi-calculator") {
       Renderer = LazyPpiCalculatorTool;
+    } else if (rendererId === "chart-generator") {
+      Renderer = LazyChartGeneratorTool;
+    } else if (rendererId === "ascii-art") {
+      Renderer = LazyAsciiArtTool;
     } else if (rendererId === "sql-formatter") {
       Renderer = LazySqlFormatterTool;
     } else if (rendererId === "table-json") {

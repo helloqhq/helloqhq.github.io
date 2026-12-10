@@ -1,0 +1,66 @@
+.chart-generator__types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chart-generator__options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 18px;
+}
+
+.chart-generator__options .field {
+  min-width: 180px;
+}
+
+.chart-generator__check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 10px;
+  font-size: 0.8125rem;
+}
+
+.chart-generator__check input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--primary);
+}
+
+.chart-generator__errors {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.chart-generator__preview {
+  display: grid;
+  place-items: center;
+  min-height: 240px;
+  padding: 16px;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: #ffffff;
+}
+
+.chart-generator__preview img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+@media (max-width: 900px) {
+  .chart-generator__options {
+    align-items: flex-start;
+  }
+
+  .chart-generator__options .field {
+    width: 100%;
+  }
+
+  .chart-generator__check {
+    padding-bottom: 0;
+  }
+}

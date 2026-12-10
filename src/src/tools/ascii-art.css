@@ -1,0 +1,31 @@
+.ascii-art__controls {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  align-items: start;
+}
+
+.ascii-art__preview {
+  padding: 16px;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-soft);
+}
+
+.ascii-art__output {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.15;
+  white-space: pre;
+  color: var(--text);
+}
+
+@media (max-width: 900px) {
+  .ascii-art__controls {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ascii-art__output {
+    font-size: 0.6875rem;
+  }
+}

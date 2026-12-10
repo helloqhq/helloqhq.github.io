@@ -11,6 +11,7 @@ import { BEJSON_TEN_SEO } from "./bejson-ten-seo.js";
 import { BEJSON_FIVE_SEO } from "./bejson-five-seo.js";
 import { BEJSON_THREE_SEO } from "./bejson-three-seo.js";
 import { BEJSON_SEVEN_SEO } from "./bejson-seven-seo.js";
+import { BEJSON_TWO_SEO } from "./bejson-two-seo.js";
 
 const DISPLAY_GROUPS = [
   {
@@ -1408,6 +1409,24 @@ const TOOL_DEFINITIONS = [
     rendererId: "ppi-calculator",
     tags: ["ppi", "dpi", "pixel density", "屏幕ppi", "像素密度", "点距", "分辨率", "显示器"],
   },
+  {
+    id: "chart-generator",
+    slug: "chart-generator",
+    name: { zh: "在线图表生成", en: "Chart Generator" },
+    sidebarName: { zh: "图表生成", en: "Charts" },
+    categoryId: "data-json",
+    rendererId: "chart-generator",
+    tags: ["chart", "bar chart", "line chart", "pie chart", "scatter", "radar", "图表", "柱状图", "折线图", "饼图", "散点图", "雷达图", "在线图表生成"],
+  },
+  {
+    id: "ascii-art",
+    slug: "ascii-art",
+    name: { zh: "ASCII艺术字生成", en: "ASCII Art Generator" },
+    sidebarName: { zh: "ASCII艺术字", en: "ASCII Art" },
+    categoryId: "text-docs",
+    rendererId: "ascii-art",
+    tags: ["ascii art", "figlet", "ascii", "艺术字", "字符画", "ascii艺术字", "figlet字体", "在线生成"],
+  },
 ];
 
 const DISPLAY_GROUP_BY_ID = Object.fromEntries(
@@ -1427,6 +1446,7 @@ const TOOL_SEO_OVERRIDES = {
   ...BEJSON_FIVE_SEO,
   ...BEJSON_THREE_SEO,
   ...BEJSON_SEVEN_SEO,
+  ...BEJSON_TWO_SEO,
   "chinese-converter": {
     zh: {
       metaTitle: "简繁体转换在线工具 - 简体繁体中文互转",
