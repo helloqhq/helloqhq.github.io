@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>带宽计算器与下载时间估算工具 - Mbps转MB/s、文件传输耗时与服务器并发流量 | U途工具</title>
+    <meta name="description" content="纯前端网络带宽与传输速度计算器，支持 Mbps/Gbps 与 MB/s/KB/s 实时换算、文件下载/上传实际耗时估算（含 TCP/IP 协议损耗），以及网站 PV 与视频直播并发出口带宽与月流量规划。" />
+    <meta name="robots" content="index, follow" />
+    <meta property="og:title" content="带宽计算器与下载时间估算工具 - Mbps转MB/s、文件传输耗时与服务器并发流量 | U途工具" />
+    <meta property="og:description" content="纯前端网络带宽与传输速度计算器，支持 Mbps/Gbps 与 MB/s/KB/s 实时换算、文件下载/上传实际耗时估算（含 TCP/IP 协议损耗），以及网站 PV 与视频直播并发出口带宽与月流量规划。" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://utool.top/tools/bandwidth-calculator/" />
+    <meta property="og:site_name" content="U途工具" />
+    <meta property="og:image" content="https://utool.top/utool-social.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="UTool – Free online developer tools" />
+    <meta name="twitter:image" content="https://utool.top/utool-social.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="带宽计算器与下载时间估算工具 - Mbps转MB/s、文件传输耗时与服务器并发流量 | U途工具" />
+    <meta name="twitter:description" content="纯前端网络带宽与传输速度计算器，支持 Mbps/Gbps 与 MB/s/KB/s 实时换算、文件下载/上传实际耗时估算（含 TCP/IP 协议损耗），以及网站 PV 与视频直播并发出口带宽与月流量规划。" />
+    <link rel="canonical" href="https://utool.top/tools/bandwidth-calculator/" />
+
+    <link rel="alternate" hreflang="zh-CN" href="https://utool.top/tools/bandwidth-calculator/" data-seo-managed="alternate" />
+    <link rel="alternate" hreflang="en" href="https://utool.top/en/tools/bandwidth-calculator/" data-seo-managed="alternate" />
+    <link rel="alternate" hreflang="x-default" href="https://utool.top/tools/bandwidth-calculator/" data-seo-managed="alternate" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script type="application/ld+json" data-seo-managed="json-ld">{"@context":"https://schema.org","@type":"SoftwareApplication","@id":"https://utool.top/tools/bandwidth-calculator/#application","name":"带宽与下载速度计算器","description":"纯前端网络带宽与传输速度计算器，支持 Mbps/Gbps 与 MB/s/KB/s 实时换算、文件下载/上传实际耗时估算（含 TCP/IP 协议损耗），以及网站 PV 与视频直播并发出口带宽与月流量规划。","url":"https://utool.top/tools/bandwidth-calculator/","applicationCategory":"DeveloperApplication","isPartOf":{"@id":"https://utool.top/#website"},"operatingSystem":"Any","inLanguage":"zh-CN","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+    <script type="application/ld+json" data-seo-managed="json-ld">{"@context":"https://schema.org","@type":"WebSite","@id":"https://utool.top/#website","name":"U途工具","alternateName":"UTool","url":"https://utool.top/","inLanguage":["zh-CN","en"]}</script>
+    <script type="application/ld+json" data-seo-managed="json-ld">{"@context":"https://schema.org","@type":"WebPage","@id":"https://utool.top/tools/bandwidth-calculator/#page","url":"https://utool.top/tools/bandwidth-calculator/","name":"带宽计算器与下载时间估算工具 - Mbps转MB/s、文件传输耗时与服务器并发流量","description":"纯前端网络带宽与传输速度计算器，支持 Mbps/Gbps 与 MB/s/KB/s 实时换算、文件下载/上传实际耗时估算（含 TCP/IP 协议损耗），以及网站 PV 与视频直播并发出口带宽与月流量规划。","inLanguage":"zh-CN","isPartOf":{"@id":"https://utool.top/#website"},"mainEntity":{"@id":"https://utool.top/tools/bandwidth-calculator/#application"}}</script>
+    <script type="application/ld+json" data-seo-managed="json-ld">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"U途工具","item":"https://utool.top/zh/"},{"@type":"ListItem","position":2,"name":"带宽与下载速度计算器","item":"https://utool.top/tools/bandwidth-calculator/"}]}</script>
+    <style>
+      #seo-static {
+        background: #ffffff;
+        color: #0f172a;
+      }
+
+      .seo-static-shell {
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: 32px 16px 56px;
+        font-family: Arial, sans-serif;
+        line-height: 1.7;
+      }
+
+      .seo-static-hero {
+        padding: 12px 0 24px;
+      }
+
+      .seo-static-hero--tool {
+        padding-top: 0;
+      }
+
+      .seo-static-kicker {
+        margin: 0 0 8px;
+        color: #1d4ed8;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+
+      .seo-static-hero h1,
+      .seo-static-card h2,
+      .seo-static-faq h3,
+      .seo-static-contact h3 {
+        margin: 0 0 12px;
+      }
+
+      .seo-static-hero h1 {
+        font-size: 36px;
+        line-height: 1.15;
+      }
+
+      .seo-static-breadcrumbs {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        margin-bottom: 24px;
+        font-size: 14px;
+      }
+
+      .seo-static-card,
+      .seo-static-footer {
+        margin-top: 20px;
+        padding: 24px;
+        border: 1px solid #dbe3f0;
+        border-radius: 18px;
+        background: #f8fbff;
+      }
+
+      .seo-static-links {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 10px 18px;
+        padding-left: 18px;
+      }
+
+      .seo-static-faq + .seo-static-faq,
+      .seo-static-contact + .seo-static-contact {
+        margin-top: 20px;
+        padding-top: 20px;
+        border-top: 1px solid #dbe3f0;
+      }
+
+      .seo-static-contact-list {
+        display: grid;
+        gap: 16px;
+      }
+
+      .seo-static-footer nav {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .seo-static-separator {
+        color: #64748b;
+      }
+
+      #seo-static a {
+        color: #1d4ed8;
+        text-decoration: none;
+      }
+
+      #seo-static a:hover {
+        text-decoration: underline;
+      }
+
+      @media (max-width: 720px) {
+        .seo-static-shell {
+          padding: 24px 14px 40px;
+        }
+
+        .seo-static-hero h1 {
+          font-size: 28px;
+        }
+
+        .seo-static-card,
+        .seo-static-footer {
+          padding: 18px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <div id="seo-static" data-static-content="true">
+      <main class="seo-static-shell">
+        <nav class="seo-static-breadcrumbs" aria-label="面包屑">
+          <a href="/zh/">U途工具</a>
+          <span>/</span>
+          <span>带宽与下载速度计算器</span>
+        </nav>
+        <article class="seo-static-article">
+          <header class="seo-static-hero seo-static-hero--tool">
+            <p class="seo-static-kicker">网络与调试</p>
+            <h1>带宽与下载速度计算器</h1>
+            <p>纯前端网络带宽与传输速度计算器，支持 Mbps/Gbps 与 MB/s/KB/s 实时换算、文件下载/上传实际耗时估算（含 TCP/IP 协议损耗），以及网站 PV 与视频直播并发出口带宽与月流量规划。</p>
+
+          </header>
+          <section class="seo-static-card">
+            <h2>工具介绍</h2>
+          <p>运营商标称的“300M 宽带”单位为 Mbps（兆比特/秒），而浏览器下载速度显示为 MB/s（兆字节/秒），二者相差 8 倍并受协议开销影响。本工具提供文件传输耗时估算、全单位带宽换算以及网站/视频流并发带宽规划三大模块。</p>
+          <p>内置 4G、5G、100M/300M/1000M 光纤、万兆内网及 720p/1080p/4K 直播码率预设，一键即可评估大文件传输时间与云服务器月度出口流量。</p>
+          </section>
+          <section class="seo-static-card">
+            <h2>适用场景</h2>
+          <ul>
+            <li>估算备份镜像、视频素材或数据集在不同宽带/内网速度下的真实下载与上传耗时。</li>
+            <li>快速换算 Mbps、Gbps、KB/s、MB/s、GB/s，区分十进制 SI (1000) 与二进制 IEC (1024)。</li>
+            <li>根据日均 PV 或直播同时在线人数评估所需服务器出口带宽与月度 CDN 流量成本。</li>
+          </ul>
+          </section>
+          <section class="seo-static-card">
+            <h2>使用步骤</h2>
+          <ol>
+            <li>在顶部切换“文件下载耗时”、“带宽速率单位换算”或“网站与视频流带宽估算”。</li>
+            <li>点选常见宽带/视频码率预设或输入自定义数值。</li>
+            <li>即时查看实际耗时、理论峰值与月流量结果，点击即可复制。</li>
+          </ol>
+          </section>
+
+          <section class="seo-static-card"><h2>能力范围与限制</h2>          <ul>
+            <li>实际下载速度还受磁盘 I/O、对端限速、路由拥塞与 Wi-Fi 信号影响，默认按 94% TCP/IP 有效吞吐估算。</li>
+            <li>本工具为理论与工程规划计算器，不执行在线网络测速。</li>
+          </ul></section>
+          <section class="seo-static-card"><h2>数据处理说明</h2><p>所有带宽与流量公式均在浏览器本地即时计算，不发送任何测速数据包。</p></section>
+          <section class="seo-static-card"><h2>常见问题</h2><article class="seo-static-faq"><h3>为什么 100M 宽带实际下载速度只有 11–12 MB/s？</h3><p>因为 1 Byte = 8 bits，100 Mbps 理论极限为 12.5 MB/s，再扣除以太网、IP、TCP/TLS 协议头约 6% 的开销，实际有效下载速度约为 11.7 MB/s。</p></article></section>
+
+                    <section class="seo-static-card">
+            <h2>相关工具</h2>
+          <ul class="seo-static-links">
+            <li><a href="/tools/storage-converter/">存储容量换算</a></li>
+            <li><a href="/tools/subnet-calculator/">IPv4子网计算器</a></li>
+            <li><a href="/tools/physical-unit-converter/">工程与时间单位换算</a></li>
+          </ul>
+          </section>
+                    <section class="seo-static-card">
+            <h2>同类工具</h2>
+          <ul class="seo-static-links">
+            <li><a href="/tools/ip-validator/">IP地址合法性检测</a></li>
+            <li><a href="/tools/ip-generator/">IP地址生成器</a></li>
+            <li><a href="/tools/user-agent-generator/">UserAgent生成器</a></li>
+            <li><a href="/tools/mac-address-generator/">MAC地址生成器</a></li>
+            <li><a href="/tools/url-parser/">URL解析工具</a></li>
+            <li><a href="/tools/url-query-formatter/">URL GET参数格式化</a></li>
+            <li><a href="/tools/cookie-formatter/">Cookie格式化</a></li>
+            <li><a href="/tools/header-formatter/">Header格式化</a></li>
+            <li><a href="/tools/ip-info/">IP与浏览器信息</a></li>
+            <li><a href="/tools/cron-expression/">Cron表达式</a></li>
+          </ul>
+          </section>
+        </article>
+      <footer class="seo-static-footer">
+        <nav aria-label="底部链接">
+          <a href="/privacy-policy/">隐私协议</a>
+          <span class="seo-static-separator">|</span>
+          <a href="/disclaimer/">免责声明</a>
+          <span class="seo-static-separator">|</span>
+          <a href="/contact-us/">联系我们</a>
+          <span class="seo-static-separator">|</span>
+          <a href="/friends/">友情链接</a>
+        </nav>
+      </footer>
+      </main>
+    </div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

@@ -336,6 +336,66 @@ const LazyRobotsTxtTool = lazyNamed(
   () => import("./tools/RobotsTxtTool"),
   "RobotsTxtTool",
 );
+const LazyIpIntConverterTool = lazyNamed(
+  () => import("./tools/IpIntConverterTool"),
+  "IpIntConverterTool",
+);
+const LazyBandwidthCalculatorTool = lazyNamed(
+  () => import("./tools/BandwidthCalculatorTool"),
+  "BandwidthCalculatorTool",
+);
+const LazyTorrentToMagnetTool = lazyNamed(
+  () => import("./tools/TorrentToMagnetTool"),
+  "TorrentToMagnetTool",
+);
+const LazyThunderUrlTool = lazyNamed(
+  () => import("./tools/ThunderUrlTool"),
+  "ThunderUrlTool",
+);
+const LazyHtpasswdGeneratorTool = lazyNamed(
+  () => import("./tools/HtpasswdGeneratorTool"),
+  "HtpasswdGeneratorTool",
+);
+const LazyJsonPhpArrayTool = lazyNamed(
+  () => import("./tools/JsonPhpArrayTool"),
+  "JsonPhpArrayTool",
+);
+const LazyCsvToTableTool = lazyNamed(
+  () => import("./tools/CsvToTableTool"),
+  "CsvToTableTool",
+);
+const LazyHtmlToJsTool = lazyNamed(
+  () => import("./tools/HtmlToJsTool"),
+  "HtmlToJsTool",
+);
+const LazySerialNumberGeneratorTool = lazyNamed(
+  () => import("./tools/SerialNumberGeneratorTool"),
+  "SerialNumberGeneratorTool",
+);
+const LazyEmojiPickerTool = lazyNamed(
+  () => import("./tools/EmojiPickerTool"),
+  "EmojiPickerTool",
+);
+const LazyFileMagicBytesTool = lazyNamed(
+  () => import("./tools/FileMagicBytesTool"),
+  "FileMagicBytesTool",
+);
+const LazyDiskPartitionCalculatorTool = lazyNamed(
+  () => import("./tools/DiskPartitionCalculatorTool"),
+  "DiskPartitionCalculatorTool",
+);
+const LazyHealthCalculatorTool = lazyNamed(
+  () => import("./tools/HealthCalculatorTool"),
+  "HealthCalculatorTool",
+);
+const LazyImageRoundedCornersTool = lazyNamed(
+  () => import("./tools/ImageRoundedCornersTool"),
+  "ImageRoundedCornersTool",
+);
+const LazySignatureExtractorTool = lazyNamed(
+  () => import("./tools/SignatureExtractorTool"),
+  "SignatureExtractorTool",
+);
 
 const HOME_TOOL_BLURBS = {
   "xml-editor": {
@@ -591,6 +651,21 @@ const TOOL_ICONS = {
   "color-palettes": Palette,
   "mime-type-lookup": FileSearch,
   "robots-txt-generator": Bot,
+  "ip-int-converter": Network,
+  "bandwidth-calculator": TrendingUp,
+  "torrent-to-magnet": Link,
+  "thunder-url": Link,
+  "htpasswd-generator": ShieldCheck,
+  "json-php-array": FileCode,
+  "csv-to-table": TableProperties,
+  "html-to-js": Code2,
+  "serial-number-generator": Hash,
+  "emoji-picker": Sparkles,
+  "file-magic-bytes": FileSearch,
+  "disk-partition-calculator": HardDrive,
+  "health-calculator": Calculator,
+  "image-rounded-corners": Crop,
+  "signature-extractor": Pen,
 };
 
 function getStoredValue(key, fallback) {
@@ -915,6 +990,36 @@ function ToolRenderer({ tool, language }) {
       Renderer = LazyMimeTypeLookupTool;
     } else if (rendererId === "robots-txt-generator") {
       Renderer = LazyRobotsTxtTool;
+    } else if (rendererId === "ip-int-converter") {
+      Renderer = LazyIpIntConverterTool;
+    } else if (rendererId === "bandwidth-calculator") {
+      Renderer = LazyBandwidthCalculatorTool;
+    } else if (rendererId === "torrent-to-magnet") {
+      Renderer = LazyTorrentToMagnetTool;
+    } else if (rendererId === "thunder-url") {
+      Renderer = LazyThunderUrlTool;
+    } else if (rendererId === "htpasswd-generator") {
+      Renderer = LazyHtpasswdGeneratorTool;
+    } else if (rendererId === "json-php-array") {
+      Renderer = LazyJsonPhpArrayTool;
+    } else if (rendererId === "csv-to-table") {
+      Renderer = LazyCsvToTableTool;
+    } else if (rendererId === "html-to-js") {
+      Renderer = LazyHtmlToJsTool;
+    } else if (rendererId === "serial-number-generator") {
+      Renderer = LazySerialNumberGeneratorTool;
+    } else if (rendererId === "emoji-picker") {
+      Renderer = LazyEmojiPickerTool;
+    } else if (rendererId === "file-magic-bytes") {
+      Renderer = LazyFileMagicBytesTool;
+    } else if (rendererId === "disk-partition-calculator") {
+      Renderer = LazyDiskPartitionCalculatorTool;
+    } else if (rendererId === "health-calculator") {
+      Renderer = LazyHealthCalculatorTool;
+    } else if (rendererId === "image-rounded-corners") {
+      Renderer = LazyImageRoundedCornersTool;
+    } else if (rendererId === "signature-extractor") {
+      Renderer = LazySignatureExtractorTool;
     } else if (rendererId === "sql-formatter") {
       Renderer = LazySqlFormatterTool;
     } else if (rendererId === "table-json") {

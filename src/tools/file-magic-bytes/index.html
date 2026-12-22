@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>文件真实格式识别与Magic Bytes文件魔数速查 - 本地检测二进制文件头与伪装后缀 | U途工具</title>
+    <meta name="description" content="纯前端文件格式识别与 Magic Bytes 魔数对照工具，仅读取本地文件前 1 KB 字节头即可精准识别真实文件类型（PNG/JPEG/WebP/PDF/ZIP/SQLite/ELF/WASM/MP4 等）、检测后缀伪装并展示前 64 字节 Hex Dump。" />
+    <meta name="robots" content="index, follow" />
+    <meta property="og:title" content="文件真实格式识别与Magic Bytes文件魔数速查 - 本地检测二进制文件头与伪装后缀 | U途工具" />
+    <meta property="og:description" content="纯前端文件格式识别与 Magic Bytes 魔数对照工具，仅读取本地文件前 1 KB 字节头即可精准识别真实文件类型（PNG/JPEG/WebP/PDF/ZIP/SQLite/ELF/WASM/MP4 等）、检测后缀伪装并展示前 64 字节 Hex Dump。" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://utool.top/tools/file-magic-bytes/" />
+    <meta property="og:site_name" content="U途工具" />
+    <meta property="og:image" content="https://utool.top/utool-social.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="UTool – Free online developer tools" />
+    <meta name="twitter:image" content="https://utool.top/utool-social.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="文件真实格式识别与Magic Bytes文件魔数速查 - 本地检测二进制文件头与伪装后缀 | U途工具" />
+    <meta name="twitter:description" content="纯前端文件格式识别与 Magic Bytes 魔数对照工具，仅读取本地文件前 1 KB 字节头即可精准识别真实文件类型（PNG/JPEG/WebP/PDF/ZIP/SQLite/ELF/WASM/MP4 等）、检测后缀伪装并展示前 64 字节 Hex Dump。" />
+    <link rel="canonical" href="https://utool.top/tools/file-magic-bytes/" />
+
+    <link rel="alternate" hreflang="zh-CN" href="https://utool.top/tools/file-magic-bytes/" data-seo-managed="alternate" />
+    <link rel="alternate" hreflang="en" href="https://utool.top/en/tools/file-magic-bytes/" data-seo-managed="alternate" />
+    <link rel="alternate" hreflang="x-default" href="https://utool.top/tools/file-magic-bytes/" data-seo-managed="alternate" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script type="application/ld+json" data-seo-managed="json-ld">{"@context":"https://schema.org","@type":"SoftwareApplication","@id":"https://utool.top/tools/file-magic-bytes/#application","name":"文件真实格式识别与Magic Bytes","description":"纯前端文件格式识别与 Magic Bytes 魔数对照工具，仅读取本地文件前 1 KB 字节头即可精准识别真实文件类型（PNG/JPEG/WebP/PDF/ZIP/SQLite/ELF/WASM/MP4 等）、检测后缀伪装并展示前 64 字节 Hex Dump。","url":"https://utool.top/tools/file-magic-bytes/","applicationCategory":"DeveloperApplication","isPartOf":{"@id":"https://utool.top/#website"},"operatingSystem":"Any","inLanguage":"zh-CN","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+    <script type="application/ld+json" data-seo-managed="json-ld">{"@context":"https://schema.org","@type":"WebSite","@id":"https://utool.top/#website","name":"U途工具","alternateName":"UTool","url":"https://utool.top/","inLanguage":["zh-CN","en"]}</script>
+    <script type="application/ld+json" data-seo-managed="json-ld">{"@context":"https://schema.org","@type":"WebPage","@id":"https://utool.top/tools/file-magic-bytes/#page","url":"https://utool.top/tools/file-magic-bytes/","name":"文件真实格式识别与Magic Bytes文件魔数速查 - 本地检测二进制文件头与伪装后缀","description":"纯前端文件格式识别与 Magic Bytes 魔数对照工具，仅读取本地文件前 1 KB 字节头即可精准识别真实文件类型（PNG/JPEG/WebP/PDF/ZIP/SQLite/ELF/WASM/MP4 等）、检测后缀伪装并展示前 64 字节 Hex Dump。","inLanguage":"zh-CN","isPartOf":{"@id":"https://utool.top/#website"},"mainEntity":{"@id":"https://utool.top/tools/file-magic-bytes/#application"}}</script>
+    <script type="application/ld+json" data-seo-managed="json-ld">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"U途工具","item":"https://utool.top/zh/"},{"@type":"ListItem","position":2,"name":"文件真实格式识别与Magic Bytes","item":"https://utool.top/tools/file-magic-bytes/"}]}</script>
+    <style>
+      #seo-static {
+        background: #ffffff;
+        color: #0f172a;
+      }
+
+      .seo-static-shell {
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: 32px 16px 56px;
+        font-family: Arial, sans-serif;
+        line-height: 1.7;
+      }
+
+      .seo-static-hero {
+        padding: 12px 0 24px;
+      }
+
+      .seo-static-hero--tool {
+        padding-top: 0;
+      }
+
+      .seo-static-kicker {
+        margin: 0 0 8px;
+        color: #1d4ed8;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+
+      .seo-static-hero h1,
+      .seo-static-card h2,
+      .seo-static-faq h3,
+      .seo-static-contact h3 {
+        margin: 0 0 12px;
+      }
+
+      .seo-static-hero h1 {
+        font-size: 36px;
+        line-height: 1.15;
+      }
+
+      .seo-static-breadcrumbs {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        margin-bottom: 24px;
+        font-size: 14px;
+      }
+
+      .seo-static-card,
+      .seo-static-footer {
+        margin-top: 20px;
+        padding: 24px;
+        border: 1px solid #dbe3f0;
+        border-radius: 18px;
+        background: #f8fbff;
+      }
+
+      .seo-static-links {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 10px 18px;
+        padding-left: 18px;
+      }
+
+      .seo-static-faq + .seo-static-faq,
+      .seo-static-contact + .seo-static-contact {
+        margin-top: 20px;
+        padding-top: 20px;
+        border-top: 1px solid #dbe3f0;
+      }
+
+      .seo-static-contact-list {
+        display: grid;
+        gap: 16px;
+      }
+
+      .seo-static-footer nav {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .seo-static-separator {
+        color: #64748b;
+      }
+
+      #seo-static a {
+        color: #1d4ed8;
+        text-decoration: none;
+      }
+
+      #seo-static a:hover {
+        text-decoration: underline;
+      }
+
+      @media (max-width: 720px) {
+        .seo-static-shell {
+          padding: 24px 14px 40px;
+        }
+
+        .seo-static-hero h1 {
+          font-size: 28px;
+        }
+
+        .seo-static-card,
+        .seo-static-footer {
+          padding: 18px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <div id="seo-static" data-static-content="true">
+      <main class="seo-static-shell">
+        <nav class="seo-static-breadcrumbs" aria-label="面包屑">
+          <a href="/zh/">U途工具</a>
+          <span>/</span>
+          <span>文件真实格式识别与Magic Bytes</span>
+        </nav>
+        <article class="seo-static-article">
+          <header class="seo-static-hero seo-static-hero--tool">
+            <p class="seo-static-kicker">编码转换</p>
+            <h1>文件真实格式识别与Magic Bytes</h1>
+            <p>纯前端文件格式识别与 Magic Bytes 魔数对照工具，仅读取本地文件前 1 KB 字节头即可精准识别真实文件类型（PNG/JPEG/WebP/PDF/ZIP/SQLite/ELF/WASM/MP4 等）、检测后缀伪装并展示前 64 字节 Hex Dump。</p>
+
+          </header>
+          <section class="seo-static-card">
+            <h2>工具介绍</h2>
+          <p>遇到无后缀文件、被改错扩展名的附件，或怀疑上传文件存在后缀伪装（例如把 EXE 改成 JPG）时，仅凭文件名无法判断真实类型。本工具在浏览器本地读取文件前 1 KB 原始二进制魔数（Magic Bytes），瞬间识别真实格式并高亮告警后缀不匹配。</p>
+          <p>支持直接粘贴十六进制字节序列识别，同时内置 50+ 常见图片、归档、文档、音视频、可执行程序与字体 Magic Bytes 对照表供开发与安全人员检索。</p>
+          </section>
+          <section class="seo-static-card">
+            <h2>适用场景</h2>
+          <ul>
+            <li>快速鉴定丢失扩展名的未知文件或缓存文件到底是什么格式。</li>
+            <li>安全排查与接口联调时检验文件头魔数，防范后缀伪装攻击。</li>
+            <li>查阅 PNG、PDF、ZIP、GZIP、SQLite、WASM、ELF、Mach-O 等标准文件头字节特征。</li>
+          </ul>
+          </section>
+          <section class="seo-static-card">
+            <h2>使用步骤</h2>
+          <ol>
+            <li>拖拽或选择本地任意文件（大文件也仅读取头部 1 KB，秒速完成），或直接输入 Hex 字节。</li>
+            <li>查看识别出的真实格式、MIME Type、后缀匹配状态及前 64 字节 Hex Dump。</li>
+            <li>切换到“Magic Bytes 魔数对照表”按分类或关键词检索标准文件头。</li>
+          </ol>
+          </section>
+
+          <section class="seo-static-card"><h2>能力范围与限制</h2>          <ul>
+            <li>基于 ZIP 结构的格式（如 DOCX/XLSX/APK/JAR）共享相同的 `50 4B 03 04` 文件头，精确区分需进一步检查内部归档目录。</li>
+            <li>纯文本格式（如 CSV/JSON/代码）没有固定二进制魔数，工具会基于 UTF-8 头部语法给出启发式判断。</li>
+          </ul></section>
+          <section class="seo-static-card"><h2>数据处理说明</h2><p>工具仅通过 File.slice(0, 1024) 在浏览器本地读取文件头部 1 KB，绝不上传文件内容。</p></section>
+          <section class="seo-static-card"><h2>常见问题</h2><article class="seo-static-faq"><h3>检测几个 GB 的视频或镜像文件会卡顿吗？</h3><p>不会。工具只截取文件最前面的 1024 字节进行魔数匹配，无论文件是 10 KB 还是 20 GB 都能瞬间出结果。</p></article></section>
+
+                    <section class="seo-static-card">
+            <h2>相关工具</h2>
+          <ul class="seo-static-links">
+            <li><a href="/tools/mime-type-lookup/">MIME Type与HTTP头速查</a></li>
+            <li><a href="/tools/file-hash/">文件哈希校验</a></li>
+            <li><a href="/tools/hex-codec/">Hex十六进制编解码</a></li>
+          </ul>
+          </section>
+                    <section class="seo-static-card">
+            <h2>同类工具</h2>
+          <ul class="seo-static-links">
+            <li><a href="/tools/base64/">Base64编解码</a></li>
+            <li><a href="/tools/base32/">Base32编解码</a></li>
+            <li><a href="/tools/url-codec/">URL编解码</a></li>
+            <li><a href="/tools/unicode-converter/">Unicode转换</a></li>
+            <li><a href="/tools/html-entity/">HTML实体编码</a></li>
+            <li><a href="/tools/morse-code/">摩斯密码</a></li>
+            <li><a href="/tools/ascii-converter/">ASCII编码转换</a></li>
+            <li><a href="/tools/image-to-base64/">图片Base64</a></li>
+            <li><a href="/tools/gzip/">Gzip压缩解压</a></li>
+            <li><a href="/tools/hex-codec/">Hex十六进制编解码</a></li>
+          </ul>
+          </section>
+        </article>
+      <footer class="seo-static-footer">
+        <nav aria-label="底部链接">
+          <a href="/privacy-policy/">隐私协议</a>
+          <span class="seo-static-separator">|</span>
+          <a href="/disclaimer/">免责声明</a>
+          <span class="seo-static-separator">|</span>
+          <a href="/contact-us/">联系我们</a>
+          <span class="seo-static-separator">|</span>
+          <a href="/friends/">友情链接</a>
+        </nav>
+      </footer>
+      </main>
+    </div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

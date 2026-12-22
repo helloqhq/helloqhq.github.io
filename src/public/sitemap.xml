@@ -179,6 +179,21 @@
   <url><loc>https://utool.top/tools/color-palettes/</loc></url>
   <url><loc>https://utool.top/tools/mime-type-lookup/</loc></url>
   <url><loc>https://utool.top/tools/robots-txt-generator/</loc></url>
+  <url><loc>https://utool.top/tools/ip-int-converter/</loc></url>
+  <url><loc>https://utool.top/tools/bandwidth-calculator/</loc></url>
+  <url><loc>https://utool.top/tools/torrent-to-magnet/</loc></url>
+  <url><loc>https://utool.top/tools/thunder-url/</loc></url>
+  <url><loc>https://utool.top/tools/htpasswd-generator/</loc></url>
+  <url><loc>https://utool.top/tools/json-php-array/</loc></url>
+  <url><loc>https://utool.top/tools/csv-to-table/</loc></url>
+  <url><loc>https://utool.top/tools/html-to-js/</loc></url>
+  <url><loc>https://utool.top/tools/serial-number-generator/</loc></url>
+  <url><loc>https://utool.top/tools/emoji-picker/</loc></url>
+  <url><loc>https://utool.top/tools/file-magic-bytes/</loc></url>
+  <url><loc>https://utool.top/tools/disk-partition-calculator/</loc></url>
+  <url><loc>https://utool.top/tools/health-calculator/</loc></url>
+  <url><loc>https://utool.top/tools/image-rounded-corners/</loc></url>
+  <url><loc>https://utool.top/tools/signature-extractor/</loc></url>
   <url><loc>https://utool.top/en/tools/json/</loc></url>
   <url><loc>https://utool.top/en/tools/mongodb-formatter/</loc></url>
   <url><loc>https://utool.top/en/tools/json-editor/</loc></url>
@@ -348,4 +363,19 @@
   <url><loc>https://utool.top/en/tools/color-palettes/</loc></url>
   <url><loc>https://utool.top/en/tools/mime-type-lookup/</loc></url>
   <url><loc>https://utool.top/en/tools/robots-txt-generator/</loc></url>
+  <url><loc>https://utool.top/en/tools/ip-int-converter/</loc></url>
+  <url><loc>https://utool.top/en/tools/bandwidth-calculator/</loc></url>
+  <url><loc>https://utool.top/en/tools/torrent-to-magnet/</loc></url>
+  <url><loc>https://utool.top/en/tools/thunder-url/</loc></url>
+  <url><loc>https://utool.top/en/tools/htpasswd-generator/</loc></url>
+  <url><loc>https://utool.top/en/tools/json-php-array/</loc></url>
+  <url><loc>https://utool.top/en/tools/csv-to-table/</loc></url>
+  <url><loc>https://utool.top/en/tools/html-to-js/</loc></url>
+  <url><loc>https://utool.top/en/tools/serial-number-generator/</loc></url>
+  <url><loc>https://utool.top/en/tools/emoji-picker/</loc></url>
+  <url><loc>https://utool.top/en/tools/file-magic-bytes/</loc></url>
+  <url><loc>https://utool.top/en/tools/disk-partition-calculator/</loc></url>
+  <url><loc>https://utool.top/en/tools/health-calculator/</loc></url>
+  <url><loc>https://utool.top/en/tools/image-rounded-corners/</loc></url>
+  <url><loc>https://utool.top/en/tools/signature-extractor/</loc></url>
 </urlset>
