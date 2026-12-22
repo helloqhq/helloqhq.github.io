@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HTTP Content-Type / MIME Type Lookup &amp; Common HTTP Headers Reference | UTool</title>
+    <meta name="description" content="Search 100+ file extension MIME types (Content-Type) and 50+ common HTTP request/response headers, plus instant filename and local file Content-Type, Content-Disposition and Nginx snippet detection." />
+    <meta name="robots" content="index, follow" />
+    <meta property="og:title" content="HTTP Content-Type / MIME Type Lookup &amp; Common HTTP Headers Reference | UTool" />
+    <meta property="og:description" content="Search 100+ file extension MIME types (Content-Type) and 50+ common HTTP request/response headers, plus instant filename and local file Content-Type, Content-Disposition and Nginx snippet detection." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://utool.top/en/tools/mime-type-lookup/" />
+    <meta property="og:site_name" content="UTool" />
+    <meta property="og:image" content="https://utool.top/utool-social.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="UTool – Free online developer tools" />
+    <meta name="twitter:image" content="https://utool.top/utool-social.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="HTTP Content-Type / MIME Type Lookup &amp; Common HTTP Headers Reference | UTool" />
+    <meta name="twitter:description" content="Search 100+ file extension MIME types (Content-Type) and 50+ common HTTP request/response headers, plus instant filename and local file Content-Type, Content-Disposition and Nginx snippet detection." />
+    <link rel="canonical" href="https://utool.top/en/tools/mime-type-lookup/" />
+
+    <link rel="alternate" hreflang="zh-CN" href="https://utool.top/tools/mime-type-lookup/" data-seo-managed="alternate" />
+    <link rel="alternate" hreflang="en" href="https://utool.top/en/tools/mime-type-lookup/" data-seo-managed="alternate" />
+    <link rel="alternate" hreflang="x-default" href="https://utool.top/tools/mime-type-lookup/" data-seo-managed="alternate" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script type="application/ld+json" data-seo-managed="json-ld">{"@context":"https://schema.org","@type":"SoftwareApplication","@id":"https://utool.top/en/tools/mime-type-lookup/#application","name":"MIME Type & HTTP Headers","description":"Search 100+ file extension MIME types (Content-Type) and 50+ common HTTP request/response headers, plus instant filename and local file Content-Type, Content-Disposition and Nginx snippet detection.","url":"https://utool.top/en/tools/mime-type-lookup/","applicationCategory":"DeveloperApplication","isPartOf":{"@id":"https://utool.top/#website"},"operatingSystem":"Any","inLanguage":"en","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+    <script type="application/ld+json" data-seo-managed="json-ld">{"@context":"https://schema.org","@type":"WebSite","@id":"https://utool.top/#website","name":"UTool","alternateName":"U途工具","url":"https://utool.top/","inLanguage":["zh-CN","en"]}</script>
+    <script type="application/ld+json" data-seo-managed="json-ld">{"@context":"https://schema.org","@type":"WebPage","@id":"https://utool.top/en/tools/mime-type-lookup/#page","url":"https://utool.top/en/tools/mime-type-lookup/","name":"HTTP Content-Type / MIME Type Lookup & Common HTTP Headers Reference","description":"Search 100+ file extension MIME types (Content-Type) and 50+ common HTTP request/response headers, plus instant filename and local file Content-Type, Content-Disposition and Nginx snippet detection.","inLanguage":"en","isPartOf":{"@id":"https://utool.top/#website"},"mainEntity":{"@id":"https://utool.top/en/tools/mime-type-lookup/#application"}}</script>
+    <script type="application/ld+json" data-seo-managed="json-ld">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"UTool","item":"https://utool.top/"},{"@type":"ListItem","position":2,"name":"MIME Type & HTTP Headers","item":"https://utool.top/en/tools/mime-type-lookup/"}]}</script>
+    <style>
+      #seo-static {
+        background: #ffffff;
+        color: #0f172a;
+      }
+
+      .seo-static-shell {
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: 32px 16px 56px;
+        font-family: Arial, sans-serif;
+        line-height: 1.7;
+      }
+
+      .seo-static-hero {
+        padding: 12px 0 24px;
+      }
+
+      .seo-static-hero--tool {
+        padding-top: 0;
+      }
+
+      .seo-static-kicker {
+        margin: 0 0 8px;
+        color: #1d4ed8;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+
+      .seo-static-hero h1,
+      .seo-static-card h2,
+      .seo-static-faq h3,
+      .seo-static-contact h3 {
+        margin: 0 0 12px;
+      }
+
+      .seo-static-hero h1 {
+        font-size: 36px;
+        line-height: 1.15;
+      }
+
+      .seo-static-breadcrumbs {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        margin-bottom: 24px;
+        font-size: 14px;
+      }
+
+      .seo-static-card,
+      .seo-static-footer {
+        margin-top: 20px;
+        padding: 24px;
+        border: 1px solid #dbe3f0;
+        border-radius: 18px;
+        background: #f8fbff;
+      }
+
+      .seo-static-links {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 10px 18px;
+        padding-left: 18px;
+      }
+
+      .seo-static-faq + .seo-static-faq,
+      .seo-static-contact + .seo-static-contact {
+        margin-top: 20px;
+        padding-top: 20px;
+        border-top: 1px solid #dbe3f0;
+      }
+
+      .seo-static-contact-list {
+        display: grid;
+        gap: 16px;
+      }
+
+      .seo-static-footer nav {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .seo-static-separator {
+        color: #64748b;
+      }
+
+      #seo-static a {
+        color: #1d4ed8;
+        text-decoration: none;
+      }
+
+      #seo-static a:hover {
+        text-decoration: underline;
+      }
+
+      @media (max-width: 720px) {
+        .seo-static-shell {
+          padding: 24px 14px 40px;
+        }
+
+        .seo-static-hero h1 {
+          font-size: 28px;
+        }
+
+        .seo-static-card,
+        .seo-static-footer {
+          padding: 18px;
+        }
+      }
+    </style>
+    <script type="module" crossorigin src="/assets/chunk-main-EAScqofb.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/main-nxlYR9fq.css">
+  </head>
+  <body>
+    <div id="root"></div>
+    <div id="seo-static" data-static-content="true">
+      <main class="seo-static-shell">
+        <nav class="seo-static-breadcrumbs" aria-label="Breadcrumb">
+          <a href="/">UTool</a>
+          <span>/</span>
+          <span>MIME Type &amp; HTTP Headers</span>
+        </nav>
+        <article class="seo-static-article">
+          <header class="seo-static-hero seo-static-hero--tool">
+            <p class="seo-static-kicker">Network &amp; Debug</p>
+            <h1>MIME Type &amp; HTTP Headers</h1>
+            <p>Search 100+ file extension MIME types (Content-Type) and 50+ common HTTP request/response headers, plus instant filename and local file Content-Type, Content-Disposition and Nginx snippet detection.</p>
+
+          </header>
+          <section class="seo-static-card">
+            <h2>About this tool</h2>
+          <p>A fast developer reference for APIs, file downloads and Nginx/CDN configuration: browse 100+ MIME types across web code, API payloads, modern images (WebP/AVIF/SVG), streaming media (MP4/HLS/DASH), Office documents, archives, WebAssembly and web fonts.</p>
+          <p>Detect recommended `Content-Type`, `Content-Disposition` download headers and Nginx `types` lines from any filename or local file, or switch tabs to search 50+ caching, CORS, security and proxy HTTP headers.</p>
+          </section>
+          <section class="seo-static-card">
+            <h2>Best use cases</h2>
+          <ul>
+            <li>Verify exact Content-Type values for file upload allowlists and download endpoints.</li>
+            <li>Reference CORS, caching (Cache-Control/ETag) and security headers (CSP/HSTS) with syntax examples.</li>
+            <li>Generate Nginx MIME entries for modern assets like `.wasm`, `.avif`, `.woff2` and `.m3u8`.</li>
+          </ul>
+          </section>
+          <section class="seo-static-card">
+            <h2>How to use it</h2>
+          <ol>
+            <li>Type a filename or extension (or pick a local file) in the detector bar to copy MIME, Header or Nginx lines.</li>
+            <li>Switch between the MIME / Content-Type Table and HTTP Headers Reference tabs.</li>
+            <li>Filter by keyword, category or direction and click Copy on any row.</li>
+          </ol>
+          </section>
+
+          <section class="seo-static-card"><h2>Scope and limits</h2>          <ul>
+            <li>Filename detection maps extensions to standard IANA/RFC types and does not inspect binary magic bytes.</li>
+            <li>When multiple historical aliases exist, current RFC recommendations (such as text/javascript per RFC 9239) are prioritized.</li>
+          </ul></section>
+          <section class="seo-static-card"><h2>Data processing</h2><p>All lookups and local file inspections run entirely in browser memory; files are never uploaded.</p></section>
+          <section class="seo-static-card"><h2>FAQ</h2><article class="seo-static-faq"><h3>Should JavaScript be served as text/javascript or application/javascript?</h3><p>RFC 9239 standardizes text/javascript as the preferred media type for JavaScript modules and scripts.</p></article>
+<article class="seo-static-faq"><h3>What MIME type should be used for unknown binary downloads?</h3><p>Use application/octet-stream paired with Content-Disposition: attachment and X-Content-Type-Options: nosniff.</p></article></section>
+
+                    <section class="seo-static-card">
+            <h2>Related tools</h2>
+          <ul class="seo-static-links">
+            <li><a href="/en/tools/http-status/">HTTP Status Code Lookup</a></li>
+            <li><a href="/en/tools/header-formatter/">Header Formatter</a></li>
+            <li><a href="/en/tools/port-reference/">Common Port Reference</a></li>
+          </ul>
+          </section>
+                    <section class="seo-static-card">
+            <h2>More in this category</h2>
+          <ul class="seo-static-links">
+            <li><a href="/en/tools/ip-validator/">IP Address Validator</a></li>
+            <li><a href="/en/tools/ip-generator/">IP Generator</a></li>
+            <li><a href="/en/tools/user-agent-generator/">User Agent Generator</a></li>
+            <li><a href="/en/tools/mac-address-generator/">MAC Address Generator</a></li>
+            <li><a href="/en/tools/url-parser/">URL Parser</a></li>
+            <li><a href="/en/tools/url-query-formatter/">URL Query Formatter</a></li>
+            <li><a href="/en/tools/cookie-formatter/">Cookie Formatter</a></li>
+            <li><a href="/en/tools/header-formatter/">Header Formatter</a></li>
+            <li><a href="/en/tools/ip-info/">IP and Browser Info</a></li>
+            <li><a href="/en/tools/cron-expression/">Cron Expression</a></li>
+          </ul>
+          </section>
+        </article>
+      <footer class="seo-static-footer">
+        <nav aria-label="Footer links">
+          <a href="/en/privacy-policy/">Privacy Policy</a>
+          <span class="seo-static-separator">|</span>
+          <a href="/en/disclaimer/">Disclaimer</a>
+          <span class="seo-static-separator">|</span>
+          <a href="/en/contact-us/">Contact Us</a>
+          <span class="seo-static-separator">|</span>
+          <a href="/en/friends/">Friend Links</a>
+        </nav>
+      </footer>
+      </main>
+    </div>
+  </body>
+</html>

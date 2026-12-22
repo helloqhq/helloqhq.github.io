@@ -68,6 +68,9 @@ import {
   Film,
   FileArchive,
   Timer,
+  Ruler,
+  FileSearch,
+  Bot,
 } from "lucide-react";
 import { Logo } from "./components/Logo";
 import {
@@ -312,6 +315,26 @@ const LazyJsonChartStudioTool = lazyNamed(
 const LazyTimerStopwatchTool = lazyNamed(
   () => import("./tools/TimerStopwatchTool"),
   "TimerStopwatchTool",
+);
+const LazyCssUnitConverterTool = lazyNamed(
+  () => import("./tools/CssUnitConverterTool"),
+  "CssUnitConverterTool",
+);
+const LazySvgEditorTool = lazyNamed(
+  () => import("./tools/SvgEditorTool"),
+  "SvgEditorTool",
+);
+const LazyColorPalettesTool = lazyNamed(
+  () => import("./tools/ColorPalettesTool"),
+  "ColorPalettesTool",
+);
+const LazyMimeTypeLookupTool = lazyNamed(
+  () => import("./tools/MimeTypeLookupTool"),
+  "MimeTypeLookupTool",
+);
+const LazyRobotsTxtTool = lazyNamed(
+  () => import("./tools/RobotsTxtTool"),
+  "RobotsTxtTool",
 );
 
 const HOME_TOOL_BLURBS = {
@@ -563,6 +586,11 @@ const TOOL_ICONS = {
   "zip-tool": FileArchive,
   "json-chart-studio": TrendingUp,
   "timer-stopwatch": Timer,
+  "css-unit-converter": Ruler,
+  "svg-editor": Pen,
+  "color-palettes": Palette,
+  "mime-type-lookup": FileSearch,
+  "robots-txt-generator": Bot,
 };
 
 function getStoredValue(key, fallback) {
@@ -877,6 +905,16 @@ function ToolRenderer({ tool, language }) {
       Renderer = LazyJsonChartStudioTool;
     } else if (rendererId === "timer-stopwatch") {
       Renderer = LazyTimerStopwatchTool;
+    } else if (rendererId === "css-unit-converter") {
+      Renderer = LazyCssUnitConverterTool;
+    } else if (rendererId === "svg-editor") {
+      Renderer = LazySvgEditorTool;
+    } else if (rendererId === "color-palettes") {
+      Renderer = LazyColorPalettesTool;
+    } else if (rendererId === "mime-type-lookup") {
+      Renderer = LazyMimeTypeLookupTool;
+    } else if (rendererId === "robots-txt-generator") {
+      Renderer = LazyRobotsTxtTool;
     } else if (rendererId === "sql-formatter") {
       Renderer = LazySqlFormatterTool;
     } else if (rendererId === "table-json") {

@@ -13,6 +13,7 @@ import { BEJSON_THREE_SEO } from "./bejson-three-seo.js";
 import { BEJSON_SEVEN_SEO } from "./bejson-seven-seo.js";
 import { BEJSON_TWO_SEO } from "./bejson-two-seo.js";
 import { BEJSON_BATCH6_SEO } from "./bejson-batch6-seo.js";
+import { BEJSON_BATCH7_SEO } from "./bejson-batch7-seo.js";
 
 const DISPLAY_GROUPS = [
   {
@@ -1473,6 +1474,51 @@ const TOOL_DEFINITIONS = [
     rendererId: "timer-stopwatch",
     tags: ["timer", "stopwatch", "countdown", "pomodoro", "lap", "倒计时", "秒表", "计时器", "番茄钟"],
   },
+  {
+    id: "css-unit-converter",
+    slug: "css-unit-converter",
+    name: { zh: "CSS单位换算(px/rem/vw)", en: "CSS Unit Converter" },
+    sidebarName: { zh: "CSS单位换算", en: "CSS Units" },
+    categoryId: "color-design",
+    rendererId: "css-unit-converter",
+    tags: ["css", "px", "rem", "em", "vw", "vh", "rpx", "pt", "responsive", "像素", "单位换算", "移动端适配"],
+  },
+  {
+    id: "svg-editor",
+    slug: "svg-editor",
+    name: { zh: "SVG在线编辑与预览", en: "SVG Editor & Preview" },
+    sidebarName: { zh: "SVG编辑预览", en: "SVG Editor" },
+    categoryId: "image-canvas",
+    rendererId: "svg-editor",
+    tags: ["svg", "editor", "preview", "vector", "png", "jsx", "data uri", "矢量", "编辑器", "预览"],
+  },
+  {
+    id: "color-palettes",
+    slug: "color-palettes",
+    name: { zh: "传统色彩与Web配色", en: "Traditional & Web Color Palettes" },
+    sidebarName: { zh: "传统色配色", en: "Color Palettes" },
+    categoryId: "color-design",
+    rendererId: "color-palettes",
+    tags: ["color", "chinese color", "japanese color", "web safe", "wcag", "contrast", "中国传统色", "日本传统色", "安全色", "配色"],
+  },
+  {
+    id: "mime-type-lookup",
+    slug: "mime-type-lookup",
+    name: { zh: "MIME Type与HTTP头速查", en: "MIME Type & HTTP Headers" },
+    sidebarName: { zh: "MIME与HTTP头", en: "MIME & Headers" },
+    categoryId: "network-debug",
+    rendererId: "mime-type-lookup",
+    tags: ["mime", "content-type", "http", "header", "cors", "cache", "nginx", "文件类型", "请求头", "响应头"],
+  },
+  {
+    id: "robots-txt-generator",
+    slug: "robots-txt-generator",
+    name: { zh: "Robots.txt生成与检测", en: "Robots.txt Generator & Tester" },
+    sidebarName: { zh: "Robots.txt工具", en: "Robots.txt" },
+    categoryId: "network-debug",
+    rendererId: "robots-txt-generator",
+    tags: ["robots.txt", "seo", "crawler", "googlebot", "baiduspider", "gptbot", "sitemap", "爬虫", "搜索引擎"],
+  },
 ];
 
 const DISPLAY_GROUP_BY_ID = Object.fromEntries(
@@ -1494,6 +1540,7 @@ const TOOL_SEO_OVERRIDES = {
   ...BEJSON_SEVEN_SEO,
   ...BEJSON_TWO_SEO,
   ...BEJSON_BATCH6_SEO,
+  ...BEJSON_BATCH7_SEO,
   "chinese-converter": {
     zh: {
       metaTitle: "简繁体转换在线工具 - 简体繁体中文互转",

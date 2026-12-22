@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HTTP Content-Type / MIME Type 对照表与常用 HTTP Header 速查工具 | U途工具</title>
+    <meta name="description" content="收录 100+ 常见文件扩展名对应 MIME Type（Content-Type）及 50+ 常用 HTTP 请求头与响应头速查，支持输入文件名或选择本地文件自动识别 Content-Type、下载头与 Nginx 配置片段。" />
+    <meta name="robots" content="index, follow" />
+    <meta property="og:title" content="HTTP Content-Type / MIME Type 对照表与常用 HTTP Header 速查工具 | U途工具" />
+    <meta property="og:description" content="收录 100+ 常见文件扩展名对应 MIME Type（Content-Type）及 50+ 常用 HTTP 请求头与响应头速查，支持输入文件名或选择本地文件自动识别 Content-Type、下载头与 Nginx 配置片段。" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://utool.top/tools/mime-type-lookup/" />
+    <meta property="og:site_name" content="U途工具" />
+    <meta property="og:image" content="https://utool.top/utool-social.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="UTool – Free online developer tools" />
+    <meta name="twitter:image" content="https://utool.top/utool-social.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="HTTP Content-Type / MIME Type 对照表与常用 HTTP Header 速查工具 | U途工具" />
+    <meta name="twitter:description" content="收录 100+ 常见文件扩展名对应 MIME Type（Content-Type）及 50+ 常用 HTTP 请求头与响应头速查，支持输入文件名或选择本地文件自动识别 Content-Type、下载头与 Nginx 配置片段。" />
+    <link rel="canonical" href="https://utool.top/tools/mime-type-lookup/" />
+
+    <link rel="alternate" hreflang="zh-CN" href="https://utool.top/tools/mime-type-lookup/" data-seo-managed="alternate" />
+    <link rel="alternate" hreflang="en" href="https://utool.top/en/tools/mime-type-lookup/" data-seo-managed="alternate" />
+    <link rel="alternate" hreflang="x-default" href="https://utool.top/tools/mime-type-lookup/" data-seo-managed="alternate" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script type="application/ld+json" data-seo-managed="json-ld">{"@context":"https://schema.org","@type":"SoftwareApplication","@id":"https://utool.top/tools/mime-type-lookup/#application","name":"MIME Type与HTTP头速查","description":"收录 100+ 常见文件扩展名对应 MIME Type（Content-Type）及 50+ 常用 HTTP 请求头与响应头速查，支持输入文件名或选择本地文件自动识别 Content-Type、下载头与 Nginx 配置片段。","url":"https://utool.top/tools/mime-type-lookup/","applicationCategory":"DeveloperApplication","isPartOf":{"@id":"https://utool.top/#website"},"operatingSystem":"Any","inLanguage":"zh-CN","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+    <script type="application/ld+json" data-seo-managed="json-ld">{"@context":"https://schema.org","@type":"WebSite","@id":"https://utool.top/#website","name":"U途工具","alternateName":"UTool","url":"https://utool.top/","inLanguage":["zh-CN","en"]}</script>
+    <script type="application/ld+json" data-seo-managed="json-ld">{"@context":"https://schema.org","@type":"WebPage","@id":"https://utool.top/tools/mime-type-lookup/#page","url":"https://utool.top/tools/mime-type-lookup/","name":"HTTP Content-Type / MIME Type 对照表与常用 HTTP Header 速查工具","description":"收录 100+ 常见文件扩展名对应 MIME Type（Content-Type）及 50+ 常用 HTTP 请求头与响应头速查，支持输入文件名或选择本地文件自动识别 Content-Type、下载头与 Nginx 配置片段。","inLanguage":"zh-CN","isPartOf":{"@id":"https://utool.top/#website"},"mainEntity":{"@id":"https://utool.top/tools/mime-type-lookup/#application"}}</script>
+    <script type="application/ld+json" data-seo-managed="json-ld">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"U途工具","item":"https://utool.top/zh/"},{"@type":"ListItem","position":2,"name":"MIME Type与HTTP头速查","item":"https://utool.top/tools/mime-type-lookup/"}]}</script>
+    <style>
+      #seo-static {
+        background: #ffffff;
+        color: #0f172a;
+      }
+
+      .seo-static-shell {
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: 32px 16px 56px;
+        font-family: Arial, sans-serif;
+        line-height: 1.7;
+      }
+
+      .seo-static-hero {
+        padding: 12px 0 24px;
+      }
+
+      .seo-static-hero--tool {
+        padding-top: 0;
+      }
+
+      .seo-static-kicker {
+        margin: 0 0 8px;
+        color: #1d4ed8;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+
+      .seo-static-hero h1,
+      .seo-static-card h2,
+      .seo-static-faq h3,
+      .seo-static-contact h3 {
+        margin: 0 0 12px;
+      }
+
+      .seo-static-hero h1 {
+        font-size: 36px;
+        line-height: 1.15;
+      }
+
+      .seo-static-breadcrumbs {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        margin-bottom: 24px;
+        font-size: 14px;
+      }
+
+      .seo-static-card,
+      .seo-static-footer {
+        margin-top: 20px;
+        padding: 24px;
+        border: 1px solid #dbe3f0;
+        border-radius: 18px;
+        background: #f8fbff;
+      }
+
+      .seo-static-links {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 10px 18px;
+        padding-left: 18px;
+      }
+
+      .seo-static-faq + .seo-static-faq,
+      .seo-static-contact + .seo-static-contact {
+        margin-top: 20px;
+        padding-top: 20px;
+        border-top: 1px solid #dbe3f0;
+      }
+
+      .seo-static-contact-list {
+        display: grid;
+        gap: 16px;
+      }
+
+      .seo-static-footer nav {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .seo-static-separator {
+        color: #64748b;
+      }
+
+      #seo-static a {
+        color: #1d4ed8;
+        text-decoration: none;
+      }
+
+      #seo-static a:hover {
+        text-decoration: underline;
+      }
+
+      @media (max-width: 720px) {
+        .seo-static-shell {
+          padding: 24px 14px 40px;
+        }
+
+        .seo-static-hero h1 {
+          font-size: 28px;
+        }
+
+        .seo-static-card,
+        .seo-static-footer {
+          padding: 18px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <div id="seo-static" data-static-content="true">
+      <main class="seo-static-shell">
+        <nav class="seo-static-breadcrumbs" aria-label="面包屑">
+          <a href="/zh/">U途工具</a>
+          <span>/</span>
+          <span>MIME Type与HTTP头速查</span>
+        </nav>
+        <article class="seo-static-article">
+          <header class="seo-static-hero seo-static-hero--tool">
+            <p class="seo-static-kicker">网络与调试</p>
+            <h1>MIME Type与HTTP头速查</h1>
+            <p>收录 100+ 常见文件扩展名对应 MIME Type（Content-Type）及 50+ 常用 HTTP 请求头与响应头速查，支持输入文件名或选择本地文件自动识别 Content-Type、下载头与 Nginx 配置片段。</p>
+
+          </header>
+          <section class="seo-static-card">
+            <h2>工具介绍</h2>
+          <p>前后端接口联调、文件下载与 Nginx/CDN 静态资源配置必备速查表：涵盖文本源码、JSON/YAML/Protobuf、现代图片（WebP/AVIF/SVG）、音视频流媒体（MP4/HLS/DASH）、Office 文档（DOCX/XLSX/PDF）、压缩归档（WASM/ZIP/ZSTD）及网页字体（WOFF2）等 100+ 高频 MIME Type。</p>
+          <p>顶部内置文件名与本地文件智能识别器，输入文件名或选择本地文件即可生成推荐的 `Content-Type`、`Content-Disposition` 下载头与 Nginx `types` 配置行；同时提供 50+ 常用 HTTP 缓存、CORS 跨域、安全策略与代理请求响应头速查。</p>
+          </section>
+          <section class="seo-static-card">
+            <h2>适用场景</h2>
+          <ul>
+            <li>编写文件上传校验（accept / MIME 白名单）或后端文件下载接口时快速查准 Content-Type。</li>
+            <li>排查浏览器跨域（CORS）、缓存协商（ETag / Cache-Control）或安全响应头（CSP / HSTS）配置。</li>
+            <li>在 Nginx 或对象存储（OSS/S3）为 `.wasm`、`.webp`、`.avif`、`.woff2`、`.m3u8` 配置正确的媒体类型。</li>
+          </ul>
+          </section>
+          <section class="seo-static-card">
+            <h2>使用步骤</h2>
+          <ol>
+            <li>在顶部识别框输入文件名或扩展名（也可点击“选择本地文件检测”），一键复制 MIME、Header 或 Nginx 片段。</li>
+            <li>切换“MIME Type 对照表”或“常用 HTTP 请求/响应头速查”标签页。</li>
+            <li>通过搜索框和分类标签筛选条目，点击每行右侧按钮快速复制标准字符串。</li>
+          </ol>
+          </section>
+
+          <section class="seo-static-card"><h2>能力范围与限制</h2>          <ul>
+            <li>文件名识别基于扩展名映射标准 IANA/RFC 媒体类型，不读取二进制魔数（Magic Bytes）校验文件真实内容。</li>
+            <li>部分历史文件后缀在不同系统上可能存在兼容别名（如 text/javascript 与 application/javascript），工具优先采用现行 RFC 标准。</li>
+          </ul></section>
+          <section class="seo-static-card"><h2>数据处理说明</h2><p>全部字典检索与本地文件后缀/类型检测均在浏览器内存中完成，不上传任何文件内容。</p></section>
+          <section class="seo-static-card"><h2>常见问题</h2><article class="seo-static-faq"><h3>JavaScript 文件现在应该用 text/javascript 还是 application/javascript？</h3><p>根据最新 RFC 9239 规范，官方推荐统一使用 text/javascript；不过现代浏览器同时兼容两者。</p></article>
+<article class="seo-static-faq"><h3>不确定文件类型时应该返回什么 Content-Type？</h3><p>通用二进制下载流应使用 application/octet-stream，并配合 Content-Disposition: attachment 与 X-Content-Type-Options: nosniff 防止浏览器误嗅探。</p></article></section>
+
+                    <section class="seo-static-card">
+            <h2>相关工具</h2>
+          <ul class="seo-static-links">
+            <li><a href="/tools/http-status/">HTTP状态码查询</a></li>
+            <li><a href="/tools/header-formatter/">Header格式化</a></li>
+            <li><a href="/tools/port-reference/">常用端口对照表</a></li>
+          </ul>
+          </section>
+                    <section class="seo-static-card">
+            <h2>同类工具</h2>
+          <ul class="seo-static-links">
+            <li><a href="/tools/ip-validator/">IP地址合法性检测</a></li>
+            <li><a href="/tools/ip-generator/">IP地址生成器</a></li>
+            <li><a href="/tools/user-agent-generator/">UserAgent生成器</a></li>
+            <li><a href="/tools/mac-address-generator/">MAC地址生成器</a></li>
+            <li><a href="/tools/url-parser/">URL解析工具</a></li>
+            <li><a href="/tools/url-query-formatter/">URL GET参数格式化</a></li>
+            <li><a href="/tools/cookie-formatter/">Cookie格式化</a></li>
+            <li><a href="/tools/header-formatter/">Header格式化</a></li>
+            <li><a href="/tools/ip-info/">IP与浏览器信息</a></li>
+            <li><a href="/tools/cron-expression/">Cron表达式</a></li>
+          </ul>
+          </section>
+        </article>
+      <footer class="seo-static-footer">
+        <nav aria-label="底部链接">
+          <a href="/privacy-policy/">隐私协议</a>
+          <span class="seo-static-separator">|</span>
+          <a href="/disclaimer/">免责声明</a>
+          <span class="seo-static-separator">|</span>
+          <a href="/contact-us/">联系我们</a>
+          <span class="seo-static-separator">|</span>
+          <a href="/friends/">友情链接</a>
+        </nav>
+      </footer>
+      </main>
+    </div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SVG在线编辑器与实时预览 - 配色替换、转PNG/WebP、Data URI与React JSX | U途工具</title>
+    <meta name="description" content="纯前端 SVG 代码编辑与实时预览工具，支持源码格式化、安全矢量预览与缩放、自动提取并全局替换 SVG 颜色、自定义倍率导出 PNG/WebP/JPEG，以及生成 CSS Data URI 与 React JSX 组件。" />
+    <meta name="robots" content="index, follow" />
+    <meta property="og:title" content="SVG在线编辑器与实时预览 - 配色替换、转PNG/WebP、Data URI与React JSX | U途工具" />
+    <meta property="og:description" content="纯前端 SVG 代码编辑与实时预览工具，支持源码格式化、安全矢量预览与缩放、自动提取并全局替换 SVG 颜色、自定义倍率导出 PNG/WebP/JPEG，以及生成 CSS Data URI 与 React JSX 组件。" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://utool.top/tools/svg-editor/" />
+    <meta property="og:site_name" content="U途工具" />
+    <meta property="og:image" content="https://utool.top/utool-social.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="UTool – Free online developer tools" />
+    <meta name="twitter:image" content="https://utool.top/utool-social.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="SVG在线编辑器与实时预览 - 配色替换、转PNG/WebP、Data URI与React JSX | U途工具" />
+    <meta name="twitter:description" content="纯前端 SVG 代码编辑与实时预览工具，支持源码格式化、安全矢量预览与缩放、自动提取并全局替换 SVG 颜色、自定义倍率导出 PNG/WebP/JPEG，以及生成 CSS Data URI 与 React JSX 组件。" />
+    <link rel="canonical" href="https://utool.top/tools/svg-editor/" />
+
+    <link rel="alternate" hreflang="zh-CN" href="https://utool.top/tools/svg-editor/" data-seo-managed="alternate" />
+    <link rel="alternate" hreflang="en" href="https://utool.top/en/tools/svg-editor/" data-seo-managed="alternate" />
+    <link rel="alternate" hreflang="x-default" href="https://utool.top/tools/svg-editor/" data-seo-managed="alternate" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script type="application/ld+json" data-seo-managed="json-ld">{"@context":"https://schema.org","@type":"SoftwareApplication","@id":"https://utool.top/tools/svg-editor/#application","name":"SVG在线编辑与预览","description":"纯前端 SVG 代码编辑与实时预览工具，支持源码格式化、安全矢量预览与缩放、自动提取并全局替换 SVG 颜色、自定义倍率导出 PNG/WebP/JPEG，以及生成 CSS Data URI 与 React JSX 组件。","url":"https://utool.top/tools/svg-editor/","applicationCategory":"MultimediaApplication","isPartOf":{"@id":"https://utool.top/#website"},"operatingSystem":"Any","inLanguage":"zh-CN","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+    <script type="application/ld+json" data-seo-managed="json-ld">{"@context":"https://schema.org","@type":"WebSite","@id":"https://utool.top/#website","name":"U途工具","alternateName":"UTool","url":"https://utool.top/","inLanguage":["zh-CN","en"]}</script>
+    <script type="application/ld+json" data-seo-managed="json-ld">{"@context":"https://schema.org","@type":"WebPage","@id":"https://utool.top/tools/svg-editor/#page","url":"https://utool.top/tools/svg-editor/","name":"SVG在线编辑器与实时预览 - 配色替换、转PNG/WebP、Data URI与React JSX","description":"纯前端 SVG 代码编辑与实时预览工具，支持源码格式化、安全矢量预览与缩放、自动提取并全局替换 SVG 颜色、自定义倍率导出 PNG/WebP/JPEG，以及生成 CSS Data URI 与 React JSX 组件。","inLanguage":"zh-CN","isPartOf":{"@id":"https://utool.top/#website"},"mainEntity":{"@id":"https://utool.top/tools/svg-editor/#application"}}</script>
+    <script type="application/ld+json" data-seo-managed="json-ld">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"U途工具","item":"https://utool.top/zh/"},{"@type":"ListItem","position":2,"name":"SVG在线编辑与预览","item":"https://utool.top/tools/svg-editor/"}]}</script>
+    <style>
+      #seo-static {
+        background: #ffffff;
+        color: #0f172a;
+      }
+
+      .seo-static-shell {
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: 32px 16px 56px;
+        font-family: Arial, sans-serif;
+        line-height: 1.7;
+      }
+
+      .seo-static-hero {
+        padding: 12px 0 24px;
+      }
+
+      .seo-static-hero--tool {
+        padding-top: 0;
+      }
+
+      .seo-static-kicker {
+        margin: 0 0 8px;
+        color: #1d4ed8;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+
+      .seo-static-hero h1,
+      .seo-static-card h2,
+      .seo-static-faq h3,
+      .seo-static-contact h3 {
+        margin: 0 0 12px;
+      }
+
+      .seo-static-hero h1 {
+        font-size: 36px;
+        line-height: 1.15;
+      }
+
+      .seo-static-breadcrumbs {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        margin-bottom: 24px;
+        font-size: 14px;
+      }
+
+      .seo-static-card,
+      .seo-static-footer {
+        margin-top: 20px;
+        padding: 24px;
+        border: 1px solid #dbe3f0;
+        border-radius: 18px;
+        background: #f8fbff;
+      }
+
+      .seo-static-links {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 10px 18px;
+        padding-left: 18px;
+      }
+
+      .seo-static-faq + .seo-static-faq,
+      .seo-static-contact + .seo-static-contact {
+        margin-top: 20px;
+        padding-top: 20px;
+        border-top: 1px solid #dbe3f0;
+      }
+
+      .seo-static-contact-list {
+        display: grid;
+        gap: 16px;
+      }
+
+      .seo-static-footer nav {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .seo-static-separator {
+        color: #64748b;
+      }
+
+      #seo-static a {
+        color: #1d4ed8;
+        text-decoration: none;
+      }
+
+      #seo-static a:hover {
+        text-decoration: underline;
+      }
+
+      @media (max-width: 720px) {
+        .seo-static-shell {
+          padding: 24px 14px 40px;
+        }
+
+        .seo-static-hero h1 {
+          font-size: 28px;
+        }
+
+        .seo-static-card,
+        .seo-static-footer {
+          padding: 18px;
+        }
+      }
+    </style>
+    <script type="module" crossorigin src="/assets/chunk-main-EAScqofb.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/main-nxlYR9fq.css">
+  </head>
+  <body>
+    <div id="root"></div>
+    <div id="seo-static" data-static-content="true">
+      <main class="seo-static-shell">
+        <nav class="seo-static-breadcrumbs" aria-label="面包屑">
+          <a href="/zh/">U途工具</a>
+          <span>/</span>
+          <span>SVG在线编辑与预览</span>
+        </nav>
+        <article class="seo-static-article">
+          <header class="seo-static-hero seo-static-hero--tool">
+            <p class="seo-static-kicker">图片与画布</p>
+            <h1>SVG在线编辑与预览</h1>
+            <p>纯前端 SVG 代码编辑与实时预览工具，支持源码格式化、安全矢量预览与缩放、自动提取并全局替换 SVG 颜色、自定义倍率导出 PNG/WebP/JPEG，以及生成 CSS Data URI 与 React JSX 组件。</p>
+
+          </header>
+          <section class="seo-static-card">
+            <h2>工具介绍</h2>
+          <p>左侧编写或导入 `.svg` 源码，右侧即可在透明棋盘格、浅色或深色画布中实时预览渲染效果，并支持 25%–400% 缩放、边界框辅助线与宽高快捷调整。</p>
+          <p>工具会自动提取 SVG 中的全部 HEX 配色，点击色块即可用取色器一键全局换色；完成编辑后可本地导出 1x–4x 高清 PNG/WebP/JPEG 图片、复制 CSS Data URI（UTF-8/Base64）或生成标准 React JSX 图标组件。</p>
+          </section>
+          <section class="seo-static-card">
+            <h2>适用场景</h2>
+          <ul>
+            <li>快速预览、微调并重新配色产品图标、Logo 或插画 SVG，无需打开重型矢量设计软件。</li>
+            <li>将矢量 SVG 按 2x/3x/4x 高清倍率本地光栅化导出为透明 PNG 或 WebP 图标。</li>
+            <li>一键把设计稿 SVG 转成 CSS background-image Data URI 或直接可用的 React JSX 图标组件。</li>
+          </ul>
+          </section>
+          <section class="seo-static-card">
+            <h2>使用步骤</h2>
+          <ol>
+            <li>粘贴 SVG 源码、点选上方内置模板，或点击“打开 .svg”导入本地文件。</li>
+            <li>在右侧切换背景与缩放倍率检查细节，或点击下方提取出的色块直接替换颜色。</li>
+            <li>选择导出倍率与格式下载 PNG/WebP，或在底部切换复制 CSS Data URI 与 React JSX 代码。</li>
+          </ol>
+          </section>
+
+          <section class="seo-static-card"><h2>能力范围与限制</h2>          <ul>
+            <li>导入单个 `.svg` 文件建议不超过 2 MB；栅格导出单边尺寸上限 4096 px。</li>
+            <li>若 SVG 内引用了受跨域限制的外部字体或外链图片，Canvas 导出可能无法保留外部资源。</li>
+          </ul></section>
+          <section class="seo-static-card"><h2>数据处理说明</h2><p>SVG 解析、安全清洗与 Canvas 栅格化全部在浏览器本地完成；预览前会自动移除潜在的 script 与事件属性。</p></section>
+          <section class="seo-static-card"><h2>常见问题</h2><article class="seo-static-faq"><h3>直接预览来历不明的 SVG 文件安全吗？</h3><p>安全。预览渲染前会先剔除 &lt;script&gt;、&lt;iframe&gt;、&lt;foreignObject&gt;、on* 事件属性和 javascript: 链接，且通过独立 Blob &lt;img&gt; 渲染，隔离脚本执行。</p></article>
+<article class="seo-static-faq"><h3>React JSX 转换会自动处理哪些属性？</h3><p>会自动将 class 转为 className，将 stroke-width、stroke-linecap、fill-rule、stop-color、font-size 等常见连字符属性转为 React 驼峰命名，并在根节点附加 {...props}。</p></article></section>
+
+                    <section class="seo-static-card">
+            <h2>相关工具</h2>
+          <ul class="seo-static-links">
+            <li><a href="/tools/svg-optimizer/">SVG压缩</a></li>
+            <li><a href="/tools/image-format-converter/">图片格式转换</a></li>
+            <li><a href="/tools/image-to-base64/">图片Base64</a></li>
+          </ul>
+          </section>
+                    <section class="seo-static-card">
+            <h2>同类工具</h2>
+          <ul class="seo-static-links">
+            <li><a href="/tools/image-format-converter/">图片格式转换</a></li>
+            <li><a href="/tools/image-compress/">图片压缩</a></li>
+            <li><a href="/tools/batch-image-compress/">批量图片压缩</a></li>
+            <li><a href="/tools/image-to-pdf/">图片转PDF</a></li>
+            <li><a href="/tools/pdf-to-image/">PDF转图片</a></li>
+            <li><a href="/tools/image-crop/">图片裁剪</a></li>
+            <li><a href="/tools/nine-grid-cutter/">九宫格切图</a></li>
+            <li><a href="/tools/text-to-image/">文字生成图片</a></li>
+            <li><a href="/tools/image-resize/">图片缩放</a></li>
+            <li><a href="/tools/image-rotate/">图片旋转</a></li>
+          </ul>
+          </section>
+        </article>
+      <footer class="seo-static-footer">
+        <nav aria-label="底部链接">
+          <a href="/privacy-policy/">隐私协议</a>
+          <span class="seo-static-separator">|</span>
+          <a href="/disclaimer/">免责声明</a>
+          <span class="seo-static-separator">|</span>
+          <a href="/contact-us/">联系我们</a>
+          <span class="seo-static-separator">|</span>
+          <a href="/friends/">友情链接</a>
+        </nav>
+      </footer>
+      </main>
+    </div>
+  </body>
+</html>
