@@ -15,6 +15,7 @@ import { BEJSON_TWO_SEO } from "./bejson-two-seo.js";
 import { BEJSON_BATCH6_SEO } from "./bejson-batch6-seo.js";
 import { BEJSON_BATCH7_SEO } from "./bejson-batch7-seo.js";
 import { BEJSON_BATCH8_SEO } from "./bejson-batch8-seo.js";
+import { INDEXING_SEO } from "./indexing-seo.js";
 
 const DISPLAY_GROUPS = [
   {
@@ -1678,6 +1679,7 @@ const TOOL_SEO_OVERRIDES = {
   ...BEJSON_BATCH6_SEO,
   ...BEJSON_BATCH7_SEO,
   ...BEJSON_BATCH8_SEO,
+  ...INDEXING_SEO,
   "chinese-converter": {
     zh: {
       metaTitle: "简繁体转换在线工具 - 简体繁体中文互转",
@@ -2443,27 +2445,6 @@ const TOOL_SEO_OVERRIDES = {
       relatedToolIds: ["plantuml-editor", "markdown", "text-diff"],
     },
   },
-  "markdown-to-pdf": {
-    zh: {
-      metaDescription:
-        "Markdown 转 PDF 在线工具，支持在浏览器内编辑 Markdown、实时预览排版效果，并通过打印流程导出 PDF，适合技术文档、说明书、会议记录和交付材料的快速整理、样式确认与本地转换，可在导出前检查标题、列表、代码块和正文层级是否清晰，页面说明覆盖输入、预览、打印和导出流程，减少交付前反复调整。",
-      relatedToolIds: ["markdown-to-word", "markdown", "word-to-pdf"],
-    },
-    en: {
-      metaDescription: "Markdown to PDF online tool for editing, previewing, and exporting print-ready documents directly in the browser.",
-      relatedToolIds: ["markdown-to-word", "markdown", "word-to-pdf"],
-    },
-  },
-  "markdown-to-word": {
-    zh: {
-      metaDescription: "Markdown 转 Word 在线工具，适合把 Markdown 文档整理成可交付的 Word 兼容文件并保留预览确认流程。",
-      relatedToolIds: ["markdown-to-pdf", "markdown", "word-to-pdf"],
-    },
-    en: {
-      metaDescription: "Markdown to Word online tool for turning Markdown drafts into Word-compatible documents with live preview before export.",
-      relatedToolIds: ["markdown-to-pdf", "markdown", "word-to-pdf"],
-    },
-  },
   "word-to-pdf": {
     zh: {
       metaDescription: "Word 转 PDF 在线工具，支持浏览器内读取文档、预览内容并导出 PDF，适合交付前快速确认排版。",
@@ -2485,16 +2466,6 @@ const TOOL_SEO_OVERRIDES = {
       relatedToolIds: ["pdf-to-image", "placeholder-image", "text-to-image"],
     },
   },
-  "pdf-to-image": {
-    zh: {
-      metaDescription: "PDF 转图片在线工具，支持分页预览、批量导出和页面级结果检查，适合文档截图与素材拆分。",
-      relatedToolIds: ["word-to-pdf", "image-to-pdf", "image-resize"],
-    },
-    en: {
-      metaDescription: "PDF to Image online tool for previewing pages, exporting page images, and splitting document visuals in the browser.",
-      relatedToolIds: ["word-to-pdf", "image-to-pdf", "image-resize"],
-    },
-  },
   "image-compress": {
     zh: {
       metaDescription: "图片压缩在线工具，支持在浏览器本地调整压缩质量、输出格式和透明底色，适合快速减小图片体积并预览结果。",
@@ -2513,38 +2484,6 @@ const TOOL_SEO_OVERRIDES = {
     en: {
       metaDescription: "Batch Image Compression online tool for compressing multiple images locally in the browser and downloading the results as one ZIP archive.",
       relatedToolIds: ["image-compress", "image-convert", "image-resize"],
-    },
-  },
-  "drawing-board": {
-    zh: {
-      metaDescription: "在线画板工具，适合快速绘制草图、标注截图和导出轻量视觉素材，无需安装额外软件。",
-      relatedToolIds: ["text-to-image", "placeholder-image", "image-resize"],
-    },
-    en: {
-      metaDescription: "Online drawing board for quick sketches, screenshot annotation, and lightweight visual export directly in the browser.",
-      relatedToolIds: ["text-to-image", "placeholder-image", "image-resize"],
-    },
-  },
-  "ip-info": {
-    zh: {
-      metaDescription: "IP 信息查询在线工具，适合查看当前网络上下文、地址字段和调试所需的基础连接信息。",
-      relatedToolIds: ["ip-generator", "url-parser", "header-formatter"],
-    },
-    en: {
-      metaDescription: "IP Info online tool for checking current network context, address details, and quick debugging metadata in the browser.",
-      relatedToolIds: ["ip-generator", "url-parser", "header-formatter"],
-    },
-  },
-  "hex-calc": {
-    zh: {
-      metaDescription:
-        "十六进制计算器在线工具，支持在浏览器里进行 HEX 数值加减乘除、位运算、进制转换和结果核对，适合调试地址偏移、颜色数值、协议字段、嵌入式数据和开发过程中的十六进制快速计算，也能配合二进制计算和进制转换工具继续检查结果，页面说明覆盖输入、计算和结果复核流程，适合临时核对多种进制结果，效率更高。",
-      relatedToolIds: ["binary-calc", "base-convert", "bitwise"],
-    },
-    en: {
-      metaDescription:
-        "Hex Calculator online tool for browser-based hexadecimal arithmetic, bitwise checks, base conversion, and result review during address, protocol, color, or embedded data debugging.",
-      relatedToolIds: ["binary-calc", "base-convert", "bitwise"],
     },
   },
   "color-picker": {
@@ -2569,48 +2508,6 @@ const TOOL_SEO_OVERRIDES = {
       metaDescription:
         "RGB to HEX Converter online tool for converting, previewing, and copying color values in the browser during frontend styling, design handoff, and palette review work.",
       relatedToolIds: ["color", "color-picker", "hex-hsv"],
-    },
-  },
-  "url-query-formatter": {
-    zh: {
-      metaDescription:
-        "URL GET 参数格式化在线工具，支持粘贴完整 URL 或 query string，本地解析、解码、统计重复参数并输出可复制结果。",
-      intro: [
-        "URL GET 参数格式化工具用于把完整 URL、? 开头的查询串或裸 query string 整理成可读表格和结构化 JSON。",
-        "它会保留重复参数，显示原始值与解码值，并提供紧凑 query string 输出，适合接口联调、埋点排查和跳转链接核对。",
-      ],
-      useCases: [
-        "整理带有大量 GET 参数的接口地址，快速确认参数名、参数值和重复项。",
-        "排查跳转链接、回调地址或埋点 URL 中的百分号编码内容是否符合预期。",
-        "把临时 query string 转成结构化结果，再继续复制、对比或写入调试记录。",
-      ],
-      steps: [
-        "粘贴完整 URL、? 开头的查询串，或直接粘贴 a=1&b=2 形式的 GET 参数。",
-        "点击“格式化”查看参数表格、重复项统计和结构化 JSON 输出。",
-        "按需使用“压缩输出”生成紧凑 query string，或复制当前结果进入下一步调试。",
-      ],
-      faqSchema: false,
-      relatedToolIds: ["url-parser", "url", "header-formatter"],
-    },
-    en: {
-      metaDescription:
-        "URL Query Formatter online tool for parsing full URLs or query strings locally, decoding values, counting repeated parameters, and copying clean output.",
-      intro: [
-        "URL Query Formatter turns a full URL, a leading-question-mark query, or a raw query string into a readable table and structured JSON.",
-        "It preserves repeated parameters, shows raw and decoded values, and can emit a compact query string for API debugging, tracking checks, and redirect review.",
-      ],
-      useCases: [
-        "Clean up API URLs with many GET parameters and verify names, values, and repeated entries quickly.",
-        "Inspect redirect links, callback URLs, or tracking URLs to confirm percent-encoded content is correct.",
-        "Turn temporary query strings into structured output before copying, comparing, or adding them to debug notes.",
-      ],
-      steps: [
-        "Paste a full URL, a query string that starts with ?, or raw GET parameters such as a=1&b=2.",
-        "Click Format to inspect the parameter table, duplicate counts, and structured JSON output.",
-        "Use Compact when you need a tight query string, or copy the current result for the next debugging step.",
-      ],
-      faqSchema: false,
-      relatedToolIds: ["url-parser", "url", "header-formatter"],
     },
   },
 };

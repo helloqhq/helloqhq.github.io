@@ -227,8 +227,16 @@ function createToolStaticContent(route, language, description) {
   const relatedTools = (seo?.relatedToolIds || [])
     .map((toolId) => TOOL_BY_ID[toolId])
     .filter(Boolean);
-  const siblingTools = (category?.tools || [])
-    .filter((candidate) => candidate.id !== tool.id)
+  const categoryTools = category?.tools || [];
+  const currentIndex = categoryTools.findIndex((candidate) => candidate.id === tool.id);
+  const rotatedSiblings =
+    currentIndex >= 0 && categoryTools.length > 1
+      ? [
+          ...categoryTools.slice(currentIndex + 1),
+          ...categoryTools.slice(0, currentIndex),
+        ]
+      : categoryTools.filter((candidate) => candidate.id !== tool.id);
+  const siblingTools = rotatedSiblings
     .slice(0, 10)
     .map((candidate) => ({
       href: buildPathForTool(candidate.id, language),

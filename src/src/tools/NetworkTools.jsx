@@ -28,17 +28,17 @@ const USER_AGENTS = [
   "Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.2 Mobile/15E148 Safari/604.1",
 ];
 
-const DEFAULT_URL_INPUT = "https://utool.top/tools/json/?mode=pretty#result";
+const DEFAULT_URL_INPUT = "https://example.com/tools/json/?mode=pretty#result";
 const QUERY_SAMPLE =
-  "https://utool.top/search?keyword=URL%20%E5%8F%82%E6%95%B0&page=1&page=2&redirect=https%3A%2F%2Futool.top%2Ftools%2Fjson%2F";
+  "https://example.com/search?keyword=URL%20%E5%8F%82%E6%95%B0&page=1&page=2&redirect=https%3A%2F%2Fexample.com%2Ftools%2Fjson%2F";
 const COOKIE_SAMPLE = `Set-Cookie: session_id=abc123; Path=/; HttpOnly; Secure; SameSite=Lax
-Set-Cookie: redirect=https%3A%2F%2Futool.top%2Ftools%2Fjson%2F; Max-Age=1200; Path=/`;
+Set-Cookie: redirect=https%3A%2F%2Fexample.com%2Ftools%2Fjson%2F; Max-Age=1200; Path=/`;
 const HEADER_SAMPLE = `POST /api/session HTTP/1.1
-host: utool.top
+host: example.com
 content-type: application/json
 x-request-id: req_01HXYZ89ABCDE
 x-forwarded-for: 203.0.113.8, 10.0.0.5
-location: https://utool.top/tools/json/?from=%E6%A0%87%E5%A4%B4
+location: https://example.com/tools/json/?from=%E6%A0%87%E5%A4%B4
 set-cookie: session_id=abc123; Path=/; HttpOnly
 set-cookie: theme=dark; Path=/; Max-Age=86400`;
 
