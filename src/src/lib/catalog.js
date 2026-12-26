@@ -16,6 +16,7 @@ import { BEJSON_BATCH6_SEO } from "./bejson-batch6-seo.js";
 import { BEJSON_BATCH7_SEO } from "./bejson-batch7-seo.js";
 import { BEJSON_BATCH8_SEO } from "./bejson-batch8-seo.js";
 import { INDEXING_SEO } from "./indexing-seo.js";
+import { IMAGE_MARKUP_SEO } from "./image-markup-seo.js";
 
 const DISPLAY_GROUPS = [
   {
@@ -1656,6 +1657,30 @@ const TOOL_DEFINITIONS = [
     rendererId: "signature-extractor",
     tags: ["signature", "transparent", "png", "remove background", "手写签名", "电子签名", "去白底"],
   },
+  {
+    id: "image-markup",
+    slug: "image-markup",
+    name: { zh: "图片手写批改", en: "Image Handwrite & Markup" },
+    sidebarName: { zh: "图片手写批改", en: "Image Markup" },
+    categoryId: "image-canvas",
+    rendererId: "image-markup",
+    tags: [
+      "image",
+      "markup",
+      "annotate",
+      "handwriting",
+      "grading",
+      "homework",
+      "red pen",
+      "stamp",
+      "图片批改",
+      "手写批改",
+      "作业批改",
+      "试卷批改",
+      "红笔批注",
+      "图片标注",
+    ],
+  },
 ];
 
 const DISPLAY_GROUP_BY_ID = Object.fromEntries(
@@ -1680,6 +1705,7 @@ const TOOL_SEO_OVERRIDES = {
   ...BEJSON_BATCH7_SEO,
   ...BEJSON_BATCH8_SEO,
   ...INDEXING_SEO,
+  ...IMAGE_MARKUP_SEO,
   "chinese-converter": {
     zh: {
       metaTitle: "简繁体转换在线工具 - 简体繁体中文互转",
@@ -2579,6 +2605,7 @@ const FILE_TOOL_IDS = new Set([
   "placeholder-image",
   "video-mp3",
   "drawing-board",
+  "image-markup",
   "color-picker",
   "markdown-to-pdf",
   "markdown-to-word",

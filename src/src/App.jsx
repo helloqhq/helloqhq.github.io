@@ -43,6 +43,7 @@ import {
   AudioLines,
   Clapperboard,
   Pen,
+  PenLine,
   Pipette,
   Image as ImageIcon,
   Dices,
@@ -396,6 +397,10 @@ const LazySignatureExtractorTool = lazyNamed(
   () => import("./tools/SignatureExtractorTool"),
   "SignatureExtractorTool",
 );
+const LazyImageMarkupTool = lazyNamed(
+  () => import("./tools/ImageMarkupTool"),
+  "ImageMarkupTool",
+);
 
 const HOME_TOOL_BLURBS = {
   "xml-editor": {
@@ -666,6 +671,7 @@ const TOOL_ICONS = {
   "health-calculator": Calculator,
   "image-rounded-corners": Crop,
   "signature-extractor": Pen,
+  "image-markup": PenLine,
 };
 
 function getStoredValue(key, fallback) {
@@ -1020,6 +1026,8 @@ function ToolRenderer({ tool, language }) {
       Renderer = LazyImageRoundedCornersTool;
     } else if (rendererId === "signature-extractor") {
       Renderer = LazySignatureExtractorTool;
+    } else if (rendererId === "image-markup") {
+      Renderer = LazyImageMarkupTool;
     } else if (rendererId === "sql-formatter") {
       Renderer = LazySqlFormatterTool;
     } else if (rendererId === "table-json") {
